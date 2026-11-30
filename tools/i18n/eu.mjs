@@ -147,6 +147,15 @@ export default {
     dialog: 'Argazki-ikuskatzailea',
     counter: '{n}. argazkia, {total} artean'
   },
+  popup: {
+    eyebrow: 'Ultra Trail Larre® · I. edizioa',
+    title: 'Gaur irekitzen da aurre-izen-ematea',
+    titleOpen: 'Aurre-izen-ematea irekita dago jada!',
+    body: '300 plaza, iritsiera-hurrenkeraren arabera. Bi lerrotan konta iezaguzu nor zaren eta gorde zure tokia zerrendan.',
+    countdownLabel: 'Irekitzeko:',
+    cta: 'Aurre-izen-ematera joan',
+    close: 'Itxi'
+  },
   pre: {
     h2: 'Aurre-izen-ematea',
     lead: '300 plaza, aurre-izen-emateak iritsi diren hurrenkeran esleituak.',

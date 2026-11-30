@@ -196,6 +196,20 @@ tbody th{font-weight:700}
   .lb-prev{grid-column:1}.lb-next{grid-column:2}
 }
 
+/* ───────── popup de lanzamiento (aviso de preinscripción) ───────── */
+.launch{border:0;padding:0;margin:auto;max-width:min(92vw,440px);width:100%;background:transparent;color:var(--ink);border-radius:var(--r)}
+.launch::backdrop{background:rgba(10,8,6,.72)}
+.launch[open]{animation:launch-in .38s cubic-bezier(.2,.7,.2,1) both}
+@keyframes launch-in{from{opacity:0;transform:translateY(16px) scale(.96)}to{opacity:1;transform:none}}
+.launch-in{position:relative;background:var(--paper);border:1.5px solid var(--granate);border-radius:var(--r);padding:clamp(30px,6vw,44px) clamp(24px,5vw,36px);text-align:center;display:grid;gap:.9em;justify-items:center}
+.launch-x{position:absolute;top:10px;right:10px;width:40px;height:40px;font-size:1.4rem}
+.launch-eyebrow{font:600 .66rem/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--granate);margin:0}
+.launch-title{font-size:clamp(1.35rem,4.2vw,1.75rem);max-width:22ch;margin:0}
+.launch-body{color:var(--ink-2);max-width:34ch;margin:0}
+.launch .launch-countdown{margin:.2em 0 .4em!important}
+.launch-cta{width:100%}
+@media (prefers-reduced-motion:reduce){.launch[open]{animation:none}}
+
 /* ───────── preinscripción y formularios ───────── */
 .points{margin:0 0 2rem;padding:0;list-style:none;display:grid;gap:.9rem;max-width:42rem}
 .points li{position:relative;padding-left:1.7em}

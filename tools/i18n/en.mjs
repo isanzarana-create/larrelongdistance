@@ -146,6 +146,15 @@ export default {
     dialog: 'Photo viewer',
     counter: 'Photo {n} of {total}'
   },
+  popup: {
+    eyebrow: 'Ultra Trail Larre® · First edition',
+    title: 'Pre-registration opens today',
+    titleOpen: 'Pre-registration is now open!',
+    body: '300 spots, first come, first served. Two lines on who you are, and your place on the list is yours.',
+    countdownLabel: 'Opens in',
+    cta: 'Go to pre-registration',
+    close: 'Close'
+  },
   pre: {
     h2: 'Pre-registration',
     lead: '300 places, allocated in order of pre-registration.',

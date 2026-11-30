@@ -146,6 +146,15 @@ export default {
     dialog: 'Visor de fotos',
     counter: 'Foto {n} de {total}'
   },
+  popup: {
+    eyebrow: 'Ultra Trail Larre® · I Edición',
+    title: 'Hoy se abre la preinscripción',
+    titleOpen: '¡La preinscripción ya está abierta!',
+    body: '300 plazas por orden de llegada. Dos líneas sobre quién eres y te guardas tu sitio en la lista.',
+    countdownLabel: 'Abre en',
+    cta: 'Ir a la preinscripción',
+    close: 'Cerrar'
+  },
   pre: {
     h2: 'Preinscripción',
     lead: '300 plazas, asignadas por orden de llegada de la preinscripción.',

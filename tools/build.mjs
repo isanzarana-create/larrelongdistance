@@ -353,6 +353,21 @@ function routeBody(t, lang, withLead) {
 <p class="sec-cta"><a class="btn btn-main" href="${GPX.href}" download>${ICON.dl}<span>${esc(R.gpx)}</span></a>${withLead ? `<a class="link-arrow" href="${t.routePage.path}">${esc(t.routePage.more)} ${ICON.arrow}</a>` : ''}<a class="link-arrow" href="${H.mapsSalida}" target="_blank" rel="noopener">${esc(R.mapsStart)} ${ICON.arrow}<span class="sr"> (${esc(t.ui.new)})</span></a></p>`;
 }
 
+// ───────────── popup de lanzamiento (aviso de preinscripción) ─────────────
+function launchPopup(t) {
+  const P = t.popup;
+  return `<dialog class="launch" id="launchPopup" aria-labelledby="launchTitle">
+<div class="launch-in">
+<button class="lb-x launch-x" type="button" data-launch="close" aria-label="${esc(P.close)}">×</button>
+<p class="launch-eyebrow">${esc(P.eyebrow)}</p>
+<h2 class="launch-title" id="launchTitle">${esc(P.title)}</h2>
+<p class="launch-body">${esc(P.body)}</p>
+<p class="countdown launch-countdown" id="launchCountdown" aria-live="polite"><span class="countdown-label">${esc(P.countdownLabel)}</span> <strong id="launchCountdownVal"></strong></p>
+<a class="btn btn-main launch-cta" href="#preinscripcion" data-launch="close">${esc(P.cta)}</a>
+</div>
+</dialog>`;
+}
+
 // ───────────── página principal ─────────────
 function homePage(t) {
   const lang = t.lang;
@@ -413,6 +428,9 @@ ${[['gpx', GPX, t.dl.items.gpx, false]].map(([k, f, [title, desc], isPdf]) => `<
     lang,
     email: H.email,
     opens: H.preinscripcionAbre,
+    popupFrom: H.preinscripcionPopupDesde,
+    popupUntil: H.preinscripcionPopupHasta,
+    popup: t.popup,
     pre: { errors: t.pre.errors, ok: t.pre.ok, count: t.pre.form.count, copy: t.ui.copy, copied: t.ui.copied },
     col: { errors: t.partners.errors, ok: t.partners.ok },
     sending: { pre: t.pre.form.sending, col: t.partners.form.sending },
@@ -422,7 +440,7 @@ ${[['gpx', GPX, t.dl.items.gpx, false]].map(([k, f, [title, desc], isPdf]) => `<
   const jsonld = homeJsonLd(t, alternates[lang]);
   return (
     head(t, { title: t.meta.title, description: t.meta.description, path: alternates[lang], alternates, og: `/assets/og-${lang}.png`, jsonld }) +
-    `\n<body data-page="home">\n${header(t, { alternates, isHome: true })}\n<main id="main" tabindex="-1">\n${hero}\n${pre}\n${race}\n${route}\n${zero}\n${dl}\n${partners}\n${ig}\n${faq}\n${contact}\n</main>\n${footer(t, true)}\n${netlifyForms()}\n<script type="application/json" id="i18n">${JSON.stringify(i18n).replace(/</g, '\\u003c')}</script>\n<script src="/assets/app.js?v=${assetV.js}" defer></script>\n</body>\n</html>\n`
+    `\n<body data-page="home">\n${launchPopup(t)}\n${header(t, { alternates, isHome: true })}\n<main id="main" tabindex="-1">\n${hero}\n${pre}\n${race}\n${route}\n${zero}\n${dl}\n${partners}\n${ig}\n${faq}\n${contact}\n</main>\n${footer(t, true)}\n${netlifyForms()}\n<script type="application/json" id="i18n">${JSON.stringify(i18n).replace(/</g, '\\u003c')}</script>\n<script src="/assets/app.js?v=${assetV.js}" defer></script>\n</body>\n</html>\n`
   );
 }
 
