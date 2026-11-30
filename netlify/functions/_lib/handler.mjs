@@ -1,5 +1,5 @@
 import { cfg, json, LANGS } from './config.mjs';
-import { rateLimited, get, set, sha } from './store.mjs';
+import { rateLimited, get, set, sha, all } from './store.mjs';
 
 /** Lee el cuerpo, ya sea JSON (fetch) o formulario clásico (sin JavaScript). */
 export async function readBody(req) {
@@ -23,4 +23,4 @@ export function classicReply(lang, ok) {
   const html = `<!doctype html><html lang="${lang}"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${ok ? c.ok : c.ko} · Ultra Trail Larre®</title><body style="margin:0;background:#EFE6D2;color:#1F1915;font:18px/1.6 Georgia,serif;padding:12vh 24px;text-align:center"><h1 style="font-weight:400">${ok ? c.ok : c.ko}</h1><p>${ok ? c.okP : c.koP}</p><p><a style="color:#7A1F2B" href="${c.home}">${c.back}</a></p></body></html>`;
   return new Response(html, { status: ok ? 200 : 400, headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' } });
 }
-export { cfg, json, rateLimited, get, set, sha };
+export { cfg, json, rateLimited, get, set, sha, all };

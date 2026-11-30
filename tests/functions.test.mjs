@@ -135,4 +135,18 @@ test('ics.mjs: pliega líneas largas a 75 octetos (RFC 5545)', async () => {
   const ics = buildIcs({ uid: 'x@y', dateISO: '2027-01-02', summary: 'S'.repeat(120), description: 'd', url: 'https://x.test' });
   assert.ok(ics.split('\r\n').every((l) => !l.startsWith(' ') ? l.length <= 75 : true));
 });
+test('resumen de preinscripciones: 404 sin ADMIN_TOKEN, 403 con token erróneo, cifras correctas con el token bueno', async () => {
+  delete process.env.ADMIN_TOKEN;
+  const resumen = (await import('../netlify/functions/preinscripciones-resumen.mjs')).default;
+  const get = (headers = {}, ip = '10.0.0.20') => resumen(new Request('http://x/api/preinscripciones-resumen', { headers }), { ip });
+  assert.equal((await get()).status, 404);
+  process.env.ADMIN_TOKEN = 'secreto-test';
+  assert.equal((await get()).status, 403);
+  await post(pre, base({ email: 'relevo1@example.com', modalidad: 'relevos', equipo: 'Los Rápidos' }), '10.0.0.21');
+  const r = await get({ 'x-admin-token': 'secreto-test' });
+  const j = await r.json();
+  assert.equal(r.status, 200); assert.equal(j.ok, true);
+  assert.ok(j.total >= 1); assert.ok(j.relevos >= 1);
+  delete process.env.ADMIN_TOKEN;
+});
 test.after(() => srv.close());
