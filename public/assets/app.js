@@ -25,8 +25,9 @@
     const from = new Date(I.popupFrom).getTime();
     const until = I.popupUntil ? new Date(I.popupUntil).getTime() : Infinity;
     const opensAt = new Date(I.opens).getTime();
+    const today = new Date().toDateString(); /* reaparece una vez al día mientras dure la ventana */
     let seen = false;
-    try { seen = sessionStorage.getItem(KEY) === '1' || localStorage.getItem(KEY) === '1'; } catch (e) { /* sin almacenamiento */ }
+    try { seen = localStorage.getItem(KEY) === today; } catch (e) { /* sin almacenamiento */ }
     if (!seen && Number.isFinite(from) && Date.now() >= from && Date.now() < until) {
       const title = $('#launchTitle', launch), cd = $('#launchCountdown', launch), cdVal = $('#launchCountdownVal', launch);
       let timer;
@@ -48,7 +49,7 @@
       launch.addEventListener('click', (e) => { if (e.target === launch) launch.close(); });
       launch.addEventListener('close', () => {
         clearInterval(timer);
-        try { localStorage.setItem(KEY, '1'); } catch (e) { /* sin almacenamiento */ }
+        try { localStorage.setItem(KEY, today); } catch (e) { /* sin almacenamiento */ }
       });
       $$('[data-launch=close]', launch).forEach((el) => el.addEventListener('click', () => launch.close()));
       setTimeout(() => { try { launch.showModal(); } catch (e) { /* ya abierto o no soportado */ } }, 700);
