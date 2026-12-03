@@ -1,0 +1,61 @@
+# ─────────────────────────────────────────────────────────────
+# Vigilancia de ultratraillarre.org · Ultra Trail Larre ®
+# Cada 10 minutos comprueba que la web y el formulario de
+# preinscripción/inscripción responden. Si algo falla de verdad
+# (tras 3 intentos separados), la ejecución sale en ROJO y GitHub
+# avisa a Ignacio por correo: ese correo SÍ es una alarma real.
+# Además avisa si el certificado HTTPS caduca en menos de 30 días.
+# No hace commits: no gasta despliegues de Netlify.
+# ─────────────────────────────────────────────────────────────
+name: Vigilancia web (caídas)
+
+on:
+  schedule:
+    - cron: '*/10 * * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: vigilancia-web
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  vigilar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Páginas clave responden 200
+        run: |
+          set -u
+          fallos=0
+          for ruta in / /eu/ /en/ /ruta/ /reglamento/ /eu/araudia/ /en/rules/; do
+            url="https://ultratraillarre.org${ruta}"
+            ok=0
+            for intento in 1 2 3; do
+              code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 -A 'UTL-vigilancia/1.0' "$url" || echo 000)
+              if [ "$code" = "200" ]; then ok=1; break; fi
+              sleep 20
+            done
+            if [ "$ok" = "1" ]; then echo "OK  $url"; else echo "::error::CAÍDA $url (último código $code)"; fallos=$((fallos+1)); fi
+          done
+          [ "$fallos" -eq 0 ]
+
+      - name: El formulario puede comprobar su estado (/api/preinscripcion)
+        run: |
+          set -u
+          for intento in 1 2 3; do
+            body=$(curl -s --max-time 20 -H 'Accept: application/json' -A 'UTL-vigilancia/1.0' https://ultratraillarre.org/api/preinscripcion || true)
+            if echo "$body" | grep -q '"open"'; then echo "OK  /api/preinscripcion → $body"; exit 0; fi
+            sleep 20
+          done
+          echo "::error::El formulario no puede comprobar su estado: los corredores verían el aviso de error. Respuesta: ${body:-vacía}"
+          exit 1
+
+      - name: Certificado HTTPS con más de 30 días de vida
+        run: |
+          fin=$(echo | openssl s_client -servername ultratraillarre.org -connect ultratraillarre.org:443 2>/dev/null | openssl x509 -noout -enddate | cut -d= -f2)
+          dias=$(( ( $(date -d "$fin" +%s) - $(date +%s) ) / 86400 ))
+          echo "El certificado caduca el $fin (quedan $dias días)"
+          if [ "$dias" -lt 30 ]; then echo "::error::El certificado HTTPS caduca en $dias días"; exit 1; fi
