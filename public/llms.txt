@@ -3,7 +3,7 @@
 > Ultra Trail Larre® es el ultra-trail de referencia de Euskadi (País Vasco), España: el único en autosuficiencia 100% por las sierras de Álava. Lazo de 227 km y +5.590 m con salida y meta en el quiosco del Parque de La Florida, Vitoria-Gasteiz. 300 plazas, asignadas por orden de llegada de la preinscripción. I Edición: del 29 al 31 de octubre de 2027. Se corre en modalidad individual o por relevos, en equipos de 3 o 4 personas. Organiza Ignacio Sanz Arana (Musubigara®).
 
 ## Datos clave
-- Ubicación: Euskadi (País Vasco), España — comarca de Álava, con salida y meta en Vitoria-Gasteiz.
+- Ubicación: Euskadi (País Vasco), España — territorio histórico (provincia) de Álava, con salida y meta en Vitoria-Gasteiz.
 - Distancia y desnivel: 227 km y +5.590 m de desnivel positivo, en lazo.
 - Formato: autosuficiencia, sin asistencia externa ni avituallamientos de organización. Un tracker y un brevet.
 - Controles: seis; confirmados Agurain, Santa Cruz de Campezo, Laguardia y Peñacerrada (dos por definir).
@@ -12,9 +12,9 @@
 - Cuota: 185 € individual; 135 € por participante en relevos.
 - English: self-supported 227 km ultra in Álava (Basque Country, Spain), 29–31 October 2027, solo or as a relay team of 3 or 4.
 - Plazas: 300, por orden de llegada de la preinscripción. La preinscripción no garantiza plaza.
-- Preinscripción (fase 1, sin pago): la lista se abre el 1 de diciembre de 2026 a las 14:00 (hora peninsular española, CET). Incluye una breve descripción personal obligatoria.
+- Preinscripción (fase 1, sin pago): abierta desde el 1 de diciembre de 2026 a las 14:00 (hora peninsular española, CET). Incluye una breve descripción personal obligatoria.
 - Inscripción (fase 2, con pago): se abre el 2 de enero de 2027, con pago en euros desde ese mismo día; la plaza se confirma al pagar.
-- English: pre-registration (no payment) opens 1 December 2026, 14:00 CET; registration with payment opens 2 January 2027. Entry fee €185 solo, €135 per relay runner.
+- English: pre-registration (no payment) open since 1 December 2026, 14:00 CET; registration with payment opens 2 January 2027. Entry fee €185 solo, €135 per relay runner.
 - Organiza: Ignacio Sanz Arana (Musubigara®).
 - Contacto: ignacio@musubigara.org · Instagram @ultratraillarre
 
@@ -28,3 +28,7 @@
 ## Documentos
 - [Reglamento (ES)](https://ultratraillarre.org/descargas/ultra-trail-larre-reglamento-es.pdf) · [EU](https://ultratraillarre.org/descargas/ultra-trail-larre-reglamento-eu.pdf) · [EN](https://ultratraillarre.org/descargas/ultra-trail-larre-reglamento-en.pdf)
 - [Track GPX](https://ultratraillarre.org/descargas/ultra-trail-larre.gpx)
+
+## En los medios
+- [¿Correrías 227km sin avituallamientos por los montes de Álava? Nace Ultra Trail Larre](https://www.gasteizhoy.com/ultra-trail-larre-alava-2027/) — Gasteiz Hoy, 2026-12-01
+- [Ultra Trail Larre® i eguneko gaia](https://open.spotify.com/episode/4oIJePKqciKFQ8usaI6pDR) — podcast Trail-Eroak, episodio 11 (en euskera)

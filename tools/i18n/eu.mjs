@@ -47,7 +47,8 @@ export default {
     ['colabora', 'Lagun gaitzazu'],
     ['instagram', 'Argazkiak'],
     ['faq', 'Maiz egindako galderak'],
-    ['contacto', 'Harremana']
+    ['contacto', 'Harremana'],
+    ['medios', 'Hedabideetan']
   ],
   hero: {
     eyebrow: 'I. edizioa · 2027ko urriaren 29tik 31ra',
@@ -290,6 +291,11 @@ export default {
       lead: 'Eskerrik asko, {nombre}. Berrespen-mezu bat bidali dugu <strong>{email}</strong> helbidera, eta pertsonalki erantzungo dizugu.',
       mailFailed: 'Zure mezua gorde da, baina ezin izan dugu berrespena bidali. Hala ere erantzungo dizugu.'
     }
+  },
+  media: {
+    h2: 'Hedabideetan',
+    podcast: '{medio} podcasta, {n}. atala',
+    inLang: { es: 'gaztelaniaz' }
   },
   contact: {
     h2: 'Harremana',

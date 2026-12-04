@@ -1,0 +1,21 @@
+{
+  "_nota": "Menciones verificadas en medios (sección «En los medios» de la portada y subjectOf del SportsEvent). Solo enlaces ya publicados y comprobados; las nuevas se añaden al final.",
+  "items": [
+    {
+      "tipo": "NewsArticle",
+      "medio": "Gasteiz Hoy",
+      "titulo": "¿Correrías 227km sin avituallamientos por los montes de Álava? Nace Ultra Trail Larre",
+      "url": "https://www.gasteizhoy.com/ultra-trail-larre-alava-2027/",
+      "fecha": "2026-12-01",
+      "idioma": "es"
+    },
+    {
+      "tipo": "PodcastEpisode",
+      "medio": "Trail-Eroak",
+      "titulo": "Ultra Trail Larre® i eguneko gaia",
+      "url": "https://open.spotify.com/episode/4oIJePKqciKFQ8usaI6pDR",
+      "episodio": 11,
+      "idioma": "eu"
+    }
+  ]
+}

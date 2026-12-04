@@ -46,7 +46,8 @@ export default {
     ['colabora', 'Colabora'],
     ['instagram', 'Fotos'],
     ['faq', 'Preguntas frecuentes'],
-    ['contacto', 'Contacto']
+    ['contacto', 'Contacto'],
+    ['medios', 'En los medios']
   ],
   hero: {
     eyebrow: 'I Edición · del 29 al 31 de octubre de 2027',
@@ -289,6 +290,11 @@ export default {
       lead: 'Gracias, {nombre}. Te hemos enviado un correo de confirmación a <strong>{email}</strong> y te responderemos en persona.',
       mailFailed: 'Tu mensaje se ha guardado, pero no hemos podido enviarte la confirmación. Te responderemos igualmente.'
     }
+  },
+  media: {
+    h2: 'En los medios',
+    podcast: 'Podcast {medio}, episodio #{n}',
+    inLang: { eu: 'en euskera' }
   },
   contact: {
     h2: 'Contacto',

@@ -25,6 +25,7 @@ for (const ph of GAL.fotos.filter((x) => !x.oculta)) {
   for (const l of ['es', 'eu', 'en']) if (!ph.alt || !String(ph.alt[l] || '').trim()) throw new Error(`Galería: la foto ${ph.file} no tiene texto alternativo en «${l}». Complétalo en tools/data/galeria.json o márcala "oculta": true.`);
 }
 const SITE = JSON.parse(readFileSync(resolve(ROOT, 'tools/data/site.json'), 'utf8'));
+const MEDIOS = JSON.parse(readFileSync(resolve(ROOT, 'tools/data/medios.json'), 'utf8')).items;
 const LANGS = { es, eu, en };
 const ORDER = ['es', 'eu', 'en'];
 const ORIGIN = H.origen;
@@ -253,7 +254,7 @@ function footer(t, isHome = false) {
   const home = isHome ? '' : t.paths.home;
   return `<footer class="foot"><div class="wrap foot-in">
 <div class="foot-l"><p>© 2026 Ultra Trail Larre®</p>
-<nav class="foot-r" aria-label="Legal"><a href="${t.routePage.path}">${esc(t.routePage.eyebrow)}</a><a href="${t.paths.reg}">${esc(t.ui.rules)}</a><a href="${t.paths.aviso}">${esc(t.ui.legal)}</a><a href="${t.paths.priv}">${esc(t.ui.privacy)}</a></nav></div>
+<nav class="foot-r" aria-label="Legal"><a href="${t.routePage.path}">${esc(t.routePage.eyebrow)}</a><a href="${t.paths.reg}">${esc(t.ui.rules)}</a><a href="${home}#medios">${esc(t.media.h2)}</a><a href="${t.paths.aviso}">${esc(t.ui.legal)}</a><a href="${t.paths.priv}">${esc(t.ui.privacy)}</a></nav></div>
 ${socials(t, 'icons-foot')}
 </div>
 <div class="float-cta"><a class="pill" href="${home}#preinscripcion">${esc(t.ui.ctaPre)}</a><a class="pill" href="https://wa.me/${c.whatsapp}?text=${encodeURIComponent(t.contact.waMsg)}" target="_blank" rel="noopener">${ICON.wa}<span>${esc(t.ui.ctaWa)}</span><span class="sr"> (${esc(t.ui.new)})</span></a></div>
@@ -424,6 +425,12 @@ ${[['gpx', GPX, t.dl.items.gpx, false]].map(([k, f, [title, desc], isPdf]) => `<
 <li><span class="k">${ICON.map}${esc(t.contact.labels.map)}</span><a href="${H.mapsSalida}" target="_blank" rel="noopener">${esc(t.contact.mapText)}<span class="sr"> (${esc(t.ui.new)})</span></a></li>
 </ul><p class="org">${t.contact.org}</p>`);
 
+  const media = sec('medios', 9, t.media.h2, `<ul class="points media">${MEDIOS.map((m) => {
+    const src = m.tipo === 'PodcastEpisode' ? fill(t.media.podcast, { medio: m.medio, n: m.episodio }) : `${m.medio}, ${longDate(m.fecha, lang)}`;
+    const note = t.media.inLang[m.idioma] ? ` (${esc(t.media.inLang[m.idioma])})` : '';
+    return `<li><a href="${esc(m.url)}" target="_blank" rel="noopener" lang="${m.idioma}">«${esc(m.titulo)}»<span class="sr"> (${esc(t.ui.new)})</span></a><br><span class="hint">${esc(src)}${note}</span></li>`;
+  }).join('')}</ul>`);
+
   const i18n = {
     lang,
     email: H.email,
@@ -440,7 +447,7 @@ ${[['gpx', GPX, t.dl.items.gpx, false]].map(([k, f, [title, desc], isPdf]) => `<
   const jsonld = homeJsonLd(t, alternates[lang]);
   return (
     head(t, { title: t.meta.title, description: t.meta.description, path: alternates[lang], alternates, og: `/assets/og-${lang}.png`, jsonld }) +
-    `\n<body data-page="home">\n${launchPopup(t)}\n${header(t, { alternates, isHome: true })}\n<main id="main" tabindex="-1">\n${hero}\n${pre}\n${race}\n${route}\n${zero}\n${dl}\n${partners}\n${ig}\n${faq}\n${contact}\n</main>\n${footer(t, true)}\n${netlifyForms()}\n<script type="application/json" id="i18n">${JSON.stringify(i18n).replace(/</g, '\\u003c')}</script>\n<script src="/assets/app.js?v=${assetV.js}" defer></script>\n</body>\n</html>\n`
+    `\n<body data-page="home">\n${launchPopup(t)}\n${header(t, { alternates, isHome: true })}\n<main id="main" tabindex="-1">\n${hero}\n${pre}\n${race}\n${route}\n${zero}\n${dl}\n${partners}\n${ig}\n${faq}\n${contact}\n${media}\n</main>\n${footer(t, true)}\n${netlifyForms()}\n<script type="application/json" id="i18n">${JSON.stringify(i18n).replace(/</g, '\\u003c')}</script>\n<script src="/assets/app.js?v=${assetV.js}" defer></script>\n</body>\n</html>\n`
   );
 }
 
@@ -477,6 +484,9 @@ function homeJsonLd(t, path) {
           { '@type': 'Country', name: 'España' }
         ],
         organizer: { '@id': org },
+        subjectOf: MEDIOS.map((m) => (m.tipo === 'PodcastEpisode'
+          ? { '@type': 'PodcastEpisode', name: m.titulo, url: m.url, episodeNumber: m.episodio, inLanguage: m.idioma, partOfSeries: { '@type': 'PodcastSeries', name: m.medio } }
+          : { '@type': 'CreativeWork', name: m.titulo, url: m.url, datePublished: m.fecha, inLanguage: m.idioma, publisher: { '@type': 'NewsMediaOrganization', name: m.medio } })),
         performer: { '@type': 'PerformingGroup', name: t.lang === 'en' ? 'Ultra Trail Larre® runners' : t.lang === 'eu' ? 'Ultra Trail Larre®-ko korrikalariak' : 'Corredoras y corredores de Ultra Trail Larre®' },
         offers: [
           [t.lang === 'en' ? 'Individual' : t.lang === 'eu' ? 'Banakakoa' : 'Individual', H.cuotas.individual],
@@ -562,7 +572,7 @@ function sitemap() {
     const changed = git(['status', '--porcelain', '--', rel]) ? today : git(['log', '-1', '--format=%cd', '--date=format-local:%Y-%m-%d', '--', rel]);
     return [H.docsVersion, changed].filter(Boolean).sort().pop();
   };
-  const xml = pages.flatMap((p) => ORDER.map((l) => `  <url>\n    <loc>${ORIGIN}${p.alts[l]}</loc>\n    <lastmod>${last(p.alts[l])}</lastmod>\n    <changefreq>${p.freq}</changefreq>\n    <priority>${p.prio}</priority>\n${ORDER.map((a) => `    <xhtml:link rel="alternate" hreflang="${a}" href="${ORIGIN}${p.alts[a]}"/>`).join('\n')}\n    <xhtml:link rel="alternate" hreflang="x-default" href="${ORIGIN}${p.alts.es}"/>\n  </url>`)).join('\n');
+  const xml = pages.flatMap((p) => ORDER.map((l) => `  <url>\n    <loc>${ORIGIN}${p.alts[l]}</loc>\n    <lastmod>${last(p.alts[l])}</lastmod>\n    <changefreq>${p.freq}</changefreq>\n    <priority>${p.prio}</priority>\n${ORDER.map((a) => `    <xhtml:link rel="alternate" hreflang="${a}" href="${ORIGIN}${p.alts[a]}"/>`).join('\n')}\n    <xhtml:link rel="alternate" hreflang="x-default" href="${ORIGIN}${p.alts.en}"/>\n  </url>`)).join('\n');
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${xml}\n</urlset>\n`;
 }
 
@@ -577,7 +587,7 @@ function llms() {
 > Ultra Trail Larre® es el ultra-trail de referencia de Euskadi (País Vasco), España: el único en autosuficiencia 100% por las sierras de Álava. Lazo de 227 km y +5.590 m con salida y meta en el quiosco del Parque de La Florida, Vitoria-Gasteiz. 300 plazas, asignadas por orden de llegada de la preinscripción. I Edición: del 29 al 31 de octubre de 2027. Se corre en modalidad individual o por relevos, en equipos de 3 o 4 personas. Organiza Ignacio Sanz Arana (Musubigara®).
 
 ## Datos clave
-- Ubicación: Euskadi (País Vasco), España — comarca de Álava, con salida y meta en Vitoria-Gasteiz.
+- Ubicación: Euskadi (País Vasco), España — territorio histórico (provincia) de Álava, con salida y meta en Vitoria-Gasteiz.
 - Distancia y desnivel: 227 km y +5.590 m de desnivel positivo, en lazo.
 - Formato: autosuficiencia, sin asistencia externa ni avituallamientos de organización. Un tracker y un brevet.
 - Controles: seis; confirmados Agurain, Santa Cruz de Campezo, Laguardia y Peñacerrada (dos por definir).
@@ -586,9 +596,9 @@ function llms() {
 - Cuota: 185 € individual; 135 € por participante en relevos.
 - English: self-supported 227 km ultra in Álava (Basque Country, Spain), 29–31 October 2027, solo or as a relay team of 3 or 4.
 - Plazas: 300, por orden de llegada de la preinscripción. La preinscripción no garantiza plaza.
-- Preinscripción (fase 1, sin pago): la lista se abre el 1 de diciembre de 2026 a las 14:00 (hora peninsular española, CET). Incluye una breve descripción personal obligatoria.
+- Preinscripción (fase 1, sin pago): abierta desde el 1 de diciembre de 2026 a las 14:00 (hora peninsular española, CET). Incluye una breve descripción personal obligatoria.
 - Inscripción (fase 2, con pago): se abre el 2 de enero de 2027, con pago en euros desde ese mismo día; la plaza se confirma al pagar.
-- English: pre-registration (no payment) opens 1 December 2026, 14:00 CET; registration with payment opens 2 January 2027. Entry fee €185 solo, €135 per relay runner.
+- English: pre-registration (no payment) open since 1 December 2026, 14:00 CET; registration with payment opens 2 January 2027. Entry fee €185 solo, €135 per relay runner.
 - Organiza: Ignacio Sanz Arana (Musubigara®).
 - Contacto: ${H.email} · Instagram @${H.instagram}
 
@@ -602,6 +612,9 @@ function llms() {
 ## Documentos
 - [Reglamento (ES)](${r('es')}) · [EU](${r('eu')}) · [EN](${r('en')})
 - [Track GPX](${ORIGIN}/descargas/ultra-trail-larre.gpx)
+
+## En los medios
+${MEDIOS.map((m) => `- [${m.titulo}](${m.url}) — ${m.tipo === 'PodcastEpisode' ? `podcast ${m.medio}, episodio ${m.episodio} (en euskera)` : `${m.medio}, ${m.fecha}`}`).join('\n')}
 `;
 }
 

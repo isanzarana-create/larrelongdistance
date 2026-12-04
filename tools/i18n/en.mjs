@@ -46,7 +46,8 @@ export default {
     ['colabora', 'Partner with us'],
     ['instagram', 'Photos'],
     ['faq', 'FAQ'],
-    ['contacto', 'Contact']
+    ['contacto', 'Contact'],
+    ['medios', 'In the media']
   ],
   hero: {
     eyebrow: 'First edition · 29–31 October 2027',
@@ -290,6 +291,11 @@ export default {
       lead: 'Thank you, {nombre}. We have sent a confirmation email to <strong>{email}</strong> and we will reply personally.',
       mailFailed: 'Your message has been saved, but we could not send you the confirmation. We will reply all the same.'
     }
+  },
+  media: {
+    h2: 'In the media',
+    podcast: '{medio} podcast, episode #{n}',
+    inLang: { es: 'in Spanish', eu: 'in Basque' }
   },
   contact: {
     h2: 'Contact',
