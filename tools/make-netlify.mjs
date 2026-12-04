@@ -29,8 +29,8 @@ redirects += R('https://www.ultratraillarre.org/*', `${NEW}/:splat`) + '\n' + R(
 
 const bootHash = createHash('sha256').update("document.documentElement.className='js'").digest('base64');
 const CSP = [
-  "default-src 'self'", `script-src 'self' 'sha256-${bootHash}'`, "style-src 'self'", "img-src 'self' data:", "font-src 'self'",
-  "connect-src 'self'", "form-action 'self'", "frame-ancestors 'none'", "base-uri 'self'", "object-src 'none'", 'upgrade-insecure-requests'
+  "default-src 'self'", `script-src 'self' 'sha256-${bootHash}' https://static.cloudflareinsights.com`, "style-src 'self'", "img-src 'self' data:", "font-src 'self'",
+  "connect-src 'self' https://cloudflareinsights.com", "form-action 'self'", "frame-ancestors 'none'", "base-uri 'self'", "object-src 'none'", 'upgrade-insecure-requests'
 ].join('; ');
 
 const toml = `# Generado por tools/make-netlify.mjs · no editar a mano (edita el script y vuelve a ejecutarlo).
