@@ -11,7 +11,7 @@ export default {
     sections: [
       ['What self-supported means', [
         'In a supported ultra, the organisers wait for you every so often with water, food and warm clothes. Here they don’t: the organisation provides no aid stations and no outside assistance along the course (article 5 of the <a href="/en/rules/">race rules</a>).',
-        'You decide what you carry, when you eat, when you sleep and how you manage water. Taking outside help that the self-supported format does not allow means disqualification. You prepare for it like an expedition, not a circuit.'
+        'You decide what you carry, when you eat, when you sleep and how you manage water. Taking outside help that the self-supported format does not allow means disqualification. The course is not marked either: navigation is part of the race and is done with the official track. You prepare for it like an expedition, not a circuit.'
       ]],
       ['How to prepare', [
         'The rules set the principle: every runner decides on and carries what they need to finish — food, water, warm layers, lights, and navigation and safety gear — and is solely responsible for that choice.',
@@ -33,6 +33,7 @@ export default {
     faq: [
       ['Are there aid stations at Ultra Trail Larre®?', 'No. It is a self-supported race: the organisation provides no aid stations and no outside assistance along the course. Every runner carries what they need.'],
       ['Can anyone help me during the race?', 'No. Taking outside help that the self-supported format does not allow means disqualification under the race rules.'],
+      ['Is the course marked?', 'No. Navigation is part of the race: every runner finds their way with the official GPX track, which you can download from the route page.'],
       ['Is there a compulsory kit list?', 'Not yet. The organisation may publish one well before registration; if it does, it becomes part of the rules.'],
       ['Can I run it self-supported but as a team?', 'Yes. In the relay format, a team of 3 or 4 shares the 227 km with a single tracker. The whole team stays self-supported.']
     ],

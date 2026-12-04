@@ -11,7 +11,7 @@ export default {
     sections: [
       ['Qué significa autosuficiencia en un ultra trail', [
         'En un ultra con avituallamientos, la organización te espera cada cierto número de kilómetros con agua, comida y abrigo. En autosuficiencia no: la organización no presta avituallamiento ni asistencia externa durante el recorrido (artículo 5 del <a href="/reglamento/">reglamento</a>).',
-        'Tú decides qué llevas, cuándo comes, cuándo duermes y cómo gestionas el agua. Recibir asistencia externa no permitida es causa de descalificación. Por eso un ultra en autosuficiencia se prepara como una expedición, no como un circuito.'
+        'Tú decides qué llevas, cuándo comes, cuándo duermes y cómo gestionas el agua. Recibir asistencia externa no permitida es causa de descalificación. El recorrido tampoco está señalizado: la navegación forma parte de la prueba y se hace con el track oficial. Por eso un ultra en autosuficiencia se prepara como una expedición, no como un circuito.'
       ]],
       ['Cómo se prepara', [
         'El reglamento fija el principio: cada corredor decide y lleva consigo lo que necesita para completar la prueba —alimentación, agua, abrigo, iluminación y material de navegación y seguridad— y es el único responsable de esa decisión.',
@@ -33,6 +33,7 @@ export default {
     faq: [
       ['¿Hay avituallamientos en Ultra Trail Larre®?', 'No. Es una prueba en autosuficiencia: la organización no presta avituallamiento ni asistencia externa durante el recorrido. Cada corredor lleva lo que necesita.'],
       ['¿Puede ayudarme alguien durante la carrera?', 'No. Recibir asistencia externa no permitida por el régimen de autosuficiencia es causa de descalificación, según el reglamento.'],
+      ['¿Está señalizado el recorrido?', 'No. La navegación forma parte de la prueba: cada corredor se orienta con el track oficial (GPX), que puedes descargar desde la página de la ruta.'],
       ['¿Hay lista de material obligatorio?', 'Todavía no. La organización podrá publicarla con antelación suficiente a la inscripción; si se publica, pasará a formar parte del reglamento.'],
       ['¿Se puede correr en autosuficiencia pero en equipo?', 'Sí. En la modalidad por relevos, un equipo de 3 o 4 personas se reparte los 227 km con un único tracker. La autosuficiencia se mantiene para todo el equipo.']
     ],
