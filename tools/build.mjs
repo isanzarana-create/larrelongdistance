@@ -14,6 +14,9 @@ import es from './i18n/es.mjs';
 import eu from './i18n/eu.mjs';
 import en from './i18n/en.mjs';
 import topicsEs from './i18n/topics-es.mjs';
+
+// Cloudflare Web Analytics (sin cookies). Token del sitio ultratraillarre.org.
+const CF_ANALYTICS = `<!-- Cloudflare Web Analytics --><script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "1264da0932bf47f89a4b03578c430f77"}'></script><!-- End Cloudflare Web Analytics -->`;
 import topicsEn from './i18n/topics-en.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -452,7 +455,7 @@ ${[['gpx', GPX, t.dl.items.gpx, false]].map(([k, f, [title, desc], isPdf]) => `<
   const jsonld = homeJsonLd(t, alternates[lang]);
   return (
     head(t, { title: t.meta.title, description: t.meta.description, path: alternates[lang], alternates, og: `/assets/og-${lang}.png`, jsonld }) +
-    `\n<body data-page="home">\n${launchPopup(t)}\n${header(t, { alternates, isHome: true })}\n<main id="main" tabindex="-1">\n${hero}\n${pre}\n${race}\n${route}\n${zero}\n${dl}\n${partners}\n${ig}\n${faq}\n${contact}\n${media}\n</main>\n${footer(t, true)}\n${netlifyForms()}\n<script type="application/json" id="i18n">${JSON.stringify(i18n).replace(/</g, '\\u003c')}</script>\n<script src="/assets/app.js?v=${assetV.js}" defer></script>\n</body>\n</html>\n`
+    `\n<body data-page="home">\n${launchPopup(t)}\n${header(t, { alternates, isHome: true })}\n<main id="main" tabindex="-1">\n${hero}\n${pre}\n${race}\n${route}\n${zero}\n${dl}\n${partners}\n${ig}\n${faq}\n${contact}\n${media}\n</main>\n${footer(t, true)}\n${netlifyForms()}\n<script type="application/json" id="i18n">${JSON.stringify(i18n).replace(/</g, '\\u003c')}</script>\n<script src="/assets/app.js?v=${assetV.js}" defer></script>\n${CF_ANALYTICS}\n</body>\n</html>\n`
   );
 }
 
@@ -515,7 +518,7 @@ function legalPage(t, key) {
   const jsonld = { '@context': 'https://schema.org', '@graph': [{ '@type': 'WebPage', '@id': `${ORIGIN}${path}#webpage`, url: `${ORIGIN}${path}`, name: title, description: L.metaDesc, inLanguage: t.lang, isPartOf: { '@id': `${ORIGIN}/#website` }, breadcrumb: { '@id': `${ORIGIN}${path}#breadcrumb` } }, { '@type': 'BreadcrumbList', '@id': `${ORIGIN}${path}#breadcrumb`, itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Ultra Trail Larre®', item: `${ORIGIN}${t.paths.home}` }, { '@type': 'ListItem', position: 2, name: L.title, item: `${ORIGIN}${path}` }] }] };
   return (
     head(t, { title, description: L.metaDesc, path, alternates, og: `/assets/og-${t.lang}.png`, jsonld }) +
-    `\n<body data-page="legal">\n${header(t, { alternates, isHome: false })}\n<main id="main" tabindex="-1"><article class="wrap legal"><p class="eyebrow">${esc(LEGAL_EYEBROW[key](t))}</p><h1>${esc(L.title)}</h1><p class="hint">${esc(t.legal.updated)}: ${esc(L.date)}</p>${body}<p class="back"><a class="link-arrow" href="${t.paths.home}">${esc(t.ui.back)} ${ICON.arrow}</a></p></article></main>\n${footer(t)}\n<script src="/assets/app.js?v=${assetV.js}" defer></script>\n</body>\n</html>\n`
+    `\n<body data-page="legal">\n${header(t, { alternates, isHome: false })}\n<main id="main" tabindex="-1"><article class="wrap legal"><p class="eyebrow">${esc(LEGAL_EYEBROW[key](t))}</p><h1>${esc(L.title)}</h1><p class="hint">${esc(t.legal.updated)}: ${esc(L.date)}</p>${body}<p class="back"><a class="link-arrow" href="${t.paths.home}">${esc(t.ui.back)} ${ICON.arrow}</a></p></article></main>\n${footer(t)}\n<script src="/assets/app.js?v=${assetV.js}" defer></script>\n${CF_ANALYTICS}\n</body>\n</html>\n`
   );
 }
 
@@ -542,7 +545,7 @@ ${routeBody(t, lang, false)}
 <h2>${esc(P.terrainTitle)}</h2><p>${esc(fill(P.terrain, { np, pv }))}</p>
 <h2>${esc(P.nextTitle)}</h2><ul class="points">${P.next.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
 <p class="sec-cta"><a class="btn btn-main" href="${home}#preinscripcion">${esc(P.ctaPre)}</a><a class="btn btn-line" href="${reg.href}" download>${esc(P.ctaRules)}</a><a class="link-arrow" href="${home}">${esc(t.ui.back)} ${ICON.arrow}</a></p>
-</article></main>\n${footer(t)}\n<script type="application/json" id="i18n">${JSON.stringify(i18n).replace(/</g, '\\u003c')}</script>\n<script src="/assets/app.js?v=${assetV.js}" defer></script>\n</body>\n</html>\n`
+</article></main>\n${footer(t)}\n<script type="application/json" id="i18n">${JSON.stringify(i18n).replace(/</g, '\\u003c')}</script>\n<script src="/assets/app.js?v=${assetV.js}" defer></script>\n${CF_ANALYTICS}\n</body>\n</html>\n`
   );
 }
 
@@ -565,7 +568,7 @@ ${body}
 ${faq}
 ${more}
 <p class="sec-cta"><a class="btn btn-main" href="${home}#preinscripcion">${esc(T.ctaPre)}</a><a class="link-arrow" href="${home}">${esc(t.ui.back)} ${ICON.arrow}</a></p>
-</article></main>\n${footer(t)}\n<script src="/assets/app.js?v=${assetV.js}" defer></script>\n</body>\n</html>\n`
+</article></main>\n${footer(t)}\n<script src="/assets/app.js?v=${assetV.js}" defer></script>\n${CF_ANALYTICS}\n</body>\n</html>\n`
   );
 }
 
@@ -576,7 +579,7 @@ function notFoundPage() {
   const msgs = ORDER.map((l) => `<div lang="${l}"><h2>${esc(LANGS[l].notFound.title)}</h2><p>${esc(LANGS[l].notFound.text)}</p></div>`).join('');
   return (
     head(t, { title: 'Ultra Trail Larre® · 404', description: t.notFound.text, path: '/404.html', alternates, noindex: true }) +
-    `\n<body data-page="404">\n${header(t, { alternates, isHome: false })}\n<main id="main" tabindex="-1"><section class="wrap nf"><h1>404</h1>${msgs}<div class="nf-links">${items}</div></section></main>\n${footer(t)}\n<script src="/assets/app.js?v=${assetV.js}" defer></script>\n</body>\n</html>\n`
+    `\n<body data-page="404">\n${header(t, { alternates, isHome: false })}\n<main id="main" tabindex="-1"><section class="wrap nf"><h1>404</h1>${msgs}<div class="nf-links">${items}</div></section></main>\n${footer(t)}\n<script src="/assets/app.js?v=${assetV.js}" defer></script>\n${CF_ANALYTICS}\n</body>\n</html>\n`
   );
 }
 
