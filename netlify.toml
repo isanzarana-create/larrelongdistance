@@ -73,25 +73,25 @@
 
 [[redirects]]
   from = "https://larrelongdistance.org/reglamento"
-  to = "https://ultratraillarre.org/descargas/ultra-trail-larre-reglamento-es.pdf"
+  to = "https://ultratraillarre.org/reglamento/"
   status = 301
   force = true
 
 [[redirects]]
   from = "https://larrelongdistance.org/reglamento/"
-  to = "https://ultratraillarre.org/descargas/ultra-trail-larre-reglamento-es.pdf"
+  to = "https://ultratraillarre.org/reglamento/"
   status = 301
   force = true
 
 [[redirects]]
   from = "https://larrelongdistance.org/guia-autosuficiencia"
-  to = "https://ultratraillarre.org/#la-carrera"
+  to = "https://ultratraillarre.org/autosuficiencia/"
   status = 301
   force = true
 
 [[redirects]]
   from = "https://larrelongdistance.org/guia-autosuficiencia/"
-  to = "https://ultratraillarre.org/#la-carrera"
+  to = "https://ultratraillarre.org/autosuficiencia/"
   status = 301
   force = true
 
@@ -144,6 +144,18 @@
   force = true
 
 [[redirects]]
+  from = "https://larrelongdistance.org/index.html"
+  to = "https://ultratraillarre.org/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://larrelongdistance.org/index.html/"
+  to = "https://ultratraillarre.org/"
+  status = 301
+  force = true
+
+[[redirects]]
   from = "https://larrelongdistance.org/en/route"
   to = "https://ultratraillarre.org/en/route/"
   status = 301
@@ -157,25 +169,25 @@
 
 [[redirects]]
   from = "https://larrelongdistance.org/en/rules"
-  to = "https://ultratraillarre.org/descargas/ultra-trail-larre-reglamento-en.pdf"
+  to = "https://ultratraillarre.org/en/rules/"
   status = 301
   force = true
 
 [[redirects]]
   from = "https://larrelongdistance.org/en/rules/"
-  to = "https://ultratraillarre.org/descargas/ultra-trail-larre-reglamento-en.pdf"
+  to = "https://ultratraillarre.org/en/rules/"
   status = 301
   force = true
 
 [[redirects]]
   from = "https://larrelongdistance.org/en/self-supported-ultra-guide"
-  to = "https://ultratraillarre.org/en/#la-carrera"
+  to = "https://ultratraillarre.org/en/self-supported/"
   status = 301
   force = true
 
 [[redirects]]
   from = "https://larrelongdistance.org/en/self-supported-ultra-guide/"
-  to = "https://ultratraillarre.org/en/#la-carrera"
+  to = "https://ultratraillarre.org/en/self-supported/"
   status = 301
   force = true
 
@@ -265,25 +277,25 @@
 
 [[redirects]]
   from = "https://www.larrelongdistance.org/reglamento"
-  to = "https://ultratraillarre.org/descargas/ultra-trail-larre-reglamento-es.pdf"
+  to = "https://ultratraillarre.org/reglamento/"
   status = 301
   force = true
 
 [[redirects]]
   from = "https://www.larrelongdistance.org/reglamento/"
-  to = "https://ultratraillarre.org/descargas/ultra-trail-larre-reglamento-es.pdf"
+  to = "https://ultratraillarre.org/reglamento/"
   status = 301
   force = true
 
 [[redirects]]
   from = "https://www.larrelongdistance.org/guia-autosuficiencia"
-  to = "https://ultratraillarre.org/#la-carrera"
+  to = "https://ultratraillarre.org/autosuficiencia/"
   status = 301
   force = true
 
 [[redirects]]
   from = "https://www.larrelongdistance.org/guia-autosuficiencia/"
-  to = "https://ultratraillarre.org/#la-carrera"
+  to = "https://ultratraillarre.org/autosuficiencia/"
   status = 301
   force = true
 
@@ -336,6 +348,18 @@
   force = true
 
 [[redirects]]
+  from = "https://www.larrelongdistance.org/index.html"
+  to = "https://ultratraillarre.org/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://www.larrelongdistance.org/index.html/"
+  to = "https://ultratraillarre.org/"
+  status = 301
+  force = true
+
+[[redirects]]
   from = "https://www.larrelongdistance.org/en/route"
   to = "https://ultratraillarre.org/en/route/"
   status = 301
@@ -349,25 +373,25 @@
 
 [[redirects]]
   from = "https://www.larrelongdistance.org/en/rules"
-  to = "https://ultratraillarre.org/descargas/ultra-trail-larre-reglamento-en.pdf"
+  to = "https://ultratraillarre.org/en/rules/"
   status = 301
   force = true
 
 [[redirects]]
   from = "https://www.larrelongdistance.org/en/rules/"
-  to = "https://ultratraillarre.org/descargas/ultra-trail-larre-reglamento-en.pdf"
+  to = "https://ultratraillarre.org/en/rules/"
   status = 301
   force = true
 
 [[redirects]]
   from = "https://www.larrelongdistance.org/en/self-supported-ultra-guide"
-  to = "https://ultratraillarre.org/en/#la-carrera"
+  to = "https://ultratraillarre.org/en/self-supported/"
   status = 301
   force = true
 
 [[redirects]]
   from = "https://www.larrelongdistance.org/en/self-supported-ultra-guide/"
-  to = "https://ultratraillarre.org/en/#la-carrera"
+  to = "https://ultratraillarre.org/en/self-supported/"
   status = 301
   force = true
 
@@ -457,25 +481,25 @@
 
 [[redirects]]
   from = "https://larrelongdistance.com/reglamento"
-  to = "https://ultratraillarre.org/descargas/ultra-trail-larre-reglamento-es.pdf"
+  to = "https://ultratraillarre.org/reglamento/"
   status = 301
   force = true
 
 [[redirects]]
   from = "https://larrelongdistance.com/reglamento/"
-  to = "https://ultratraillarre.org/descargas/ultra-trail-larre-reglamento-es.pdf"
+  to = "https://ultratraillarre.org/reglamento/"
   status = 301
   force = true
 
 [[redirects]]
   from = "https://larrelongdistance.com/guia-autosuficiencia"
-  to = "https://ultratraillarre.org/#la-carrera"
+  to = "https://ultratraillarre.org/autosuficiencia/"
   status = 301
   force = true
 
 [[redirects]]
   from = "https://larrelongdistance.com/guia-autosuficiencia/"
-  to = "https://ultratraillarre.org/#la-carrera"
+  to = "https://ultratraillarre.org/autosuficiencia/"
   status = 301
   force = true
 
@@ -528,6 +552,18 @@
   force = true
 
 [[redirects]]
+  from = "https://larrelongdistance.com/index.html"
+  to = "https://ultratraillarre.org/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://larrelongdistance.com/index.html/"
+  to = "https://ultratraillarre.org/"
+  status = 301
+  force = true
+
+[[redirects]]
   from = "https://larrelongdistance.com/en/route"
   to = "https://ultratraillarre.org/en/route/"
   status = 301
@@ -541,25 +577,25 @@
 
 [[redirects]]
   from = "https://larrelongdistance.com/en/rules"
-  to = "https://ultratraillarre.org/descargas/ultra-trail-larre-reglamento-en.pdf"
+  to = "https://ultratraillarre.org/en/rules/"
   status = 301
   force = true
 
 [[redirects]]
   from = "https://larrelongdistance.com/en/rules/"
-  to = "https://ultratraillarre.org/descargas/ultra-trail-larre-reglamento-en.pdf"
+  to = "https://ultratraillarre.org/en/rules/"
   status = 301
   force = true
 
 [[redirects]]
   from = "https://larrelongdistance.com/en/self-supported-ultra-guide"
-  to = "https://ultratraillarre.org/en/#la-carrera"
+  to = "https://ultratraillarre.org/en/self-supported/"
   status = 301
   force = true
 
 [[redirects]]
   from = "https://larrelongdistance.com/en/self-supported-ultra-guide/"
-  to = "https://ultratraillarre.org/en/#la-carrera"
+  to = "https://ultratraillarre.org/en/self-supported/"
   status = 301
   force = true
 
@@ -649,25 +685,25 @@
 
 [[redirects]]
   from = "https://www.larrelongdistance.com/reglamento"
-  to = "https://ultratraillarre.org/descargas/ultra-trail-larre-reglamento-es.pdf"
+  to = "https://ultratraillarre.org/reglamento/"
   status = 301
   force = true
 
 [[redirects]]
   from = "https://www.larrelongdistance.com/reglamento/"
-  to = "https://ultratraillarre.org/descargas/ultra-trail-larre-reglamento-es.pdf"
+  to = "https://ultratraillarre.org/reglamento/"
   status = 301
   force = true
 
 [[redirects]]
   from = "https://www.larrelongdistance.com/guia-autosuficiencia"
-  to = "https://ultratraillarre.org/#la-carrera"
+  to = "https://ultratraillarre.org/autosuficiencia/"
   status = 301
   force = true
 
 [[redirects]]
   from = "https://www.larrelongdistance.com/guia-autosuficiencia/"
-  to = "https://ultratraillarre.org/#la-carrera"
+  to = "https://ultratraillarre.org/autosuficiencia/"
   status = 301
   force = true
 
@@ -720,6 +756,18 @@
   force = true
 
 [[redirects]]
+  from = "https://www.larrelongdistance.com/index.html"
+  to = "https://ultratraillarre.org/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://www.larrelongdistance.com/index.html/"
+  to = "https://ultratraillarre.org/"
+  status = 301
+  force = true
+
+[[redirects]]
   from = "https://www.larrelongdistance.com/en/route"
   to = "https://ultratraillarre.org/en/route/"
   status = 301
@@ -733,25 +781,25 @@
 
 [[redirects]]
   from = "https://www.larrelongdistance.com/en/rules"
-  to = "https://ultratraillarre.org/descargas/ultra-trail-larre-reglamento-en.pdf"
+  to = "https://ultratraillarre.org/en/rules/"
   status = 301
   force = true
 
 [[redirects]]
   from = "https://www.larrelongdistance.com/en/rules/"
-  to = "https://ultratraillarre.org/descargas/ultra-trail-larre-reglamento-en.pdf"
+  to = "https://ultratraillarre.org/en/rules/"
   status = 301
   force = true
 
 [[redirects]]
   from = "https://www.larrelongdistance.com/en/self-supported-ultra-guide"
-  to = "https://ultratraillarre.org/en/#la-carrera"
+  to = "https://ultratraillarre.org/en/self-supported/"
   status = 301
   force = true
 
 [[redirects]]
   from = "https://www.larrelongdistance.com/en/self-supported-ultra-guide/"
-  to = "https://ultratraillarre.org/en/#la-carrera"
+  to = "https://ultratraillarre.org/en/self-supported/"
   status = 301
   force = true
 

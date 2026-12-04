@@ -100,7 +100,7 @@ export default {
     terrainTitle: 'Cómo es el terreno',
     terrain: 'Según la planificación del recorrido en Komoot, aproximadamente el {np} % de los 227 km discurre por pistas y caminos sin pavimentar y el {pv} % por asfalto o pistas pavimentadas. Son datos orientativos: el estado real del terreno puede variar según la época y las condiciones.',
     nextTitle: 'Antes de la salida',
-    next: ['La I Edición se celebra del 29 al 31 de octubre de 2027.', 'La lista de preinscritos se abre el 1 de diciembre de 2026 a las 14:00.', 'Las 300 plazas se asignan por orden de llegada de la preinscripción, que no garantiza plaza.'],
+    next: ['La I Edición se celebra del 29 al 31 de octubre de 2027.', 'La preinscripción está abierta desde el 1 de diciembre de 2026; la inscripción, con pago, se abre el 2 de enero de 2027.', 'Las 300 plazas se asignan por orden de llegada de la preinscripción, que no garantiza plaza.'],
     ctaPre: 'Preinscripción',
     ctaRules: 'Reglamento (PDF)',
     more: 'Ficha completa de la ruta'
@@ -160,7 +160,7 @@ export default {
     h2: 'Preinscripción',
     lead: '300 plazas, asignadas por orden de llegada de la preinscripción.',
     points: [
-      'La lista de preinscritos se abre el <strong>1 de diciembre de 2026 a las 14:00</strong>.',
+      'La preinscripción está abierta desde el <strong>1 de diciembre de 2026</strong>.',
       'Cuota de inscripción: <strong>185 €</strong> en modalidad individual; <strong>135 €</strong> por participante en relevos (equipos de 3 o 4 personas).',
       'Incluye una breve descripción personal, obligatoria: sirve para validar la preinscripción, no para filtrar.',
       'No hay reserva de dorsales ni carta de motivación.',
@@ -241,7 +241,7 @@ export default {
       ['¿Cuántas personas forman un equipo de relevos?', '<strong>3 o 4 personas.</strong> Os repartís los 227 km como queráis, siempre con un único tracker por equipo.'],
       ['¿Dónde está la salida y dónde la meta?', 'En el quiosco del Parque de La Florida, en Vitoria-Gasteiz. La ruta es un lazo: sales y llegas al mismo sitio.'],
       ['¿Qué distancia y desnivel tiene?', '<strong>227 km</strong> y <strong>+5.590 m</strong> de desnivel positivo, en autosuficiencia.'],
-      ['¿Cuándo se abre la preinscripción?', 'En dos fases: la <strong>preinscripción</strong> (sin pago) se abre el <strong>1 de diciembre de 2026 a las 14:00</strong>, y la <strong>inscripción</strong>, con pago, el <strong>2 de enero de 2027</strong>.'],
+      ['¿Cuándo se abre la preinscripción?', 'En dos fases: la <strong>preinscripción</strong> (sin pago) está abierta desde el <strong>1 de diciembre de 2026</strong>, y la <strong>inscripción</strong>, con pago, se abre el <strong>2 de enero de 2027</strong>.'],
       ['¿Cómo se asignan las 300 plazas?', 'Por orden de llegada de la preinscripción. La breve descripción personal es obligatoria: sirve para validar la preinscripción, no para filtrar. No hay reserva de dorsales ni carta de motivación.'],
       ['¿La preinscripción garantiza plaza?', 'No. Al preinscribirte recibes un código de referencia por email. La inscripción se abre el <strong>2 de enero de 2027</strong>, con pago desde ese mismo día, y la plaza se confirma al pagar.'],
       ['¿Qué datos pedís?', 'Modalidad (individual o relevos) y, en relevos, el nombre del equipo; nombre, apellidos, edad, sexo, correo, referencias en otras pruebas, si estás federado/a en montaña, una breve descripción personal y, si quieres, observaciones. El DNI lo pediremos al confirmar plaza.'],

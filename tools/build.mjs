@@ -13,6 +13,8 @@ import { fileURLToPath } from 'node:url';
 import es from './i18n/es.mjs';
 import eu from './i18n/eu.mjs';
 import en from './i18n/en.mjs';
+import topicsEs from './i18n/topics-es.mjs';
+import topicsEn from './i18n/topics-en.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const PUB = resolve(ROOT, 'public');
@@ -28,6 +30,9 @@ const SITE = JSON.parse(readFileSync(resolve(ROOT, 'tools/data/site.json'), 'utf
 const MEDIOS = JSON.parse(readFileSync(resolve(ROOT, 'tools/data/medios.json'), 'utf8')).items;
 const LANGS = { es, eu, en };
 const ORDER = ['es', 'eu', 'en'];
+// Páginas temáticas (autosuficiencia, relevos): de momento solo ES y EN; el euskera, cuando Ignacio lo revise.
+const TOPICS = { es: topicsEs, en: topicsEn };
+const TOPIC_KEYS = ['autosuficiencia', 'relevos'];
 const ORIGIN = H.origen;
 
 /* Datos de licencia para TODA imagen declarada como ImageObject (logo, imagen
@@ -194,7 +199,7 @@ const sectionHtml = (id, n, h2, inner, cls = '', back = '') =>
 
 function head(t, o) {
   const alt = o.alternates;
-  const links = ORDER.map((l) => `<link rel="alternate" hreflang="${l}" href="${ORIGIN}${alt[l]}">`).join('\n') + `\n<link rel="alternate" hreflang="x-default" href="${ORIGIN}${alt.en}">`;
+  const links = ORDER.filter((l) => alt[l]).map((l) => `<link rel="alternate" hreflang="${l}" href="${ORIGIN}${alt[l]}">`).join('\n') + `\n<link rel="alternate" hreflang="x-default" href="${ORIGIN}${alt.en}">`;
   const og = o.og ? `<meta property="og:image" content="${ORIGIN}${o.og}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="${esc(t.meta.ogAlt)}"><meta name="twitter:image" content="${ORIGIN}${o.og}"><meta name="twitter:image:alt" content="${esc(t.meta.ogAlt)}">` : '';
   const others = ORDER.filter((l) => l !== t.lang).map((l) => `<meta property="og:locale:alternate" content="${LANGS[l].locale}">`).join('');
   return `<!doctype html>
@@ -231,7 +236,7 @@ const socials = (t, cls) => `<ul class="icons ${cls}" aria-label="${esc(t.aria.s
 function header(t, o) {
   const langs = ORDER.map((l) => {
     const cur = l === t.lang;
-    return `<a href="${o.alternates[l]}" hreflang="${l}" lang="${l}"${cur ? ' aria-current="true"' : ''}>${l.toUpperCase()}</a>`;
+    return `<a href="${o.alternates[l] || LANGS[l].paths.home}" hreflang="${l}" lang="${l}"${cur ? ' aria-current="true"' : ''}>${l.toUpperCase()}</a>`;
   }).join('<span aria-hidden="true">/</span>');
   const home = t.paths.home;
   const items = t.nav.map(([id, label], i) => `<li><a href="${o.isHome ? '' : home}#${id}"><span class="n">${String(i).padStart(2, '0')}</span><span class="t">${esc(label)}</span></a></li>`).join('');
@@ -254,7 +259,7 @@ function footer(t, isHome = false) {
   const home = isHome ? '' : t.paths.home;
   return `<footer class="foot"><div class="wrap foot-in">
 <div class="foot-l"><p>© 2026 Ultra Trail Larre®</p>
-<nav class="foot-r" aria-label="Legal"><a href="${t.routePage.path}">${esc(t.routePage.eyebrow)}</a><a href="${t.paths.reg}">${esc(t.ui.rules)}</a><a href="${home}#medios">${esc(t.media.h2)}</a><a href="${t.paths.aviso}">${esc(t.ui.legal)}</a><a href="${t.paths.priv}">${esc(t.ui.privacy)}</a></nav></div>
+<nav class="foot-r" aria-label="Legal"><a href="${t.routePage.path}">${esc(t.routePage.eyebrow)}</a><a href="${t.paths.reg}">${esc(t.ui.rules)}</a>${TOPICS[t.lang] ? TOPIC_KEYS.map((k) => `<a href="${TOPICS[t.lang][k].path}">${esc(TOPICS[t.lang][k].eyebrow)}</a>`).join('') : ''}<a href="${home}#medios">${esc(t.media.h2)}</a><a href="${t.paths.aviso}">${esc(t.ui.legal)}</a><a href="${t.paths.priv}">${esc(t.ui.privacy)}</a></nav></div>
 ${socials(t, 'icons-foot')}
 </div>
 <div class="float-cta"><a class="pill" href="${home}#preinscripcion">${esc(t.ui.ctaPre)}</a><a class="pill" href="https://wa.me/${c.whatsapp}?text=${encodeURIComponent(t.contact.waMsg)}" target="_blank" rel="noopener">${ICON.wa}<span>${esc(t.ui.ctaWa)}</span><span class="sr"> (${esc(t.ui.new)})</span></a></div>
@@ -385,7 +390,7 @@ function homePage(t) {
 
   const race = sec('la-carrera', 1, t.race.h2, `<p class="lead">${esc(t.race.lead)}</p>
 <div class="blocks">${t.race.blocks.map(([h, p]) => `<article class="block"><h3>${esc(h)}</h3><p>${esc(p)}</p></article>`).join('')}</div>
-<aside class="callout"><h3>${esc(t.race.forYouH)}</h3><p>${esc(t.race.forYou)}</p></aside>`);
+<aside class="callout"><h3>${esc(t.race.forYouH)}</h3><p>${esc(t.race.forYou)}</p></aside>${TOPICS[lang] ? `<p class="hint">${esc(TOPICS[lang].homeLinks)} ${TOPIC_KEYS.map((k) => `<a href="${TOPICS[lang][k].path}">${esc(TOPICS[lang][k].eyebrow)}</a>`).join(' · ')}</p>` : ''}`);
 
   const route = sec('ruta', 2, t.route.h2, routeBody(t, lang, true), 'sec-wide');
 
@@ -541,6 +546,29 @@ ${routeBody(t, lang, false)}
   );
 }
 
+function topicPage(t, key) {
+  const T = TOPICS[t.lang], P = T[key], path = P.path, url = `${ORIGIN}${path}`, home = t.paths.home;
+  const alternates = Object.fromEntries(ORDER.filter((l) => TOPICS[l]).map((l) => [l, TOPICS[l][key].path]));
+  const jsonld = { '@context': 'https://schema.org', '@graph': [
+    { '@type': 'WebPage', '@id': `${url}#webpage`, url, name: P.metaTitle, description: P.metaDesc, inLanguage: t.lang, isPartOf: { '@id': `${ORIGIN}/#website` }, about: { '@id': `${ORIGIN}${home}#event` }, breadcrumb: { '@id': `${url}#breadcrumb` }, primaryImageOfPage: { '@type': 'ImageObject', url: `${ORIGIN}/assets/og-${t.lang}.png`, contentUrl: `${ORIGIN}/assets/og-${t.lang}.png`, ...imgLicense(t) } },
+    { '@type': 'BreadcrumbList', '@id': `${url}#breadcrumb`, itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Ultra Trail Larre®', item: `${ORIGIN}${home}` }, { '@type': 'ListItem', position: 2, name: P.eyebrow, item: url }] },
+    { '@type': 'FAQPage', '@id': `${url}#faq`, mainEntity: P.faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: strip(a) } })) }
+  ] };
+  const body = P.sections.map(([h, ps]) => `<h2>${esc(h)}</h2>${ps.length > 2 && /^<strong>/.test(ps[0]) ? `<ul class="points">${ps.map((x) => `<li>${x}</li>`).join('')}</ul>` : ps.map((x) => `<p>${x}</p>`).join('')}`).join('\n');
+  const faq = `<h2>${esc(T.faqTitle)}</h2><div class="faq">${P.faq.map(([q, a]) => `<details><summary><span>${esc(q)}</span><i aria-hidden="true"></i></summary><div class="ans"><p>${a}</p></div></details>`).join('')}</div>`;
+  const more = `<h2>${esc(T.moreTitle)}</h2><ul class="points">${P.links.map(([l, h]) => `<li><a href="${h}">${esc(l)}</a></li>`).join('')}</ul>`;
+  return (
+    head(t, { title: P.metaTitle, description: P.metaDesc, path, alternates, og: `/assets/og-${t.lang}.png`, jsonld }) +
+    `\n<body data-page="tema">\n${header(t, { alternates, isHome: false })}\n<main id="main" tabindex="-1"><article class="wrap route-page"><p class="eyebrow">${esc(P.eyebrow)}</p><h1>${esc(P.h1)}</h1><p class="lead">${esc(P.lead)}</p>
+<p class="sec-cta"><a class="btn btn-main" href="${home}#preinscripcion">${esc(T.ctaPre)}</a></p>
+${body}
+${faq}
+${more}
+<p class="sec-cta"><a class="btn btn-main" href="${home}#preinscripcion">${esc(T.ctaPre)}</a><a class="link-arrow" href="${home}">${esc(t.ui.back)} ${ICON.arrow}</a></p>
+</article></main>\n${footer(t)}\n<script src="/assets/app.js?v=${assetV.js}" defer></script>\n</body>\n</html>\n`
+  );
+}
+
 function notFoundPage() {
   const t = es;
   const alternates = { es: '/', eu: '/eu/', en: '/en/' };
@@ -559,7 +587,8 @@ function sitemap() {
     { key: 'ruta', prio: '0.8', freq: 'monthly', alts: { es: es.routePage.path, eu: eu.routePage.path, en: en.routePage.path } },
     { key: 'aviso', prio: '0.2', freq: 'yearly', alts: { es: es.paths.aviso, eu: eu.paths.aviso, en: en.paths.aviso } },
     { key: 'priv', prio: '0.2', freq: 'yearly', alts: { es: es.paths.priv, eu: eu.paths.priv, en: en.paths.priv } },
-    { key: 'reg', prio: '0.6', freq: 'monthly', alts: { es: es.paths.reg, eu: eu.paths.reg, en: en.paths.reg } }
+    { key: 'reg', prio: '0.6', freq: 'monthly', alts: { es: es.paths.reg, eu: eu.paths.reg, en: en.paths.reg } },
+    ...TOPIC_KEYS.map((k) => ({ key: k, prio: '0.8', freq: 'monthly', alts: Object.fromEntries(ORDER.filter((l) => TOPICS[l]).map((l) => [l, TOPICS[l][k].path])) }))
   ];
   /* lastmod real por URL: la fecha del último cambio de su HTML (hoy si este
      build lo ha cambiado y aún no está confirmado; si no, la de su último
@@ -572,7 +601,7 @@ function sitemap() {
     const changed = git(['status', '--porcelain', '--', rel]) ? today : git(['log', '-1', '--format=%cd', '--date=format-local:%Y-%m-%d', '--', rel]);
     return [H.docsVersion, changed].filter(Boolean).sort().pop();
   };
-  const xml = pages.flatMap((p) => ORDER.map((l) => `  <url>\n    <loc>${ORIGIN}${p.alts[l]}</loc>\n    <lastmod>${last(p.alts[l])}</lastmod>\n    <changefreq>${p.freq}</changefreq>\n    <priority>${p.prio}</priority>\n${ORDER.map((a) => `    <xhtml:link rel="alternate" hreflang="${a}" href="${ORIGIN}${p.alts[a]}"/>`).join('\n')}\n    <xhtml:link rel="alternate" hreflang="x-default" href="${ORIGIN}${p.alts.en}"/>\n  </url>`)).join('\n');
+  const xml = pages.flatMap((p) => ORDER.filter((l) => p.alts[l]).map((l) => `  <url>\n    <loc>${ORIGIN}${p.alts[l]}</loc>\n    <lastmod>${last(p.alts[l])}</lastmod>\n    <changefreq>${p.freq}</changefreq>\n    <priority>${p.prio}</priority>\n${ORDER.filter((a) => p.alts[a]).map((a) => `    <xhtml:link rel="alternate" hreflang="${a}" href="${ORIGIN}${p.alts[a]}"/>`).join('\n')}\n    <xhtml:link rel="alternate" hreflang="x-default" href="${ORIGIN}${p.alts.en}"/>\n  </url>`)).join('\n');
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${xml}\n</urlset>\n`;
 }
 
@@ -607,6 +636,8 @@ function llms() {
 - [Euskara](${ORIGIN}/eu/)
 - [English](${ORIGIN}/en/)
 - [Ruta y desnivel](${ORIGIN}${es.routePage.path}) · [Ibilbidea](${ORIGIN}${eu.routePage.path}) · [Route](${ORIGIN}${en.routePage.path})
+- [Autosuficiencia](${ORIGIN}${topicsEs.autosuficiencia.path}) · [Self-supported](${ORIGIN}${topicsEn.autosuficiencia.path})
+- [Relevos](${ORIGIN}${topicsEs.relevos.path}) · [Relay](${ORIGIN}${topicsEn.relevos.path})
 - [Reglamento](${ORIGIN}${es.paths.reg}) · [Araudia](${ORIGIN}${eu.paths.reg}) · [Rules](${ORIGIN}${en.paths.reg})
 
 ## Documentos
@@ -625,6 +656,7 @@ for (const l of ORDER) {
   write(`${t.routePage.path.slice(1)}index.html`, routePage(t));
   for (const k of ['aviso', 'priv', 'reg']) write(`${t.paths[k].slice(1)}index.html`, legalPage(t, k));
 }
+for (const l of Object.keys(TOPICS)) for (const k of TOPIC_KEYS) write(`${TOPICS[l][k].path.slice(1)}index.html`, topicPage(LANGS[l], k));
 write('404.html', notFoundPage());
 write('sitemap.xml', sitemap());
 write('robots.txt', robots());

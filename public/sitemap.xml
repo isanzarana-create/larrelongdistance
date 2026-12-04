@@ -150,4 +150,40 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://ultratraillarre.org/en/rules/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://ultratraillarre.org/en/rules/"/>
   </url>
+  <url>
+    <loc>https://ultratraillarre.org/autosuficiencia/</loc>
+    <lastmod>2026-12-04</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="es" href="https://ultratraillarre.org/autosuficiencia/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ultratraillarre.org/en/self-supported/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ultratraillarre.org/en/self-supported/"/>
+  </url>
+  <url>
+    <loc>https://ultratraillarre.org/en/self-supported/</loc>
+    <lastmod>2026-12-04</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="es" href="https://ultratraillarre.org/autosuficiencia/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ultratraillarre.org/en/self-supported/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ultratraillarre.org/en/self-supported/"/>
+  </url>
+  <url>
+    <loc>https://ultratraillarre.org/relevos/</loc>
+    <lastmod>2026-12-04</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="es" href="https://ultratraillarre.org/relevos/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ultratraillarre.org/en/relay/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ultratraillarre.org/en/relay/"/>
+  </url>
+  <url>
+    <loc>https://ultratraillarre.org/en/relay/</loc>
+    <lastmod>2026-12-04</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="es" href="https://ultratraillarre.org/relevos/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ultratraillarre.org/en/relay/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ultratraillarre.org/en/relay/"/>
+  </url>
 </urlset>

@@ -100,7 +100,7 @@ export default {
     terrainTitle: 'What the terrain is like',
     terrain: 'According to the route plan on Komoot, roughly {np}% of the 227 km runs on unpaved tracks and trails and {pv}% on asphalt or paved tracks. These figures are indicative: the real condition of the terrain may vary with the season and the weather.',
     nextTitle: 'Before the start',
-    next: ['The first edition takes place from 29 to 31 October 2027.', 'The pre-registration list opens on 1 December 2026 at 14:00 (Spanish time, CET).', 'The 300 places are assigned by order of arrival of the pre-registration, which does not guarantee a place.'],
+    next: ['The first edition takes place from 29 to 31 October 2027.', 'Pre-registration has been open since 1 December 2026; registration with payment opens on 2 January 2027.', 'The 300 places are assigned by order of arrival of the pre-registration, which does not guarantee a place.'],
     ctaPre: 'Pre-registration',
     ctaRules: 'Race rules (PDF)',
     more: 'Full route page'
@@ -160,7 +160,7 @@ export default {
     h2: 'Pre-registration',
     lead: '300 places, allocated in order of pre-registration.',
     points: [
-      'The pre-registration list opens on <strong>1 December 2026 at 14:00 (Spanish time, CET)</strong>.',
+      'Pre-registration has been open since <strong>1 December 2026</strong>.',
       'Entry fee: <strong>€185</strong> for individual runners; <strong>€135</strong> per participant in relays (teams of 3 or 4).',
       'It includes a short personal description, which is compulsory: it is there to validate your pre-registration, not to filter applicants.',
       'There is no bib reservation and no motivation letter.',
@@ -242,7 +242,7 @@ export default {
       ['Where are the start and the finish?', 'At the bandstand in La Florida Park, Vitoria-Gasteiz (Basque Country, Spain). The route is a loop: you start and finish in the same place.'],
       ['How long is it and how much climbing?', '<strong>227 km</strong> and <strong>+5,590 m</strong> of elevation gain, self-supported.'],
       ['What does self-supported mean at Ultra Trail Larre®?', 'There are no organiser aid stations and no outside assistance. You decide what to carry, when to eat, when to sleep and how to manage your water. A tracker follows you throughout and your brevet records your passage through the controls; navigation is part of the challenge.'],
-      ['When does pre-registration open?', 'In two stages: <strong>pre-registration</strong> (no payment) opens on <strong>1 December 2026 at 14:00 (Spanish time, CET)</strong>, and <strong>registration</strong>, with payment in euros, on <strong>2 January 2027</strong>.'],
+      ['When does pre-registration open?', 'In two stages: <strong>pre-registration</strong> (no payment) has been open since <strong>1 December 2026</strong>, and <strong>registration</strong>, with payment in euros, opens on <strong>2 January 2027</strong>.'],
       ['How are the 300 places allocated?', 'In order of pre-registration. The short personal description is compulsory: it validates your pre-registration and does not filter applicants. There is no bib reservation and no motivation letter.'],
       ['Does pre-registering guarantee a place?', 'No. When you pre-register you receive a reference code by email. Registration opens on <strong>2 January 2027</strong>, with payment from that day, and your place is confirmed once you pay.'],
       ['What data do you ask for?', 'Category (solo or relay) and, for relays, the team name; first name, surname, age, sex, email, previous races, whether you are a member of a mountaineering federation, a short personal description and, if you wish, comments. We will ask for your ID number when you confirm your place.'],
