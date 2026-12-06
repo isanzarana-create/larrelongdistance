@@ -1,9 +1,9 @@
 # ─────────────────────────────────────────────────────────────
 # Galería de Instagram · Ultra Trail Larre ®
 # Se ejecuta solo cada 4 días y publica las fotos nuevas sin pedir permiso
-# (decisión de Ignacio, 6 dic 2026). El texto alternativo es/eu/en lo escribe
-# Claude mirando la foto (secret ANTHROPIC_API_KEY) o, sin esa clave, se arma
-# con el pie de la publicación. Solo quedan ocultas las fotos sin pie ni
+# (decisión de Ignacio, 6 dic 2026). El texto alternativo es/eu/en se arma
+# siempre con el pie de la publicación: Claude no lo escribe (decisión de
+# Ignacio, 6 dic 2026). Solo quedan ocultas las fotos sin pie ni
 # descripción, o las que llevan el nombre antiguo «LARRE LONG DISTANCE».
 # ─────────────────────────────────────────────────────────────
 name: Galería de Instagram (LARRE)
@@ -69,7 +69,6 @@ jobs:
           IG_ACCOUNT: ultratraillarre
           IG_USER_ID: '17841420028320502'   # id de @ultratraillarre en Meta (no es secreto)
           IG_LIMIT:   '24'
-          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
         run: |
           if [ -z "$IG_TOKEN" ]; then
             echo "::warning title=Galería sin conectar::Falta el secret IG_TOKEN: no se ha podido leer Instagram y la galería no se ha actualizado."

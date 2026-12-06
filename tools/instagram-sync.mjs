@@ -46,7 +46,8 @@ const API_BASE = (process.env.IG_API_BASE || (FB_TOKEN ? 'https://graph.facebook
 const VERSION = process.env.IG_API_VERSION || 'v23.0';
 const LIMIT = Number(process.env.IG_LIMIT || 24);
 const CUENTA = process.env.IG_ACCOUNT || 'ultratraillarre';
-const CLAUDE_KEY = process.env.ANTHROPIC_API_KEY || '';
+// El texto alternativo sale siempre del pie de Instagram: Claude no lo escribe (6 dic 2026).
+const CLAUDE_KEY = '';
 const CLAUDE_MODEL = process.env.ALT_MODEL || 'claude-sonnet-5-5';
 
 const avisos = [];
