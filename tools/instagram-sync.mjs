@@ -134,6 +134,16 @@ function nombreDe(item, fecha) {
   return `ig-${fecha}-${code.slice(-6)}`;
 }
 
+/* Huella visual (16×16 en grises): dos fotos con huellas casi iguales son la misma
+   imagen aunque tengan nombres distintos. Evita duplicados como los del 6 dic 2026
+   (copias antiguas importadas a mano + la misma publicación traída por este robot). */
+async function huella(src) {
+  const px = await sharp(src).grayscale().resize(16, 16, { fit: 'fill' }).raw().toBuffer();
+  const media = px.reduce((a, b) => a + b, 0) / px.length;
+  return Array.from(px, (v) => (v > media ? 1 : 0));
+}
+const distancia = (a, b) => a.reduce((n, v, i) => n + (v !== b[i] ? 1 : 0), 0);
+
 /* ── 3. Descarga y conversión ──────────────────────────────── */
 async function guardarFoto(file, url) {
   const r = await fetch(url);
@@ -203,6 +213,11 @@ async function main() {
 
   const data = JSON.parse(await fs.readFile(GAL, 'utf8'));
   const conocidas = new Set(data.fotos.map((f) => f.file));
+  const enlaces = new Set(data.fotos.map((f) => f.permalink).filter(Boolean));
+  const huellas = [];
+  for (const f of data.fotos) {
+    try { huellas.push({ file: f.file, h: await huella(path.join(OUT, `${f.file}-400.webp`)) }); } catch { /* sin fichero */ }
+  }
   const items = await pedirPublicaciones();
 
   let nuevas = 0;
@@ -213,10 +228,21 @@ async function main() {
     const fecha = (item.timestamp || new Date().toISOString()).slice(0, 10);
     const file = nombreDe(item, fecha);
     if (conocidas.has(file)) continue;          // ya estaba, con o sin alt
+    if (item.permalink && enlaces.has(item.permalink)) continue;   // misma publicación con otro nombre
 
     let jpeg;
     try { jpeg = await guardarFoto(file, url); }
     catch (e) { warn(`No se pudo procesar ${file}: ${e.message}`); continue; }
+
+    const h = await huella(path.join(OUT, `${file}-400.webp`));
+    const gemela = huellas.find((x) => distancia(x.h, h) <= 12);
+    if (gemela) {
+      for (const suf of ['.webp', '.avif', '-400.webp', '-400.avif']) await fs.rm(path.join(OUT, file + suf), { force: true });
+      log(`Duplicada, no se añade: ${file} es la misma imagen que ${gemela.file}`);
+      continue;
+    }
+    huellas.push({ file, h });
+    if (item.permalink) enlaces.add(item.permalink);
 
     const pie = (item.caption || '').trim();
     const ia = await altConClaude(jpeg, pie);
