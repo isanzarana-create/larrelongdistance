@@ -1,16 +1,21 @@
 # ─────────────────────────────────────────────────────────────
 # Galería de Instagram · Ultra Trail Larre ®
-# Se ejecuta solo, una vez por semana. Las fotos nuevas entran OCULTAS:
-# salen en la web cuando alguien les escribe el texto alternativo en es/eu/en.
+# Se ejecuta solo cada 4 días y publica las fotos nuevas sin pedir permiso
+# (decisión de Ignacio, 6 dic 2026). El texto alternativo es/eu/en lo escribe
+# Claude mirando la foto (secret ANTHROPIC_API_KEY) o, sin esa clave, se arma
+# con el pie de la publicación. Solo quedan ocultas las fotos sin pie ni
+# descripción, o las que llevan el nombre antiguo «LARRE LONG DISTANCE».
 # ─────────────────────────────────────────────────────────────
 name: Galería de Instagram (LARRE)
 
 on:
   schedule:
-    # Lunes a las 06:10 UTC (07:10 en Vitoria-Gasteiz en invierno, 08:10 en
-    # verano). Media hora antes que Musubigara para no solapar las dos.
-    - cron: '10 6 * * 1'
-  workflow_dispatch:        # botón para lanzarlo a mano cuando quieras
+    # Cada día a las 06:10 UTC (07:10 en Vitoria-Gasteiz en invierno), pero el
+    # primer job deja pasar solo uno de cada 4 días contados de forma continua
+    # (un cron «*/4» se descuadra al cambiar de mes). Los otros 3 días el
+    # trabajo sale como «omitido», nunca como fallo: no llega ningún correo.
+    - cron: '10 6 * * *'
+  workflow_dispatch:        # botón para lanzarlo a mano cuando quieras (no espera a los 4 días)
 
 concurrency:
   group: instagram-larre
@@ -20,7 +25,24 @@ permissions:
   contents: write           # para poder publicar las fotos nuevas
 
 jobs:
+  turno:
+    runs-on: ubuntu-latest
+    outputs:
+      toca: ${{ steps.dia.outputs.toca }}
+    steps:
+      - id: dia
+        run: |
+          # Días desde 1970: toca cuando es múltiplo de 4 (9, 13, 17 dic 2026…).
+          N=$(( $(date -u +%s) / 86400 ))
+          if [ "$GITHUB_EVENT_NAME" != "schedule" ] || [ $(( N % 4 )) -eq 0 ]; then
+            echo "toca=si" >> "$GITHUB_OUTPUT"; echo "Hoy toca sincronizar."
+          else
+            echo "toca=no" >> "$GITHUB_OUTPUT"; echo "Hoy no toca (faltan $(( 4 - N % 4 )) días)."
+          fi
+
   sincronizar:
+    needs: turno
+    if: needs.turno.outputs.toca == 'si'
     runs-on: ubuntu-latest
     env:
       GH_PAT: ${{ secrets.GH_PAT }}
@@ -46,9 +68,10 @@ jobs:
           IG_TOKEN:   ${{ secrets.IG_TOKEN }}
           IG_ACCOUNT: ultratraillarre
           IG_LIMIT:   '24'
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
         run: |
           if [ -z "$IG_TOKEN" ]; then
-            echo "Sin clave de Instagram: la galería se queda como está."
+            echo "::warning title=Galería sin conectar::Falta el secret IG_TOKEN: no se ha podido leer Instagram y la galería no se ha actualizado."
           else
             node tools/instagram-sync.mjs
           fi
@@ -92,12 +115,12 @@ jobs:
             echo "Nada que publicar: la galería ya estaba al día."
             exit 0
           fi
-          # Mientras las fotos nuevas estén ocultas, en la web no se ve nada
-          # distinto: el commit lleva [skip netlify] y no gasta despliegue.
+          # Si solo entran fotos ocultas, en la web no se ve nada distinto:
+          # el commit lleva [skip netlify] y no gasta despliegue.
           if git diff --cached --name-only | grep -qvE '^(public/fotos/|tools/data/galeria\.json$)'; then
             MSG="Galería: sincronizada con Instagram"
           else
-            MSG="Galería: fotos nuevas en espera de texto alternativo [skip netlify]"
+            MSG="Galería: fotos nuevas ocultas para revisar [skip netlify]"
           fi
           git commit -m "$MSG"
           git push

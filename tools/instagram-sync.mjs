@@ -7,12 +7,17 @@
  *   1. Renueva la clave de acceso (Meta las caduca a los 60 días).
  *   2. Pide las últimas publicaciones a graph.instagram.com.
  *   3. Descarga las fotos nuevas y genera WebP y AVIF (900 y 400 px).
- *   4. Las apunta en tools/data/galeria.json OCULTAS y sin texto alternativo.
+ *   4. Escribe el texto alternativo en es/eu/en y las publica (visibles) en
+ *      tools/data/galeria.json, sin que nadie tenga que intervenir.
  *
- * Las fotos nuevas NO salen en la web hasta que alguien les escribe el alt en
- * es/eu/en y pone "oculta": false (tools/build.mjs se niega a publicar una foto
- * visible sin alt en los tres idiomas). Así el robot nunca publica solo un texto
- * mal escrito, y la web se mantiene accesible.
+ * Texto alternativo (dic 2026, Ignacio pidió publicación automática):
+ *   - Con el secret ANTHROPIC_API_KEY, Claude mira la foto y describe lo que se
+ *     ve en castellano, euskera e inglés. Si en la imagen aparece el nombre
+ *     antiguo («LARRE LONG DISTANCE»), la foto entra OCULTA para revisarla.
+ *   - Sin esa clave (o si la llamada falla), el alt se arma con la fecha y el
+ *     pie de la publicación. Es correcto y accesible, aunque menos descriptivo.
+ *   - Si la publicación no tiene pie ni hay clave, la foto entra OCULTA:
+ *     tools/build.mjs se niega a publicar una foto visible sin alt.
  *
  * Variables:
  *   IG_TOKEN        clave de acceso de Instagram (obligatoria)
@@ -35,6 +40,8 @@ const API_BASE = (process.env.IG_API_BASE || 'https://graph.instagram.com').repl
 const VERSION = process.env.IG_API_VERSION || 'v23.0';
 const LIMIT = Number(process.env.IG_LIMIT || 24);
 const CUENTA = process.env.IG_ACCOUNT || 'ultratraillarre';
+const CLAUDE_KEY = process.env.ANTHROPIC_API_KEY || '';
+const CLAUDE_MODEL = process.env.ALT_MODEL || 'claude-sonnet-5-5';
 
 const avisos = [];
 const log = (m) => console.log('·', m);
@@ -107,6 +114,54 @@ async function guardarFoto(file, url) {
   const sm = img.clone().resize(400, 400);
   await sm.clone().webp({ quality: 74 }).toFile(path.join(OUT, `${file}-400.webp`));
   await sm.clone().avif({ quality: 50, effort: 6 }).toFile(path.join(OUT, `${file}-400.avif`));
+  return sm.clone().jpeg({ quality: 80 }).toBuffer();   // copia pequeña para describirla
+}
+
+/* ── 3b. Texto alternativo ─────────────────────────────────── */
+const PROMPT_ALT = `Eres quien escribe el texto alternativo de la galería de la web de Ultra Trail Larre®, un ultra-trail en autosuficiencia por las sierras de Álava.
+Describe esta foto de Instagram para una persona que no la ve: qué aparece, en una o dos frases sobrias (máx. 220 caracteres por idioma). Si hay texto escrito en la imagen, transcríbelo entre comillas. No inventes lugares ni nombres que no se lean o no se vean con claridad. No empieces por «Imagen de» ni «Foto de».
+Escribe la descripción en castellano (es), en euskera batua correcto (eu) y en inglés (en).
+Marca "nombre_antiguo": true solo si en la imagen se lee «LONG DISTANCE» (nombre anterior de la carrera).
+Pie de la publicación, como contexto: «PIE»
+Responde SOLO con JSON: {"es":"...","eu":"...","en":"...","nombre_antiguo":false}`;
+
+async function altConClaude(jpeg, pie) {
+  if (!CLAUDE_KEY) return null;
+  try {
+    const r = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'x-api-key': CLAUDE_KEY, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
+      body: JSON.stringify({
+        model: CLAUDE_MODEL,
+        max_tokens: 800,
+        messages: [{ role: 'user', content: [
+          { type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: jpeg.toString('base64') } },
+          { type: 'text', text: PROMPT_ALT.replace('PIE', (pie || '(sin pie)').slice(0, 600)) },
+        ] }],
+      }),
+    });
+    const body = await r.json().catch(() => ({}));
+    if (!r.ok) { warn(`Claude no describió la foto (${r.status}): ${body?.error?.message || 'sin detalle'}`); return null; }
+    const txt = (body.content || []).map((c) => c.text || '').join('');
+    const j = JSON.parse(txt.slice(txt.indexOf('{'), txt.lastIndexOf('}') + 1));
+    const alt = { es: String(j.es || '').trim(), eu: String(j.eu || '').trim(), en: String(j.en || '').trim() };
+    if (!alt.es || !alt.eu || !alt.en) { warn('Claude devolvió un alt incompleto'); return null; }
+    return { alt, nombreAntiguo: j.nombre_antiguo === true };
+  } catch (e) { warn(`No se pudo generar el alt con Claude: ${e.message}`); return null; }
+}
+
+/* Alt de reserva a partir del pie: primera frase, sin hashtags ni menciones. */
+function altDelPie(pie, fecha) {
+  const limpio = (pie || '').replace(/[#@][\p{L}\p{N}_.]+/gu, '').replace(/\s+/g, ' ').trim();
+  if (!limpio) return null;
+  let frase = limpio.split(/(?<=[.!?])\s/)[0];
+  if (frase.length > 180) frase = frase.slice(0, 177).replace(/\s\S*$/, '') + '…';
+  const [y, m, d] = fecha.split('-');
+  return {
+    es: `Publicación de Instagram de Ultra Trail Larre® del ${d}/${m}/${y}: «${frase}»`,
+    eu: `Ultra Trail Larre®-ren Instagrameko argitalpena (${y}/${m}/${d}): «${frase}»`,
+    en: `Ultra Trail Larre® Instagram post from ${d}/${m}/${y}: “${frase}”`,
+  };
 }
 
 /* ── Principal ─────────────────────────────────────────────── */
@@ -120,6 +175,7 @@ async function main() {
   const items = await pedirPublicaciones();
 
   let nuevas = 0;
+  let ocultas = 0;
   for (const item of items) {
     const url = urlDeImagen(item);
     if (!url) { log(`Sin imagen utilizable: ${item.id}`); continue; }
@@ -127,21 +183,31 @@ async function main() {
     const file = nombreDe(item, fecha);
     if (conocidas.has(file)) continue;          // ya estaba, con o sin alt
 
-    try { await guardarFoto(file, url); }
+    let jpeg;
+    try { jpeg = await guardarFoto(file, url); }
     catch (e) { warn(`No se pudo procesar ${file}: ${e.message}`); continue; }
+
+    const pie = (item.caption || '').trim();
+    const ia = await altConClaude(jpeg, pie);
+    const alt = ia?.alt || altDelPie(pie, fecha);
+    let motivo = '';
+    if (!alt) motivo = 'Sin pie ni descripción automática: pendiente de texto alternativo en es/eu/en';
+    else if (ia?.nombreAntiguo) motivo = 'La lámina lleva el nombre anterior (LARRE LONG DISTANCE®). Ocultada hasta que decidas si se publica.';
 
     data.fotos.push({
       file,
       date: fecha,
       permalink: item.permalink || '',
-      oculta: true,
-      motivo: 'Pendiente de texto alternativo en es/eu/en',
-      pie_original: (item.caption || '').trim(),
-      alt: { es: '', eu: '', en: '' },
+      oculta: Boolean(motivo),
+      ...(motivo ? { motivo } : {}),
+      alt_origen: ia ? 'claude' : (alt ? 'pie' : 'ninguno'),
+      pie_original: pie,
+      alt: alt || { es: '', eu: '', en: '' },
     });
     conocidas.add(file);
     nuevas++;
-    log(`Foto nueva (oculta hasta tener alt): ${file}`);
+    if (motivo) ocultas++;
+    log(`Foto nueva ${motivo ? 'OCULTA (' + motivo + ')' : 'publicada'}: ${file} · alt: ${ia ? 'Claude' : (alt ? 'pie' : 'ninguno')}`);
   }
 
   if (!nuevas) {
@@ -152,9 +218,7 @@ async function main() {
   data.fotos.sort((a, b) => b.date.localeCompare(a.date));
   await fs.writeFile(GAL, JSON.stringify(data, null, 2) + '\n', 'utf8');
 
-  console.log(`\n✓ ${nuevas} foto(s) nueva(s) de @${CUENTA}, guardadas OCULTAS.`);
-  console.log('  Para publicarlas: escribe el alt en es/eu/en en tools/data/galeria.json,');
-  console.log('  pon "oculta": false y ejecuta node tools/build.mjs.');
+  console.log(`\n✓ ${nuevas} foto(s) nueva(s) de @${CUENTA}: ${nuevas - ocultas} publicada(s), ${ocultas} oculta(s) para revisar.`);
   if (avisos.length) { console.log('\nAvisos:'); avisos.forEach((a) => console.log(' -', a)); }
 }
 
