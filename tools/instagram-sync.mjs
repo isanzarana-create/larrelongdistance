@@ -35,8 +35,14 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const GAL = path.join(ROOT, 'tools/data/galeria.json');
 const OUT = path.join(ROOT, 'public/fotos');
 
-const TOKEN = process.env.IG_TOKEN;
-const API_BASE = (process.env.IG_API_BASE || 'https://graph.instagram.com').replace(/\/$/, '');
+// Se limpian espacios, saltos de línea y comillas que se cuelan al pegar la clave.
+const TOKEN = (process.env.IG_TOKEN || '').trim().replace(/^["']|["']$/g, '').trim() || undefined;
+/* Dos tipos de clave (6 dic 2026, igual que en musubigara.org):
+   · «IG…»  → inicio de sesión con Instagram: graph.instagram.com/me/media y se renueva sola.
+   · «EAA…» → inicio de sesión unificado (Facebook): graph.facebook.com/<id de la cuenta de
+     Instagram>/media. Es la que da hoy el panel de Meta para apps nuevas. */
+const FB_TOKEN = !!TOKEN && /^EAA/.test(TOKEN);
+const API_BASE = (process.env.IG_API_BASE || (FB_TOKEN ? 'https://graph.facebook.com' : 'https://graph.instagram.com')).replace(/\/$/, '');
 const VERSION = process.env.IG_API_VERSION || 'v23.0';
 const LIMIT = Number(process.env.IG_LIMIT || 24);
 const CUENTA = process.env.IG_ACCOUNT || 'ultratraillarre';
@@ -49,6 +55,7 @@ const warn = (m) => { avisos.push(m); console.log('⚠', m); };
 
 /* ── 1. Clave ──────────────────────────────────────────────── */
 async function renovarClave() {
+  if (FB_TOKEN) return comprobarClaveFb();
   const url = `${API_BASE}/refresh_access_token`
             + `?grant_type=ig_refresh_token&access_token=${encodeURIComponent(TOKEN)}`;
   let r;
@@ -71,9 +78,32 @@ async function renovarClave() {
 const CAMPOS_TODO = 'id,caption,media_type,media_url,thumbnail_url,permalink,timestamp,children{media_type,media_url}';
 const CAMPOS_MIN  = 'id,caption,media_type,media_url,permalink,timestamp';
 
+async function comprobarClaveFb() {
+  try {
+    const r = await fetch(`${API_BASE}/${VERSION}/debug_token?input_token=${encodeURIComponent(TOKEN)}&access_token=${encodeURIComponent(TOKEN)}`);
+    const d = (await r.json().catch(() => ({})))?.data || {};
+    if (d.expires_at === 0) { log('Clave de Facebook sin caducidad'); return; }
+    if (d.expires_at) {
+      const dias = Math.round((d.expires_at * 1000 - Date.now()) / 86400000);
+      log(`Clave de Facebook · caduca en ${dias} días`);
+      if (dias < 15) warn(`La clave de Instagram (Facebook) caduca en ${dias} días: hay que generar una nueva en Meta y guardarla en IG_TOKEN.`);
+    }
+  } catch (e) { warn(`No se pudo comprobar la caducidad de la clave: ${e.message}`); }
+}
+
+async function idCuentaInstagram() {
+  if (process.env.IG_USER_ID) return process.env.IG_USER_ID;
+  const r = await fetch(`${API_BASE}/${VERSION}/me/accounts?fields=instagram_business_account,name&access_token=${encodeURIComponent(TOKEN)}`);
+  const body = await r.json().catch(() => ({}));
+  const hit = (body.data || []).find((p) => p.instagram_business_account);
+  if (!hit) throw new Error('No encuentro la cuenta de Instagram ligada a esta clave. Define IG_USER_ID en el workflow.');
+  return hit.instagram_business_account.id;
+}
+
 async function pedirPublicaciones() {
+  const nodo = FB_TOKEN ? await idCuentaInstagram() : 'me';
   for (const campos of [CAMPOS_TODO, CAMPOS_MIN]) {
-    const url = `${API_BASE}/${VERSION}/me/media`
+    const url = `${API_BASE}/${VERSION}/${nodo}/media`
               + `?fields=${encodeURIComponent(campos)}&limit=${LIMIT}`
               + `&access_token=${encodeURIComponent(TOKEN)}`;
     let r;

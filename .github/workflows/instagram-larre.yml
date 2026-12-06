@@ -67,6 +67,7 @@ jobs:
         env:
           IG_TOKEN:   ${{ secrets.IG_TOKEN }}
           IG_ACCOUNT: ultratraillarre
+          IG_USER_ID: '17841420028320502'   # id de @ultratraillarre en Meta (no es secreto)
           IG_LIMIT:   '24'
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
         run: |
