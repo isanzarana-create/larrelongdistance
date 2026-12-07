@@ -69,6 +69,52 @@ export default {
     ],
     links: [['Self-supported', '/en/self-supported/'], ['Route and elevation', '/en/route/'], ['Race rules', '/en/rules/']]
   },
+  inscripcion: {
+    path: '/en/registration/',
+    metaTitle: 'Ultra Trail Larre® 2027 registration: dates, fees, places',
+    metaDesc: 'How to enter Ultra Trail Larre® 2027, a self-supported ultra in the Basque Country, Spain: free pre-registration, paid entry from 2 January, €185 or €135.',
+    eyebrow: 'Registration',
+    h1: 'Ultra Trail Larre® 2027 registration: pre-registration, payment and places',
+    lead: 'Getting a place at Ultra Trail Larre®, the self-supported 227 km ultra-trail with 5,590 m of climbing across the mountains of Álava (Basque Country, Spain), takes two steps: free pre-registration, open since 1 December 2026, and paid registration, which opens on 2 January 2027. Your place is confirmed when you pay. There are 300 places for the first edition, 29 to 31 October 2027.',
+    sections: [
+      ['Step 1 · Pre-registration, no payment (open since 1 December 2026)', [
+        'Pre-register through the <a href="/en/#preinscripcion">form on the home page</a>, solo or as a relay team. We ask for the category and, for relays, the team name; your name, age, sex, email, previous races, whether you hold a mountain federation licence, and a short personal description. The description is mandatory: it validates your entry, it does not filter it.',
+        'You then receive a <strong>reference code</strong> by email. Keep it: you will need it for any query. Pre-registration does not guarantee a place and does not mean accepting the race rules.'
+      ]],
+      ['Step 2 · Paid registration (from 2 January 2027)', [
+        'Paid registration opens on <strong>2 January 2027</strong>. Your place is confirmed on payment, and by completing registration you expressly accept the <a href="/en/rules/">race rules</a> and the Zero Waste Code (article 7).',
+        'If you pre-registered, you pay by entering the <strong>reference code</strong> you received by email. If you did not, you can register and pay directly from 2 January, while places last. Pre-registered runners have no separate payment window: they pay like everyone else, until entries sell out.',
+        'When your place is confirmed we ask for your ID document, and you declare your personal sports accident and liability insurance (article 11).'
+      ]],
+      ['Entry fees and what they include', [
+        '<strong>€185</strong> solo.',
+        '<strong>€135 per runner</strong> in a relay team: €405 for a team of 3 and €540 for a team of 4.',
+        'The fee includes the <strong>organiser’s accident insurance</strong> during the race. It is complementary: your personal insurance is still mandatory.',
+        'The race is <a href="/en/self-supported/">self-supported</a>: there are no aid stations, for solo runners or for teams.'
+      ]],
+      ['Places', [
+        'There are <strong>300 places</strong>, allocated in order of pre-registration. No bib reservations and no motivation letter.'
+      ]],
+      ['Who can enter', [
+        'You must be <strong>18 or over</strong> on race day, have previous long-distance mountain racing experience (this is not an entry-level race), accept the race rules and the Zero Waste Code, and hold personal insurance. In a relay team, each runner meets these requirements individually (articles 6 and 8 of the <a href="/en/rules/">race rules</a>).'
+      ]],
+      ['Withdrawals, cancellation and bib transfers', [
+        'Entry fees are not refundable if you withdraw, whatever the reason. Bibs cannot be transferred to another person (article 17).',
+        'If the organiser cancels or postpones the race, there is no cash refund: every registered runner receives a voucher for the full fee, valid for the next edition (article 16).'
+      ]]
+    ],
+    faq: [
+      ['When does registration for Ultra Trail Larre® 2027 open?', 'Free pre-registration has been open since 1 December 2026. Paid registration opens on 2 January 2027, and your place is confirmed when you pay.'],
+      ['How much is the entry fee?', '€185 solo and €135 per runner in a relay team of 3 or 4. The fee includes the organiser’s accident insurance, which complements the personal insurance every runner must have.'],
+      ['Does pre-registration guarantee a place?', 'No. Your place is confirmed when you pay, from 2 January 2027. The 300 places are allocated in order of pre-registration.'],
+      ['Can I register without pre-registering?', 'Yes. From 2 January 2027 you can register and pay directly, while places last.'],
+      ['I pre-registered: how do I pay?', 'From 2 January 2027, by entering the reference code you received by email when you pre-registered. There is no separate payment window for pre-registered runners: you pay like everyone else, until entries sell out.'],
+      ['Can I get a refund if I cannot run?', 'No. Fees are not refundable on withdrawal, whatever the reason, and bibs cannot be transferred. If the organiser cancels or postpones the race, you receive a voucher for the full fee for the next edition.'],
+      ['Do I need a federation licence?', 'No, but you do need sports accident and liability insurance that covers long-distance mountain racing. A mountain federation licence is one way to have it.'],
+      ['How does a relay team register?', 'Each runner registers separately, choosing the relay category and the same team name. See the <a href="/en/relay/">relay page</a> for details.']
+    ],
+    links: [['Self-supported', '/en/self-supported/'], ['Relay', '/en/relay/'], ['Route and elevation', '/en/route/'], ['Race rules', '/en/rules/']]
+  },
   ctaPre: 'Pre-registration',
   faqTitle: 'FAQ',
   moreTitle: 'Read on',

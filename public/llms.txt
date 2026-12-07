@@ -24,6 +24,7 @@
 - [English](https://ultratraillarre.org/en/)
 - [Ruta y desnivel](https://ultratraillarre.org/ruta/) · [Ibilbidea](https://ultratraillarre.org/eu/ibilbidea/) · [Route](https://ultratraillarre.org/en/route/)
 - [Autosuficiencia](https://ultratraillarre.org/autosuficiencia/) · [Self-supported](https://ultratraillarre.org/en/self-supported/)
+- [Inscripción: fases, cuotas y plazas](https://ultratraillarre.org/inscripcion/) · [Registration](https://ultratraillarre.org/en/registration/)
 - [Relevos](https://ultratraillarre.org/relevos/) · [Relay](https://ultratraillarre.org/en/relay/)
 - [Reglamento](https://ultratraillarre.org/reglamento/) · [Araudia](https://ultratraillarre.org/eu/araudia/) · [Rules](https://ultratraillarre.org/en/rules/)
 
