@@ -69,6 +69,50 @@ export default {
     ],
     links: [['Autosuficiencia', '/autosuficiencia/'], ['Ruta y desnivel', '/ruta/'], ['Reglamento', '/reglamento/']]
   },
+  inscripcion: {
+    path: '/inscripcion/',
+    metaTitle: 'Inscripción Ultra Trail Larre® 2027: fases, cuotas y plazas',
+    metaDesc: 'Cómo inscribirse en Ultra Trail Larre® 2027, ultra trail en Euskadi: preinscripción sin pago, inscripción con pago desde el 2 de enero, 185 € y 135 €, 300 plazas.',
+    eyebrow: 'Inscripción',
+    h1: 'Inscripción en Ultra Trail Larre® 2027: preinscripción, pago y plazas',
+    lead: 'Para correr Ultra Trail Larre®, el ultra-trail en autosuficiencia de 227 km y +5.590 m por las sierras de Álava (Euskadi), hay dos pasos: la preinscripción, sin pago, abierta desde el 1 de diciembre de 2026, y la inscripción, con pago, que se abre el 2 de enero de 2027. La plaza se confirma al pagar. Hay 300 plazas para la I Edición, del 29 al 31 de octubre de 2027.',
+    sections: [
+      ['Fase 1 · Preinscripción, sin pago (abierta desde el 1 de diciembre de 2026)', [
+        'Te preinscribes desde el <a href="/#preinscripcion">formulario de la portada</a>, en la modalidad individual o por relevos. Pedimos modalidad y, en relevos, el nombre del equipo; nombre, apellidos, edad, sexo, correo, referencias en otras pruebas, si estás federado/a en montaña y una breve descripción personal, que es obligatoria: sirve para validar la preinscripción, no para filtrar.',
+        'Al terminar recibes por correo un <strong>código de referencia</strong>. Guárdalo: lo necesitarás para cualquier consulta. La preinscripción no garantiza plaza y no supone aceptar el reglamento.'
+      ]],
+      ['Fase 2 · Inscripción con pago (desde el 2 de enero de 2027)', [
+        'La inscripción, con pago, se abre el <strong>2 de enero de 2027</strong>. La plaza se confirma al pagar, y al completar la inscripción aceptas expresamente el <a href="/reglamento/">reglamento</a> y el Código Cero (artículo 7).',
+        'Al confirmar la plaza se pide el DNI u otro documento identificativo y debes declarar tu seguro personal de accidentes deportivos y responsabilidad civil (artículo 11).'
+      ]],
+      ['Cuotas y qué incluyen', [
+        '<strong>185 €</strong> en modalidad individual.',
+        '<strong>135 € por participante</strong> en relevos: 405 € un equipo de 3 y 540 € un equipo de 4.',
+        'La cuota incluye el <strong>seguro de accidentes de la organización</strong> durante la prueba, complementario: el seguro personal sigue siendo obligatorio.',
+        'Es una prueba en <a href="/autosuficiencia/">autosuficiencia</a>: no hay avituallamientos de la organización, ni para corredores individuales ni para equipos.'
+      ]],
+      ['Plazas', [
+        'Hay <strong>300 plazas</strong>, que se asignan por orden de llegada de la preinscripción. No hay reserva de dorsales ni carta de motivación.'
+      ]],
+      ['Requisitos para participar', [
+        'Tener <strong>18 años cumplidos</strong> en la fecha de la prueba, experiencia previa en carreras de montaña de larga distancia (no es una prueba de iniciación), aceptar el reglamento y el Código Cero, y disponer de seguro personal. En relevos, cada integrante cumple los requisitos de forma individual (artículos 6 y 8 del <a href="/reglamento/">reglamento</a>).'
+      ]],
+      ['Bajas, cancelación y cesión del dorsal', [
+        'La cuota no es reembolsable en caso de baja voluntaria, sea cual sea el motivo. No se admite la cesión del dorsal a otra persona (artículo 17).',
+        'Si la organización cancela o aplaza la prueba, no hay devolución en efectivo: cada participante inscrito recibe un bono por el importe íntegro de su cuota para la siguiente edición (artículo 16).'
+      ]]
+    ],
+    faq: [
+      ['¿Cuándo se abre la inscripción de Ultra Trail Larre® 2027?', 'La preinscripción, sin pago, está abierta desde el 1 de diciembre de 2026. La inscripción, con pago, se abre el 2 de enero de 2027, y la plaza se confirma al pagar.'],
+      ['¿Cuánto cuesta la inscripción?', '185 € en modalidad individual y 135 € por participante en relevos (equipos de 3 o 4 personas). La cuota incluye el seguro de accidentes de la organización, complementario del seguro personal obligatorio.'],
+      ['¿La preinscripción garantiza plaza?', 'No. La preinscripción no garantiza plaza: la plaza se confirma al pagar la inscripción, que se abre el 2 de enero de 2027. Las 300 plazas se asignan por orden de llegada de la preinscripción.'],
+      ['¿Puedo inscribirme sin haberme preinscrito?', 'Sí. Desde el 2 de enero de 2027 puedes inscribirte y pagar directamente, mientras queden plazas.'],
+      ['¿Me devuelven la cuota si no puedo correr?', 'No. La cuota no es reembolsable por baja voluntaria, sea cual sea el motivo, y no se admite la cesión del dorsal. Si la organización cancela o aplaza la prueba, recibes un bono por el importe íntegro para la siguiente edición.'],
+      ['¿Necesito estar federado/a?', 'No es obligatorio estar federado/a, pero sí tener un seguro de accidentes deportivos y de responsabilidad civil que cubra carreras de montaña de larga distancia; una licencia de federación de montaña es una forma de tenerlo.'],
+      ['¿Cómo se inscribe un equipo de relevos?', 'Cada integrante se inscribe por separado, indicando la modalidad «relevos» y el mismo nombre de equipo. Más detalles en la página de <a href="/relevos/">relevos</a>.']
+    ],
+    links: [['Autosuficiencia', '/autosuficiencia/'], ['Relevos', '/relevos/'], ['Ruta y desnivel', '/ruta/'], ['Reglamento', '/reglamento/']]
+  },
   ctaPre: 'Preinscripción',
   faqTitle: 'Preguntas frecuentes',
   moreTitle: 'Sigue leyendo',

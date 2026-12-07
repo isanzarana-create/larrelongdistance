@@ -35,7 +35,7 @@ const LANGS = { es, eu, en };
 const ORDER = ['es', 'eu', 'en'];
 // Páginas temáticas (autosuficiencia, relevos): de momento solo ES y EN; el euskera, cuando Ignacio lo revise.
 const TOPICS = { es: topicsEs, en: topicsEn };
-const TOPIC_KEYS = ['autosuficiencia', 'relevos'];
+const TOPIC_KEYS = ['autosuficiencia', 'relevos', 'inscripcion'];
 const ORIGIN = H.origen;
 
 /* Datos de licencia para TODA imagen declarada como ImageObject (logo, imagen
@@ -640,6 +640,7 @@ function llms() {
 - [English](${ORIGIN}/en/)
 - [Ruta y desnivel](${ORIGIN}${es.routePage.path}) · [Ibilbidea](${ORIGIN}${eu.routePage.path}) · [Route](${ORIGIN}${en.routePage.path})
 - [Autosuficiencia](${ORIGIN}${topicsEs.autosuficiencia.path}) · [Self-supported](${ORIGIN}${topicsEn.autosuficiencia.path})
+- [Inscripción: fases, cuotas y plazas](${ORIGIN}${topicsEs.inscripcion.path}) · [Registration](${ORIGIN}${topicsEn.inscripcion.path})
 - [Relevos](${ORIGIN}${topicsEs.relevos.path}) · [Relay](${ORIGIN}${topicsEn.relevos.path})
 - [Reglamento](${ORIGIN}${es.paths.reg}) · [Araudia](${ORIGIN}${eu.paths.reg}) · [Rules](${ORIGIN}${en.paths.reg})
 
