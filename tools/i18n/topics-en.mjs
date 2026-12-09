@@ -84,8 +84,16 @@ export default {
       ['Step 2 · Paid registration (from 2 January 2027)', [
         'Paid registration opens on <strong>2 January 2027</strong>. Your place is confirmed on payment, and by completing registration you expressly accept the <a href="/en/rules/">race rules</a> and the Zero Waste Code (article 7).',
         'If you pre-registered, you pay by entering the <strong>reference code</strong> you received by email. If you did not, you can register and pay directly from 2 January, while places last. Pre-registered runners have no separate payment window: they pay like everyone else, until entries sell out.',
-        'When your place is confirmed we ask for your ID document, and you declare your personal sports accident and liability insurance (article 11).'
+        'When your place is confirmed we ask for your ID document, and you declare your <a href="#mandatory-insurance">mandatory personal insurance</a> (article 11).'
       ]],
+      ['Mandatory insurance: no proof of insurance, no bib', [
+        'To run Ultra Trail Larre® you need <strong>sports accident and civil liability insurance</strong> valid from 29 to 31 October 2027 that expressly covers long-distance mountain racing competitions, including at night and self-supported. It is required by the <a href="/en/rules/">race rules</a> (article 11) and there are no exceptions.',
+        '<strong>Which insurance is accepted.</strong> One of these three options: (1) a <strong>2027 mountain federation licence</strong> of a type that covers competitions (many basic licences only cover recreational activity: check with your federation); (2) a <strong>private policy</strong> with equivalent cover; or (3) the optional <strong>one-off race insurance</strong> offered by the organiser, bought during registration, covering accidents and civil liability for the whole race. Its price will be published on this page before registration opens on 2 January 2027.',
+        '<strong>How to prove it, in three steps.</strong> (1) <strong>When you register</strong>, you declare which insurance you hold: federation and licence number, insurer and policy number, or the one-off race insurance. (2) <strong>By 15 October 2027</strong> inclusive, you upload your federation card or your insurer’s certificate through the link we will email you. (3) <strong>At bib collection</strong> we check it against your ID document.',
+        '<strong>If you do not prove it on time, you will not receive a bib or be allowed to start</strong>, and the entry fee is not refunded (articles 6 and 11).',
+        'If you live outside Spain, you need a licence from your own country or a policy that expressly covers Spain and trail racing competitions; the European Health Insurance Card does not replace this insurance. In relay teams, <strong>each runner provides proof of their own insurance</strong>.',
+        'The entry fee also includes the organiser’s accident insurance during the race. It is complementary: it does not replace your personal insurance.'
+      ], 'mandatory-insurance'],
       ['Entry fees and what they include', [
         '<strong>€185</strong> solo.',
         '<strong>€135 per runner</strong> in a relay team: €405 for a team of 3 and €540 for a team of 4.',
@@ -96,7 +104,7 @@ export default {
         'There are <strong>300 places</strong>, allocated in order of pre-registration. No bib reservations and no motivation letter.'
       ]],
       ['Who can enter', [
-        'You must be <strong>18 or over</strong> on race day, have previous long-distance mountain racing experience (this is not an entry-level race), accept the race rules and the Zero Waste Code, and hold personal insurance. In a relay team, each runner meets these requirements individually (articles 6 and 8 of the <a href="/en/rules/">race rules</a>).'
+        'You must be <strong>18 or over</strong> on race day, have previous long-distance mountain racing experience (this is not an entry-level race), accept the race rules and the Zero Waste Code, and <a href="#mandatory-insurance">prove your personal insurance</a> by 15 October 2027. In a relay team, each runner meets these requirements individually (articles 6 and 8 of the <a href="/en/rules/">race rules</a>).'
       ]],
       ['Withdrawals, cancellation and bib transfers', [
         'Entry fees are not refundable if you withdraw, whatever the reason. Bibs cannot be transferred to another person (article 17).',
@@ -110,7 +118,9 @@ export default {
       ['Can I register without pre-registering?', 'Yes. From 2 January 2027 you can register and pay directly, while places last.'],
       ['I pre-registered: how do I pay?', 'From 2 January 2027, by entering the reference code you received by email when you pre-registered. There is no separate payment window for pre-registered runners: you pay like everyone else, until entries sell out.'],
       ['Can I get a refund if I cannot run?', 'No. Fees are not refundable on withdrawal, whatever the reason, and bibs cannot be transferred. If the organiser cancels or postpones the race, you receive a voucher for the full fee for the next edition.'],
-      ['Do I need a federation licence?', 'No, but you do need sports accident and liability insurance that covers long-distance mountain racing. A mountain federation licence is one way to have it.'],
+      ['Do I need a federation licence?', 'No, but you do need sports accident and civil liability insurance that covers long-distance mountain racing competitions. A 2027 mountain federation licence with competition cover, an equivalent private policy or the one-off race insurance offered during registration are all accepted.'],
+      ['What happens if I do not prove my insurance?', 'You must upload your licence or your insurer’s certificate by 15 October 2027. If you do not, you will not receive a bib or be allowed to start, and the entry fee is not refunded.'],
+      ['Is the insurance included in the entry fee enough?', 'No. The organiser’s accident insurance is complementary. The race rules also require your own sports accident and civil liability insurance (article 11).'],
       ['How does a relay team register?', 'Each runner registers separately, choosing the relay category and the same team name. See the <a href="/en/relay/">relay page</a> for details.']
     ],
     links: [['Self-supported', '/en/self-supported/'], ['Relay', '/en/relay/'], ['Route and elevation', '/en/route/'], ['Race rules', '/en/rules/']]

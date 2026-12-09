@@ -84,8 +84,16 @@ export default {
       ['Fase 2 · Inscripción con pago (desde el 2 de enero de 2027)', [
         'La inscripción, con pago, se abre el <strong>2 de enero de 2027</strong>. La plaza se confirma al pagar, y al completar la inscripción aceptas expresamente el <a href="/reglamento/">reglamento</a> y el Código Cero (artículo 7).',
         'Si te preinscribiste, pagas introduciendo el <strong>código de referencia</strong> que recibiste por correo. Si no te preinscribiste, puedes inscribirte y pagar directamente desde el 2 de enero, mientras queden plazas. Los preinscritos no tienen un plazo de pago propio: pagan igual que el resto, hasta que se agoten las inscripciones.',
-        'Al confirmar la plaza se pide el DNI u otro documento identificativo y debes declarar tu seguro personal de accidentes deportivos y responsabilidad civil (artículo 11).'
+        'Al confirmar la plaza se pide el DNI u otro documento identificativo y debes declarar tu <a href="#seguro-obligatorio">seguro personal obligatorio</a> (artículo 11).'
       ]],
+      ['Seguro obligatorio: sin seguro acreditado no hay dorsal', [
+        'Para correr Ultra Trail Larre® necesitas un <strong>seguro de accidentes deportivos y de responsabilidad civil</strong> válido del 29 al 31 de octubre de 2027, que cubra expresamente competiciones de carreras de montaña de larga distancia, también de noche y en autosuficiencia. Es un requisito del <a href="/reglamento/">reglamento</a> (artículo 11) y se aplica sin excepciones.',
+        '<strong>Qué seguro vale.</strong> Una de estas tres opciones: (1) <strong>licencia federativa de montaña 2027</strong> en una modalidad que cubra competiciones (muchas licencias básicas solo cubren la práctica recreativa: compruébalo con tu federación); (2) <strong>póliza privada</strong> con coberturas equivalentes; o (3) el <strong>seguro de día</strong> que ofrece la organización, opcional, que se contrata en la propia inscripción y cubre accidentes y responsabilidad civil durante toda la prueba. Su precio se publicará en esta página antes de que se abra la inscripción, el 2 de enero de 2027.',
+        '<strong>Cómo se acredita, en tres pasos.</strong> (1) <strong>Al inscribirte</strong>, declaras qué seguro tienes: federación y número de licencia, aseguradora y número de póliza, o el seguro de día. (2) <strong>Hasta el 15 de octubre de 2027</strong> incluido, subes el carné federativo o el certificado de tu aseguradora por el enlace que te enviaremos por correo. (3) <strong>En la recogida del dorsal</strong> lo comprobamos con tu documento de identidad.',
+        '<strong>Si no lo acreditas a tiempo, no recibes dorsal ni puedes tomar la salida</strong>, y no hay devolución de la cuota (artículos 6 y 11).',
+        'Si vives fuera de España, necesitas una licencia de tu país o una póliza que cubra expresamente España y las competiciones de trail; la Tarjeta Sanitaria Europea no sustituye a este seguro. En relevos, <strong>cada integrante acredita su propio seguro</strong>.',
+        'Además, la cuota incluye el seguro de accidentes de la organización durante la prueba. Es complementario: no sustituye a tu seguro personal.'
+      ], 'seguro-obligatorio'],
       ['Cuotas y qué incluyen', [
         '<strong>185 €</strong> en modalidad individual.',
         '<strong>135 € por participante</strong> en relevos: 405 € un equipo de 3 y 540 € un equipo de 4.',
@@ -96,7 +104,7 @@ export default {
         'Hay <strong>300 plazas</strong>, que se asignan por orden de llegada de la preinscripción. No hay reserva de dorsales ni carta de motivación.'
       ]],
       ['Requisitos para participar', [
-        'Tener <strong>18 años cumplidos</strong> en la fecha de la prueba, experiencia previa en carreras de montaña de larga distancia (no es una prueba de iniciación), aceptar el reglamento y el Código Cero, y disponer de seguro personal. En relevos, cada integrante cumple los requisitos de forma individual (artículos 6 y 8 del <a href="/reglamento/">reglamento</a>).'
+        'Tener <strong>18 años cumplidos</strong> en la fecha de la prueba, experiencia previa en carreras de montaña de larga distancia (no es una prueba de iniciación), aceptar el reglamento y el Código Cero, y <a href="#seguro-obligatorio">acreditar tu seguro personal</a> antes del 15 de octubre de 2027. En relevos, cada integrante cumple los requisitos de forma individual (artículos 6 y 8 del <a href="/reglamento/">reglamento</a>).'
       ]],
       ['Bajas, cancelación y cesión del dorsal', [
         'La cuota no es reembolsable en caso de baja voluntaria, sea cual sea el motivo. No se admite la cesión del dorsal a otra persona (artículo 17).',
@@ -110,7 +118,9 @@ export default {
       ['¿Puedo inscribirme sin haberme preinscrito?', 'Sí. Desde el 2 de enero de 2027 puedes inscribirte y pagar directamente, mientras queden plazas.'],
       ['Me preinscribí: ¿cómo pago?', 'Desde el 2 de enero de 2027, introduciendo el código de referencia que recibiste por correo al preinscribirte. No hay un plazo de pago propio para preinscritos: pagas igual que el resto, hasta que se agoten las inscripciones.'],
       ['¿Me devuelven la cuota si no puedo correr?', 'No. La cuota no es reembolsable por baja voluntaria, sea cual sea el motivo, y no se admite la cesión del dorsal. Si la organización cancela o aplaza la prueba, recibes un bono por el importe íntegro para la siguiente edición.'],
-      ['¿Necesito estar federado/a?', 'No es obligatorio estar federado/a, pero sí tener un seguro de accidentes deportivos y de responsabilidad civil que cubra carreras de montaña de larga distancia; una licencia de federación de montaña es una forma de tenerlo.'],
+      ['¿Necesito estar federado/a?', 'No es obligatorio estar federado/a, pero sí tener un seguro de accidentes deportivos y de responsabilidad civil que cubra competiciones de carreras de montaña de larga distancia. Vale la licencia federativa de montaña 2027 con cobertura de competición, una póliza privada equivalente o el seguro de día que ofrece la organización en la inscripción.'],
+      ['¿Qué pasa si no acredito mi seguro?', 'Debes subir tu licencia o el certificado de tu aseguradora hasta el 15 de octubre de 2027. Si no lo haces, no recibes dorsal ni puedes tomar la salida, y no hay devolución de la cuota.'],
+      ['¿El seguro incluido en la cuota no es suficiente?', 'No. El seguro de accidentes de la organización es complementario. El reglamento exige además tu propio seguro de accidentes deportivos y de responsabilidad civil (artículo 11).'],
       ['¿Cómo se inscribe un equipo de relevos?', 'Cada integrante se inscribe por separado, indicando la modalidad «relevos» y el mismo nombre de equipo. Más detalles en la página de <a href="/relevos/">relevos</a>.']
     ],
     links: [['Autosuficiencia', '/autosuficiencia/'], ['Relevos', '/relevos/'], ['Ruta y desnivel', '/ruta/'], ['Reglamento', '/reglamento/']]
