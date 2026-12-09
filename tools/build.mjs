@@ -557,7 +557,7 @@ function topicPage(t, key) {
     { '@type': 'BreadcrumbList', '@id': `${url}#breadcrumb`, itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Ultra Trail Larre®', item: `${ORIGIN}${home}` }, { '@type': 'ListItem', position: 2, name: P.eyebrow, item: url }] },
     { '@type': 'FAQPage', '@id': `${url}#faq`, mainEntity: P.faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: strip(a) } })) }
   ] };
-  const body = P.sections.map(([h, ps]) => `<h2>${esc(h)}</h2>${ps.length > 2 && /^<strong>/.test(ps[0]) ? `<ul class="points">${ps.map((x) => `<li>${x}</li>`).join('')}</ul>` : ps.map((x) => `<p>${x}</p>`).join('')}`).join('\n');
+  const body = P.sections.map(([h, ps, sid]) => `<h2${sid ? ` id="${sid}"` : ''}>${esc(h)}</h2>${ps.length > 2 && /^<strong>/.test(ps[0]) ? `<ul class="points">${ps.map((x) => `<li>${x}</li>`).join('')}</ul>` : ps.map((x) => `<p>${x}</p>`).join('')}`).join('\n');
   const faq = `<h2>${esc(T.faqTitle)}</h2><div class="faq">${P.faq.map(([q, a]) => `<details><summary><span>${esc(q)}</span><i aria-hidden="true"></i></summary><div class="ans"><p>${a}</p></div></details>`).join('')}</div>`;
   const more = `<h2>${esc(T.moreTitle)}</h2><ul class="points">${P.links.map(([l, h]) => `<li><a href="${h}">${esc(l)}</a></li>`).join('')}</ul>`;
   return (
