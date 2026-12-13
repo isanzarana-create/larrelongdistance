@@ -191,7 +191,7 @@ function firmeBlock(t, lang, kind, title, sub) {
   const num = (v) => (v >= 10 ? v.toFixed(1) : v >= 1 ? v.toFixed(2) : String(Math.round(v * 1000))).replace('.', lang === 'en' ? '.' : ',');
   const label = (v) => (v < 1 ? `${num(v)} m` : `${num(v)} km`);
   const pct = (v) => { const x = (v / total) * 100; return (x < 1 ? '<1' : String(Math.round(x))) + ' %'; };
-  const bar = rows.map((r, i) => `<span class="fb-seg c${i}" style="flex:${r[1]}" title="${esc(names[r[0]])}: ${label(r[1])}"></span>`).join('');
+  const bar = rows.map((r, i) => `<span class="fb-seg c${i}" data-w="${r[1]}" title="${esc(names[r[0]])}: ${label(r[1])}"></span>`).join('');
   const list = rows.map((r, i) => `<li><i class="fb-sw c${i}" aria-hidden="true"></i><span class="fb-n">${esc(names[r[0]])}</span><span class="fb-v">${label(r[1])} · ${pct(r[1])}</span></li>`).join('');
   return `<div class="firme"><h3>${esc(title)}</h3>${sub ? `<p class="hint">${esc(sub)}</p>` : ''}<div class="fb-bar" aria-hidden="true">${bar}</div><ul class="fb-list">${list}</ul></div>`;
 }

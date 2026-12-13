@@ -5,6 +5,9 @@
   const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
   const fill = (s, o) => String(s).replace(/\{(\w+)\}/g, (m, k) => (k in o ? o[k] : m));
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  /* ── barras de firme: el ancho de cada tramo va en data-w y se aplica por CSSOM,
+     porque la CSP (style-src 'self') bloquea los atributos style="" en el HTML ── */
+  $$('.fb-seg[data-w]').forEach((e) => { e.style.flex = e.dataset.w; });
   let I = {};
   try { I = JSON.parse(($('#i18n') || {}).textContent || '{}'); } catch (e) { I = {}; }
 
