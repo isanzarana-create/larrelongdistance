@@ -155,7 +155,7 @@
     const l = el.closest('.f') && ($('label', el.closest('.f')) || $('legend', el.closest('.f')));
     return l ? l.textContent.replace(/\*/g, '').trim() : el.name;
   };
-  const clearErrors = (form) => $$('[aria-invalid]', form).forEach((n) => n.removeAttribute('aria-invalid'));
+  const clearErrors = (form) => { $$('[aria-invalid]', form).forEach((n) => n.removeAttribute('aria-invalid')); $$('.f-msg', form).forEach((n) => n.remove()); };
 
   function validate(form, E) {
     const errs = [];
@@ -182,7 +182,16 @@
     box.innerHTML = `<p>${esc(E.title)}</p><ul>${errs.map((x, i) => `<li><a href="#" data-i="${i}">${esc(x.el.type === 'checkbox' ? x.msg : (x.label || labelOf(x.el)))}</a>${x.el.type === 'checkbox' ? '' : ': ' + esc(x.msg)}</li>`).join('')}</ul>`;
     box.hidden = false;
     box.addEventListener('click', (e) => { const a = e.target.closest('a[data-i]'); if (a) { e.preventDefault(); errs[+a.dataset.i].el.focus(); } }, { once: true });
-    box.focus();
+    // Además del resumen, el aviso aparece junto a cada campo y se lleva al usuario al primero (clave en el móvil).
+    errs.forEach((x) => {
+      const wrap = x.el.closest('.f-check') || x.el.closest('fieldset') || x.el.closest('.f');
+      if (!wrap || $('.f-msg', wrap)) return;
+      const m = document.createElement('p'); m.className = 'f-msg'; m.textContent = x.msg; wrap.appendChild(m);
+    });
+    const first = errs[0] && errs[0].el;
+    const target = first && (first.closest('.f-check') || first.closest('fieldset') || first.closest('.f'));
+    if (target) { target.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center' }); try { first.focus({ preventScroll: true }); } catch (x) { first.focus(); } }
+    else box.focus();
   }
   function showMessage(box, text) { box.innerHTML = `<p>${esc(text)}</p>`; box.hidden = false; box.focus(); }
 
@@ -239,8 +248,8 @@
 
   /* modalidad: nombre del equipo solo en relevos */
   const teamWrap = $('#p-team-wrap'), teamIn = $('#p-team');
-  $$('input[name=modalidad]').forEach((r) => r.addEventListener('change', () => {
-    const relay = $('input[name=modalidad]:checked').value === 'relevos';
+  if (teamWrap) $$('#preForm input[name=modalidad]').forEach((r) => r.addEventListener('change', () => {
+    const relay = $('#preForm input[name=modalidad]:checked').value === 'relevos';
     teamWrap.hidden = !relay; teamIn.required = relay; if (!relay) { teamIn.value = ''; teamIn.removeAttribute('aria-invalid'); }
   }));
 
@@ -481,7 +490,7 @@
     let fees = { individual: 185, relevos: 135, seguroDia: null };
     const sumRows = $('#insSumRows');
     const eur = (n) => new Intl.NumberFormat(document.documentElement.lang === 'en' ? 'en-IE' : 'es-ES', { style: 'currency', currency: 'EUR', minimumFractionDigits: Number.isInteger(n) ? 0 : 2 }).format(n);
-    const row = (k, v, cls) => { const d = document.createElement('div'); if (cls) d.className = cls; const dt = document.createElement('dt'); dt.textContent = k; const dd = document.createElement('dd'); if (v && v.nodeType) dd.appendChild(v); else dd.textContent = v; d.append(dt, dd); return d; };
+    const row = (k, v, cls) => { const d = document.createElement('div'); if (cls) d.className = cls; const dt = document.createElement('dt'); dt.textContent = k; const dd = document.createElement('dd'); if (v && v.nodeType) dd.appendChild(v); else { dd.textContent = v; if (/^\d[\d.,\s\u00a0\u202f]*€$|^€/.test(v)) dd.className = 'num'; } d.append(dt, dd); return d; };
     const summary = () => {
       const m = $('input[name=modalidad]:checked', insForm), sg = $('input[name=seguro]:checked', insForm);
       $$('[data-seguro-precio]', insForm).forEach((x) => { x.textContent = fees.seguroDia ? `· ${eur(fees.seguroDia)}` : `· ${F.resSeguroPend}`; });
