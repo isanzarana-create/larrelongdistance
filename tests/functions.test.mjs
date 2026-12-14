@@ -154,3 +154,26 @@ test('resumen de preinscripciones: 404 sin ADMIN_TOKEN, 403 con token erróneo, 
   delete process.env.ADMIN_TOKEN;
 });
 test.after(() => srv.close());
+
+test('hoja: rowsOfRecords ordena por fecha y omite registros sin código', async () => {
+  const { rowsOfRecords } = await import('../netlify/functions/_lib/sheets.mjs');
+  const base = { nombre: 'A', apellidos: 'B', edad: 30, sexo: 'mujer', email: 'a@b.c', referencias: 'x', federado: 'si', descripcion: 'd', modalidad: 'relevos', equipo: 'E' };
+  const rows = rowsOfRecords([
+    { key: '1', value: { ...base, code: 'LARRE-2', when: '2026-12-02T00:00:00Z', lang: 'eu' } },
+    { key: '2', value: { ...base, code: 'LARRE-1', when: '2026-12-01T00:00:00Z' } },
+    { key: '3', value: { ...base, when: '2026-12-03T00:00:00Z' } }
+  ]);
+  assert.deepEqual(rows.map((r) => r[1]), ['LARRE-1', 'LARRE-2']);
+  assert.equal(rows[0][12], 'es'); assert.equal(rows[1][13], 'Relevos'); assert.equal(rows[0].length, 15);
+});
+
+test('hoja: syncRows envía action sync y lee added/total', async () => {
+  process.env.SHEETS_WEBHOOK_URL = 'https://example.test/exec'; process.env.SHEETS_WEBHOOK_TOKEN = 't';
+  const real = globalThis.fetch; let sent;
+  globalThis.fetch = async (u, o) => { sent = JSON.parse(o.body); return new Response('{"ok":true,"added":2,"total":5}'); };
+  try {
+    const { syncRows } = await import('../netlify/functions/_lib/sheets.mjs');
+    const r = await syncRows([[1], [2]]);
+    assert.equal(sent.action, 'sync'); assert.equal(sent.rows.length, 2); assert.equal(r.added, 2); assert.equal(r.total, 5);
+  } finally { globalThis.fetch = real; delete process.env.SHEETS_WEBHOOK_URL; delete process.env.SHEETS_WEBHOOK_TOKEN; }
+});
