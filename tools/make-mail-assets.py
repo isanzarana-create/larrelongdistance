@@ -5,7 +5,6 @@ Genera en public/correo/ (se sirven desde https://ultratraillarre.org/correo/):
   hero-{es,eu,en}.gif     cabecera animada: la ruta real se dibuja sola, los controles se encienden,
                           los contadores de km y desnivel suben y entra el titular gigante.
                           El PRIMER fotograma es la composición completa (Outlook de escritorio solo muestra ese).
-  cinta-{es,eu,en}.png    cinta inclinada con las cifras de la carrera.
   perfil.png              perfil de desnivel con salida/meta y controles confirmados (sin texto traducible).
   stories-{es,eu,en}.png  imagen 1080x1920 para compartir en stories («Estoy dentro»).
 
@@ -34,15 +33,12 @@ def thousands(n, lang): return f'{n:,}'.replace(',', ',' if lang == 'en' else '.
 TXT = {
     'es': {'hero': ['ESTÁS', 'DENTRO.'], 'tag': '[ PLAZA CONFIRMADA ]', 'ed': 'I EDICIÓN · 2027', 'date': '29—31 OCT 2027',
            'coord': '42.8439° N · 2.6766° O', 'gain': 'DESNIVEL', 'dist': 'DISTANCIA',
-           'tape': ['227 KM', f'+{thousands(DPLUS, "es")} M', 'AUTOSUFICIENCIA', 'SIN SEÑALIZACIÓN', '29—31.10.2027', 'VITORIA-GASTEIZ'],
            'story': ['ESTOY', 'DENTRO.'], 'storySub': 'I Edición · 29—31 de octubre de 2027'},
     'eu': {'hero': ['BARRUAN', 'ZAUDE.'], 'tag': '[ PLAZA BERRETSITA ]', 'ed': 'I. EDIZIOA · 2027', 'date': '2027 URR 29—31',
            'coord': '42.8439° N · 2.6766° M', 'gain': 'DESNIBELA', 'dist': 'DISTANTZIA',
-           'tape': ['227 KM', f'+{thousands(DPLUS, "eu")} M', 'AUTONOMIAN', 'SEINALERIK GABE', '2027.10.29—31', 'VITORIA-GASTEIZ'],
            'story': ['BARRUAN', 'NAGO.'], 'storySub': 'I. Edizioa · 2027ko urriaren 29tik 31ra'},
     'en': {'hero': ["YOU'RE", 'IN.'], 'tag': '[ PLACE CONFIRMED ]', 'ed': '1ST EDITION · 2027', 'date': '29—31 OCT 2027',
            'coord': '42.8439° N · 2.6766° W', 'gain': 'ELEVATION', 'dist': 'DISTANCE',
-           'tape': ['227 KM', f'+{thousands(DPLUS, "en")} M', 'SELF-SUPPORTED', 'UNMARKED', '29—31.10.2027', 'VITORIA-GASTEIZ'],
            'story': ["I'M", 'IN.'], 'storySub': '1st Edition · 29—31 October 2027'},
 }
 CONTROLS = [('penacerrada', 'PEÑACERRADA'), ('laguardia', 'LAGUARDIA'), ('campezo', 'CAMPEZO'), ('agurain', 'AGURAIN')]
@@ -218,32 +214,6 @@ def make_hero(lang):
     q[0].save(out, save_all=True, append_images=q[1:], duration=durs, loop=0, optimize=True, disposal=1)
     return out
 
-# ---------- cinta (estática, inclinada como una cinta de balizamiento) ----------
-TW_, TH_ = 1200, 210
-def make_tape(lang):
-    items = TXT[lang]['tape']
-    sf = cairo.ImageSurface(cairo.FORMAT_ARGB32, TW_, TH_); ctx = cairo.Context(sf)
-    ctx.set_source_rgba(*rgb(BG)); ctx.paint()
-    size, band = 52, 92
-    ctx.translate(TW_ / 2, TH_ / 2); ctx.rotate(math.radians(-3.2))
-    # sombra y cinta
-    ctx.rectangle(-TW_, -band / 2 + 8, TW_ * 2, band); ctx.set_source_rgba(0, 0, 0, .45); ctx.fill()
-    ctx.rectangle(-TW_, -band / 2, TW_ * 2, band); ctx.set_source_rgba(*rgb(BTN)); ctx.fill()
-    for yy in (-band / 2 + 6, band / 2 - 9):
-        ctx.rectangle(-TW_, yy, TW_ * 2, 3); ctx.set_source_rgba(*rgb(INK, .55)); ctx.fill()
-    x = -TW_ / 2 - 10
-    k = 0
-    while x < TW_:
-        it = items[k % len(items)]; k += 1
-        x += text(ctx, it, x, size * .36, SANS, size, rgb(INK), True, track=-.02) + 30
-        d = 13  # rombo negro como separador
-        ctx.new_path(); ctx.move_to(x + d, -d); ctx.line_to(x + 2 * d, 0); ctx.line_to(x + d, d); ctx.line_to(x, 0); ctx.close_path()
-        ctx.set_source_rgba(*rgb(BG)); ctx.fill()
-        x += 2 * d + 30
-    out = os.path.join(OUT, f'cinta-{lang}.png')
-    surface_to_pil(sf).quantize(colors=48, method=Image.Quantize.MEDIANCUT).save(out, optimize=False)
-    return out
-
 # ---------- perfil de desnivel ----------
 def make_profile():
     W, Hh = 1200, 420
@@ -314,10 +284,9 @@ def make_story(lang):
 
 if __name__ == '__main__':
     import sys
-    only = sys.argv[1:] or ['hero', 'cinta', 'perfil', 'stories']
+    only = sys.argv[1:] or ['hero', 'perfil', 'stories']
     for lang in ('es', 'eu', 'en'):
         if 'hero' in only: print(make_hero(lang))
-        if 'cinta' in only: print(make_tape(lang))
         if 'stories' in only: print(make_story(lang))
     if 'perfil' in only: print(make_profile())
     for f in sorted(os.listdir(OUT)): print(f, os.path.getsize(os.path.join(OUT, f)) // 1024, 'KB')

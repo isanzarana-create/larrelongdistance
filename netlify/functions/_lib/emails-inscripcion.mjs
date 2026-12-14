@@ -1,6 +1,6 @@
 // Correos de la inscripción con pago.
 // El del corredor es una pieza visual con la estética de la web (negro, crema, granate; Inter 800 + IBM Plex Mono):
-// cabecera animada con la ruta real, dorsal con nº de inscripción, cuenta atrás, cinta, perfil y imagen para stories.
+// cabecera animada con la ruta real, dorsal con nº de inscripción, cuenta atrás, perfil y imagen para stories.
 // Tablas y estilos en línea para Gmail, Apple Mail, Outlook y móvil; versión de texto plano y el .ics de la carrera.
 // Las imágenes se sirven desde public/correo/ (tools/make-mail-assets.py); Outlook de escritorio ve el 1.er fotograma del GIF, que es la composición completa.
 // EU: primera pasada técnica, pendiente de revisión de Ignacio.
@@ -89,7 +89,6 @@ const X = {
     days: 'días para la salida', day1: 'día para la salida', day0: 'Hoy es la salida', when: '29.10.2027 · La Florida · Vitoria-Gasteiz',
     routeTitle: 'La ruta', routeAlt: 'Perfil de desnivel de Ultra Trail Larre® con los controles de Peñacerrada, Laguardia, Campezo y Agurain.',
     routeText: 'Controles de paso confirmados hasta hoy: Peñacerrada, Laguardia, Campezo y Agurain. Sin señalización: la navegación forma parte de la prueba.', routeBtn: 'Ver la ruta completa →', routeUrl: '/ruta/',
-    tapeAlt: '227 km · +5.590 m · autosuficiencia · sin señalización · 29–31.10.2027 · Vitoria-Gasteiz',
     shareTitle: 'Cuéntalo.', shareText: 'Descarga tu imagen, súbela a tus stories y etiqueta a @ultratraillarre. Así empieza a correrse la voz.', shareBtn: 'Descargar para stories', shareAlt: 'Imagen para stories: Estoy dentro · Ultra Trail Larre®',
     help: (ref) => `¿Algo no está bien o necesitas cambiar un dato? Responde a este correo citando tu referencia, ${ref}.`,
     seeYou: 'Nos vemos en la salida.'
@@ -103,7 +102,6 @@ const X = {
     days: 'egun irteerarako', day1: 'egun irteerarako', day0: 'Gaur da irteera', when: '2027.10.29 · La Florida · Vitoria-Gasteiz',
     routeTitle: 'Ibilbidea', routeAlt: 'Ultra Trail Larre®-ren desnibel-profila, Peñacerrada, Laguardia, Campezo eta Agurain kontrolekin.',
     routeText: 'Gaur arte berretsitako kontrol-guneak: Peñacerrada, Laguardia, Campezo eta Agurain. Seinalerik gabe: nabigazioa probaren parte da.', routeBtn: 'Ibilbide osoa ikusi →', routeUrl: '/eu/ibilbidea/',
-    tapeAlt: '227 km · +5.590 m · autonomian · seinalerik gabe · 2027.10.29–31 · Vitoria-Gasteiz',
     shareTitle: 'Kontatu.', shareText: 'Deskargatu zure irudia, igo zure stories-era eta etiketatu @ultratraillarre. Horrela zabaltzen da hitza.', shareBtn: 'Stories-erako deskargatu', shareAlt: 'Stories-erako irudia: Barruan nago · Ultra Trail Larre®',
     help: (ref) => `Zerbait ez dago ondo edo daturen bat aldatu behar duzu? Erantzun mezu honi zure erreferentzia aipatuz: ${ref}.`,
     seeYou: 'Irteeran ikusiko dugu elkar.'
@@ -117,7 +115,6 @@ const X = {
     days: 'days to the start', day1: 'day to the start', day0: 'Race day is today', when: '29.10.2027 · La Florida · Vitoria-Gasteiz',
     routeTitle: 'The route', routeAlt: 'Ultra Trail Larre® elevation profile with the Peñacerrada, Laguardia, Campezo and Agurain checkpoints.',
     routeText: 'Checkpoints confirmed so far: Peñacerrada, Laguardia, Campezo and Agurain. Unmarked: navigation is part of the race.', routeBtn: 'See the full route →', routeUrl: '/en/route/',
-    tapeAlt: '227 km · +5,590 m · self-supported · unmarked · 29–31.10.2027 · Vitoria-Gasteiz',
     shareTitle: 'Tell the world.', shareText: 'Download your image, post it to your stories and tag @ultratraillarre. That is how the word gets out.', shareBtn: 'Download for stories', shareAlt: "Stories image: I'm in · Ultra Trail Larre®",
     help: (ref) => `Something not right, or need to change a detail? Reply to this email quoting your reference, ${ref}.`,
     seeYou: 'See you at the start line.'
@@ -144,7 +141,7 @@ export const prettyMethod = (m, lang = 'es') => {
 };
 
 const TBL = 'role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"';
-const btn = (href, label, primary) => `<td class="btnc" style="padding:0 8px 10px 0"><a href="${esc(href)}" style="display:inline-block;padding:14px 22px;border-radius:999px;font:700 13px/1 ${MONO};letter-spacing:1px;text-transform:uppercase;text-decoration:none;${primary ? `background:${C.btn};color:${C.on};border:1.5px solid ${C.btn}` : `background:${C.paper};color:${C.ink};border:1.5px solid ${C.ink}`}">${esc(label)}</a></td>`;
+const btn = (href, label, primary) => `<td class="btnc" style="padding:0 8px 10px 0"><a href="${esc(href)}" style="display:inline-block;padding:14px 22px;border-radius:999px;text-align:center;font:700 13px/1 ${MONO};letter-spacing:1px;text-transform:uppercase;text-decoration:none;${primary ? `background:${C.btn};color:${C.on};border:1.5px solid ${C.btn}` : `background:${C.paper};color:${C.ink};border:1.5px solid ${C.ink}`}">${esc(label)}</a></td>`;
 const kv = (rows) => `<table ${TBL}>${rows.map(([k, v, strong]) => `<tr><td style="padding:9px 0;border-top:1px solid ${C.line};font:400 12px/1.5 ${MONO};color:${C.ink2};text-transform:uppercase;letter-spacing:.5px">${esc(k)}</td><td align="right" style="padding:9px 0 9px 12px;border-top:1px solid ${C.line};font:${strong ? 700 : 500} ${strong ? 17 : 14}px/1.5 ${MONO};color:${C.ink}">${esc(v)}</td></tr>`).join('')}</table>`;
 const label = (s, col = C.ink) => `<div style="font:700 12px/1 ${MONO};letter-spacing:2px;text-transform:uppercase;color:${col}">${esc(s)}</div>`;
 const fullImg = (src, alt, w, h, href) => { const img = `<img src="${esc(src)}" width="600" alt="${esc(alt)}" style="display:block;width:100%;max-width:600px;height:auto;border:0;outline:none;text-decoration:none;background:${C.sand};color:${C.ink};font:400 14px/1.5 ${MONO}" ${h ? `height="${Math.round(600 * h / w)}"` : ''}>`; return href ? `<a href="${esc(href)}" style="text-decoration:none">${img}</a>` : img; };
@@ -208,9 +205,8 @@ ${num ? `<div style="padding:0 0 16px;font:500 13px/1.4 ${MONO};letter-spacing:2
 <div style="padding-top:10px;font:700 13px/1.3 ${MONO};letter-spacing:2px;text-transform:uppercase;color:${C.ink}">${esc(daysTxt)}</div>
 <div style="padding-top:6px;font:400 12px/1.3 ${MONO};letter-spacing:1px;color:${C.ink2}">${esc(x.when)}</div></td></tr>
 
-<tr><td style="padding:22px 0 0;line-height:0;font-size:0">${fullImg(asset(`cinta-${L}.png`), x.tapeAlt, 1200, 210)}</td></tr>
 
-<tr><td class="px" style="padding:10px 32px 0">${label(x.routeTitle)}</td></tr>
+<tr><td class="px" style="padding:30px 32px 0">${label(x.routeTitle)}</td></tr>
 <tr><td style="padding:14px 0 0;line-height:0;font-size:0">${fullImg(asset('perfil.png'), x.routeAlt, 1200, 420, SITE + x.routeUrl)}</td></tr>
 <tr><td class="px" style="padding:14px 32px 0;font:400 14px/1.7 ${MONO};color:${C.ink2}">${esc(x.routeText)} <a href="${SITE}${x.routeUrl}" style="color:${C.granate};font-weight:700;text-decoration:none">${esc(x.routeBtn)}</a></td></tr>
 
