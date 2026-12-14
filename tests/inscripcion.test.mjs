@@ -106,7 +106,7 @@ test('webhook: pago completado → pagada, correos y código marcado; evento rep
   const runner = sent.find((m) => m.to[0] === 'pre@example.com');
   assert.match(runner.subject, /Estás dentro/); assert.ok(runner.text.includes(j.ref)); assert.ok(runner.text.includes('135,00 €'));
   assert.ok(runner.text.includes('111,57 €') && runner.text.includes('23,43 €'), 'desglose de IVA de 135 €');
-  assert.ok(runner.html.includes('#7A1F2B') && runner.html.includes('M · mujer'), 'correo visual con la paleta de la web y la talla');
+  assert.ok(runner.html.includes('#A3202F') && runner.html.includes('M · mujer'), 'correo visual con la paleta de la web y la talla');
   assert.equal(runner.attachments[0].filename, 'ultra-trail-larre-2027.ics');
   assert.ok(Buffer.from(runner.attachments[0].content, 'base64').toString().includes('DTEND;VALUE=DATE:20271101'));
   const org = sent.find((m) => m.to[0] === 'ignacio@musubigara.org'); assert.ok(org.text.includes('bizum')); assert.ok(org.text.includes('LARRE-2222-3333')); assert.ok(org.text.includes('Cómo nos conoció: Instagram'));
