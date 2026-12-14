@@ -108,6 +108,8 @@ test('webhook: pago completado → pagada, correos y código marcado; evento rep
   assert.ok(runner.text.includes('111,57 €') && runner.text.includes('23,43 €'), 'desglose de IVA de 135 €');
   assert.ok(runner.html.includes('#A3202F') && runner.html.includes('M · mujer'), 'correo visual con la paleta de la web y la talla');
   assert.equal(runner.attachments[0].filename, 'ultra-trail-larre-2027.ics');
+  assert.ok(runner.html.includes('/correo/hero-es.gif') && runner.html.includes('/correo/cinta-es.png') && runner.html.includes('/correo/stories-es.png') && runner.html.includes('/correo/perfil.png'), 'pieza visual: cabecera animada, cinta, perfil y stories');
+  assert.match(runner.html, />00\d</, 'dorsal con el nº de inscripción en tres cifras'); assert.ok(runner.text.includes('de 3 plazas') || runner.text.includes('de 300 plazas'));
   assert.ok(Buffer.from(runner.attachments[0].content, 'base64').toString().includes('DTEND;VALUE=DATE:20271101'));
   const org = sent.find((m) => m.to[0] === 'ignacio@musubigara.org'); assert.ok(org.text.includes('bizum')); assert.ok(org.text.includes('LARRE-2222-3333')); assert.ok(org.text.includes('Cómo nos conoció: Instagram'));
   const r2 = await send('checkout.session.completed', { ...s, status: 'complete', payment_status: 'paid' }, ev);
@@ -170,3 +172,20 @@ test('cerrada antes de la apertura', async () => {
 });
 
 test.after(() => srv.close());
+
+test('correo de confirmación: idiomas, nº de dorsal y caso fuera de cupo', async () => {
+  const { insRunnerEmail } = await import('../netlify/functions/_lib/emails-inscripcion.mjs');
+  const r = { ref: 'UTL-AAAA-BBBB', nombre: 'Ane', apellidos: 'Etxeberria', modalidad: 'individual', importe: 18500, importeCuota: 18500, talla: 'S', corte: 'mujer', seguro: 'licencia', documento: '12345678Z', numero: 37 };
+  for (const lang of ['es', 'eu', 'en']) {
+    const m = insRunnerEmail(lang, r, new Date('2027-01-02T10:00:00+01:00'));
+    assert.ok(m.html.includes(`/correo/hero-${lang}.gif`) && m.html.includes(`/correo/stories-${lang}.png`), lang);
+    assert.ok(m.html.includes('>037<'), `${lang}: dorsal 037`);
+    assert.ok(m.html.includes('>300<') && m.text.includes('300'), `${lang}: cuenta atrás 300 días el 2 de enero`);
+    assert.ok(!/[{}]\$|undefined|NaN/.test(m.html + m.text), `${lang}: sin huecos`);
+    assert.ok(m.html.includes('alt="') && !m.html.includes('alt=""'), `${lang}: textos alternativos`);
+  }
+  const fuera = insRunnerEmail('es', { ...r, numero: 301, exceso: true });
+  assert.ok(!fuera.html.includes('>301<') && fuera.html.includes('UTL-AAAA-BBBB'), 'fuera de cupo: sin número, con referencia');
+  const sinNum = insRunnerEmail('en', { ...r, numero: undefined });
+  assert.ok(sinNum.html.includes('UTL-AAAA-BBBB') && !sinNum.html.includes('of 300 places'));
+});

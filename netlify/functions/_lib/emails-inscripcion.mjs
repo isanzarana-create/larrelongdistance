@@ -1,6 +1,8 @@
 // Correos de la inscripción con pago.
-// El del corredor es una pieza visual con la estética de la web (arena, papel, granate, Inter + IBM Plex Mono):
-// tablas y estilos en línea para Gmail, Outlook y móvil, más versión de texto plano y el .ics de la carrera.
+// El del corredor es una pieza visual con la estética de la web (negro, crema, granate; Inter 800 + IBM Plex Mono):
+// cabecera animada con la ruta real, dorsal con nº de inscripción, cuenta atrás, cinta, perfil y imagen para stories.
+// Tablas y estilos en línea para Gmail, Apple Mail, Outlook y móvil; versión de texto plano y el .ics de la carrera.
+// Las imágenes se sirven desde public/correo/ (tools/make-mail-assets.py); Outlook de escritorio ve el 1.er fotograma del GIF, que es la composición completa.
 // EU: primera pasada técnica, pendiente de revisión de Ignacio.
 import { shell, rowsHtml, esc, MAIL_T } from './emails.mjs';
 import { buildIcs, gcalUrl } from './ics.mjs';
@@ -10,11 +12,15 @@ const IVA = 21;
 const desglose = (cents) => { const base = Math.round(cents / (1 + IVA / 100)); return { base, iva: cents - base }; };
 
 // Paleta y tipografías del tema oscuro de ultratraillarre.org, el que se ve por defecto (public/assets/larre.css).
-const C = { sand: '#0B0908', paper: '#17120F', card: '#0B0908', ink: '#F3EBDA', ink2: '#C2B7A1', line: '#3B3229', granate: '#E5565F', btn: '#A3202F', on: '#FBF6EA' };
+const C = { sand: '#0B0908', paper: '#17120F', card: '#0B0908', ink: '#F3EBDA', ink2: '#C2B7A1', line: '#3B3229', granate: '#E5565F', btn: '#A3202F', on: '#FBF6EA', bib: '#F3EBDA', bibInk: '#1F1915', bibInk2: '#4B4036' };
 const SANS = "'IBM Plex Mono','SFMono-Regular',Menlo,Consolas,'Courier New',monospace"; // la web usa IBM Plex Mono en titulares y texto
 const MONO = "'IBM Plex Mono','SFMono-Regular',Menlo,Consolas,'Courier New',monospace";
+const DISPLAY = "Inter,'Helvetica Neue',Helvetica,Arial,sans-serif"; // el rótulo gigante de la portada (Inter 800)
 const SITE = 'https://ultratraillarre.org';
-const RACE = { start: '2027-10-29', end: '2027-10-31', km: 227, d: 5590, place: 'Quiosco del Parque de La Florida, Vitoria-Gasteiz', mail: 'ignacio@musubigara.org', ig: 'https://www.instagram.com/ultratraillarre/' };
+// Recursos gráficos del correo (public/correo/, generados con tools/make-mail-assets.py). Subir ASSETS_V al regenerarlos.
+const ASSETS = `${SITE}/correo`; const ASSETS_V = '1';
+const asset = (f) => `${ASSETS}/${f}?v=${ASSETS_V}`;
+const RACE = { start: '2027-10-29', end: '2027-10-31', km: 227, d: 5590, plazas: 300, place: 'Quiosco del Parque de La Florida, Vitoria-Gasteiz', mail: 'ignacio@musubigara.org', ig: 'https://www.instagram.com/ultratraillarre/' };
 
 const I = {
   es: {
@@ -71,68 +77,169 @@ const I = {
 };
 
 /** Días que faltan hasta la salida (hora de Madrid, al enviar el correo). */
+
+// Textos de la pieza visual (cabecera, dorsal, cuenta atrás, ruta, stories).
+const X = {
+  es: {
+    heroAlt: 'Estás dentro. Ultra Trail Larre®, I Edición: 227 km y +5.590 m de desnivel, del 29 al 31 de octubre de 2027.',
+    lead: (n) => `${n}, ya es oficial.`,
+    intro: 'Hemos recibido tu pago y tu plaza en la I Edición de Ultra Trail Larre® está confirmada. Solo tú, un tracker y tu brevet: 227 kilómetros en autosuficiencia por las sierras de Álava.',
+    bibBand: 'Ultra Trail Larre® · I Edición', bibNo: 'Inscripción nº', of: (n) => `de ${n} plazas`, ref: 'Referencia',
+    bibNote: 'Esto aún no es tu dorsal: lo será cuando acredites tu seguro (art. 11).',
+    days: 'días para la salida', day1: 'día para la salida', day0: 'Hoy es la salida', when: '29.10.2027 · La Florida · Vitoria-Gasteiz',
+    routeTitle: 'La ruta', routeAlt: 'Perfil de desnivel de Ultra Trail Larre® con los controles de Peñacerrada, Laguardia, Campezo y Agurain.',
+    routeText: 'Controles de paso confirmados hasta hoy: Peñacerrada, Laguardia, Campezo y Agurain. Sin señalización: la navegación forma parte de la prueba.', routeBtn: 'Ver la ruta completa →', routeUrl: '/ruta/',
+    tapeAlt: '227 km · +5.590 m · autosuficiencia · sin señalización · 29–31.10.2027 · Vitoria-Gasteiz',
+    shareTitle: 'Cuéntalo.', shareText: 'Descarga tu imagen, súbela a tus stories y etiqueta a @ultratraillarre. Así empieza a correrse la voz.', shareBtn: 'Descargar para stories', shareAlt: 'Imagen para stories: Estoy dentro · Ultra Trail Larre®',
+    help: (ref) => `¿Algo no está bien o necesitas cambiar un dato? Responde a este correo citando tu referencia, ${ref}.`,
+    seeYou: 'Nos vemos en la salida.'
+  },
+  eu: {
+    heroAlt: 'Barruan zaude. Ultra Trail Larre®, I. Edizioa: 227 km eta +5.590 m desnibel, 2027ko urriaren 29tik 31ra.',
+    lead: (n) => `${n}, ofiziala da jada.`,
+    intro: 'Zure ordainketa jaso dugu eta Ultra Trail Larre®-ren I. Edizioko zure plaza berretsita dago. Zu, tracker bat eta zure brevet-a besterik ez: 227 kilometro autonomian Arabako mendilerroetan zehar.',
+    bibBand: 'Ultra Trail Larre® · I. Edizioa', bibNo: 'Izen-emate zk.', of: (n) => `${n} plazatik`, ref: 'Erreferentzia',
+    bibNote: 'Hau oraindik ez da zure dortsala: zure asegurua egiaztatzean izango da (11. art.).',
+    days: 'egun irteerarako', day1: 'egun irteerarako', day0: 'Gaur da irteera', when: '2027.10.29 · La Florida · Vitoria-Gasteiz',
+    routeTitle: 'Ibilbidea', routeAlt: 'Ultra Trail Larre®-ren desnibel-profila, Peñacerrada, Laguardia, Campezo eta Agurain kontrolekin.',
+    routeText: 'Gaur arte berretsitako kontrol-guneak: Peñacerrada, Laguardia, Campezo eta Agurain. Seinalerik gabe: nabigazioa probaren parte da.', routeBtn: 'Ibilbide osoa ikusi →', routeUrl: '/eu/ibilbidea/',
+    tapeAlt: '227 km · +5.590 m · autonomian · seinalerik gabe · 2027.10.29–31 · Vitoria-Gasteiz',
+    shareTitle: 'Kontatu.', shareText: 'Deskargatu zure irudia, igo zure stories-era eta etiketatu @ultratraillarre. Horrela zabaltzen da hitza.', shareBtn: 'Stories-erako deskargatu', shareAlt: 'Stories-erako irudia: Barruan nago · Ultra Trail Larre®',
+    help: (ref) => `Zerbait ez dago ondo edo daturen bat aldatu behar duzu? Erantzun mezu honi zure erreferentzia aipatuz: ${ref}.`,
+    seeYou: 'Irteeran ikusiko dugu elkar.'
+  },
+  en: {
+    heroAlt: "You're in. Ultra Trail Larre®, 1st Edition: 227 km and +5,590 m of elevation gain, 29–31 October 2027.",
+    lead: (n) => `${n}, it's official.`,
+    intro: 'We have received your payment and your place in the 1st Edition of Ultra Trail Larre® is confirmed. Just you, a tracker and your brevet: 227 self-supported kilometres across the mountains of Álava.',
+    bibBand: 'Ultra Trail Larre® · 1st Edition', bibNo: 'Registration no.', of: (n) => `of ${n} places`, ref: 'Reference',
+    bibNote: "This isn't your bib yet: it will be once you prove your insurance (art. 11).",
+    days: 'days to the start', day1: 'day to the start', day0: 'Race day is today', when: '29.10.2027 · La Florida · Vitoria-Gasteiz',
+    routeTitle: 'The route', routeAlt: 'Ultra Trail Larre® elevation profile with the Peñacerrada, Laguardia, Campezo and Agurain checkpoints.',
+    routeText: 'Checkpoints confirmed so far: Peñacerrada, Laguardia, Campezo and Agurain. Unmarked: navigation is part of the race.', routeBtn: 'See the full route →', routeUrl: '/en/route/',
+    tapeAlt: '227 km · +5,590 m · self-supported · unmarked · 29–31.10.2027 · Vitoria-Gasteiz',
+    shareTitle: 'Tell the world.', shareText: 'Download your image, post it to your stories and tag @ultratraillarre. That is how the word gets out.', shareBtn: 'Download for stories', shareAlt: "Stories image: I'm in · Ultra Trail Larre®",
+    help: (ref) => `Something not right, or need to change a detail? Reply to this email quoting your reference, ${ref}.`,
+    seeYou: 'See you at the start line.'
+  }
+};
+
+/** Días que faltan hasta la salida (hora de Madrid, al enviar el correo). */
 export const daysToStart = (now = new Date()) => {
   const today = new Date(now.toLocaleString('en-US', { timeZone: 'Europe/Madrid' }));
   const t0 = Date.UTC(today.getFullYear(), today.getMonth(), today.getDate());
   return Math.max(0, Math.round((Date.parse(RACE.start + 'T00:00:00Z') - t0) / 864e5));
 };
 const docMask = (d) => (d ? `${'•'.repeat(Math.max(0, d.length - 3))}${d.slice(-3)}` : '');
+const pad3 = (n) => String(n).padStart(3, '0');
+// «apple_pay (visa)» → «Apple Pay · Visa»; «tarjeta visa ·4242» → «Tarjeta Visa ·4242».
+const METODO = { apple_pay: 'Apple Pay', google_pay: 'Google Pay', bizum: 'Bizum', paypal: 'PayPal', klarna: 'Klarna', ideal: 'iDEAL', revolut_pay: 'Revolut Pay', link: 'Link', samsung_pay: 'Samsung Pay' };
+const MARCA = { visa: 'Visa', mastercard: 'Mastercard', amex: 'American Express', discover: 'Discover', jcb: 'JCB', unionpay: 'UnionPay', diners: 'Diners', cartes_bancaires: 'Cartes Bancaires' };
+const CARD = { es: 'Tarjeta', eu: 'Txartela', en: 'Card' };
+export const prettyMethod = (m, lang = 'es') => {
+  if (!m) return '';
+  const w = /^(\w+) \((\w+)\)$/.exec(m); if (w) return `${METODO[w[1]] || w[1]} · ${MARCA[w[2]] || w[2]}`;
+  const c = /^tarjeta (\w+) ·(\d{4})$/.exec(m); if (c) return `${CARD[lang] || CARD.es} ${MARCA[c[1]] || c[1]} ·${c[2]}`;
+  return METODO[m] || m;
+};
 
-const btn = (href, label, primary) => `<td class="btnc" style="padding:0 8px 10px 0"><a href="${esc(href)}" style="display:inline-block;padding:13px 20px;border-radius:999px;font:700 14px/1 ${SANS};text-decoration:none;${primary ? `background:${C.btn};color:${C.on};border:1.5px solid ${C.btn}` : `background:${C.paper};color:${C.ink};border:1.5px solid ${C.ink}`}">${esc(label)}</a></td>`;
-const kv = (rows) => `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">${rows.map(([k, v, strong]) => `<tr><td style="padding:9px 0;border-top:1px solid ${C.line};font:400 13px/1.5 ${MONO};color:${C.ink2};text-transform:uppercase;letter-spacing:.5px">${esc(k)}</td><td align="right" style="padding:9px 0;border-top:1px solid ${C.line};font:${strong ? 800 : 500} ${strong ? 17 : 14}px/1.5 ${strong ? SANS : MONO};color:${C.ink}">${esc(v)}</td></tr>`).join('')}</table>`;
+const TBL = 'role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"';
+const btn = (href, label, primary) => `<td class="btnc" style="padding:0 8px 10px 0"><a href="${esc(href)}" style="display:inline-block;padding:14px 22px;border-radius:999px;font:700 13px/1 ${MONO};letter-spacing:1px;text-transform:uppercase;text-decoration:none;${primary ? `background:${C.btn};color:${C.on};border:1.5px solid ${C.btn}` : `background:${C.paper};color:${C.ink};border:1.5px solid ${C.ink}`}">${esc(label)}</a></td>`;
+const kv = (rows) => `<table ${TBL}>${rows.map(([k, v, strong]) => `<tr><td style="padding:9px 0;border-top:1px solid ${C.line};font:400 12px/1.5 ${MONO};color:${C.ink2};text-transform:uppercase;letter-spacing:.5px">${esc(k)}</td><td align="right" style="padding:9px 0 9px 12px;border-top:1px solid ${C.line};font:${strong ? 700 : 500} ${strong ? 17 : 14}px/1.5 ${MONO};color:${C.ink}">${esc(v)}</td></tr>`).join('')}</table>`;
+const label = (s, col = C.ink) => `<div style="font:700 12px/1 ${MONO};letter-spacing:2px;text-transform:uppercase;color:${col}">${esc(s)}</div>`;
+const fullImg = (src, alt, w, h, href) => { const img = `<img src="${esc(src)}" width="600" alt="${esc(alt)}" style="display:block;width:100%;max-width:600px;height:auto;border:0;outline:none;text-decoration:none;background:${C.sand};color:${C.ink};font:400 14px/1.5 ${MONO}" ${h ? `height="${Math.round(600 * h / w)}"` : ''}>`; return href ? `<a href="${esc(href)}" style="text-decoration:none">${img}</a>` : img; };
+// Agujeros de imperdible del dorsal.
+const pin = `<span style="display:inline-block;width:12px;height:12px;border-radius:6px;background:${C.paper};border:1.5px solid ${C.bibInk2}"></span>`;
 
 export function insRunnerEmail(lang, r, now = new Date()) {
   const L = lang in I ? lang : 'es';
-  const t = I[L]; const base = MAIL_T[L] || MAIL_T.es;
+  const t = I[L]; const x = X[L]; const base = MAIL_T[L] || MAIL_T.es;
+  const home = SITE + (base.home || '/');
   const cuota = r.importeCuota ?? (r.importe - (r.importeSeguro || 0));
   const { base: b, iva } = desglose(cuota);
   const pay = [[t.fee[r.modalidad] || t.fee.individual, fmtEur(cuota)], [`· ${t.base}`, fmtEur(b)], [`· ${t.vat}`, fmtEur(iva)]];
   if (r.importeSeguro) pay.push([t.ins, fmtEur(r.importeSeguro)]);
   pay.push([t.total, fmtEur(r.importe), true]);
-  if (r.metodo) pay.push([t.method, r.metodo]);
-  const data = [[t.name, `${r.nombre} ${r.apellidos}`], [t.doc, docMask(r.documento)], [t.mode, r.modalidad === 'relevos' ? `${t.relay} · ${t.team} «${r.equipo}»` : t.solo], [t.shirt, r.talla ? `${r.talla} · ${t.fit[r.corte] || ''}` : '—'], [t.insDecl, t.insT[r.seguro] + (r.seguroEntidad ? ` · ${r.seguroEntidad} · ${r.seguroNumero}` : '')], [t.img, r.permisoImagen ? t.yes : t.no], [t.news, r.novedades ? t.yes : t.no]];
+  if (r.metodo) pay.push([t.method, prettyMethod(r.metodo, L)]);
+  const shirt = r.talla ? `${r.talla} · ${t.fit[r.corte] || ''}` : '—';
+  const team = r.modalidad === 'relevos' ? `${t.relay} · ${r.equipo}` : t.solo;
+  const data = [[t.name, `${r.nombre} ${r.apellidos}`], [t.doc, docMask(r.documento)], [t.mode, r.modalidad === 'relevos' ? `${t.relay} · ${t.team} «${r.equipo}»` : t.solo], [t.shirt, shirt], [t.insDecl, t.insT[r.seguro] + (r.seguroEntidad ? ` · ${r.seguroEntidad} · ${r.seguroNumero}` : '')], [t.img, r.permisoImagen ? t.yes : t.no], [t.news, r.novedades ? t.yes : t.no]];
   const days = daysToStart(now);
-  const calArgs = { dateISO: RACE.start, endISO: RACE.end, summary: t.calTitle, description: t.calDesc(r.ref), url: SITE + (base.home || '/'), location: RACE.place };
+  const daysTxt = days > 1 ? x.days : days === 1 ? x.day1 : x.day0;
+  const calArgs = { dateISO: RACE.start, endISO: RACE.end, summary: t.calTitle, description: t.calDesc(r.ref), url: home, location: RACE.place };
   const gcal = gcalUrl(calArgs);
   const ics = buildIcs({ uid: `larre-carrera-${r.ref}@ultratraillarre.org`, ...calArgs });
   const mailIns = `mailto:${RACE.mail}?subject=${encodeURIComponent(t.insSubject(r.ref))}`;
-  const team = r.modalidad === 'relevos' ? `${t.relay} · ${r.equipo}` : t.solo;
-  const cell = (k, v) => `<td valign="top" width="33%" style="padding:12px 10px 14px;border-left:1px solid ${C.line}"><div style="font:500 10px/1.3 ${MONO};letter-spacing:1px;text-transform:uppercase;color:${C.ink2}">${esc(k)}</div><div style="padding-top:4px;font:700 14px/1.3 ${SANS};color:${C.ink}">${esc(v)}</div></td>`;
+  const num = Number.isInteger(r.numero) && r.numero > 0 && r.numero <= RACE.plazas && !r.exceso ? r.numero : null; // fuera de cupo: solo la referencia
+  const fullName = `${r.nombre} ${r.apellidos}`.trim();
+  const stories = asset(`stories-${L}.png`);
+  const bibCell = (k, v, first) => `<td class="bibc" valign="top" width="33%" style="padding:12px 14px 14px;${first ? '' : `border-left:1.5px solid ${C.bibInk}`}"><div style="font:500 10px/1.3 ${MONO};letter-spacing:1px;text-transform:uppercase;color:${C.bibInk2}">${esc(k)}</div><div style="padding-top:4px;font:700 14px/1.3 ${MONO};color:${C.bibInk}">${esc(v)}</div></td>`;
 
-  const html = `<!doctype html><html lang="${L}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark"><meta name="supported-color-schemes" content="dark"><title>${esc(t.title)}</title>
-<style>@media (max-width:520px){.px{padding-left:20px!important;padding-right:20px!important}.hero{font-size:30px!important}.bibn{font-size:24px!important;letter-spacing:2px!important}.fact{display:block!important;width:auto!important;border-left:0!important;border-top:1px solid ${C.line}!important}.fact1{border-top:0!important}.btnc{display:block!important;padding:0 0 10px!important}.btnc a{display:block!important;text-align:center!important}.btnt{width:100%!important}}</style></head>
+  const html = `<!doctype html><html lang="${L}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark"><meta name="supported-color-schemes" content="dark"><meta name="x-apple-disable-message-reformatting"><title>${esc(t.title)}</title>
+<style>:root{color-scheme:dark}a{color:${C.granate}}@media (max-width:520px){.px{padding-left:20px!important;padding-right:20px!important}.lead{font-size:30px!important}.bign{font-size:84px!important}.bibname{font-size:24px!important}.bibc{padding:10px 8px 12px!important}.cd{font-size:64px!important}.btnc{display:block!important;padding:0 0 10px!important}.btnc a{display:block!important;text-align:center!important}.btnt{width:100%!important}.st{display:block!important;width:100%!important;padding:0 0 16px!important}}</style></head>
 <body style="margin:0;padding:0;background:${C.sand};-webkit-text-size-adjust:100%">
-<div style="display:none;max-height:0;overflow:hidden;opacity:0;color:${C.sand}">${esc(t.pre)}&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;</div>
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:${C.sand}"><tr><td align="center" style="padding:24px 10px">
-<table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px;background:${C.paper};border:1px solid ${C.line};border-radius:14px;overflow:hidden">
-<tr><td style="background:${C.btn};padding:14px 32px" class="px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td style="font:700 13px/1 ${MONO};letter-spacing:2px;color:${C.on};text-transform:uppercase">Ultra Trail Larre®</td><td align="right" style="font:500 11px/1 ${MONO};letter-spacing:1px;color:${C.on};text-transform:uppercase">${esc(t.edition)}</td></tr></table></td></tr>
-<tr><td class="px" style="padding:34px 32px 6px"><div style="font:600 12px/1 ${MONO};letter-spacing:2px;text-transform:uppercase;color:${C.granate}">[ ${esc(t.eyebrow)} ]</div>
-<h1 class="hero" style="margin:14px 0 12px;font:800 38px/1.05 ${SANS};letter-spacing:-.5px;color:${C.ink}">${esc(t.hero(r.nombre))}</h1>
-<p style="margin:0;font:400 16px/1.6 ${SANS};color:${C.ink2}">${esc(t.intro)}</p></td></tr>
-<tr><td class="px" style="padding:24px 32px 4px">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border:2px solid ${C.ink};border-radius:12px;background:${C.card}">
-<tr><td colspan="3" style="background:${C.ink};padding:9px 16px;border-radius:9px 9px 0 0;font:600 11px/1 ${MONO};letter-spacing:2px;text-transform:uppercase;color:${C.sand}">${esc(t.bib)}</td></tr>
-<tr><td colspan="3" align="center" style="padding:22px 12px 18px"><div class="bibn" style="font:700 32px/1 ${MONO};letter-spacing:4px;color:${C.ink}">${esc(r.ref)}</div></td></tr>
-<tr><td colspan="3" style="border-top:1.5px dashed ${C.line};font-size:0;line-height:0">&nbsp;</td></tr>
-<tr>${cell(t.mode, team).replace(`border-left:1px solid ${C.line}`, 'border-left:0')}${cell(t.shirt, r.talla ? `${r.talla} · ${t.fit[r.corte] || ''}` : '—')}${cell(t.start, t.startV)}</tr>
+<div style="display:none;max-height:0;overflow:hidden;opacity:0;color:${C.sand}">${esc(t.pre)}&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;</div>
+<table ${TBL} style="background:${C.sand}"><tr><td align="center" style="padding:20px 8px">
+<table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px;background:${C.sand};border:1px solid ${C.line};border-radius:14px;overflow:hidden">
+
+<tr><td style="padding:0;line-height:0;font-size:0">${fullImg(asset(`hero-${L}.gif`), x.heroAlt, 1200, 1040, home)}</td></tr>
+
+<tr><td class="px" style="padding:30px 32px 4px">
+<h1 class="lead" style="margin:0 0 12px;font:800 36px/1.05 ${DISPLAY};letter-spacing:-1px;color:${C.ink}">${esc(x.lead(r.nombre))}</h1>
+<p style="margin:0;font:400 15px/1.75 ${MONO};color:${C.ink2}">${esc(x.intro)}</p></td></tr>
+
+<tr><td class="px" style="padding:26px 32px 6px">
+<table ${TBL} style="background:${C.bib};border-radius:10px">
+<tr><td style="background:${C.btn};border-radius:10px 10px 0 0;padding:12px 14px"><table ${TBL}><tr><td width="20" valign="middle">${pin}</td><td align="center" valign="middle" style="font:700 11px/1 ${MONO};letter-spacing:2px;text-transform:uppercase;color:${C.on}">${esc(x.bibBand)}</td><td width="20" align="right" valign="middle">${pin}</td></tr></table></td></tr>
+<tr><td align="center" style="padding:20px 16px 0">
+<div style="font:600 11px/1 ${MONO};letter-spacing:2px;text-transform:uppercase;color:${C.bibInk2}">${esc(num ? x.bibNo : t.bib)}</div>
+${num
+    ? `<div class="bign" style="padding-top:6px;font:800 120px/0.95 ${DISPLAY};letter-spacing:-5px;color:${C.bibInk}">${pad3(num)}</div><div style="padding-top:6px;font:600 12px/1 ${MONO};letter-spacing:1px;text-transform:uppercase;color:${C.btn}">${esc(x.of(RACE.plazas))}</div>`
+    : `<div style="padding-top:12px;font:700 30px/1 ${MONO};letter-spacing:3px;color:${C.bibInk}">${esc(r.ref)}</div>`}
+<div class="bibname" style="padding:16px 0 4px;font:800 28px/1.1 ${DISPLAY};letter-spacing:-.5px;text-transform:uppercase;color:${C.bibInk}">${esc(fullName)}</div>
+${num ? `<div style="padding:0 0 16px;font:500 13px/1.4 ${MONO};letter-spacing:2px;color:${C.bibInk2}">${esc(x.ref)} · ${esc(r.ref)}</div>` : '<div style="height:14px;line-height:14px;font-size:0">&nbsp;</div>'}
+</td></tr>
+<tr><td style="border-top:1.5px dashed ${C.bibInk2};padding:0"><table ${TBL}><tr>${bibCell(t.mode, team, true).replace('class="bibc"', 'class="bibc bibc1"')}${bibCell(t.shirt, shirt)}${bibCell(t.start, t.startV)}</tr></table></td></tr>
+<tr><td style="padding:0 14px 12px"><table ${TBL}><tr><td width="20" valign="bottom">${pin}</td><td align="center" style="padding:10px 6px 0;font:400 12px/1.5 ${MONO};color:${C.bibInk2}">${esc(x.bibNote)}</td><td width="20" align="right" valign="bottom">${pin}</td></tr></table></td></tr>
 </table></td></tr>
-<tr><td class="px" align="center" style="padding:22px 32px 6px"><div style="font:800 44px/1 ${SANS};color:${C.granate};letter-spacing:-1px">${days}</div><div style="padding-top:6px;font:600 12px/1.3 ${MONO};letter-spacing:1.5px;text-transform:uppercase;color:${C.ink2}">${esc(t.countdown(days))}</div></td></tr>
-<tr><td class="px" style="padding:22px 32px 4px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-top:1.5px solid ${C.ink};border-bottom:1.5px solid ${C.ink}"><tr>${t.facts.map(([v, k], i) => `<td class="fact${i ? '' : ' fact1'}" valign="top" width="33%" style="padding:14px 10px;${i ? `border-left:1px solid ${C.line};` : ''}"><div style="font:800 20px/1.1 ${SANS};color:${C.ink}">${esc(v)}</div><div style="padding-top:4px;font:400 11px/1.4 ${MONO};color:${C.ink2};text-transform:uppercase;letter-spacing:.5px">${esc(k)}</div></td>`).join('')}</tr></table></td></tr>
-<tr><td class="px" style="padding:28px 32px 4px"><div style="font:700 13px/1 ${MONO};letter-spacing:2px;text-transform:uppercase;color:${C.ink}">${esc(t.nextTitle)}</div>
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:12px">${t.next.map(([h, p], i) => `<tr><td valign="top" width="52" style="padding:12px 0;border-top:1px solid ${C.line};font:700 14px/1.4 ${MONO};color:${C.granate}">[${String(i + 1).padStart(2, '0')}]</td><td valign="top" style="padding:12px 0;border-top:1px solid ${C.line}"><div style="font:700 15px/1.4 ${SANS};color:${C.ink}">${esc(h)}</div><div style="padding-top:3px;font:400 14px/1.6 ${SANS};color:${C.ink2}">${esc(p)}</div></td></tr>`).join('')}</table></td></tr>
-<tr><td class="px" style="padding:18px 32px 4px"><table role="presentation" class="btnt" cellpadding="0" cellspacing="0" border="0"><tr>${btn(gcal, t.btnCal, true)}${btn(mailIns, t.btnIns)}${btn(SITE + t.rulesUrl, t.btnRules)}</tr></table></td></tr>
-<tr><td class="px" style="padding:24px 32px 4px"><div style="padding:18px 20px;background:${C.card};border:1px solid ${C.line};border-radius:12px"><div style="font:700 13px/1 ${MONO};letter-spacing:2px;text-transform:uppercase;color:${C.ink};padding-bottom:8px">${esc(t.payTitle)}</div>${kv(pay)}${r.seguroPendiente ? `<p style="margin:10px 0 0;font:400 13px/1.5 ${SANS};color:${C.ink2}">${esc(t.insPend)}</p>` : ''}<p style="margin:10px 0 0;font:400 12px/1.5 ${SANS};color:${C.ink2}">${esc(t.nonRefund)}</p></div></td></tr>
-<tr><td class="px" style="padding:24px 32px 4px"><div style="font:700 13px/1 ${MONO};letter-spacing:2px;text-transform:uppercase;color:${C.ink};padding-bottom:8px">${esc(t.given)}</div>${kv(data)}</td></tr>
-<tr><td class="px" style="padding:22px 32px 30px;font:400 14px/1.7 ${SANS};color:${C.ink2}">${esc(t.help)}<br><br><span style="color:${C.ink}">${esc(base.sign)}<br><strong>Ultra Trail Larre®</strong></span><br><a href="${SITE}${base.home || '/'}" style="color:${C.granate}">ultratraillarre.org</a> · <a href="${RACE.ig}" style="color:${C.granate}">@ultratraillarre</a></td></tr>
+
+<tr><td class="px" align="center" style="padding:30px 32px 8px">
+<div class="cd" style="font:800 88px/0.9 ${DISPLAY};letter-spacing:-4px;color:${C.granate}">${days}</div>
+<div style="padding-top:10px;font:700 13px/1.3 ${MONO};letter-spacing:2px;text-transform:uppercase;color:${C.ink}">${esc(daysTxt)}</div>
+<div style="padding-top:6px;font:400 12px/1.3 ${MONO};letter-spacing:1px;color:${C.ink2}">${esc(x.when)}</div></td></tr>
+
+<tr><td style="padding:22px 0 0;line-height:0;font-size:0">${fullImg(asset(`cinta-${L}.png`), x.tapeAlt, 1200, 210)}</td></tr>
+
+<tr><td class="px" style="padding:10px 32px 0">${label(x.routeTitle)}</td></tr>
+<tr><td style="padding:14px 0 0;line-height:0;font-size:0">${fullImg(asset('perfil.png'), x.routeAlt, 1200, 420, SITE + x.routeUrl)}</td></tr>
+<tr><td class="px" style="padding:14px 32px 0;font:400 14px/1.7 ${MONO};color:${C.ink2}">${esc(x.routeText)} <a href="${SITE}${x.routeUrl}" style="color:${C.granate};font-weight:700;text-decoration:none">${esc(x.routeBtn)}</a></td></tr>
+
+<tr><td class="px" style="padding:34px 32px 4px">${label(t.nextTitle)}
+<table ${TBL} style="margin-top:12px">${t.next.slice(0, 3).map(([h, p], i) => `<tr><td valign="top" width="52" style="padding:13px 0;border-top:1px solid ${C.line};font:700 14px/1.4 ${MONO};color:${C.granate}">[${String(i + 1).padStart(2, '0')}]</td><td valign="top" style="padding:13px 0;border-top:1px solid ${C.line}"><div style="font:700 15px/1.4 ${MONO};color:${C.ink}">${esc(h)}</div><div style="padding-top:3px;font:400 14px/1.65 ${MONO};color:${C.ink2}">${esc(p)}</div></td></tr>`).join('')}</table></td></tr>
+<tr><td class="px" style="padding:16px 32px 4px"><table role="presentation" class="btnt" cellpadding="0" cellspacing="0" border="0"><tr>${btn(mailIns, t.btnIns, true)}${btn(gcal, t.btnCal)}${btn(SITE + t.rulesUrl, t.btnRules)}</tr></table></td></tr>
+
+<tr><td class="px" style="padding:26px 32px 4px"><table ${TBL} style="border-top:1.5px solid ${C.ink};border-bottom:1.5px solid ${C.ink}"><tr>
+<td class="st" width="150" valign="top" style="padding:20px 20px 20px 0"><a href="${esc(stories)}" style="text-decoration:none"><img src="${esc(stories)}" width="130" height="231" alt="${esc(x.shareAlt)}" style="display:block;width:130px;height:auto;border:1px solid ${C.line};border-radius:8px"></a></td>
+<td class="st" valign="middle" style="padding:20px 0">
+<div style="font:800 30px/1 ${DISPLAY};letter-spacing:-1px;color:${C.ink}">${esc(x.shareTitle)}</div>
+<p style="margin:10px 0 16px;font:400 14px/1.65 ${MONO};color:${C.ink2}">${esc(x.shareText)}</p>
+<table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>${btn(stories, x.shareBtn, true)}${btn(RACE.ig, '@ultratraillarre')}</tr></table></td></tr></table></td></tr>
+
+<tr><td class="px" style="padding:28px 32px 4px"><div style="padding:18px 20px;background:${C.paper};border:1px solid ${C.line};border-radius:12px"><div style="padding-bottom:10px">${label(t.payTitle)}</div>${kv(pay)}${r.seguroPendiente ? `<p style="margin:10px 0 0;font:400 13px/1.5 ${MONO};color:${C.ink2}">${esc(t.insPend)}</p>` : ''}<p style="margin:10px 0 0;font:400 12px/1.5 ${MONO};color:${C.ink2}">${esc(t.nonRefund)}</p></div></td></tr>
+<tr><td class="px" style="padding:24px 32px 4px"><div style="padding-bottom:10px">${label(t.given)}</div>${kv(data)}</td></tr>
+
+<tr><td class="px" style="padding:24px 32px 32px;font:400 14px/1.7 ${MONO};color:${C.ink2}">${esc(x.help(r.ref))}
+<div style="padding-top:22px;font:800 26px/1.1 ${DISPLAY};letter-spacing:-.5px;color:${C.ink}">${esc(x.seeYou)}</div>
+<div style="padding-top:12px;color:${C.ink}">${esc(base.sign)}<br><strong>Ultra Trail Larre®</strong></div>
+<div style="padding-top:4px"><a href="${home}" style="color:${C.granate}">ultratraillarre.org</a> · <a href="${RACE.ig}" style="color:${C.granate}">@ultratraillarre</a></div></td></tr>
 </table>
-<table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px"><tr><td class="px" style="padding:16px 32px;font:400 12px/1.5 ${SANS};color:${C.ink2}">${esc(t.legal)} <a href="${SITE}${base.priv}" style="color:${C.granate}">ultratraillarre.org${esc(base.priv)}</a></td></tr></table>
+<table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px"><tr><td class="px" style="padding:16px 32px;font:400 11px/1.6 ${MONO};color:${C.ink2}">${esc(t.legal)} <a href="${SITE}${base.priv}" style="color:${C.granate}">ultratraillarre.org${esc(base.priv)}</a></td></tr></table>
 </td></tr></table></body></html>`;
 
-  const text = [t.hero(r.nombre), '', t.intro, '', `${t.bib}: ${r.ref}`, `${t.mode}: ${team}`, `${t.shirt}: ${r.talla ? `${r.talla} · ${t.fit[r.corte] || ''}` : '—'}`, '', `${days} · ${t.countdown(days)}`, '', t.nextTitle, ...t.next.map(([h, p], i) => `${i + 1}. ${h}: ${p}`), '', `${t.btnCal}: ${gcal}`, `${t.btnRules}: ${SITE}${t.rulesUrl}`, '', t.payTitle, ...pay.map(([k, v]) => `${k}: ${v}`), ...(r.seguroPendiente ? [t.insPend] : []), t.nonRefund, '', t.given, ...data.map(([k, v]) => `${k}: ${v}`), '', t.help, '', base.sign, 'Ultra Trail Larre®', SITE + (base.home || '/'), '', `${t.legal} ${SITE}${base.priv}`].join('\n');
+  const text = [x.lead(r.nombre), '', x.intro, '', ...(num ? [`${x.bibNo} ${pad3(num)} (${x.of(RACE.plazas)})`] : []), `${t.bib}: ${r.ref}`, `${t.mode}: ${team}`, `${t.shirt}: ${shirt}`, x.bibNote, '', `${days} ${daysTxt} · ${x.when}`, '', `${x.routeTitle}: ${x.routeText} ${SITE}${x.routeUrl}`, '', t.nextTitle, ...t.next.slice(0, 3).map(([h, p], i) => `${i + 1}. ${h}: ${p}`), '', `${t.btnCal}: ${gcal}`, `${t.btnRules}: ${SITE}${t.rulesUrl}`, '', `${x.shareTitle} ${x.shareText}`, `${x.shareBtn}: ${stories}`, '', t.payTitle, ...pay.map(([k, v]) => `${k}: ${v}`), ...(r.seguroPendiente ? [t.insPend] : []), t.nonRefund, '', t.given, ...data.map(([k, v]) => `${k}: ${v}`), '', x.help(r.ref), '', x.seeYou, base.sign, 'Ultra Trail Larre®', home, '', `${t.legal} ${SITE}${base.priv}`].join('\n');
   const attachments = [{ filename: 'ultra-trail-larre-2027.ics', content: Buffer.from(ics, 'utf8').toString('base64') }];
   return { subject: t.subject(r.ref), html, text, attachments };
 }
-
 // Aviso interno (para Ignacio), siempre en castellano y con todos los datos.
 const CONOCIO = { instagram: 'Instagram', 'otras-redes': 'Otras redes sociales', buscador: 'Google u otro buscador', amigos: 'Amigos o compañeros', club: 'Su club', prensa: 'Prensa, radio o pódcast', carrera: 'Otra carrera o feria', otro: 'Otro' };
 export function insInternal(r, extra = {}) {

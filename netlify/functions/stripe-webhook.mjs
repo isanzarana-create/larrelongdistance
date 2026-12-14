@@ -70,11 +70,11 @@ async function confirm(session, s) {
   } catch { /* el método es informativo */ }
 
   const { paid } = await occupancy();
-  const rec = { ...r, estado: 'pagada', pagada: new Date().toISOString(), importe: session.amount_total ?? r.importe, paymentIntent: typeof session.payment_intent === 'string' ? session.payment_intent : session.payment_intent?.id, sesion: session.id, metodo, exceso: paid >= insCfg().capacity, url: undefined, caduca: undefined };
+  const rec = { ...r, estado: 'pagada', pagada: new Date().toISOString(), importe: session.amount_total ?? r.importe, paymentIntent: typeof session.payment_intent === 'string' ? session.payment_intent : session.payment_intent?.id, sesion: session.id, metodo, numero: paid + 1, exceso: paid >= insCfg().capacity, url: undefined, caduca: undefined };
   await set('inscripciones', key, rec);
   if (r.codigo) { const pre = await get('preinscripciones-codigo', r.codigo); if (pre) await set('preinscripciones-codigo', r.codigo, { ...pre, usado: key, ref: r.ref }); }
 
-  const n = paid + 1;
+  const n = rec.numero;
   const note = rec.exceso ? 'ATENCIÓN: esta inscripción se ha pagado cuando ya estaban cubiertas las plazas (pagos simultáneos). Decide si amplías cupo o devuelves el importe desde Stripe.' : '';
   const [toRunner, toOrg, sheet] = await Promise.all([
     sendMail({ to: rec.email, ...insRunnerEmail(rec.lang, rec), tags: [{ name: 'tipo', value: 'inscripcion-corredor' }] }),
