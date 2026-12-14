@@ -177,3 +177,9 @@ test('hoja: syncRows envía action sync y lee added/total', async () => {
     assert.equal(sent.action, 'sync'); assert.equal(sent.rows.length, 2); assert.equal(r.added, 2); assert.equal(r.total, 5);
   } finally { globalThis.fetch = real; delete process.env.SHEETS_WEBHOOK_URL; delete process.env.SHEETS_WEBHOOK_TOKEN; }
 });
+
+test('hoja: la sincronización omite las pruebas anteriores a la apertura', async () => {
+  const { realRecords } = await import('../netlify/functions/_lib/sync.mjs');
+  const r = realRecords([{ value: { when: '2026-11-03T20:56:33Z' } }, { value: { when: '2026-12-01T13:01:39Z' } }], '2026-12-01T14:00:00+01:00');
+  assert.equal(r.length, 1);
+});
