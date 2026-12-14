@@ -95,8 +95,8 @@ export default {
         'The entry fee also includes the organiser’s accident insurance during the race. It is complementary: it does not replace your personal insurance.'
       ], 'mandatory-insurance'],
       ['Entry fees and what they include', [
-        '<strong>€185</strong> solo.',
-        '<strong>€135 per runner</strong> in a relay team: €405 for a team of 3 and €540 for a team of 4.',
+        '<strong>€185</strong> solo (VAT included).',
+        '<strong>€135 per runner</strong> in a relay team: €405 for a team of 3 and €540 for a team of 4 (VAT included).',
         'The fee includes the <strong>organiser’s accident insurance</strong> during the race. It is complementary: your personal insurance is still mandatory.',
         'The race is <a href="/en/self-supported/">self-supported</a>: there are no aid stations, for solo runners or for teams.'
       ]],
@@ -113,7 +113,7 @@ export default {
     ],
     faq: [
       ['When does registration for Ultra Trail Larre® 2027 open?', 'Free pre-registration has been open since 1 December 2026. Paid registration opens on 2 January 2027, and your place is confirmed when you pay.'],
-      ['How much is the entry fee?', '€185 solo and €135 per runner in a relay team of 3 or 4. The fee includes the organiser’s accident insurance, which complements the personal insurance every runner must have.'],
+      ['How much is the entry fee?', '€185 solo and €135 per runner in a relay team of 3 or 4, VAT included. The fee includes the organiser’s accident insurance, which complements the personal insurance every runner must have.'],
       ['Does pre-registration guarantee a place?', 'No. Your place is confirmed when you pay, from 2 January 2027. The 300 places are allocated in order of pre-registration.'],
       ['Can I register without pre-registering?', 'Yes. From 2 January 2027 you can register and pay directly, while places last.'],
       ['I pre-registered: how do I pay?', 'From 2 January 2027, by entering the reference code you received by email when you pre-registered. There is no separate payment window for pre-registered runners: you pay like everyone else, until entries sell out.'],

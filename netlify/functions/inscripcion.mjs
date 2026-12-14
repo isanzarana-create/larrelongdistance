@@ -4,7 +4,7 @@
 // POST                → valida, reserva plaza 30 min y devuelve la URL de la página de pago de Stripe.
 // El pago se confirma SOLO en el webhook firmado (stripe-webhook.mjs), nunca desde el navegador.
 import { cfg, json, rateLimited, readBody, clientIp, pickLang } from './_lib/handler.mjs';
-import { insCfg, stripe, validateIns, occupancy, holds, normTeam, keyOf, docKey, get, set } from './_lib/inscripcion.mjs';
+import { insCfg, stripe, validateIns, occupancy, holds, normTeam, keyOf, docKey, get, set, cents, ivaRateId } from './_lib/inscripcion.mjs';
 import { newCode } from './_lib/code.mjs';
 import { sha } from './_lib/store.mjs';
 
@@ -16,9 +16,9 @@ const PAGES = {
   en: { form: '/en/registration/', ok: '/en/registration/confirmation/' }
 };
 const PRODUCT = {
-  es: { individual: 'Inscripción individual', relevos: 'Inscripción en relevos (1 participante)', desc: 'I Edición · 29–31 oct 2027 · 227 km · Vitoria-Gasteiz', note: 'La cuota no es reembolsable por baja voluntaria (art. 17 del reglamento). Tu plaza se confirma al completarse el pago.' },
-  eu: { individual: 'Izen-ematea bakarka', relevos: 'Izen-ematea erreleboka (parte-hartzaile 1)', desc: 'I. Edizioa · 2027ko urr. 29–31 · 227 km · Vitoria-Gasteiz', note: 'Kuota ez da itzultzen norberak uko eginez gero (araudiaren 17. art.). Zure plaza ordainketa amaitzean berresten da.' },
-  en: { individual: 'Solo registration', relevos: 'Relay registration (1 runner)', desc: '1st Edition · 29–31 Oct 2027 · 227 km · Vitoria-Gasteiz', note: 'The fee is not refundable if you withdraw (art. 17 of the rules). Your place is confirmed once payment is complete.' }
+  es: { individual: 'Inscripción individual', relevos: 'Inscripción en relevos (1 participante)', seguro: 'Seguro de día de la organización', seguroDesc: 'Seguro de accidentes y RC para el día de la prueba', desc: 'I Edición · 29–31 oct 2027 · 227 km · Vitoria-Gasteiz · IVA incluido', note: 'La cuota no es reembolsable por baja voluntaria (art. 17 del reglamento). Tu plaza se confirma al completarse el pago.' },
+  eu: { individual: 'Izen-ematea bakarka', relevos: 'Izen-ematea erreleboka (parte-hartzaile 1)', seguro: 'Antolakuntzaren eguneko asegurua', seguroDesc: 'Proba egunerako istripu- eta EZ-asegurua', desc: 'I. Edizioa · 2027ko urr. 29–31 · 227 km · Vitoria-Gasteiz · BEZa barne', note: 'Kuota ez da itzultzen norberak uko eginez gero (araudiaren 17. art.). Zure plaza ordainketa amaitzean berresten da.' },
+  en: { individual: 'Solo registration', relevos: 'Relay registration (1 runner)', seguro: 'Organisation day insurance', seguroDesc: 'Accident and liability insurance for race day', desc: '1st Edition · 29–31 Oct 2027 · 227 km · Vitoria-Gasteiz · VAT included', note: 'The fee is not refundable if you withdraw (art. 17 of the rules). Your place is confirmed once payment is complete.' }
 };
 
 const window_ = () => { const c = insCfg(); const now = Date.now(); return { open: now >= Date.parse(c.opens) && now <= Date.parse(c.closes), before: now < Date.parse(c.opens) }; };
@@ -32,7 +32,7 @@ export default async (req, ctx) => {
     if (sid) return sessionStatus(sid);
     const { taken } = await occupancy();
     const w = window_();
-    return json(200, { open: w.open && taken < c.capacity, opens: c.opens, closes: c.closes, remaining: Math.max(0, c.capacity - taken), full: taken >= c.capacity, fees: { individual: c.feeSolo, relevos: c.feeRelay }, ready: Boolean(stripe()) });
+    return json(200, { open: w.open && taken < c.capacity, opens: c.opens, closes: c.closes, remaining: Math.max(0, c.capacity - taken), full: taken >= c.capacity, fees: { individual: c.feeSolo, relevos: c.feeRelay, seguroDia: c.seguroDia || null, iva: c.iva }, ready: Boolean(stripe()) });
   }
   if (req.method !== 'POST') return json(405, { ok: false, error: 'server' }, { Allow: 'GET, POST' });
 
@@ -83,23 +83,31 @@ export default async (req, ctx) => {
   }
 
   const ref = prev && prev.ref ? prev.ref : newCode('UTL');
-  const amount = (f.modalidad === 'relevos' ? c.feeRelay : c.feeSolo) * 100;
+  const cuota = cents(f.modalidad === 'relevos' ? c.feeRelay : c.feeSolo);
+  // Seguro de día: se cobra en el mismo pago solo si ya tiene precio (SEGURO_DIA_PRECIO); si no, queda pendiente.
+  const seguro = f.seguro === 'dia' && c.seguroDia > 0 ? cents(c.seguroDia) : 0;
+  const amount = cuota + seguro;
   const P = PRODUCT[lang];
   const origin = base.siteUrl && /deploy-preview|--/.test(base.siteUrl) ? base.siteUrl : base.origin; // en previsualizaciones vuelve a la propia preview
   const pages = PAGES[lang];
   const expires = Math.floor(now / 1000) + c.holdMinutes * 60 + 30;
-  const meta = { ref, key, modalidad: f.modalidad, equipo: f.equipo.slice(0, 80), codigo: f.codigo, lang };
+  const meta = { ref, key, modalidad: f.modalidad, equipo: f.equipo.slice(0, 80), codigo: f.codigo, lang, talla: `${f.talla} ${f.corte}`, seguroDia: f.seguro === 'dia' ? (seguro ? 'cobrado' : 'pendiente de precio') : 'no' };
+  const iva = await ivaRateId(s);
+  // El seguro es una prima de seguro: va sin IVA (art. 20.Uno.16 LIVA); a confirmar con el asesor de Ignacio.
+  const line_items = [{ quantity: 1, price_data: { currency: 'eur', unit_amount: cuota, product_data: { name: `Ultra Trail Larre® 2027 · ${P[f.modalidad]}`, description: P.desc } }, ...(iva ? { tax_rates: [iva] } : {}) }];
+  if (seguro) line_items.push({ quantity: 1, price_data: { currency: 'eur', unit_amount: seguro, product_data: { name: P.seguro, description: P.seguroDesc } } });
 
   let session;
   try {
     session = await s.checkout.sessions.create({
       mode: 'payment',
-      line_items: [{ quantity: 1, price_data: { currency: 'eur', unit_amount: amount, product_data: { name: `Ultra Trail Larre® 2027 · ${P[f.modalidad]}`, description: P.desc } } }],
+      line_items,
       customer_email: f.email,
       client_reference_id: ref,
       locale: lang === 'en' ? 'en' : 'es',
       metadata: meta,
       payment_intent_data: { description: `Ultra Trail Larre® 2027 · ${ref} · ${f.nombre} ${f.apellidos}`.slice(0, 1000), metadata: meta },
+      ...(c.facturas ? { invoice_creation: { enabled: true, invoice_data: { description: `Ultra Trail Larre® 2027 · ${ref}`, metadata: { ref }, footer: lang === 'en' ? 'VAT included.' : 'IVA incluido.' } } } : {}),
       custom_text: { submit: { message: P.note } },
       expires_at: expires,
       success_url: `${origin}${pages.ok}?session_id={CHECKOUT_SESSION_ID}`,
@@ -110,7 +118,7 @@ export default async (req, ctx) => {
     return json(502, { ok: false, error: 'server' });
   }
 
-  const record = { ...f, ref, lang, estado: 'pendiente', importe: amount, sesion: session.id, url: session.url, caduca: new Date(expires * 1000).toISOString(), creada: prev?.creada || new Date(now).toISOString(), actualizada: new Date(now).toISOString() };
+  const record = { ...f, ref, lang, estado: 'pendiente', importe: amount, importeCuota: cuota, importeSeguro: seguro, seguroPendiente: f.seguro === 'dia' && !seguro, sesion: session.id, url: session.url, caduca: new Date(expires * 1000).toISOString(), creada: prev?.creada || new Date(now).toISOString(), actualizada: new Date(now).toISOString() };
   await set('inscripciones', key, record);
   await set('inscripciones-documento', docKey(f.documento), { key });
   await set('inscripciones-sesion', session.id, { key });

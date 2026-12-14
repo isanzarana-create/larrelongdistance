@@ -15,6 +15,11 @@ export const insCfg = () => ({
   capacity: Number(process.env.INSCRIPCION_PLAZAS || 300),
   feeSolo: Number(process.env.CUOTA_INDIVIDUAL || 185),
   feeRelay: Number(process.env.CUOTA_RELEVOS || 135),
+  // Seguro de día de la organización: precio en euros (0 o vacío = aún sin precio; no se cobra en la inscripción).
+  seguroDia: Math.max(0, Number(String(process.env.SEGURO_DIA_PRECIO || '0').replace(',', '.')) || 0),
+  iva: 21, // las cuotas llevan el IVA incluido (decisión de Ignacio, 14 dic 2026)
+  taxRateId: process.env.STRIPE_TAX_RATE_ID || '',
+  facturas: process.env.STRIPE_FACTURAS === 'si',
   holdMinutes: 30, // vida de la página de pago de Stripe (mínimo que permite Stripe: 30 min)
   raceDate: '2027-10-29'
 });
@@ -26,6 +31,30 @@ export function stripe() {
   if (!client) client = new Stripe(c.stripeKey, { httpClient: Stripe.createFetchHttpClient(), maxNetworkRetries: 2, timeout: 15000, appInfo: { name: 'ultratraillarre.org' } });
   return client;
 }
+/** Euros (pueden tener decimales) → céntimos enteros. */
+export const cents = (eur) => Math.round(Number(eur) * 100);
+/** Desglose de un importe con el IVA incluido: base imponible e IVA, en céntimos. */
+export const ivaDesglose = (totalCents, pct = insCfg().iva) => { const base = Math.round(totalCents / (1 + pct / 100)); return { base, iva: totalCents - base }; };
+
+/**
+ * Tipo de IVA del 21 % «incluido» en Stripe, para que el recibo del corredor muestre el desglose.
+ * Se usa STRIPE_TAX_RATE_ID si existe; si no, se crea una vez por modo (prueba/real) y se guarda.
+ * Si falla, devuelve null y el pago sigue igual (el importe ya lleva el IVA incluido).
+ */
+export async function ivaRateId(s) {
+  const c = insCfg();
+  if (c.taxRateId) return c.taxRateId;
+  const k = `iva${c.iva}-${isTestKey() ? 'test' : 'live'}`;
+  try {
+    const saved = await get('config', k);
+    if (saved && saved.id) return saved.id;
+    if (!s.taxRates) return null;
+    const rate = await s.taxRates.create({ display_name: 'IVA', description: `IVA ${c.iva} % incluido · Ultra Trail Larre`, percentage: c.iva, inclusive: true, country: 'ES', jurisdiction: 'ES', tax_type: 'vat' }, { idempotencyKey: `larre-${k}` });
+    await set('config', k, { id: rate.id, creado: new Date().toISOString() });
+    return rate.id;
+  } catch (e) { console.log('[inscripcion] no se pudo preparar el IVA en Stripe', e && e.message); return null; }
+}
+
 /** Solo para pruebas automáticas. */
 export const _setStripe = (s) => { client = s; };
 
@@ -48,6 +77,8 @@ const ageOn = (birth, on) => {
   if (d.getUTCMonth() < b.getUTCMonth() || (d.getUTCMonth() === b.getUTCMonth() && d.getUTCDate() < b.getUTCDate())) a--;
   return a;
 };
+export const TALLAS = ['XS', 'S', 'M', 'L', 'XL', 'XXL'];
+export const CONOCIO = ['instagram', 'otras-redes', 'buscador', 'amigos', 'club', 'prensa', 'carrera', 'otro'];
 export const normTeam = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
 
 export function validateIns(raw) {
@@ -75,12 +106,19 @@ export function validateIns(raw) {
   f.seguroEntidad = f.seguro === 'dia' ? '' : oneLine(raw.seguroEntidad, 120);
   f.seguroNumero = f.seguro === 'dia' ? '' : oneLine(raw.seguroNumero, 60);
   if (f.seguro && f.seguro !== 'dia') { if (!f.seguroEntidad) bad.seguroEntidad = 'required'; if (!f.seguroNumero) bad.seguroNumero = 'required'; }
+  f.talla = String(raw.talla || '').toUpperCase(); if (!TALLAS.includes(f.talla)) bad.talla = 'required';
+  f.corte = String(raw.corte || ''); if (!['hombre', 'mujer'].includes(f.corte)) bad.corte = 'required';
+  f.conocio = String(raw.conocio || ''); if (!CONOCIO.includes(f.conocio)) bad.conocio = 'required';
+  f.conocioDetalle = oneLine(raw.conocioDetalle, 120);
   f.observaciones = clean(raw.observaciones, 1000);
   const yes = (v) => v === 'si' || v === true;
   if (!yes(raw.aceptaReglamento)) bad.aceptaReglamento = 'consent';
   if (!yes(raw.aceptaSeguro)) bad.aceptaSeguro = 'consent';
   if (!yes(raw.aceptaNoReembolso)) bad.aceptaNoReembolso = 'consent';
   if (!yes(raw.consentimiento)) bad.consentimiento = 'consent';
+  // Opcionales y separados (no condicionan la inscripción).
+  f.permisoImagen = yes(raw.permisoImagen);
+  f.novedades = yes(raw.novedades);
   return { f, bad };
 }
 

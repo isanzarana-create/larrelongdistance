@@ -557,36 +557,56 @@ function insSection(t) {
   const req = `<span class="req" aria-hidden="true">*</span>`;
   const inp = (id, name, type, extra = '', hint = '') => `<div class="f${/wide/.test(extra) ? ' f-wide' : ''}"><label for="i-${id}">${esc(f[name])} ${/optional/.test(extra) ? '' : req}</label><input id="i-${id}" name="${name}" type="${type}" ${extra.replace(/\b(wide|optional)\b/g, '')}${hint ? ` aria-describedby="i-${id}-h"` : ''}>${hint ? `<p class="hint" id="i-${id}-h">${esc(hint)}</p>` : ''}</div>`;
   const chk = (name, html) => `<div class="f f-check"><label class="check"><input type="checkbox" name="${name}" value="si" required><span>${html} ${req}</span></label></div>`;
+  const opt = (name, html) => `<div class="f f-check"><label class="check"><input type="checkbox" name="${name}" value="si"><span>${html}</span></label></div>`;
   const i18n = { opensDate: fmtDate(t.lang, H.inscripcionAbre), ...f, ok: undefined };
   return `<section class="ins" id="inscribirse" aria-labelledby="ins-h"><h2 id="ins-h">${esc(f.h2)}</h2><p class="lead">${esc(f.lead)}</p>
 <p class="callout" id="insState" role="status" hidden></p>
 <noscript><p class="callout">${esc(f.noscript)}</p></noscript>
+<ol class="ins-steps" aria-label="${esc(f.steps.join(' · '))}">${f.steps.map((x, i) => `<li${i ? '' : ' aria-current="step"'}><span class="n">${String(i + 1).padStart(2, '0')}</span> ${esc(x)}</li>`).join('')}</ol>
 <form class="form" id="insForm" method="post" action="/api/inscripcion" novalidate hidden>
 <input type="hidden" name="idioma" value="${t.lang}"><input type="hidden" name="t" value=""><p class="hp" aria-hidden="true"><label>No rellenar<input type="text" name="bot-field" tabindex="-1" autocomplete="off"></label></p>
+<p class="callout" id="insDraft" role="status" hidden>${esc(f.draft)}</p>
+<h3 class="ins-h">[01] ${esc(f.secCarrera)}</h3>
 <div class="f-grid">
 <fieldset class="f f-wide f-radio"><legend>${esc(f.modalidad)} ${req}</legend>${f.modalidadOpts.map(([v, l], i) => `<label class="radio"><input type="radio" name="modalidad" value="${v}"${i ? '' : ' required'}> <span>${esc(l)}</span></label>`).join('')}</fieldset>
 <div class="f f-wide" id="i-team-wrap" hidden><label for="i-team">${esc(f.equipo)} ${req}</label><input id="i-team" name="equipo" type="text" maxlength="80" aria-describedby="i-team-h"><p class="hint" id="i-team-h">${esc(f.equipoHint)}</p></div>
 ${inp('codigo', 'codigo', 'text', 'wide optional maxlength="20" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="LARRE-XXXX-XXXX"', f.codigoHint)}
+<div class="f"><label for="i-talla">${esc(f.talla)} ${req}</label><select id="i-talla" name="talla" required aria-describedby="i-talla-h"><option value="">${esc(f.tallaPh)}</option>${['XS', 'S', 'M', 'L', 'XL', 'XXL'].map((v) => `<option value="${v}">${v}</option>`).join('')}</select><p class="hint" id="i-talla-h">${esc(f.tallaHint)}</p></div>
+<fieldset class="f f-radio f-inline"><legend>${esc(f.corte)} ${req}</legend>${f.corteOpts.map(([v, l], i) => `<label class="radio"><input type="radio" name="corte" value="${v}"${i ? '' : ' required'}> <span>${esc(l)}</span></label>`).join('')}</fieldset>
+</div>
+<h3 class="ins-h">[02] ${esc(f.secDatos)}</h3>
+<div class="f-grid">
 ${inp('nombre', 'nombre', 'text', 'required maxlength="80" autocomplete="given-name"')}
 ${inp('apellidos', 'apellidos', 'text', 'required maxlength="120" autocomplete="family-name"')}
 ${inp('documento', 'documento', 'text', 'required maxlength="20" autocomplete="off" autocapitalize="characters" spellcheck="false"', f.documentoHint)}
 ${inp('nacimiento', 'nacimiento', 'date', 'required min="1927-01-01" max="2009-10-29" autocomplete="bday"', f.nacimientoHint)}
 <div class="f"><label for="i-sexo">${esc(f.sexo)} ${req}</label><select id="i-sexo" name="sexo" required><option value="">${esc(f.sexoPh)}</option>${f.sexoOpts.map(([v, l]) => `<option value="${v}">${esc(l)}</option>`).join('')}</select></div>
 ${inp('pais', 'pais', 'text', 'required maxlength="60" autocomplete="country-name"')}
-${inp('email', 'email', 'email', 'wide required maxlength="160" autocomplete="email"', f.emailHint)}
-${inp('telefono', 'telefono', 'tel', 'required maxlength="30" autocomplete="tel"')}
+${inp('email', 'email', 'email', 'wide required maxlength="160" autocomplete="email" inputmode="email"', f.emailHint)}
+${inp('telefono', 'telefono', 'tel', 'required maxlength="30" autocomplete="tel" inputmode="tel"')}
 ${inp('club', 'club', 'text', 'optional maxlength="120"')}
 ${inp('emerg', 'emergenciaNombre', 'text', 'required maxlength="120"')}
-${inp('emergtel', 'emergenciaTelefono', 'tel', 'required maxlength="30"')}
-<fieldset class="f f-wide f-radio"><legend>${esc(f.seguro)} ${req}</legend>${f.seguroOpts.map(([v, l], i) => `<label class="radio"><input type="radio" name="seguro" value="${v}"${i ? '' : ' required'}> <span>${esc(l)}</span></label>`).join('')}<p class="hint">${esc(f.seguroHint)}</p></fieldset>
+${inp('emergtel', 'emergenciaTelefono', 'tel', 'required maxlength="30" inputmode="tel"')}
+</div>
+<h3 class="ins-h">[03] ${esc(f.secSeguro)}</h3>
+<div class="f-grid">
+<fieldset class="f f-wide f-radio"><legend>${esc(f.seguro)} ${req}</legend>${f.seguroOpts.map(([v, l], i) => `<label class="radio"><input type="radio" name="seguro" value="${v}"${i ? '' : ' required'}> <span>${esc(l)}${v === 'dia' ? ' <span class="seg-precio" data-seguro-precio></span>' : ''}</span></label>`).join('')}<p class="hint">${esc(f.seguroHint)}</p></fieldset>
 <div class="f" data-seguro hidden><label for="i-segent">${esc(f.seguroEntidad)} ${req}</label><input id="i-segent" name="seguroEntidad" type="text" maxlength="120"></div>
 <div class="f" data-seguro hidden><label for="i-segnum">${esc(f.seguroNumero)} ${req}</label><input id="i-segnum" name="seguroNumero" type="text" maxlength="60"></div>
+</div>
+<h3 class="ins-h">[04] ${esc(f.secFinal)}</h3>
+<div class="f-grid">
+<div class="f"><label for="i-conocio">${esc(f.conocio)} ${req}</label><select id="i-conocio" name="conocio" required><option value="">${esc(f.conocioPh)}</option>${f.conocioOpts.map(([v, l]) => `<option value="${v}">${esc(l)}</option>`).join('')}</select></div>
+<div class="f"><label for="i-conocio2">${esc(f.conocioDetalle)}</label><input id="i-conocio2" name="conocioDetalle" type="text" maxlength="120" placeholder="${esc(f.conocioDetallePh)}"></div>
 <div class="f f-wide"><label for="i-obs">${esc(f.observaciones)}</label><textarea id="i-obs" name="observaciones" rows="3" maxlength="1000"></textarea></div>
 </div>
 ${chk('aceptaReglamento', f.aceptaReglamento)}
 ${chk('aceptaSeguro', esc(f.aceptaSeguro))}
 ${chk('aceptaNoReembolso', esc(f.aceptaNoReembolso))}
 ${chk('consentimiento', fill(f.consent, { priv: t.paths.priv }))}
+${opt('permisoImagen', esc(f.permisoImagen))}
+${opt('novedades', esc(f.novedades))}
+<aside class="ins-sum" id="insSum" aria-live="polite"><p class="ins-sum-h">${esc(f.resumen)}</p><dl id="insSumRows"><div><dt>${esc(f.resElige)}</dt><dd></dd></div></dl><p class="ins-sum-pay">${esc(f.metodos)}</p></aside>
 <div class="f-err" id="insErr" role="alert" tabindex="-1" hidden></div>
 <div class="f-act"><button class="btn btn-main" type="submit" data-sending="${esc(f.sending)}"><span class="lbl">${esc(f.submit)}</span></button><p class="hint">* ${esc(f.required)} · ${esc(f.secure)}</p></div>
 </form>

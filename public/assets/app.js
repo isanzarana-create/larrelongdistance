@@ -170,7 +170,7 @@
       if (el.type === 'number' && v) { const n = Number(v); if (!Number.isInteger(n) || n < +el.min || n > +el.max) return bad(el, E.age); }
       if (el.minLength > 0 && v && v.length < el.minLength) bad(el, fill(E.min, { min: el.minLength }));
     });
-    ['modalidad', 'federado', 'seguro'].forEach((n) => {
+    ['modalidad', 'federado', 'seguro', 'corte'].forEach((n) => {
       const g = $$(`input[name=${n}]`, form);
       if (g.length && !g.some((r) => r.checked)) { g[0].setAttribute('aria-invalid', 'true'); errs.push({ el: g[0], msg: E.required, label: $('legend', g[0].closest('fieldset')).textContent.replace(/\*/g, '').trim() }); }
     });
@@ -477,8 +477,38 @@
       const own = $('input[name=seguro]:checked', insForm).value !== 'dia';
       $$('[data-seguro]', insForm).forEach((w) => { w.hidden = !own; const i = $('input', w); i.required = own; if (!own) i.value = ''; });
     }));
+    /* resumen con el total (IVA incluido) y borrador guardado en esta pestaña */
+    let fees = { individual: 185, relevos: 135, seguroDia: null };
+    const sumRows = $('#insSumRows');
+    const eur = (n) => new Intl.NumberFormat(document.documentElement.lang === 'en' ? 'en-IE' : 'es-ES', { style: 'currency', currency: 'EUR', minimumFractionDigits: Number.isInteger(n) ? 0 : 2 }).format(n);
+    const row = (k, v, cls) => { const d = document.createElement('div'); if (cls) d.className = cls; const dt = document.createElement('dt'); dt.textContent = k; const dd = document.createElement('dd'); if (v && v.nodeType) dd.appendChild(v); else dd.textContent = v; d.append(dt, dd); return d; };
+    const summary = () => {
+      const m = $('input[name=modalidad]:checked', insForm), sg = $('input[name=seguro]:checked', insForm);
+      $$('[data-seguro-precio]', insForm).forEach((x) => { x.textContent = fees.seguroDia ? `· ${eur(fees.seguroDia)}` : `· ${F.resSeguroPend}`; });
+      if (!sumRows) return;
+      sumRows.textContent = '';
+      if (!m) { sumRows.appendChild(row(F.resElige, '')); lbl.textContent = orig; return; }
+      let total = fees[m.value] || 0;
+      sumRows.appendChild(row(F.resCuota[m.value], eur(fees[m.value] || 0)));
+      if (sg && sg.value === 'dia') { sumRows.appendChild(row(F.resSeguro, fees.seguroDia ? eur(fees.seguroDia) : F.resSeguroPend)); total += fees.seguroDia || 0; }
+      const tv = document.createElement('span'); tv.textContent = eur(total); const sm = document.createElement('small'); sm.textContent = F.resIva; tv.appendChild(sm);
+      sumRows.appendChild(row(F.resTotal, tv, 'tot'));
+      if (!submit.disabled) lbl.textContent = fill(F.submitTotal, { total: eur(total) });
+    };
+    const DKEY = 'larre-ins-borrador';
+    const save = () => { try { const d = {}; new FormData(insForm).forEach((v, k) => { if (!['t', 'bot-field', 'idioma'].includes(k)) d[k] = v; }); sessionStorage.setItem(DKEY, JSON.stringify(d)); } catch (x) { /* sin almacenamiento */ } };
+    const restore = () => {
+      let d = null; try { d = JSON.parse(sessionStorage.getItem(DKEY) || 'null'); } catch (x) { d = null; }
+      if (!d) return false;
+      Object.keys(d).forEach((k) => { const el = insForm.elements[k]; if (!el) return; if (el.length && el[0] && (el[0].type === 'radio')) { $$(`input[name="${k}"]`, insForm).forEach((r) => { r.checked = r.value === d[k]; }); } else if (el.type === 'checkbox') el.checked = d[k] === el.value; else el.value = d[k]; });
+      $$('input[name=modalidad],input[name=seguro]', insForm).forEach((r) => { if (r.checked) r.dispatchEvent(new Event('change')); });
+      return true;
+    };
+    insForm.addEventListener('change', () => { summary(); save(); });
+    insForm.addEventListener('input', () => save());
     try {
       const q = new URLSearchParams(location.search);
+      if (restore()) { const dr = $('#insDraft'); if (dr) dr.hidden = false; }
       if (q.get('pago') === 'cancelado') say(F.cancelled);
       const c = q.get('codigo'); if (c) insForm.elements.codigo.value = c.toUpperCase();
     } catch (e) { /* sin parámetros */ }
@@ -514,6 +544,8 @@
     fetch('/api/inscripcion', { headers: { Accept: 'application/json' }, signal: ctl.signal })
       .then((r) => (r.ok ? r.json() : Promise.reject(new Error('status'))))
       .then((s) => {
+        if (s.fees) fees = Object.assign(fees, s.fees);
+        summary();
         if (s.open) { insForm.hidden = false; if (s.remaining <= 50) say(fill(F.remaining, { n: s.remaining })); }
         else if (s.full) say(F.full);
         else if (Date.now() < Date.parse(s.opens)) say(fill(F.closed, { date: F.opensDate }));
@@ -538,6 +570,7 @@
         .then((r) => (r.status === 404 ? { estado: 'desconocida' } : r.ok ? r.json() : Promise.reject(new Error('status'))))
         .then((j) => {
           const v = { name: j.nombre || '', ref: j.ref || '' };
+          if (j.estado === 'pagada' || j.estado === 'procesando') { try { sessionStorage.removeItem('larre-ins-borrador'); } catch (x) { /* nada */ } }
           if (j.estado === 'pagada') return show(O.eyebrow, fill(O.paid, v), false);
           if (j.estado === 'procesando') { show(null, fill(O.processing, v), false); if (tries < 10) setTimeout(check, 3000); return; }
           if (j.estado === 'procesando-banco') return show(null, fill(O.bank, v), false);

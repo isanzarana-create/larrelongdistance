@@ -19,10 +19,12 @@ delete process.env.URL;
 
 const real = new Stripe('sk_test_simulada');
 const sessions = new Map(); let n = 0; const createdArgs = [];
+const taxRates = [];
 const fake = {
   webhooks: real.webhooks,
+  taxRates: { create: async (args) => { taxRates.push(args); return { id: `txr_${taxRates.length}` }; } },
   checkout: { sessions: {
-    create: async (args) => { createdArgs.push(args); const id = `cs_test_${++n}abc`; const s = { id, url: `https://checkout.stripe.com/c/pay/${id}`, status: 'open', payment_status: 'unpaid', amount_total: args.line_items[0].price_data.unit_amount, metadata: args.metadata, payment_intent: `pi_${n}` }; sessions.set(id, s); return s; },
+    create: async (args) => { createdArgs.push(args); const id = `cs_test_${++n}abc`; const s = { id, url: `https://checkout.stripe.com/c/pay/${id}`, status: 'open', payment_status: 'unpaid', amount_total: args.line_items.reduce((t, li) => t + li.price_data.unit_amount * li.quantity, 0), metadata: args.metadata, payment_intent: `pi_${n}` }; sessions.set(id, s); return s; },
     retrieve: async (id) => sessions.get(id)
   } },
   paymentIntents: { retrieve: async (id) => ({ id, metadata: [...sessions.values()].find((s) => s.payment_intent === id)?.metadata || {}, latest_charge: { payment_method_details: { type: 'bizum' } } }) }
@@ -35,7 +37,7 @@ const { set } = await import('../netlify/functions/_lib/store.mjs');
 
 let ip = 1;
 const post = (data) => ins(new Request('http://x/api/inscripcion', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data) }), { ip: `10.1.0.${ip++}` });
-const base = (o = {}) => ({ idioma: 'es', t: 9000, modalidad: 'individual', equipo: '', codigo: '', nombre: 'Ane', apellidos: 'Etxeberria Ruiz', documento: '12345678Z', nacimiento: '1988-05-04', sexo: 'mujer', email: 'ane@example.com', telefono: '+34 600 000 000', pais: 'España', emergenciaNombre: 'Jon', emergenciaTelefono: '600111222', club: '', seguro: 'licencia', seguroEntidad: 'FVM', seguroNumero: 'A-123', observaciones: '', aceptaReglamento: 'si', aceptaSeguro: 'si', aceptaNoReembolso: 'si', consentimiento: 'si', 'bot-field': '', ...o });
+const base = (o = {}) => ({ idioma: 'es', t: 9000, modalidad: 'individual', equipo: '', codigo: '', nombre: 'Ane', apellidos: 'Etxeberria Ruiz', documento: '12345678Z', nacimiento: '1988-05-04', sexo: 'mujer', email: 'ane@example.com', telefono: '+34 600 000 000', pais: 'España', emergenciaNombre: 'Jon', emergenciaTelefono: '600111222', club: '', seguro: 'licencia', seguroEntidad: 'FVM', seguroNumero: 'A-123', observaciones: '', talla: 'M', corte: 'mujer', conocio: 'instagram', conocioDetalle: '', permisoImagen: 'si', aceptaReglamento: 'si', aceptaSeguro: 'si', aceptaNoReembolso: 'si', consentimiento: 'si', 'bot-field': '', ...o });
 const send = async (type, object, id = `evt_${Math.random().toString(36).slice(2)}`) => {
   const payload = JSON.stringify({ id, object: 'event', type, data: { object } });
   const header = real.webhooks.generateTestHeaderString({ payload, secret: 'whsec_prueba' });
@@ -47,6 +49,9 @@ test('validación: DNI con letra incorrecta, menor de edad y aceptaciones', asyn
   assert.equal(r.status, 422);
   const j = await r.json();
   assert.equal(j.fields.documento, 'doc'); assert.equal(j.fields.nacimiento, 'age'); assert.equal(j.fields.aceptaNoReembolso, 'consent');
+  const r2 = await post(base({ talla: 'XXXL', corte: '', conocio: 'tiktok', email: 'y@example.com' }));
+  const j2 = await r2.json();
+  assert.equal(j2.fields.talla, 'required'); assert.equal(j2.fields.corte, 'required'); assert.equal(j2.fields.conocio, 'required');
   assert.equal(lib.validDniNie('X1234567L'), true); assert.equal(lib.validDniNie('PA1234567'), null);
 });
 
@@ -58,6 +63,11 @@ test('crea la página de pago con métodos dinámicos, importe y caducidad', asy
   assert.equal(a.payment_method_types, undefined, 'sin lista fija: Stripe muestra los métodos activados');
   assert.equal(a.line_items[0].price_data.unit_amount, 18500); assert.equal(a.line_items[0].price_data.currency, 'eur');
   assert.equal(a.customer_email, 'ane@example.com');
+  assert.deepEqual(a.line_items[0].tax_rates, ['txr_1'], 'IVA 21 % incluido desglosado en Stripe');
+  assert.equal(taxRates[0].inclusive, true); assert.equal(taxRates[0].percentage, 21);
+  assert.equal(a.line_items.length, 1, 'sin seguro de día no hay segunda línea');
+  assert.equal(a.metadata.talla, 'M mujer');
+  assert.equal(lib.ivaDesglose(18500).base, 15289); assert.equal(lib.ivaDesglose(18500).iva, 3211);
   assert.ok(a.expires_at - Date.now() / 1000 >= 30 * 60);
   assert.match(a.success_url, /\/inscripcion\/confirmacion\/\?session_id=\{CHECKOUT_SESSION_ID\}$/);
 });
@@ -94,8 +104,12 @@ test('webhook: pago completado → pagada, correos y código marcado; evento rep
   assert.equal(r1.status, 200);
   assert.equal(sent.length, 2);
   const runner = sent.find((m) => m.to[0] === 'pre@example.com');
-  assert.match(runner.subject, /Inscripción confirmada/); assert.ok(runner.text.includes(j.ref)); assert.ok(runner.text.includes('135,00 €'));
-  const org = sent.find((m) => m.to[0] === 'ignacio@musubigara.org'); assert.ok(org.text.includes('bizum')); assert.ok(org.text.includes('LARRE-2222-3333'));
+  assert.match(runner.subject, /Estás dentro/); assert.ok(runner.text.includes(j.ref)); assert.ok(runner.text.includes('135,00 €'));
+  assert.ok(runner.text.includes('111,57 €') && runner.text.includes('23,43 €'), 'desglose de IVA de 135 €');
+  assert.ok(runner.html.includes('#7A1F2B') && runner.html.includes('M · mujer'), 'correo visual con la paleta de la web y la talla');
+  assert.equal(runner.attachments[0].filename, 'ultra-trail-larre-2027.ics');
+  assert.ok(Buffer.from(runner.attachments[0].content, 'base64').toString().includes('DTEND;VALUE=DATE:20271101'));
+  const org = sent.find((m) => m.to[0] === 'ignacio@musubigara.org'); assert.ok(org.text.includes('bizum')); assert.ok(org.text.includes('LARRE-2222-3333')); assert.ok(org.text.includes('Cómo nos conoció: Instagram'));
   const r2 = await send('checkout.session.completed', { ...s, status: 'complete', payment_status: 'paid' }, ev);
   assert.equal((await r2.json()).duplicate, true); assert.equal(sent.length, 2);
   const st = await (await ins(new Request(`http://x/api/inscripcion?session_id=${s.id}`), {})).json();
@@ -130,6 +144,22 @@ test('relevos: máximo 4 por equipo', async () => {
   for (let i = 0; i < 3; i++) assert.equal((await post(base({ email: `r${i}@example.com`, documento: docs[i], modalidad: 'relevos', equipo: 'los rapidos' }))).status, 200);
   const fifth = await post(base({ email: 'r9@example.com', documento: docs[3], modalidad: 'relevos', equipo: 'LOS RÁPIDOS' }));
   assert.equal(fifth.status, 409); assert.equal((await fifth.json()).error, 'teamfull');
+});
+
+test('seguro de día: sin precio queda pendiente; con precio va en una segunda línea sin IVA', async () => {
+  let r = await post(base({ email: 'dia1@example.com', documento: '12121212M', seguro: 'dia', seguroEntidad: '', seguroNumero: '' }));
+  assert.equal(r.status, 200);
+  let a = createdArgs.at(-1);
+  assert.equal(a.line_items.length, 1); assert.equal(a.metadata.seguroDia, 'pendiente de precio');
+  process.env.SEGURO_DIA_PRECIO = '12,50';
+  const g = await (await ins(new Request('http://x/api/inscripcion'), {})).json();
+  assert.equal(g.fees.seguroDia, 12.5);
+  r = await post(base({ email: 'dia2@example.com', documento: '13131313S', seguro: 'dia', seguroEntidad: '', seguroNumero: '' }));
+  assert.equal(r.status, 200);
+  a = createdArgs.at(-1);
+  assert.equal(a.line_items.length, 2); assert.equal(a.line_items[1].price_data.unit_amount, 1250); assert.equal(a.line_items[1].tax_rates, undefined);
+  assert.equal([...sessions.values()].at(-1).amount_total, 18500 + 1250);
+  delete process.env.SEGURO_DIA_PRECIO;
 });
 
 test('cerrada antes de la apertura', async () => {
