@@ -218,7 +218,7 @@ export default {
     ok: {
       title: 'Aurre-izen-ematea jaso dugu',
       lead: 'Eskerrik asko, {nombre}. Hau da zure erreferentzia-kodea:',
-      already: 'Posta elektroniko honekin aurre-izena emana zenuen jada. Hau da zure erreferentzia-kodea:',
+      already: 'Posta elektroniko honekin aurre-izena emana zenuen jada. Segurtasunagatik ez dugu zure kodea hemen erakusten: berriro bidali dizugu zure postontzira (begiratu spam karpeta ere).',
       next: 'Berrespen-mezu bat bidali dugu <strong>{email}</strong> helbidera. Minutu batzuetan ikusten ez baduzu, begiratu spam karpetan.',
       steps: ['Gorde zure kodea: edozein kontsultatarako beharko duzu.', 'Aurre-izen-emateak ez du plazarik bermatzen.', 'Izen-ematea eta ordainketa 2027ko urtarrilaren 2an irekiko dira.'],
       mailFailed: 'Zure aurre-izen-ematea gorde da, baina ezin izan dugu berrespen-mezua bidali. Gorde kode hau eta idatzi iezaguzu {email} helbidera behar baduzu.'

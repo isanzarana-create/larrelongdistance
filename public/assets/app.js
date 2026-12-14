@@ -252,13 +252,13 @@
     wire(preForm, 'pre', (j, d) => {
       const code = esc(j.code);
       ok.innerHTML = `<h3>${esc(O.title)}</h3><p>${esc(fill(j.already ? O.already : O.lead, { nombre: d.nombre }))}</p>
-<div class="code"><output id="refCode" aria-label="${esc(I.pre.copy)}">${code}</output><button class="btn btn-line" type="button" id="copyBtn">${esc(I.pre.copy)}</button></div>
-<p>${j.mailSent === false ? esc(fill(O.mailFailed, { email: I.email })) : fill(O.next, { email: esc(d.email) })}</p>
+${j.code ? `<div class="code"><output id="refCode" aria-label="${esc(I.pre.copy)}">${code}</output><button class="btn btn-line" type="button" id="copyBtn">${esc(I.pre.copy)}</button></div>
+<p>${j.mailSent === false ? esc(fill(O.mailFailed, { email: I.email })) : fill(O.next, { email: esc(d.email) })}</p>` : ''}
 <ol>${O.steps.map((s) => `<li>${esc(s)}</li>`).join('')}</ol>`;
       preForm.hidden = true; ok.hidden = false; ok.focus();
       ok.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' });
       const cb = $('#copyBtn');
-      cb.addEventListener('click', async () => {
+      if (cb) cb.addEventListener('click', async () => {
         try { await navigator.clipboard.writeText(j.code); cb.textContent = I.pre.copied; setTimeout(() => { cb.textContent = I.pre.copy; }, 2200); }
         catch (x) { const r = document.createRange(); r.selectNodeContents($('#refCode')); const s = getSelection(); s.removeAllRanges(); s.addRange(r); }
       });

@@ -47,7 +47,11 @@ test('duplicado: mismo correo devuelve el mismo código sin reenviar', async () 
   const a = await (await post(pre, base({ email: 'dup@example.com' }), '10.0.0.2')).json();
   const n = sent.length;
   const b = await (await post(pre, base({ email: 'DUP@example.com' }), '10.0.0.2')).json();
-  assert.equal(a.code, b.code); assert.equal(b.already, true); assert.equal(sent.length, n);
+  assert.ok(a.code); assert.equal(b.code, undefined); assert.equal(b.already, true);
+  // Se reenvía al titular una sola vez por media hora, nunca al solicitante.
+  assert.equal(sent.length, n + 1); assert.equal(sent[n].to[0], 'dup@example.com'); assert.ok(sent[n].text.includes(a.code));
+  await post(pre, base({ email: 'dup@example.com' }), '10.0.0.2');
+  assert.equal(sent.length, n + 1);
 });
 test('validación servidor: campos y códigos de error', async () => {
   const r = await post(pre, base({ email: 'mal', edad: 12, descripcion: 'corta', federado: 'si', federacion: '', consentimiento: '' }), '10.0.0.3');

@@ -80,6 +80,8 @@ const toml = `# Generado por tools/make-netlify.mjs · no editar a mano (edita e
   for = "/api/*"
   [headers.values]
     Cache-Control = "no-store"
+    X-Robots-Tag = "noindex, nofollow"
+    Cross-Origin-Resource-Policy = "same-origin"
 [[headers]]
   for = "/descargas/*.gpx"
   [headers.values]

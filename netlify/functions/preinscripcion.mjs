@@ -32,7 +32,20 @@ export default async (req, ctx) => {
   // Un correo, una preinscripción: si ya existe devolvemos su código sin reenviar nada.
   const key = sha(f.email);
   const prev = await get('preinscripciones', key);
-  if (prev && prev.code) { log('duplicado', prev.code); return json(200, { ok: true, code: prev.code, already: true }); }
+  // Seguridad: el código nunca se devuelve a quien solo conoce el correo (sería suplantable el 2 de enero).
+  // Se reenvía al buzón del titular, como mucho una vez cada 30 minutos.
+  if (prev && prev.code) {
+    const now = Date.now();
+    let resent = false;
+    if (!prev.lastResend || now - prev.lastResend > 30 * 60 * 1000) {
+      const pf = { ...prev };
+      const r = await sendMail({ to: prev.email, ...runnerEmail(prev.lang || lang, pf, prev.code), tags: [{ name: 'tipo', value: 'preinscripcion-reenvio' }] });
+      resent = r.ok;
+      await set('preinscripciones', key, { ...prev, lastResend: now });
+    }
+    log('duplicado', prev.code, { resent });
+    return json(200, { ok: true, already: true, mailSent: true });
+  }
 
   const code = newCode();
   const when = new Date().toISOString();
