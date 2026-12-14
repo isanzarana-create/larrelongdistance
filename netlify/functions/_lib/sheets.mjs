@@ -15,3 +15,17 @@ export async function appendRow(row) {
     return { ok: r.ok && /"ok":\s*true/.test(t), status: r.status };
   } catch (e) { return { ok: false, error: String(e) }; }
 }
+
+// Inscripciones pagadas: hoja aparte, solo si existe SHEETS_INSCRIPCIONES_URL (app web de Apps Script propia).
+export const INS_HEADERS = ['Pagada', 'Nº inscripción', 'Estado', 'Importe (€)', 'Método', 'Modalidad', 'Equipo', 'Nombre', 'Apellidos', 'Documento', 'Nacimiento', 'Edad en carrera', 'Sexo', 'Correo', 'Teléfono', 'País', 'Emergencia', 'Tel. emergencia', 'Club', 'Seguro', 'Entidad seguro', 'Nº seguro', 'Código preinscripción', 'Idioma', 'Observaciones', 'Pago Stripe'];
+export const insRowOf = (r) => [r.pagada, r.ref, r.estado, (r.importe || 0) / 100, r.metodo || '', r.modalidad === 'relevos' ? 'Relevos' : 'Individual', r.equipo || '', r.nombre, r.apellidos, r.documento, r.nacimiento, r.edad, r.sexo, r.email, r.telefono, r.pais, r.emergenciaNombre, r.emergenciaTelefono, r.club || '', r.seguro, r.seguroEntidad || '', r.seguroNumero || '', r.codigo || '', r.lang, r.observaciones || '', r.paymentIntent || ''];
+export async function appendInsRow(r) {
+  const url = process.env.SHEETS_INSCRIPCIONES_URL || '';
+  const c = cfg();
+  if (!url || !c.sheetsToken) return { ok: false, skipped: true };
+  try {
+    const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ token: c.sheetsToken, row: insRowOf(r) }), signal: AbortSignal.timeout(8000) });
+    const t = await res.text();
+    return { ok: res.ok && /"ok":\s*true/.test(t), status: res.status };
+  } catch (e) { return { ok: false, error: String(e) }; }
+}

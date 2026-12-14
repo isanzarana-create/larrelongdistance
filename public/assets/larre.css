@@ -232,7 +232,7 @@ tbody th{font-weight:700}
 .f{display:flex;flex-direction:column;gap:.4rem;min-width:0;border:0;padding:0;margin:0}
 .f>label,.f>legend,.f legend{font-weight:700;font-size:.95rem;padding:0}
 .req{color:var(--granate);font-weight:800}
-input[type=text],input[type=email],input[type=number],select,textarea{width:100%;font:400 1rem/1.4 var(--sans);color:var(--ink);background:var(--paper);border:1.5px solid var(--edge);border-radius:10px;padding:.8em 1em;min-height:48px;appearance:none;-webkit-appearance:none}
+input[type=text],input[type=email],input[type=number],input[type=tel],input[type=date],select,textarea{width:100%;font:400 1rem/1.4 var(--sans);color:var(--ink);background:var(--paper);border:1.5px solid var(--edge);border-radius:10px;padding:.8em 1em;min-height:48px;appearance:none;-webkit-appearance:none}
 select{background-image:linear-gradient(45deg,transparent 50%,var(--ink) 50%),linear-gradient(135deg,var(--ink) 50%,transparent 50%);background-position:calc(100% - 20px) 55%,calc(100% - 14px) 55%;background-size:6px 6px;background-repeat:no-repeat;padding-right:2.4em}
 textarea{resize:vertical;min-height:7.5em}
 input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--granate);outline-offset:1px;border-color:var(--granate)}
@@ -345,7 +345,7 @@ h3,.block h3,.callout h3,.notice h3,.ctrl h3,.col-form h3{font:600 .8125rem/1.5 
 .code output{border:0;border-bottom:2px solid var(--granate);border-radius:0;background:none;padding:.2em 0;color:var(--granate);font-family:var(--mono)}
 .f-err{background:none;border:0;border-radius:0;padding:0}
 .f-err p{font-weight:600}
-input[type=text],input[type=email],input[type=number],select,textarea{background:transparent;border:0;border-bottom:1.5px solid var(--edge);border-radius:0;padding:.55em 0;font:400 .8125rem/1.6 var(--mono)}
+input[type=text],input[type=email],input[type=number],input[type=tel],input[type=date],select,textarea{background:transparent;border:0;border-bottom:1.5px solid var(--edge);border-radius:0;padding:.55em 0;font:400 .8125rem/1.6 var(--mono)}
 textarea{min-height:6.5em}
 select{background-position:calc(100% - 8px) 55%,calc(100% - 2px) 55%;padding-right:1.6em}
 input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--granate);outline-offset:3px;border-color:var(--granate)}

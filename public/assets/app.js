@@ -170,7 +170,7 @@
       if (el.type === 'number' && v) { const n = Number(v); if (!Number.isInteger(n) || n < +el.min || n > +el.max) return bad(el, E.age); }
       if (el.minLength > 0 && v && v.length < el.minLength) bad(el, fill(E.min, { min: el.minLength }));
     });
-    ['modalidad', 'federado'].forEach((n) => {
+    ['modalidad', 'federado', 'seguro'].forEach((n) => {
       const g = $$(`input[name=${n}]`, form);
       if (g.length && !g.some((r) => r.checked)) { g[0].setAttribute('aria-invalid', 'true'); errs.push({ el: g[0], msg: E.required, label: $('legend', g[0].closest('fieldset')).textContent.replace(/\*/g, '').trim() }); }
     });
@@ -458,5 +458,95 @@
       }).catch(() => { loading = false; });
     };
     load();
+  }
+  /* ── inscripción con pago: formulario → página de pago de Stripe ── */
+  const insForm = $('#insForm');
+  if (insForm) {
+    let F = {};
+    try { F = JSON.parse($('#insI18n').textContent); } catch (e) { F = {}; }
+    const E = Object.assign({ title: F.errTop.validation }, F.err);
+    const state = $('#insState'), err = $('#insErr');
+    const submit = $('button[type=submit]', insForm), lbl = $('.lbl', submit), orig = lbl.textContent;
+    const say = (text) => { state.textContent = text; state.hidden = false; };
+    const team = $('#i-team-wrap'), teamIn = $('#i-team');
+    $$('input[name=modalidad]', insForm).forEach((r) => r.addEventListener('change', () => {
+      const relay = $('input[name=modalidad]:checked', insForm).value === 'relevos';
+      team.hidden = !relay; teamIn.required = relay; if (!relay) teamIn.value = '';
+    }));
+    $$('input[name=seguro]', insForm).forEach((r) => r.addEventListener('change', () => {
+      const own = $('input[name=seguro]:checked', insForm).value !== 'dia';
+      $$('[data-seguro]', insForm).forEach((w) => { w.hidden = !own; const i = $('input', w); i.required = own; if (!own) i.value = ''; });
+    }));
+    try {
+      const q = new URLSearchParams(location.search);
+      if (q.get('pago') === 'cancelado') say(F.cancelled);
+      const c = q.get('codigo'); if (c) insForm.elements.codigo.value = c.toUpperCase();
+    } catch (e) { /* sin parámetros */ }
+    insForm.addEventListener('input', (e) => e.target.removeAttribute && e.target.removeAttribute('aria-invalid'));
+    insForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      err.hidden = true; clearErrors(insForm);
+      const errs = validate(insForm, E);
+      if (errs.length) { showErrors(err, E, errs); return; }
+      const data = {};
+      new FormData(insForm).forEach((v, k) => { data[k] = typeof v === 'string' ? v.trim() : v; });
+      data.t = String(Date.now() - T0);
+      submit.disabled = true; submit.setAttribute('aria-busy', 'true'); lbl.textContent = submit.dataset.sending;
+      let leaving = false;
+      try {
+        const res = await fetch(insForm.action, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(data) });
+        let j = null; try { j = await res.json(); } catch (x) { j = null; }
+        if (res.ok && j && j.ok && /^https:\/\/checkout\.stripe\.com\//.test(j.url)) { leaving = true; location.assign(j.url); return; }
+        if (j && j.error === 'validation' && j.fields) {
+          const list = [];
+          Object.keys(j.fields).forEach((k) => { const el = insForm.elements[k]; if (el) { const first = el.length ? el[0] : el; first.setAttribute('aria-invalid', 'true'); list.push({ el: first, msg: E[j.fields[k]] || E.required }); } });
+          if (list.length) { showErrors(err, E, list); return; }
+        }
+        const key = j && j.error && F.errTop[j.error] ? j.error : (res.status === 429 ? 'rate' : 'server');
+        showMessage(err, fill(F.errTop[key], { ref: (j && j.ref) || '' }));
+      } catch (x) {
+        showMessage(err, F.errTop.server);
+      } finally {
+        if (!leaving) { submit.disabled = false; submit.removeAttribute('aria-busy'); lbl.textContent = orig; }
+      }
+    });
+    const ctl = new AbortController(); const to = setTimeout(() => ctl.abort(), 8000);
+    fetch('/api/inscripcion', { headers: { Accept: 'application/json' }, signal: ctl.signal })
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error('status'))))
+      .then((s) => {
+        if (s.open) { insForm.hidden = false; if (s.remaining <= 50) say(fill(F.remaining, { n: s.remaining })); }
+        else if (s.full) say(F.full);
+        else if (Date.now() < Date.parse(s.opens)) say(fill(F.closed, { date: F.opensDate }));
+        else say(F.closedEnd);
+      })
+      .catch(() => say(fill(F.closed, { date: F.opensDate })))
+      .finally(() => clearTimeout(to));
+  }
+
+  /* ── confirmación de inscripción (vuelta desde Stripe) ── */
+  const okBox = $('#insOk');
+  if (okBox) {
+    let O = {};
+    try { O = JSON.parse($('#insOkI18n').textContent); } catch (e) { O = {}; }
+    const title = $('#okTitle'), back = $('#insOkBack');
+    const sid = new URLSearchParams(location.search).get('session_id') || '';
+    let tries = 0;
+    const show = (h1, text, showBack) => { if (h1) title.textContent = h1; okBox.textContent = text; back.hidden = !showBack; };
+    const check = () => {
+      tries++;
+      fetch(`/api/inscripcion?session_id=${encodeURIComponent(sid)}`, { headers: { Accept: 'application/json' } })
+        .then((r) => (r.status === 404 ? { estado: 'desconocida' } : r.ok ? r.json() : Promise.reject(new Error('status'))))
+        .then((j) => {
+          const v = { name: j.nombre || '', ref: j.ref || '' };
+          if (j.estado === 'pagada') return show(O.eyebrow, fill(O.paid, v), false);
+          if (j.estado === 'procesando') { show(null, fill(O.processing, v), false); if (tries < 10) setTimeout(check, 3000); return; }
+          if (j.estado === 'procesando-banco') return show(null, fill(O.bank, v), false);
+          if (j.estado === 'fallida' || j.estado === 'caducada') return show(null, O.failed, true);
+          if (tries < 4) { setTimeout(check, 2500); return; }
+          show(null, O.pending, true);
+        })
+        .catch(() => show(null, O.error, false));
+    };
+    if (/^cs_(test|live)_/.test(sid)) check(); else show(null, O.pending, true);
   }
 })();

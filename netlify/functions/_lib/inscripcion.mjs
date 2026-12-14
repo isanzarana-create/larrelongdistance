@@ -1,0 +1,98 @@
+// Inscripción con pago: validación, reglas de plazas y acceso a Stripe.
+// Todo lo secreto viene de variables de entorno de Netlify (nunca del repo).
+import Stripe from 'stripe';
+import { get, set, all, sha } from './store.mjs';
+
+const EMAIL = /^[^\s@<>()"',;:]+@[^\s@<>()"',;:]+\.[^\s@<>()"',;:]{2,}$/;
+const clean = (v, max) => String(v ?? '').replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '').replace(/[\r\n]+/g, (m) => (m.length > 2 ? '\n\n' : m)).trim().slice(0, max);
+const oneLine = (v, max) => clean(v, max).replace(/\s*\n\s*/g, ' ');
+
+export const insCfg = () => ({
+  stripeKey: process.env.STRIPE_SECRET_KEY || '',
+  webhookSecret: process.env.STRIPE_WEBHOOK_SECRET || '',
+  opens: process.env.INSCRIPCION_ABRE || '2027-01-02T00:00:00+01:00',
+  closes: process.env.INSCRIPCION_CIERRA || '2027-10-15T23:59:59+02:00',
+  capacity: Number(process.env.INSCRIPCION_PLAZAS || 300),
+  feeSolo: Number(process.env.CUOTA_INDIVIDUAL || 185),
+  feeRelay: Number(process.env.CUOTA_RELEVOS || 135),
+  holdMinutes: 30, // vida de la página de pago de Stripe (mínimo que permite Stripe: 30 min)
+  raceDate: '2027-10-29'
+});
+
+let client = null;
+export function stripe() {
+  const c = insCfg();
+  if (!c.stripeKey) return null;
+  if (!client) client = new Stripe(c.stripeKey, { httpClient: Stripe.createFetchHttpClient(), maxNetworkRetries: 2, timeout: 15000, appInfo: { name: 'ultratraillarre.org' } });
+  return client;
+}
+/** Solo para pruebas automáticas. */
+export const _setStripe = (s) => { client = s; };
+
+export const isTestKey = () => insCfg().stripeKey.startsWith('sk_test_') || insCfg().stripeKey.startsWith('rk_test_');
+
+// ───────────── validación (la del navegador es solo comodidad) ─────────────
+const DOC = /^[A-Z0-9][A-Z0-9-]{4,19}$/;
+const LETTERS = 'TRWAGMYFPDXBNJZSQVHLCKE';
+export function validDniNie(doc) {
+  const d = doc.toUpperCase();
+  let m = d.match(/^(\d{8})([A-Z])$/);
+  if (m) return LETTERS[Number(m[1]) % 23] === m[2];
+  m = d.match(/^([XYZ])(\d{7})([A-Z])$/);
+  if (m) return LETTERS[Number('XYZ'.indexOf(m[1]) + m[2]) % 23] === m[3];
+  return null; // no es DNI/NIE: pasaporte u otro documento
+}
+const ageOn = (birth, on) => {
+  const b = new Date(birth + 'T12:00:00Z'), d = new Date(on + 'T12:00:00Z');
+  let a = d.getUTCFullYear() - b.getUTCFullYear();
+  if (d.getUTCMonth() < b.getUTCMonth() || (d.getUTCMonth() === b.getUTCMonth() && d.getUTCDate() < b.getUTCDate())) a--;
+  return a;
+};
+export const normTeam = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+
+export function validateIns(raw) {
+  const f = {}; const bad = {};
+  f.modalidad = String(raw.modalidad || ''); if (!['individual', 'relevos'].includes(f.modalidad)) bad.modalidad = 'required';
+  f.equipo = f.modalidad === 'relevos' ? oneLine(raw.equipo, 80) : ''; if (f.modalidad === 'relevos' && !f.equipo) bad.equipo = 'required';
+  f.codigo = oneLine(raw.codigo, 20).toUpperCase().replace(/\s+/g, '');
+  if (f.codigo && !/^LARRE-[0-9A-HJKMNP-TV-Z]{4}-[0-9A-HJKMNP-TV-Z]{4}$/.test(f.codigo)) bad.codigo = 'code';
+  f.nombre = oneLine(raw.nombre, 80); if (!f.nombre) bad.nombre = 'required';
+  f.apellidos = oneLine(raw.apellidos, 120); if (!f.apellidos) bad.apellidos = 'required';
+  f.documento = oneLine(raw.documento, 20).toUpperCase().replace(/[\s.]/g, '');
+  if (!f.documento) bad.documento = 'required';
+  else if (!DOC.test(f.documento) || validDniNie(f.documento) === false) bad.documento = 'doc';
+  f.nacimiento = String(raw.nacimiento || '');
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(f.nacimiento) || Number.isNaN(Date.parse(f.nacimiento))) bad.nacimiento = 'required';
+  else { const a = ageOn(f.nacimiento, insCfg().raceDate); if (a < 18 || a > 99) bad.nacimiento = 'age'; else f.edad = a; }
+  f.sexo = String(raw.sexo || ''); if (!['mujer', 'hombre', 'otro'].includes(f.sexo)) bad.sexo = 'required';
+  f.email = oneLine(raw.email, 160).toLowerCase(); if (!f.email) bad.email = 'required'; else if (!EMAIL.test(f.email)) bad.email = 'email';
+  f.telefono = oneLine(raw.telefono, 30).replace(/[^\d+ ]/g, ''); if (f.telefono.replace(/\D/g, '').length < 9) bad.telefono = 'phone';
+  f.pais = oneLine(raw.pais, 60); if (!f.pais) bad.pais = 'required';
+  f.emergenciaNombre = oneLine(raw.emergenciaNombre, 120); if (!f.emergenciaNombre) bad.emergenciaNombre = 'required';
+  f.emergenciaTelefono = oneLine(raw.emergenciaTelefono, 30).replace(/[^\d+ ]/g, ''); if (f.emergenciaTelefono.replace(/\D/g, '').length < 9) bad.emergenciaTelefono = 'phone';
+  f.club = oneLine(raw.club, 120);
+  f.seguro = String(raw.seguro || ''); if (!['licencia', 'poliza', 'dia'].includes(f.seguro)) bad.seguro = 'required';
+  f.seguroEntidad = f.seguro === 'dia' ? '' : oneLine(raw.seguroEntidad, 120);
+  f.seguroNumero = f.seguro === 'dia' ? '' : oneLine(raw.seguroNumero, 60);
+  if (f.seguro && f.seguro !== 'dia') { if (!f.seguroEntidad) bad.seguroEntidad = 'required'; if (!f.seguroNumero) bad.seguroNumero = 'required'; }
+  f.observaciones = clean(raw.observaciones, 1000);
+  const yes = (v) => v === 'si' || v === true;
+  if (!yes(raw.aceptaReglamento)) bad.aceptaReglamento = 'consent';
+  if (!yes(raw.aceptaSeguro)) bad.aceptaSeguro = 'consent';
+  if (!yes(raw.aceptaNoReembolso)) bad.aceptaNoReembolso = 'consent';
+  if (!yes(raw.consentimiento)) bad.consentimiento = 'consent';
+  return { f, bad };
+}
+
+// ───────────── plazas ─────────────
+// «inscripciones»: una ficha por corredor (clave = sha del correo), estado pendiente | pagada | caducada | anulada.
+// Una plaza cuenta si está pagada o si tiene una página de pago abierta y aún no caducada.
+export const holds = (rec, now = Date.now()) => rec.estado === 'pagada' || (['pendiente', 'procesando'].includes(rec.estado) && rec.caduca && Date.parse(rec.caduca) > now);
+export async function occupancy(now = Date.now()) {
+  const list = (await all('inscripciones')).map((x) => x.value);
+  const taken = list.filter((r) => holds(r, now));
+  return { taken: taken.length, paid: list.filter((r) => r.estado === 'pagada').length, list };
+}
+export const keyOf = (email) => sha(email);
+export const docKey = (doc) => sha('doc:' + doc);
+export { get, set };
