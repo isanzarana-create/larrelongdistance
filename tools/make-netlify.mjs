@@ -73,6 +73,11 @@ const toml = `# Generado por tools/make-netlify.mjs · no editar a mano (edita e
   [headers.values]
     Cache-Control = "public, max-age=31536000, immutable"
 [[headers]]
+  for = "/correo/*"
+  [headers.values]
+    Cache-Control = "public, max-age=2592000"
+    X-Robots-Tag = "noindex"
+[[headers]]
   for = "/descargas/*"
   [headers.values]
     Cache-Control = "public, max-age=3600, must-revalidate"
