@@ -262,7 +262,7 @@ function footer(t, isHome = false) {
   const c = H;
   const home = isHome ? '' : t.paths.home;
   return `<footer class="foot"><div class="wrap foot-in">
-<div class="foot-l"><p>© 2026 Ultra Trail Larre®</p>
+<div class="foot-l"><p>© 2026 Ultra Trail Larre® · ultratraillarre.org</p>
 <nav class="foot-r" aria-label="Legal"><a href="${t.routePage.path}">${esc(t.routePage.eyebrow)}</a><a href="${t.paths.reg}">${esc(t.ui.rules)}</a>${TOPICS[t.lang] ? TOPIC_KEYS.map((k) => `<a href="${TOPICS[t.lang][k].path}">${esc(TOPICS[t.lang][k].eyebrow)}</a>`).join('') : ''}<a href="${home}#medios">${esc(t.media.h2)}</a><a href="${t.paths.aviso}">${esc(t.ui.legal)}</a><a href="${t.paths.priv}">${esc(t.ui.privacy)}</a></nav></div>
 ${socials(t, 'icons-foot')}
 </div>
@@ -313,6 +313,8 @@ ${hiddenFields('larre-preinscripcion', t)}
 <div class="f f-wide"><label for="p-desc">${esc(f.descripcion)} ${req}</label><textarea id="p-desc" name="descripcion" rows="5" required minlength="20" maxlength="1000" aria-describedby="p-desc-h p-desc-c"></textarea><p class="hint" id="p-desc-h">${esc(f.descripcionHint)}</p><p class="hint count" id="p-desc-c" data-tpl="${esc(f.count)}" data-max="1000" aria-live="off"></p></div>
 <div class="f f-wide"><label for="p-obs">${esc(f.observaciones)}</label><textarea id="p-obs" name="observaciones" rows="3" maxlength="1000" aria-describedby="p-obs-h"></textarea><p class="hint" id="p-obs-h">${esc(f.observacionesHint)}</p></div>
 </div>
+<div class="f f-check"><label class="check"><input type="checkbox" id="p-wa" name="whatsapp" value="si"><span>${esc(f.whatsapp)}</span></label></div>
+<div class="f f-wide" id="p-tel-wrap" hidden><label for="p-tel">${esc(f.telefono)} ${req}</label><input id="p-tel" name="telefono" type="tel" inputmode="tel" autocomplete="tel" maxlength="30" aria-describedby="p-tel-h"><p class="hint" id="p-tel-h">${esc(f.telefonoHint)}</p></div>
 <div class="f f-check"><label class="check"><input type="checkbox" name="consentimiento" value="si" required><span>${fill(f.consent, { priv: t.paths.priv })} ${req}</span></label></div>
 <div class="f-err" id="preErr" role="alert" tabindex="-1" hidden></div>
 <div class="f-act"><button class="btn btn-main" type="submit" data-sending="${esc(f.sending)}"><span class="lbl">${esc(f.submit)}</span></button><p class="hint">* ${esc(f.required)}</p></div>
@@ -341,7 +343,7 @@ ${hiddenFields('larre-colabora', t)}
 
 // formularios estáticos ocultos, para que Netlify Forms los detecte (copia de seguridad)
 const netlifyForms = () => `<div hidden aria-hidden="true">
-<form name="larre-preinscripcion" data-netlify="true" netlify-honeypot="bot-field"><input name="form-name"><input name="idioma"><input name="codigo"><input name="modalidad"><input name="equipo"><input name="nombre"><input name="apellidos"><input name="edad"><input name="sexo"><input name="email"><input name="referencias"><input name="federado"><input name="federacion"><input name="descripcion"><input name="observaciones"><input name="consentimiento"><input name="enviado"><input name="bot-field"></form>
+<form name="larre-preinscripcion" data-netlify="true" netlify-honeypot="bot-field"><input name="form-name"><input name="idioma"><input name="codigo"><input name="modalidad"><input name="equipo"><input name="nombre"><input name="apellidos"><input name="edad"><input name="sexo"><input name="email"><input name="referencias"><input name="federado"><input name="federacion"><input name="descripcion"><input name="observaciones"><input name="whatsapp"><input name="telefono"><input name="consentimiento"><input name="enviado"><input name="bot-field"></form>
 <form name="larre-colabora" data-netlify="true" netlify-honeypot="bot-field"><input name="form-name"><input name="idioma"><input name="empresa"><input name="persona"><input name="cargo"><input name="email"><input name="tipo"><input name="mensaje"><input name="consentimiento"><input name="enviado"><input name="bot-field"></form>
 </div>`;
 
@@ -369,11 +371,11 @@ function launchPopup(t) {
   return `<dialog class="launch" id="launchPopup" aria-labelledby="launchTitle">
 <div class="launch-in">
 <button class="lb-x launch-x" type="button" data-launch="close" aria-label="${esc(P.close)}">×</button>
-<p class="launch-eyebrow">${esc(P.eyebrow)}</p>
+<p class="launch-eyebrow" id="launchEyebrow">${esc(P.eyebrow)}</p>
 <h2 class="launch-title" id="launchTitle">${esc(P.title)}</h2>
-<p class="launch-body">${esc(P.body)}</p>
+<p class="launch-body" id="launchBody">${esc(P.body)}</p>
 <p class="countdown launch-countdown" id="launchCountdown" aria-live="polite"><span class="countdown-label">${esc(P.countdownLabel)}</span> <strong id="launchCountdownVal"></strong></p>
-<a class="btn btn-main launch-cta" href="#preinscripcion" data-launch="close">${esc(P.cta)}</a>
+<a class="btn btn-main launch-cta" id="launchCta" href="#preinscripcion" data-launch="close">${esc(P.cta)}</a>
 </div>
 </dialog>`;
 }
@@ -434,19 +436,26 @@ ${[['gpx', GPX, t.dl.items.gpx, false]].map(([k, f, [title, desc], isPdf]) => `<
 <li><span class="k">${ICON.map}${esc(t.contact.labels.map)}</span><a href="${H.mapsSalida}" target="_blank" rel="noopener">${esc(t.contact.mapText)}<span class="sr"> (${esc(t.ui.new)})</span></a></li>
 </ul><p class="org">${t.contact.org}</p>`);
 
-  const media = sec('medios', 9, t.media.h2, `<ul class="points media">${MEDIOS.map((m) => {
-    const src = m.tipo === 'PodcastEpisode' ? fill(t.media.podcast, { medio: m.medio, n: m.episodio }) : `${m.medio}, ${longDate(m.fecha, lang)}`;
-    const note = t.media.inLang[m.idioma] ? ` (${esc(t.media.inLang[m.idioma])})` : '';
-    return `<li><a href="${esc(m.url)}" target="_blank" rel="noopener" lang="${m.idioma}">«${esc(m.titulo)}»<span class="sr"> (${esc(t.ui.new)})</span></a><br><span class="hint">${esc(src)}${note}</span></li>`;
+  const media = sec('medios', 9, t.media.h2, `<ul class="press">${MEDIOS.map((m) => {
+    const when = m.tipo === 'PodcastEpisode' ? `${fill(t.media.podcast, { medio: m.medio, n: m.episodio })} · ${longDate(m.fecha, lang)}` : longDate(m.fecha, lang);
+    const note = t.media.inLang[m.idioma] ? ` · ${t.media.inLang[m.idioma]}` : '';
+    const ext = `<span class="sr"> (${esc(t.ui.new)})</span>`;
+    const links = m.enlaces ? m.enlaces.map(([n, u]) => [`${n}: ${m.medio} #${m.episodio}`, u]) : [[t.media.leer[m.tipo].replace('{m}', m.medio), m.url]];
+    const more = `<p class="press-links">${links.map(([n, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(n)} ${ICON.arrow}${ext}</a>`).join('')}</p>`;
+    return `<li class="press-i"><p class="press-k"><span>${esc(t.media.tipo[m.tipo])}</span></p><div><p class="press-m">${esc(m.medio)}</p><h3 class="press-t"><a href="${esc(m.url)}" target="_blank" rel="noopener" lang="${m.idioma}">${esc(m.titulo)}${ext}</a></h3><p class="press-d">${esc(when + note)}</p>${more}</div></li>`;
   }).join('')}</ul>`);
+
 
   const i18n = {
     lang,
     email: H.email,
     opens: H.preinscripcionAbre,
-    popupFrom: H.preinscripcionPopupDesde,
-    popupUntil: H.preinscripcionPopupHasta,
-    popup: t.popup,
+    /* Avisos programados: el navegador elige solo el que toca por fecha. 'check' = además
+       exige que la pasarela diga que la inscripción está abierta (no anunciar algo cerrado). */
+    popups: [
+      { id: 'preinscripcion', from: H.preinscripcionPopupDesde, until: H.preinscripcionPopupHasta, opens: H.preinscripcionAbre, href: '#preinscripcion', ...t.popup },
+      { id: 'inscripcion', from: H.inscripcionPopupDesde, until: H.inscripcionPopupHasta, opens: H.inscripcionPopupDesde, check: '/api/inscripcion', ...t.popupInscripcion }
+    ],
     pre: { errors: t.pre.errors, ok: t.pre.ok, count: t.pre.form.count, copy: t.ui.copy, copied: t.ui.copied },
     col: { errors: t.partners.errors, ok: t.partners.ok },
     sending: { pre: t.pre.form.sending, col: t.partners.form.sending },
@@ -460,6 +469,9 @@ ${[['gpx', GPX, t.dl.items.gpx, false]].map(([k, f, [title, desc], isPdf]) => `<
   );
 }
 
+// Formas en que la gente escribe el nombre en el buscador (nombre del sitio en Google).
+const ALT_NAMES = ['Ultra Trail Larre', 'ultratraillarre', 'UltraTrailLarre', 'ultratraillarre.org'];
+
 function homeJsonLd(t, path) {
   const url = `${ORIGIN}${path}`;
   const org = `${ORIGIN}/#organization`;
@@ -468,8 +480,8 @@ function homeJsonLd(t, path) {
   return {
     '@context': 'https://schema.org',
     '@graph': [
-      { '@type': 'Organization', '@id': org, name: 'Ultra Trail Larre®', url: `${ORIGIN}/`, logo: { '@type': 'ImageObject', url: `${ORIGIN}/icon-512.png`, contentUrl: `${ORIGIN}/icon-512.png`, width: 512, height: 512, ...imgLicense(t) }, email: H.email, sameAs: [H.instagramUrl], parentOrganization: { '@type': 'Organization', name: 'Musubigara®', url: `${H.organizaUrl}/` }, contactPoint: { '@type': 'ContactPoint', contactType: 'customer support', email: H.email, availableLanguage: ['es', 'eu', 'en'] } },
-      { '@type': 'WebSite', '@id': site, url: `${ORIGIN}/`, name: 'Ultra Trail Larre®', inLanguage: ['es', 'eu', 'en'], publisher: { '@id': org } },
+      { '@type': 'Organization', '@id': org, name: 'Ultra Trail Larre®', alternateName: ALT_NAMES, url: `${ORIGIN}/`, logo: { '@type': 'ImageObject', url: `${ORIGIN}/icon-512.png`, contentUrl: `${ORIGIN}/icon-512.png`, width: 512, height: 512, ...imgLicense(t) }, email: H.email, sameAs: [H.instagramUrl], parentOrganization: { '@type': 'Organization', name: 'Musubigara®', url: `${H.organizaUrl}/` }, contactPoint: { '@type': 'ContactPoint', contactType: 'customer support', email: H.email, availableLanguage: ['es', 'eu', 'en'] } },
+      { '@type': 'WebSite', '@id': site, url: `${ORIGIN}/`, name: 'Ultra Trail Larre®', alternateName: ALT_NAMES, inLanguage: ['es', 'eu', 'en'], publisher: { '@id': org } },
       { '@type': 'WebPage', '@id': `${url}#webpage`, url, name: t.meta.title, description: t.meta.description, inLanguage: t.lang, isPartOf: { '@id': site }, about: { '@id': `${url}#event` }, breadcrumb: { '@id': `${url}#breadcrumb` }, primaryImageOfPage: { '@type': 'ImageObject', url: `${ORIGIN}/assets/og-${t.lang}.png`, contentUrl: `${ORIGIN}/assets/og-${t.lang}.png`, ...imgLicense(t) } },
       { '@type': 'BreadcrumbList', '@id': `${url}#breadcrumb`, itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Ultra Trail Larre®', item: url }] },
       {
@@ -558,7 +570,7 @@ function insSection(t) {
   const inp = (id, name, type, extra = '', hint = '') => `<div class="f${/wide/.test(extra) ? ' f-wide' : ''}"><label for="i-${id}">${esc(f[name])} ${/optional/.test(extra) ? '' : req}</label><input id="i-${id}" name="${name}" type="${type}" ${extra.replace(/\b(wide|optional)\b/g, '')}${hint ? ` aria-describedby="i-${id}-h"` : ''}>${hint ? `<p class="hint" id="i-${id}-h">${esc(hint)}</p>` : ''}</div>`;
   const chk = (name, html) => `<div class="f f-check"><label class="check"><input type="checkbox" name="${name}" value="si" required><span>${html} ${req}</span></label></div>`;
   const opt = (name, html) => `<div class="f f-check"><label class="check"><input type="checkbox" name="${name}" value="si"><span>${html}</span></label></div>`;
-  const i18n = { opensDate: fmtDate(t.lang, H.inscripcionAbre), ...f, ok: undefined };
+  const i18n = { opensDate: fmtDate(t.lang, H.inscripcionAbre), opensIso: `${H.inscripcionAbre}T00:00:00+01:00`, ...f, ok: undefined };
   return `<section class="ins" id="inscribirse" aria-labelledby="ins-h"><h2 id="ins-h">${esc(f.h2)}</h2><p class="lead">${esc(f.lead)}</p>
 <p class="callout" id="insState" role="status" hidden></p>
 <noscript><p class="callout">${esc(f.noscript)}</p></noscript>
@@ -687,7 +699,7 @@ function sitemap() {
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${xml}\n</urlset>\n`;
 }
 
-const robots = () => `User-agent: *\nAllow: /\nDisallow: /.netlify/\nDisallow: /api/\n\n# Buscadores y rastreadores de IA, declarados uno a uno\n${['Googlebot', 'Bingbot', 'DuckDuckBot', 'YandexBot', 'Applebot', 'Applebot-Extended', 'GPTBot', 'OAI-SearchBot', 'ChatGPT-User', 'ClaudeBot', 'Claude-SearchBot', 'PerplexityBot', 'Google-Extended'].map((b) => `User-agent: ${b}\nAllow: /\nDisallow: /api/`).join('\n\n')}\n\nSitemap: ${ORIGIN}/sitemap.xml\n`;
+const robots = () => `User-agent: *\nAllow: /\nDisallow: /.netlify/\nDisallow: /api/\n\n# Buscadores y rastreadores de IA, declarados uno a uno\n${['Googlebot', 'Bingbot', 'DuckDuckBot', 'YandexBot', 'Applebot', 'Applebot-Extended', 'GPTBot', 'OAI-SearchBot', 'ChatGPT-User', 'ClaudeBot', 'Claude-SearchBot', 'PerplexityBot', 'Google-Extended'].map((b) => `User-agent: ${b}\nAllow: /\nDisallow: /api/`).join('\n\n')}\n\n# Robots que solo copian contenido (entrenamiento masivo o reventa de datos) y no traen visitas.\n# Los buscadores y los buscadores con IA siguen permitidos arriba.\nUser-agent: CCBot\nUser-agent: Bytespider\nUser-agent: Diffbot\nUser-agent: ImagesiftBot\nUser-agent: Omgilibot\nUser-agent: omgili\nUser-agent: Timpibot\nUser-agent: magpie-crawler\nUser-agent: Scrapy\nUser-agent: img2dataset\nUser-agent: cohere-training-data-crawler\nUser-agent: Kangaroo Bot\nUser-agent: FriendlyCrawler\nUser-agent: ICC-Crawler\nUser-agent: Webzio-Extended\nUser-agent: Sidetrade indexer bot\nUser-agent: DataForSeoBot\nDisallow: /\n\nSitemap: ${ORIGIN}/sitemap.xml\n`;
 
 const manifest = () => JSON.stringify({ name: 'Ultra Trail Larre®', short_name: 'Larre', description: es.meta.description, lang: 'es', start_url: '/', scope: '/', display: 'browser', background_color: '#0B0908', theme_color: '#0B0908', icons: [{ src: '/icon-192.png', sizes: '192x192', type: 'image/png' }, { src: '/icon-512.png', sizes: '512x512', type: 'image/png' }, { src: '/icon-512-maskable.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' }] }, null, 2) + '\n';
 

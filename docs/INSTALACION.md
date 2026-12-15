@@ -3,7 +3,7 @@
 Nada de esto está hecho: requiere acceso a Netlify, al registrador del dominio y a Resend.
 
 ## 1. Netlify
-1. Site → **Domain management** → añadir `ultratraillarre.org` como dominio principal y `www.ultratraillarre.org` (redirige solo al apex). Añadir como **domain aliases** `larrelongdistance.org`, `www.larrelongdistance.org`, `larrelongdistance.com`, `www.larrelongdistance.com`: las redirecciones 301 (directas, sin cadenas) ya están en `netlify.toml`.
+1. Site → **Domain management** → añadir `ultratraillarre.org` como dominio principal y `www.ultratraillarre.org` (redirige solo al apex). Añadir como **domain aliases** `larrelongdistance.org`, `www.larrelongdistance.org`: las redirecciones 301 (directas, sin cadenas) ya están en `netlify.toml`.
 2. DNS: o bien delegar el dominio a Netlify DNS, o bien en el registrador apuntar `ultratraillarre.org` (A/ALIAS) y `www` (CNAME) a Netlify, según indique el panel. HTTPS se activa solo (Let's Encrypt).
 3. **Build settings**: *Build command* vacío · *Publish directory* `public` · *Functions* `netlify/functions` (ya lo fija `netlify.toml`). Rama de producción: `main` (la web nueva está en la rama `rediseno-ultratraillarre`; revisa el *Deploy Preview* antes de fusionar).
 4. **Environment variables** (Site configuration → Environment variables):

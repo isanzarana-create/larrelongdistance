@@ -4,7 +4,7 @@
 // POST                → valida, reserva plaza 30 min y devuelve la URL de la página de pago de Stripe.
 // El pago se confirma SOLO en el webhook firmado (stripe-webhook.mjs), nunca desde el navegador.
 import { cfg, json, rateLimited, readBody, clientIp, pickLang } from './_lib/handler.mjs';
-import { insCfg, stripe, validateIns, occupancy, holds, normTeam, keyOf, docKey, get, set, cents, ivaRateId } from './_lib/inscripcion.mjs';
+import { insCfg, stripe, validateIns, occupancy, holds, normTeam, keyOf, docKey, dataPrint, get, setStrict, cents, ivaRateId } from './_lib/inscripcion.mjs';
 import { newCode } from './_lib/code.mjs';
 import { sha } from './_lib/store.mjs';
 
@@ -32,7 +32,10 @@ export default async (req, ctx) => {
     if (sid) return sessionStatus(sid);
     const { taken } = await occupancy();
     const w = window_();
-    return json(200, { open: w.open && taken < c.capacity, opens: c.opens, closes: c.closes, remaining: Math.max(0, c.capacity - taken), full: taken >= c.capacity, fees: { individual: c.feeSolo, relevos: c.feeRelay, seguroDia: c.seguroDia || null, iva: c.iva }, ready: Boolean(stripe()) });
+    // Caché de 15 s en la CDN: la noche de la apertura miles de visitas no leen 300 fichas cada una. Nunca cruza la hora de apertura ni la de cierre.
+    const left = [c.opens, c.closes].map((d) => Math.floor((Date.parse(d) - Date.now()) / 1000)).filter((x) => x >= 0);
+    const ttl = Math.min(15, ...left);
+    return json(200, { open: w.open && taken < c.capacity, opens: c.opens, closes: c.closes, remaining: Math.max(0, c.capacity - taken), full: taken >= c.capacity, fees: { individual: c.feeSolo, relevos: c.feeRelay, seguroDia: c.seguroDia || null, iva: c.iva }, ready: Boolean(stripe()) }, ttl > 0 ? { 'netlify-cdn-cache-control': `public, max-age=${ttl}` } : {});
   }
   if (req.method !== 'POST') return json(405, { ok: false, error: 'server' }, { Allow: 'GET, POST' });
 
@@ -57,8 +60,11 @@ export default async (req, ctx) => {
   const prev = await get('inscripciones', key);
   if (prev && prev.estado === 'pagada') return json(409, { ok: false, error: 'already', ref: prev.ref });
   if (prev && prev.estado === 'procesando' && holds(prev, now)) return json(409, { ok: false, error: 'processing', ref: prev.ref });
-  // Página de pago aún abierta para este correo: se reutiliza (no se reserva una segunda plaza).
-  if (prev && holds(prev, now) && prev.url) return json(200, { ok: true, url: prev.url, ref: prev.ref, reused: true });
+  // Página de pago aún abierta para este correo: si los datos son los mismos, se reutiliza (no se reserva una segunda plaza).
+  // Si ha cambiado algo (modalidad, equipo, talla…), se cierra la anterior y se crea otra con los datos e importe nuevos.
+  const huella = dataPrint({ ...f, lang });
+  const open = prev && holds(prev, now) && prev.url;
+  if (open && prev.huella === huella) return json(200, { ok: true, url: prev.url, ref: prev.ref, reused: true });
 
   const docOwner = await get('inscripciones-documento', docKey(f.documento));
   if (docOwner && docOwner.key !== key) {
@@ -74,12 +80,23 @@ export default async (req, ctx) => {
     if (pre.usado && pre.usado !== key) return json(409, { ok: false, error: 'codeused' });
   }
 
-  const { taken, list } = await occupancy(now);
+  const { taken: occupied, list } = await occupancy(now);
+  const taken = occupied - (prev && holds(prev, now) ? 1 : 0); // su propia reserva no cuenta contra él
   if (taken >= c.capacity) return json(409, { ok: false, error: 'full' });
   if (f.modalidad === 'relevos') {
     const team = normTeam(f.equipo);
     const members = list.filter((r) => r.modalidad === 'relevos' && normTeam(r.equipo) === team && r.email !== f.email && holds(r, now)).length;
     if (members >= 4) return json(409, { ok: false, error: 'teamfull' });
+  }
+
+  if (open) {
+    try { await s.checkout.sessions.expire(prev.sesion); } catch (e) {
+      // Solo se puede cerrar una página abierta. Si ya está pagada, no se crea otra: evita cobrar dos veces.
+      let st = null; try { st = await s.checkout.sessions.retrieve(prev.sesion); } catch { /* sin respuesta de Stripe */ }
+      if (!st) return json(502, { ok: false, error: 'server' });
+      if (st.status === 'complete') return json(409, { ok: false, error: 'processing', ref: prev.ref });
+      if (st.status === 'open') return json(502, { ok: false, error: 'server' });
+    }
   }
 
   const ref = prev && prev.ref ? prev.ref : newCode('UTL');
@@ -118,10 +135,17 @@ export default async (req, ctx) => {
     return json(502, { ok: false, error: 'server' });
   }
 
-  const record = { ...f, ref, lang, estado: 'pendiente', importe: amount, importeCuota: cuota, importeSeguro: seguro, seguroPendiente: f.seguro === 'dia' && !seguro, sesion: session.id, url: session.url, caduca: new Date(expires * 1000).toISOString(), creada: prev?.creada || new Date(now).toISOString(), actualizada: new Date(now).toISOString() };
-  await set('inscripciones', key, record);
-  await set('inscripciones-documento', docKey(f.documento), { key });
-  await set('inscripciones-sesion', session.id, { key });
+  const record = { ...f, ref, lang, huella, estado: 'pendiente', importe: amount, importeCuota: cuota, importeSeguro: seguro, seguroPendiente: f.seguro === 'dia' && !seguro, sesion: session.id, url: session.url, caduca: new Date(expires * 1000).toISOString(), creada: prev?.creada || new Date(now).toISOString(), actualizada: new Date(now).toISOString() };
+  try {
+    await setStrict('inscripciones', key, record);
+    await setStrict('inscripciones-documento', docKey(f.documento), { key });
+    await setStrict('inscripciones-sesion', session.id, { key });
+  } catch (e) {
+    // Sin ficha guardada no se manda a nadie a pagar.
+    log(ref, 'no se pudo guardar la ficha', e && e.message);
+    try { await s.checkout.sessions.expire(session.id); } catch { /* caduca sola en 30 min */ }
+    return json(502, { ok: false, error: 'server' });
+  }
   log(ref, 'sesión creada', session.id, f.modalidad);
   return json(200, { ok: true, url: session.url, ref });
 };

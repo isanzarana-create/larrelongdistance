@@ -20,6 +20,24 @@ export async function set(name, key, value) {
   mem.set(`${name}/${key}`, value); return false;
 }
 
+/** Como `get`, pero si el almacén falla lanza un error en vez de devolver «no existe» (pagos: mejor reintentar que perder una ficha). */
+export async function getStrict(name, key) {
+  const s = await store(name);
+  return s ? s.get(key, { type: 'json' }) : mem.get(`${name}/${key}`) ?? null;
+}
+/** Como `set`, pero si no se puede guardar de forma persistente lanza un error. */
+export async function setStrict(name, key, value) {
+  const s = await store(name);
+  if (s) await s.setJSON(key, value); else mem.set(`${name}/${key}`, value);
+}
+/** Crea el registro solo si no existía (atómico). true = creado ahora; false = ya estaba. */
+export async function claim(name, key, value) {
+  const s = await store(name);
+  if (s) return (await s.setJSON(key, value, { onlyIfNew: true })).modified;
+  if (mem.has(`${name}/${key}`)) return false;
+  mem.set(`${name}/${key}`, value); return true;
+}
+
 /** Todos los registros guardados bajo `name`, como [{key, value}] (mejor esfuerzo; omite los ilegibles). */
 export async function all(name) {
   const s = await store(name);
@@ -27,8 +45,12 @@ export async function all(name) {
     try {
       const { blobs: items } = await s.list();
       const out = [];
-      for (const it of items) {
-        try { const v = await s.get(it.key, { type: 'json' }); if (v) out.push({ key: it.key, value: v }); } catch { /* registro ilegible: se omite */ }
+      // Lecturas en paralelo, de 40 en 40: con 300 fichas, una a una tardaría varios segundos.
+      for (let i = 0; i < items.length; i += 40) {
+        const part = await Promise.all(items.slice(i, i + 40).map(async (it) => {
+          try { const v = await s.get(it.key, { type: 'json' }); return v ? { key: it.key, value: v } : null; } catch { return null; /* registro ilegible: se omite */ }
+        }));
+        out.push(...part.filter(Boolean));
       }
       return out;
     } catch { /* cae a memoria */ }

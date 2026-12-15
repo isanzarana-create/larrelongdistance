@@ -47,7 +47,11 @@ test('duplicado: mismo correo devuelve el mismo código sin reenviar', async () 
   const a = await (await post(pre, base({ email: 'dup@example.com' }), '10.0.0.2')).json();
   const n = sent.length;
   const b = await (await post(pre, base({ email: 'DUP@example.com' }), '10.0.0.2')).json();
-  assert.equal(a.code, b.code); assert.equal(b.already, true); assert.equal(sent.length, n);
+  assert.ok(a.code); assert.equal(b.code, undefined); assert.equal(b.already, true);
+  // Se reenvía al titular una sola vez por media hora, nunca al solicitante.
+  assert.equal(sent.length, n + 1); assert.equal(sent[n].to[0], 'dup@example.com'); assert.ok(sent[n].text.includes(a.code));
+  await post(pre, base({ email: 'dup@example.com' }), '10.0.0.2');
+  assert.equal(sent.length, n + 1);
 });
 test('validación servidor: campos y códigos de error', async () => {
   const r = await post(pre, base({ email: 'mal', edad: 12, descripcion: 'corta', federado: 'si', federacion: '', consentimiento: '' }), '10.0.0.3');
@@ -150,3 +154,45 @@ test('resumen de preinscripciones: 404 sin ADMIN_TOKEN, 403 con token erróneo, 
   delete process.env.ADMIN_TOKEN;
 });
 test.after(() => srv.close());
+
+test('hoja: rowsOfRecords ordena por fecha y omite registros sin código', async () => {
+  const { rowsOfRecords } = await import('../netlify/functions/_lib/sheets.mjs');
+  const base = { nombre: 'A', apellidos: 'B', edad: 30, sexo: 'mujer', email: 'a@b.c', referencias: 'x', federado: 'si', descripcion: 'd', modalidad: 'relevos', equipo: 'E' };
+  const rows = rowsOfRecords([
+    { key: '1', value: { ...base, code: 'LARRE-2', when: '2026-12-02T00:00:00Z', lang: 'eu' } },
+    { key: '2', value: { ...base, code: 'LARRE-1', when: '2026-12-01T00:00:00Z' } },
+    { key: '3', value: { ...base, when: '2026-12-03T00:00:00Z' } }
+  ]);
+  assert.deepEqual(rows.map((r) => r[1]), ['LARRE-1', 'LARRE-2']);
+  assert.equal(rows[0][12], 'es'); assert.equal(rows[1][13], 'Relevos'); assert.equal(rows[0].length, 17);
+});
+
+test('hoja: syncRows envía action sync y lee added/total', async () => {
+  process.env.SHEETS_WEBHOOK_URL = 'https://example.test/exec'; process.env.SHEETS_WEBHOOK_TOKEN = 't';
+  const real = globalThis.fetch; let sent;
+  globalThis.fetch = async (u, o) => { sent = JSON.parse(o.body); return new Response('{"ok":true,"added":2,"total":5}'); };
+  try {
+    const { syncRows } = await import('../netlify/functions/_lib/sheets.mjs');
+    const r = await syncRows([[1], [2]]);
+    assert.equal(sent.action, 'sync'); assert.equal(sent.rows.length, 2); assert.equal(r.added, 2); assert.equal(r.total, 5);
+  } finally { globalThis.fetch = real; delete process.env.SHEETS_WEBHOOK_URL; delete process.env.SHEETS_WEBHOOK_TOKEN; }
+});
+
+test('hoja: la sincronización omite las pruebas anteriores a la apertura', async () => {
+  const { realRecords } = await import('../netlify/functions/_lib/sync.mjs');
+  const r = realRecords([{ value: { when: '2026-11-03T20:56:33Z' } }, { value: { when: '2026-12-01T13:01:39Z' } }], '2026-12-01T14:00:00+01:00');
+  assert.equal(r.length, 1);
+});
+
+test('preinscripción: WhatsApp opcional normaliza el móvil y lo exige solo si se marca', async () => {
+  const { validatePre } = await import('../netlify/functions/_lib/validate.mjs');
+  const base = { modalidad: 'individual', nombre: 'A', apellidos: 'B', edad: '30', sexo: 'mujer', email: 'a@b.co', federado: 'no', descripcion: 'x'.repeat(25), consentimiento: 'si' };
+  let r = validatePre({ ...base, telefono: '600 11 22 33' });
+  assert.equal(r.f.whatsapp, 'no'); assert.equal(r.f.telefono, ''); assert.deepEqual(r.bad, {});
+  r = validatePre({ ...base, whatsapp: 'si', telefono: '600 11 22 33' });
+  assert.equal(r.f.telefono, '+34600112233'); assert.deepEqual(r.bad, {});
+  r = validatePre({ ...base, whatsapp: 'si', telefono: '0033 6 12 34 56 78' });
+  assert.equal(r.f.telefono, '+33612345678');
+  assert.equal(validatePre({ ...base, whatsapp: 'si', telefono: '' }).bad.telefono, 'required');
+  assert.equal(validatePre({ ...base, whatsapp: 'si', telefono: '12ab' }).bad.telefono, 'phone');
+});

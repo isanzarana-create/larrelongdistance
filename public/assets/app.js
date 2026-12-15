@@ -21,28 +21,30 @@
     }
   } catch (e) { /* sin almacenamiento: no pasa nada */ }
 
-  /* ── popup de lanzamiento: aviso de preinscripción (solo portada) ── */
+  /* ── avisos de lanzamiento programados (solo portada): preinscripción e inscripción ── */
   const launch = $('#launchPopup');
-  if (launch && typeof launch.showModal === 'function' && I.popup && I.popupFrom) {
-    const KEY = 'larre-launch-dismissed-v1';
-    const from = new Date(I.popupFrom).getTime();
-    const until = I.popupUntil ? new Date(I.popupUntil).getTime() : Infinity;
-    const opensAt = new Date(I.opens).getTime();
+  const pop = (I.popups || []).find((p) => { const now = Date.now(), a = Date.parse(p.from), b = p.until ? Date.parse(p.until) : Infinity; return now >= a && now < b; });
+  if (launch && typeof launch.showModal === 'function' && pop) {
+    const KEY = `larre-launch-${pop.id}`;
+    const opensAt = Date.parse(pop.opens);
     const today = new Date().toDateString(); /* reaparece una vez al día mientras dure la ventana */
     let seen = false;
     try { seen = localStorage.getItem(KEY) === today; } catch (e) { /* sin almacenamiento */ }
-    if (!seen && Number.isFinite(from) && Date.now() >= from && Date.now() < until) {
-      const title = $('#launchTitle', launch), cd = $('#launchCountdown', launch), cdVal = $('#launchCountdownVal', launch);
+    const start = () => {
+      const title = $('#launchTitle', launch), cd = $('#launchCountdown', launch), cdVal = $('#launchCountdownVal', launch), cta = $('#launchCta', launch);
+      $('#launchEyebrow', launch).textContent = pop.eyebrow;
+      $('#launchBody', launch).textContent = pop.body;
+      cta.textContent = pop.cta; cta.setAttribute('href', pop.href);
       let timer;
       const tick = () => {
         const ms = opensAt - Date.now();
         if (Number.isFinite(opensAt) && ms > 0) {
-          title.textContent = I.popup.title;
+          title.textContent = pop.title;
           cd.hidden = false;
           const d = Math.floor(ms / 86400000), h = Math.floor(ms % 86400000 / 3600000), m = Math.floor(ms % 3600000 / 60000);
           cdVal.textContent = d > 0 ? `${d} d · ${h} h · ${m} min` : `${h} h · ${m} min`;
         } else {
-          title.textContent = I.popup.titleOpen;
+          title.textContent = pop.titleOpen;
           cd.hidden = true;
           clearInterval(timer);
         }
@@ -56,7 +58,9 @@
       });
       $$('[data-launch=close]', launch).forEach((el) => el.addEventListener('click', () => launch.close()));
       setTimeout(() => { try { launch.showModal(); } catch (e) { /* ya abierto o no soportado */ } }, 700);
-    }
+    };
+    if (!seen && !pop.check) start();
+    else if (!seen) fetch(pop.check, { headers: { Accept: 'application/json' } }).then((r) => (r.ok ? r.json() : null)).then((s) => { if (s && s.open) start(); }).catch(() => { /* sin confirmación de apertura no se anuncia */ });
   }
 
   /* ── menú ── */
@@ -253,6 +257,13 @@
     teamWrap.hidden = !relay; teamIn.required = relay; if (!relay) { teamIn.value = ''; teamIn.removeAttribute('aria-invalid'); }
   }));
 
+  /* WhatsApp: el móvil solo si se marca la casilla */
+  const waBox = $('#p-wa'), telWrap = $('#p-tel-wrap'), telIn = $('#p-tel');
+  if (waBox && telWrap && telIn) waBox.addEventListener('change', () => {
+    const on = waBox.checked;
+    telWrap.hidden = !on; telIn.required = on; if (!on) { telIn.value = ''; telIn.removeAttribute('aria-invalid'); }
+  });
+
   /* preinscripción: estado según el servidor */
   const preForm = $('#preForm');
   if (preForm) {
@@ -261,13 +272,13 @@
     wire(preForm, 'pre', (j, d) => {
       const code = esc(j.code);
       ok.innerHTML = `<h3>${esc(O.title)}</h3><p>${esc(fill(j.already ? O.already : O.lead, { nombre: d.nombre }))}</p>
-<div class="code"><output id="refCode" aria-label="${esc(I.pre.copy)}">${code}</output><button class="btn btn-line" type="button" id="copyBtn">${esc(I.pre.copy)}</button></div>
-<p>${j.mailSent === false ? esc(fill(O.mailFailed, { email: I.email })) : fill(O.next, { email: esc(d.email) })}</p>
+${j.code ? `<div class="code"><output id="refCode" aria-label="${esc(I.pre.copy)}">${code}</output><button class="btn btn-line" type="button" id="copyBtn">${esc(I.pre.copy)}</button></div>
+<p>${j.mailSent === false ? esc(fill(O.mailFailed, { email: I.email })) : fill(O.next, { email: esc(d.email) })}</p>` : ''}
 <ol>${O.steps.map((s) => `<li>${esc(s)}</li>`).join('')}</ol>`;
       preForm.hidden = true; ok.hidden = false; ok.focus();
       ok.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' });
       const cb = $('#copyBtn');
-      cb.addEventListener('click', async () => {
+      if (cb) cb.addEventListener('click', async () => {
         try { await navigator.clipboard.writeText(j.code); cb.textContent = I.pre.copied; setTimeout(() => { cb.textContent = I.pre.copy; }, 2200); }
         catch (x) { const r = document.createRange(); r.selectNodeContents($('#refCode')); const s = getSelection(); s.removeAllRanges(); s.addRange(r); }
       });
@@ -549,19 +560,30 @@
         if (!leaving) { submit.disabled = false; submit.removeAttribute('aria-busy'); lbl.textContent = orig; }
       }
     });
-    const ctl = new AbortController(); const to = setTimeout(() => ctl.abort(), 8000);
+    const opensAt = Date.parse(F.opensIso || ''), closedMsg = () => (Date.now() >= opensAt ? F.errTop.server : fill(F.closed, { date: F.opensDate }));
+    let loads = 0;
+    const load = () => {
+    const ctl = new AbortController(); const to = setTimeout(() => ctl.abort(), 12000);
+    loads++;
     fetch('/api/inscripcion', { headers: { Accept: 'application/json' }, signal: ctl.signal })
       .then((r) => (r.ok ? r.json() : Promise.reject(new Error('status'))))
       .then((s) => {
         if (s.fees) fees = Object.assign(fees, s.fees);
         summary();
-        if (s.open) { insForm.hidden = false; if (s.remaining <= 50) say(fill(F.remaining, { n: s.remaining })); }
+        if (s.open) { insForm.hidden = false; if (loads > 1) state.hidden = true; if (s.remaining <= 50) say(fill(F.remaining, { n: s.remaining })); }
         else if (s.full) say(F.full);
-        else if (Date.now() < Date.parse(s.opens)) say(fill(F.closed, { date: F.opensDate }));
+        else if (Date.now() < Date.parse(s.opens)) {
+          say(fill(F.closed, { date: F.opensDate }));
+          // Quien espera con la página abierta ve el formulario solo, unos segundos después de la hora (repartidos).
+          const wait = Date.parse(s.opens) - Date.now();
+          if (wait < 864e5) setTimeout(load, wait + 1500 + Math.random() * 4000);
+        }
         else say(F.closedEnd);
       })
-      .catch(() => say(fill(F.closed, { date: F.opensDate })))
+      .catch(() => { if (loads < 3) setTimeout(load, 1500 * loads); else say(closedMsg()); })
       .finally(() => clearTimeout(to));
+    };
+    load();
   }
 
   /* ── confirmación de inscripción (vuelta desde Stripe) ── */

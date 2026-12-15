@@ -117,6 +117,15 @@ if (sitemap) {
   if (FIX && fixed) await fs.writeFile(sitemapPath, sitemap, 'utf8');
 }
 
+// Dominio ajeno con datos antiguos: no puede aparecer en ningún fichero publicado (decisión de Ignacio, 15 dic 2026).
+{
+  const walk = async (d) => (await Promise.all((await fs.readdir(d, { withFileTypes: true })).map((e) => (e.isDirectory() ? walk(path.join(d, e.name)) : [path.join(d, e.name)])))).flat();
+  for (const f of await walk(ROOT)) {
+    if (!/\.(html|js|css|txt|xml|json|webmanifest|svg|gpx)$/.test(f)) continue;
+    if (/larrelongdistance\.com/i.test(await fs.readFile(f, 'utf8'))) fail(`${path.relative(ROOT, f)}: contiene el dominio larrelongdistance.com`);
+  }
+}
+
 console.log(`Revisadas ${files.length} páginas y ${images} imágenes en datos estructurados.`);
 if (FIX) console.log(`lastmod actualizados en el sitemap: ${fixed}`);
 if (errors.length) {

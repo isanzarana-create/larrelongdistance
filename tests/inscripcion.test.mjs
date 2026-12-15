@@ -25,7 +25,8 @@ const fake = {
   taxRates: { create: async (args) => { taxRates.push(args); return { id: `txr_${taxRates.length}` }; } },
   checkout: { sessions: {
     create: async (args) => { createdArgs.push(args); const id = `cs_test_${++n}abc`; const s = { id, url: `https://checkout.stripe.com/c/pay/${id}`, status: 'open', payment_status: 'unpaid', amount_total: args.line_items.reduce((t, li) => t + li.price_data.unit_amount * li.quantity, 0), metadata: args.metadata, payment_intent: `pi_${n}` }; sessions.set(id, s); return s; },
-    retrieve: async (id) => sessions.get(id)
+    retrieve: async (id) => sessions.get(id),
+    expire: async (id) => { const s = sessions.get(id); if (s.status !== 'open') throw new Error('no abierta'); s.status = 'expired'; return s; }
   } },
   paymentIntents: { retrieve: async (id) => ({ id, metadata: [...sessions.values()].find((s) => s.payment_intent === id)?.metadata || {}, latest_charge: { payment_method_details: { type: 'bizum' } } }) }
 };
@@ -169,6 +170,87 @@ test('cerrada antes de la apertura', async () => {
   const r = await post(base({ email: 'pronto@example.com', documento: '88888888Y' }));
   assert.equal(r.status, 403); assert.equal((await r.json()).error, 'notyet');
   process.env.INSCRIPCION_ABRE = '2020-01-01T00:00:00+01:00';
+});
+
+test('cambiar de modalidad tras cancelar: cierra la página anterior y cobra el importe nuevo', async () => {
+  const who = { email: 'cambia@example.com', documento: '14141414W' };
+  const a = await (await post(base(who))).json();
+  const sa = [...sessions.values()].at(-1); assert.equal(sa.amount_total, 18500);
+  const b = await (await post(base({ ...who, modalidad: 'relevos', equipo: 'Cambio' }))).json();
+  const sb = [...sessions.values()].at(-1);
+  assert.equal(b.ref, a.ref); assert.notEqual(b.url, a.url); assert.equal(sb.amount_total, 13500); assert.equal(sa.status, 'expired');
+  // El aviso de caducidad de la primera página no toca la nueva.
+  await send('checkout.session.expired', sa);
+  assert.equal((await lib.get('inscripciones', lib.keyOf(who.email))).estado, 'pendiente');
+  // Si ya la ha pagado y el webhook aún no ha llegado, no se abre otra: no se cobra dos veces.
+  sb.status = 'complete';
+  const c = await post(base({ ...who, talla: 'L' })); assert.equal(c.status, 409); assert.equal((await c.json()).error, 'processing');
+  await send('checkout.session.completed', { ...sb, payment_status: 'paid' });
+  assert.equal((await lib.get('inscripciones', lib.keyOf(who.email))).estado, 'pagada');
+  // Segundo pago del mismo corredor: avisa a Ignacio, y devolverlo no anula la inscripción buena.
+  sent.length = 0;
+  await send('checkout.session.completed', { ...sa, id: 'cs_test_otra', payment_intent: 'pi_otro', payment_status: 'paid' });
+  assert.equal(sent.length, 1); assert.match(sent[0].subject, /Pago duplicado/);
+  sessions.set('cs_test_otra', { ...sa, id: 'cs_test_otra', payment_intent: 'pi_otro' });
+  await send('charge.refunded', { id: 'ch_x', payment_intent: 'pi_otro', amount: 13500, amount_refunded: 13500 });
+  assert.equal((await lib.get('inscripciones', lib.keyOf(who.email))).estado, 'pagada');
+  // Devolver el pago bueno sí la anula.
+  await send('charge.refunded', { id: 'ch_y', payment_intent: sb.payment_intent, amount: 13500, amount_refunded: 13500 });
+  assert.equal((await lib.get('inscripciones', lib.keyOf(who.email))).estado, 'anulada');
+});
+
+test('avalancha: 60 pagos confirmados a la vez → 60 números distintos, ninguno perdido', async () => {
+  process.env.INSCRIPCION_PLAZAS = '300';
+  const L = 'TRWAGMYFPDXBNJZSQVHLCKE'; const doc = (i) => { const n = 20000000 + i; return String(n) + L[n % 23]; };
+  const from = sessions.size;
+  const rs = await Promise.all(Array.from({ length: 60 }, (_, i) => post(base({ email: `masa${i}@example.com`, documento: doc(i) }))));
+  assert.ok(rs.every((r) => r.status === 200));
+  const mine = [...sessions.values()].slice(from); assert.equal(mine.length, 60);
+  const ws = await Promise.all(mine.map((s) => send('checkout.session.completed', { ...s, status: 'complete', payment_status: 'paid' })));
+  assert.ok(ws.every((r) => r.status === 200));
+  const recs = await Promise.all(Array.from({ length: 60 }, (_, i) => lib.get('inscripciones', lib.keyOf(`masa${i}@example.com`))));
+  assert.ok(recs.every((r) => r.estado === 'pagada')); assert.equal(new Set(recs.map((r) => r.numero)).size, 60);
+});
+
+test('dos pagos a la vez por la última plaza: se avisa del exceso', async () => {
+  const { paid } = await lib.occupancy();
+  process.env.INSCRIPCION_PLAZAS = String(paid + 2);
+  const a = [['u1@example.com', '31313131G'], ['u2@example.com', '32323232R']].map(([email, documento]) => base({ email, documento }));
+  const before = sessions.size;
+  for (const x of a) { const n = Number(x.documento.slice(0, 8)); x.documento = x.documento.slice(0, 8) + 'TRWAGMYFPDXBNJZSQVHLCKE'[n % 23]; }
+  process.env.INSCRIPCION_PLAZAS = '300';
+  for (const x of a) assert.equal((await post(x)).status, 200);
+  process.env.INSCRIPCION_PLAZAS = String(paid + 1);
+  sent.length = 0;
+  await Promise.all([...sessions.values()].slice(before).map((s) => send('checkout.session.completed', { ...s, status: 'complete', payment_status: 'paid' })));
+  assert.ok(sent.some((m) => m.to[0] === 'ignacio@musubigara.org' && /cubiertas las plazas/.test(m.text)));
+  process.env.INSCRIPCION_PLAZAS = '300';
+});
+
+test('estado público: caché corta que nunca cruza la hora de apertura; el estado de un pago no se guarda en caché', async () => {
+  let r = await ins(new Request('http://x/api/inscripcion'), {});
+  assert.equal(r.headers.get('netlify-cdn-cache-control'), 'public, max-age=15');
+  process.env.INSCRIPCION_ABRE = new Date(Date.now() + 5500).toISOString();
+  r = await ins(new Request('http://x/api/inscripcion'), {});
+  assert.match(r.headers.get('netlify-cdn-cache-control'), /max-age=[45]$/);
+  process.env.INSCRIPCION_ABRE = '2020-01-01T00:00:00+01:00';
+  r = await ins(new Request('http://x/api/inscripcion?session_id=cs_test_1abc'), {});
+  assert.equal(r.headers.get('netlify-cdn-cache-control'), null);
+});
+
+test('correo saturado: reintenta; si no sale, la inscripción sigue pagada y queda marcada', async () => {
+  process.env.MAIL_RETRY_MS = '1';
+  const good = process.env.RESEND_API_URL; let hits = 0, fails = 2;
+  const bad = http.createServer((q, w) => { q.resume(); q.on('end', () => { hits++; const ko = hits <= fails; w.writeHead(ko ? 429 : 200, { 'content-type': 'application/json' }); w.end('{"id":"m"}'); }); });
+  await new Promise((r) => bad.listen(0, r)); process.env.RESEND_API_URL = `http://127.0.0.1:${bad.address().port}/`;
+  const { sendMail } = await import('../netlify/functions/_lib/mail.mjs');
+  assert.equal((await sendMail({ to: 'a@example.com', subject: 's', html: 'h', text: 't' })).ok, true); assert.equal(hits, 3);
+  hits = 0; fails = 99;
+  const email = 'sincorreo@example.com', n = 41414141;
+  assert.equal((await post(base({ email, documento: n + 'TRWAGMYFPDXBNJZSQVHLCKE'[n % 23] }))).status, 200);
+  await send('checkout.session.completed', { ...[...sessions.values()].at(-1), status: 'complete', payment_status: 'paid' });
+  const rec = await lib.get('inscripciones', lib.keyOf(email)); assert.equal(rec.estado, 'pagada'); assert.equal(rec.correoPendiente, true);
+  process.env.RESEND_API_URL = good; bad.close();
 });
 
 test.after(() => srv.close());

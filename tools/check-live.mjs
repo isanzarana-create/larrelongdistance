@@ -12,7 +12,7 @@ const get = (u, o = {}) => fetch(u, { redirect: 'manual', headers: { 'User-Agent
 if (arg === '--redirects') {
   const N = 'https://ultratraillarre.org';
   const cases = [
-    ['https://larrelongdistance.org/', N + '/'], ['https://www.larrelongdistance.org/ruta', N + '/#ruta'], ['https://larrelongdistance.com/en/route/', N + '/en/#ruta'],
+    ['https://larrelongdistance.org/', N + '/'], ['https://www.larrelongdistance.org/ruta', N + '/#ruta'], ['https://larrelongdistance.org/en/route/', N + '/en/#ruta'],
     ['https://larrelongdistance.org/reglamento/', N + '/descargas/ultra-trail-larre-reglamento-es.pdf'], ['https://larrelongdistance.org/aviso-legal/', N + '/aviso-legal/'], ['https://larrelongdistance.org/en/privacy-policy/', N + '/en/privacy-policy/'],
     ['http://larrelongdistance.org/', N + '/'], ['https://www.ultratraillarre.org/eu/', N + '/eu/']
   ];

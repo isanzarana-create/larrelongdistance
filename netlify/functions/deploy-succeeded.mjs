@@ -2,6 +2,7 @@
 // Netlify ejecuta esta función sola cuando un deploy termina bien («deploy-succeeded»).
 // Envía las URLs del sitemap cuyo <lastmod> es de hoy o de ayer (lo que acaba de cambiar).
 // No necesita cuentas ni claves secretas: la clave pública está en /KEY.txt.
+// Además, tras cada despliegue de producción, pide sincronizar la hoja de preinscripciones.
 const HOST = 'ultratraillarre.org';
 const KEY = 'fdadaf79e45527589cacf97933cc9eb3';
 
@@ -9,6 +10,12 @@ export const handler = async (event) => {
   try {
     const payload = JSON.parse(event.body || '{}').payload || {};
     if (payload.context && payload.context !== 'production') return { statusCode: 200, body: 'skip: not production' };
+    if (process.env.SHEETS_WEBHOOK_TOKEN) {
+      try {
+        const s = await fetch(`https://${HOST}/api/preinscripciones-sync`, { method: 'POST', headers: { 'x-sync-token': process.env.SHEETS_WEBHOOK_TOKEN }, signal: AbortSignal.timeout(20000) });
+        console.log('[sync-hoja] tras deploy', s.status, await s.text());
+      } catch (e) { console.log('[sync-hoja] tras deploy falló', e.message); }
+    }
     const xml = await (await fetch(`https://${HOST}/sitemap.xml`)).text();
     const fmt = (d) => d.toISOString().slice(0, 10);
     const now = new Date();

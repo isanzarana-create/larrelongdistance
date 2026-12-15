@@ -1,7 +1,7 @@
 // Inscripción con pago: validación, reglas de plazas y acceso a Stripe.
 // Todo lo secreto viene de variables de entorno de Netlify (nunca del repo).
 import Stripe from 'stripe';
-import { get as rawGet, set as rawSet, all as rawAll, sha } from './store.mjs';
+import { get as rawGet, set as rawSet, getStrict as rawGetStrict, setStrict as rawSetStrict, claim as rawClaim, all as rawAll, sha } from './store.mjs';
 
 // Con claves de prueba de Stripe (previsualizaciones, ensayo), las inscripciones se guardan en almacenes aparte
 // («…-prueba»): así un pago de prueba nunca ocupa una plaza real ni marca como usado un código real de preinscripción.
@@ -9,7 +9,20 @@ const SEPARADOS = /^(inscripciones|stripe-eventos)/;
 const sname = (name) => (SEPARADOS.test(name) && isTestKey() ? `${name}-prueba` : name);
 export const get = (name, key) => rawGet(sname(name), key);
 export const set = (name, key, value) => (name === 'preinscripciones-codigo' && isTestKey() ? Promise.resolve(false) : rawSet(sname(name), key, value));
+export const getStrict = (name, key) => rawGetStrict(sname(name), key);
+export const setStrict = (name, key, value) => rawSetStrict(sname(name), key, value);
 const all = (name) => rawAll(sname(name));
+
+/** Número de inscripción único, aunque dos pagos se confirmen en el mismo instante. */
+export async function nextNumber(from, key) {
+  for (let n = Math.max(1, from); n < 5000; n++) {
+    const k = String(n).padStart(4, '0');
+    if (await rawClaim(sname('inscripciones-numero'), k, { key })) return n;
+    const owner = await getStrict('inscripciones-numero', k);
+    if (owner && owner.key === key) return n; // reintento del mismo pago
+  }
+  throw new Error('sin número de inscripción libre');
+}
 
 const EMAIL = /^[^\s@<>()"',;:]+@[^\s@<>()"',;:]+\.[^\s@<>()"',;:]{2,}$/;
 const clean = (v, max) => String(v ?? '').replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '').replace(/[\r\n]+/g, (m) => (m.length > 2 ? '\n\n' : m)).trim().slice(0, max);
@@ -141,3 +154,5 @@ export async function occupancy(now = Date.now()) {
 }
 export const keyOf = (email) => sha(email);
 export const docKey = (doc) => sha('doc:' + doc);
+/** Huella de lo que ha escrito el corredor: si cambia algo, la página de pago anterior ya no vale. */
+export const dataPrint = (f) => sha(JSON.stringify(f));
