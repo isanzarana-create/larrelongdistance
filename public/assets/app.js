@@ -244,6 +244,13 @@
     teamWrap.hidden = !relay; teamIn.required = relay; if (!relay) { teamIn.value = ''; teamIn.removeAttribute('aria-invalid'); }
   }));
 
+  /* WhatsApp: el móvil solo si se marca la casilla */
+  const waBox = $('#p-wa'), telWrap = $('#p-tel-wrap'), telIn = $('#p-tel');
+  if (waBox && telWrap && telIn) waBox.addEventListener('change', () => {
+    const on = waBox.checked;
+    telWrap.hidden = !on; telIn.required = on; if (!on) { telIn.value = ''; telIn.removeAttribute('aria-invalid'); }
+  });
+
   /* preinscripción: estado según el servidor */
   const preForm = $('#preForm');
   if (preForm) {

@@ -99,7 +99,7 @@ export function partnerEmail(lang, f) {
 
 // Avisos internos (para Ignacio): siempre en castellano, con todos los datos.
 export function internalPre(f, code, lang, meta) {
-  const rows = [['Código', code], ['Idioma', lang.toUpperCase()], ['Modalidad', f.modalidad === 'relevos' ? `Relevos · equipo «${f.equipo}»` : 'Individual'], ['Nombre', f.nombre], ['Apellidos', f.apellidos], ['Edad', String(f.edad)], ['Sexo', f.sexo], ['Correo', f.email], ['Referencias en otras pruebas', f.referencias || '—'], ['Federado en montaña', f.federado === 'si' ? `Sí · ${f.federacion}` : 'No'], ['Descripción personal', f.descripcion], ['Observaciones', f.observaciones || '—'], ['Recibida', meta.when]];
+  const rows = [['Código', code], ['Idioma', lang.toUpperCase()], ['Modalidad', f.modalidad === 'relevos' ? `Relevos · equipo «${f.equipo}»` : 'Individual'], ['Nombre', f.nombre], ['Apellidos', f.apellidos], ['Edad', String(f.edad)], ['Sexo', f.sexo], ['Correo', f.email], ['Referencias en otras pruebas', f.referencias || '—'], ['Federado en montaña', f.federado === 'si' ? `Sí · ${f.federacion}` : 'No'], ['Descripción personal', f.descripcion], ['Observaciones', f.observaciones || '—'], ['Avisos por WhatsApp', f.whatsapp === 'si' ? `Sí · ${f.telefono}` : 'No'], ['Recibida', meta.when]];
   const html = shell('es', { title: `Nueva preinscripción · ${code}`, pre: `${f.nombre} ${f.apellidos}`, body: `<p style="margin:0 0 10px">Responde a este correo para escribir directamente a ${esc(f.nombre)}.</p>${rowsHtml(rows)}`, legal: 'Aviso interno de ultratraillarre.org.' });
   return { subject: `Nueva preinscripción · ${code} · ${f.nombre} ${f.apellidos}`, html, text: rows.map(([k, v]) => `${k}: ${v}`).join('\n') };
 }

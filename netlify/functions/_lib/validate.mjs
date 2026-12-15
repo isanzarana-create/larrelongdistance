@@ -18,6 +18,14 @@ export function validatePre(raw) {
   f.federacion = f.federado === 'si' ? oneLine(raw.federacion, 120) : ''; if (f.federado === 'si' && !f.federacion) bad.federacion = 'required';
   f.descripcion = clean(raw.descripcion, 1000); if (!f.descripcion) bad.descripcion = 'required'; else if (f.descripcion.length < 20) bad.descripcion = 'min';
   f.observaciones = clean(raw.observaciones, 1000);
+  // WhatsApp: opcional; solo si se marca la casilla se pide y guarda el móvil.
+  f.whatsapp = raw.whatsapp === 'si' || raw.whatsapp === true ? 'si' : 'no';
+  f.telefono = f.whatsapp === 'si' ? oneLine(raw.telefono, 30) : '';
+  if (f.whatsapp === 'si') {
+    const digits = f.telefono.replace(/[\s().-]/g, '');
+    if (!f.telefono) bad.telefono = 'required'; else if (!/^\+?\d{9,15}$/.test(digits)) bad.telefono = 'phone';
+    else f.telefono = digits.startsWith('+') ? digits : (digits.startsWith('00') ? '+' + digits.slice(2) : (digits.length === 9 ? '+34' + digits : '+' + digits));
+  }
   if (raw.consentimiento !== 'si' && raw.consentimiento !== true) bad.consentimiento = 'consent';
   return { f, bad };
 }

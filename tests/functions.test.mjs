@@ -164,7 +164,7 @@ test('hoja: rowsOfRecords ordena por fecha y omite registros sin código', async
     { key: '3', value: { ...base, when: '2026-12-03T00:00:00Z' } }
   ]);
   assert.deepEqual(rows.map((r) => r[1]), ['LARRE-1', 'LARRE-2']);
-  assert.equal(rows[0][12], 'es'); assert.equal(rows[1][13], 'Relevos'); assert.equal(rows[0].length, 15);
+  assert.equal(rows[0][12], 'es'); assert.equal(rows[1][13], 'Relevos'); assert.equal(rows[0].length, 17);
 });
 
 test('hoja: syncRows envía action sync y lee added/total', async () => {
@@ -182,4 +182,17 @@ test('hoja: la sincronización omite las pruebas anteriores a la apertura', asyn
   const { realRecords } = await import('../netlify/functions/_lib/sync.mjs');
   const r = realRecords([{ value: { when: '2026-11-03T20:56:33Z' } }, { value: { when: '2026-12-01T13:01:39Z' } }], '2026-12-01T14:00:00+01:00');
   assert.equal(r.length, 1);
+});
+
+test('preinscripción: WhatsApp opcional normaliza el móvil y lo exige solo si se marca', async () => {
+  const { validatePre } = await import('../netlify/functions/_lib/validate.mjs');
+  const base = { modalidad: 'individual', nombre: 'A', apellidos: 'B', edad: '30', sexo: 'mujer', email: 'a@b.co', federado: 'no', descripcion: 'x'.repeat(25), consentimiento: 'si' };
+  let r = validatePre({ ...base, telefono: '600 11 22 33' });
+  assert.equal(r.f.whatsapp, 'no'); assert.equal(r.f.telefono, ''); assert.deepEqual(r.bad, {});
+  r = validatePre({ ...base, whatsapp: 'si', telefono: '600 11 22 33' });
+  assert.equal(r.f.telefono, '+34600112233'); assert.deepEqual(r.bad, {});
+  r = validatePre({ ...base, whatsapp: 'si', telefono: '0033 6 12 34 56 78' });
+  assert.equal(r.f.telefono, '+33612345678');
+  assert.equal(validatePre({ ...base, whatsapp: 'si', telefono: '' }).bad.telefono, 'required');
+  assert.equal(validatePre({ ...base, whatsapp: 'si', telefono: '12ab' }).bad.telefono, 'phone');
 });
