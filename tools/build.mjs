@@ -312,6 +312,8 @@ ${hiddenFields('larre-preinscripcion', t)}
 <div class="f f-wide"><label for="p-desc">${esc(f.descripcion)} ${req}</label><textarea id="p-desc" name="descripcion" rows="5" required minlength="20" maxlength="1000" aria-describedby="p-desc-h p-desc-c"></textarea><p class="hint" id="p-desc-h">${esc(f.descripcionHint)}</p><p class="hint count" id="p-desc-c" data-tpl="${esc(f.count)}" data-max="1000" aria-live="off"></p></div>
 <div class="f f-wide"><label for="p-obs">${esc(f.observaciones)}</label><textarea id="p-obs" name="observaciones" rows="3" maxlength="1000" aria-describedby="p-obs-h"></textarea><p class="hint" id="p-obs-h">${esc(f.observacionesHint)}</p></div>
 </div>
+<div class="f f-check"><label class="check"><input type="checkbox" id="p-wa" name="whatsapp" value="si"><span>${esc(f.whatsapp)}</span></label></div>
+<div class="f f-wide" id="p-tel-wrap" hidden><label for="p-tel">${esc(f.telefono)} ${req}</label><input id="p-tel" name="telefono" type="tel" inputmode="tel" autocomplete="tel" maxlength="30" aria-describedby="p-tel-h"><p class="hint" id="p-tel-h">${esc(f.telefonoHint)}</p></div>
 <div class="f f-check"><label class="check"><input type="checkbox" name="consentimiento" value="si" required><span>${fill(f.consent, { priv: t.paths.priv })} ${req}</span></label></div>
 <div class="f-err" id="preErr" role="alert" tabindex="-1" hidden></div>
 <div class="f-act"><button class="btn btn-main" type="submit" data-sending="${esc(f.sending)}"><span class="lbl">${esc(f.submit)}</span></button><p class="hint">* ${esc(f.required)}</p></div>
@@ -340,7 +342,7 @@ ${hiddenFields('larre-colabora', t)}
 
 // formularios estáticos ocultos, para que Netlify Forms los detecte (copia de seguridad)
 const netlifyForms = () => `<div hidden aria-hidden="true">
-<form name="larre-preinscripcion" data-netlify="true" netlify-honeypot="bot-field"><input name="form-name"><input name="idioma"><input name="codigo"><input name="modalidad"><input name="equipo"><input name="nombre"><input name="apellidos"><input name="edad"><input name="sexo"><input name="email"><input name="referencias"><input name="federado"><input name="federacion"><input name="descripcion"><input name="observaciones"><input name="consentimiento"><input name="enviado"><input name="bot-field"></form>
+<form name="larre-preinscripcion" data-netlify="true" netlify-honeypot="bot-field"><input name="form-name"><input name="idioma"><input name="codigo"><input name="modalidad"><input name="equipo"><input name="nombre"><input name="apellidos"><input name="edad"><input name="sexo"><input name="email"><input name="referencias"><input name="federado"><input name="federacion"><input name="descripcion"><input name="observaciones"><input name="whatsapp"><input name="telefono"><input name="consentimiento"><input name="enviado"><input name="bot-field"></form>
 <form name="larre-colabora" data-netlify="true" netlify-honeypot="bot-field"><input name="form-name"><input name="idioma"><input name="empresa"><input name="persona"><input name="cargo"><input name="email"><input name="tipo"><input name="mensaje"><input name="consentimiento"><input name="enviado"><input name="bot-field"></form>
 </div>`;
 

@@ -3,7 +3,7 @@
 //  · { token, row }                 → una preinscripción nueva (en directo).
 //  · { token, action:'sync', rows } → todas las guardadas; añade solo las que falten y ordena por fecha.
 // La clave TOKEN se guarda en Propiedades del script (no en el código): Configuración del proyecto → Propiedades.
-const HEADERS = ['Fecha', 'Código', 'Nombre', 'Apellidos', 'Edad', 'Sexo', 'Correo', 'Referencias', 'Federado', 'Federación', 'Descripción', 'Observaciones', 'Idioma', 'Modalidad', 'Equipo'];
+const HEADERS = ['Fecha', 'Código', 'Nombre', 'Apellidos', 'Edad', 'Sexo', 'Correo', 'Referencias', 'Federado', 'Federación', 'Descripción', 'Observaciones', 'Idioma', 'Modalidad', 'Equipo', 'WhatsApp', 'Teléfono'];
 const SHEET = 'Preinscripciones';
 
 function doPost(e) {
@@ -35,6 +35,8 @@ function sheet_() {
     sh.appendRow(HEADERS);
     sh.setFrozenRows(1);
     sh.getRange(1, 1, 1, HEADERS.length).setFontWeight('bold');
+  } else if (sh.getRange(1, HEADERS.length).getValue() !== HEADERS[HEADERS.length - 1]) {
+    sh.getRange(1, 1, 1, HEADERS.length).setValues([HEADERS]).setFontWeight('bold'); // columnas nuevas
   }
   return sh;
 }
