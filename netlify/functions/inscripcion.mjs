@@ -4,9 +4,9 @@
 // POST                → valida, reserva plaza 30 min y devuelve la URL de la página de pago de Stripe.
 // El pago se confirma SOLO en el webhook firmado (stripe-webhook.mjs), nunca desde el navegador.
 import { cfg, json, rateLimited, readBody, clientIp, pickLang } from './_lib/handler.mjs';
-import { insCfg, stripe, validateIns, occupancy, holds, normTeam, keyOf, docKey, dataPrint, get, setStrict, cents, ivaRateId } from './_lib/inscripcion.mjs';
+import { randomUUID } from 'node:crypto';
+import { insCfg, stripe, isTestKey, validateIns, occupancy, holds, normTeam, keyOf, docKey, dataPrint, get, getStrict, setStrict, cents, ivaRateId } from './_lib/inscripcion.mjs';
 import { newCode } from './_lib/code.mjs';
-import { sha } from './_lib/store.mjs';
 
 export const config = { path: '/api/inscripcion' };
 const log = (...a) => console.log('[inscripcion]', ...a);
@@ -23,6 +23,10 @@ const PRODUCT = {
 
 const window_ = () => { const c = insCfg(); const now = Date.now(); return { open: now >= Date.parse(c.opens) && now <= Date.parse(c.closes), before: now < Date.parse(c.opens) }; };
 
+// Seguro de apertura: la web pública nunca acepta inscripciones con claves de PRUEBA (el corredor creería que ha pagado).
+const PUBLIC_HOSTS = ['ultratraillarre.org', 'www.ultratraillarre.org'];
+const testOnPublic = (url) => isTestKey() && PUBLIC_HOSTS.includes(url.hostname);
+
 export default async (req, ctx) => {
   const c = insCfg(); const base = cfg();
   const url = new URL(req.url);
@@ -35,7 +39,8 @@ export default async (req, ctx) => {
     // Caché de 15 s en la CDN: la noche de la apertura miles de visitas no leen 300 fichas cada una. Nunca cruza la hora de apertura ni la de cierre.
     const left = [c.opens, c.closes].map((d) => Math.floor((Date.parse(d) - Date.now()) / 1000)).filter((x) => x >= 0);
     const ttl = Math.min(15, ...left);
-    return json(200, { open: w.open && taken < c.capacity, opens: c.opens, closes: c.closes, remaining: Math.max(0, c.capacity - taken), full: taken >= c.capacity, fees: { individual: c.feeSolo, relevos: c.feeRelay, seguroDia: c.seguroDia || null, iva: c.iva }, ready: Boolean(stripe()) }, ttl > 0 ? { 'netlify-cdn-cache-control': `public, max-age=${ttl}` } : {});
+    const ready = Boolean(stripe()) && !testOnPublic(url);
+    return json(200, { open: ready && w.open && taken < c.capacity, opens: c.opens, closes: c.closes, remaining: Math.max(0, c.capacity - taken), full: taken >= c.capacity, fees: { individual: c.feeSolo, relevos: c.feeRelay, seguroDia: c.seguroDia || null, iva: c.iva }, ready }, ttl > 0 ? { 'netlify-cdn-cache-control': `public, max-age=${ttl}` } : {});
   }
   if (req.method !== 'POST') return json(405, { ok: false, error: 'server' }, { Allow: 'GET, POST' });
 
@@ -50,14 +55,22 @@ export default async (req, ctx) => {
   if (!w.open) return json(403, { ok: false, error: w.before ? 'notyet' : 'closed' });
   const s = stripe();
   if (!s) { log('STRIPE_SECRET_KEY no configurada'); return json(503, { ok: false, error: 'server' }); }
-  if (await rateLimited('ins', clientIp(req, ctx), 8)) return json(429, { ok: false, error: 'rate' });
+  if (testOnPublic(url)) { log('ATENCIÓN: claves de prueba en la web pública; inscripción rechazada'); return json(503, { ok: false, error: 'server' }); }
 
   const { f, bad } = validateIns(body);
   if (Object.keys(bad).length) return json(422, { ok: false, error: 'validation', fields: bad });
+  // Después de validar (un error al escribir no gasta intentos) y con margen: un club o una red móvil comparten IP.
+  if (await rateLimited('ins', clientIp(req, ctx), 40)) return json(429, { ok: false, error: 'rate' });
 
   const key = keyOf(f.email);
   const now = Date.now();
-  const prev = await get('inscripciones', key);
+  // Lectura estricta: si el almacén falla no se sigue. Darlo por «no existe» podría pisar una inscripción ya pagada.
+  let prev, docOwner, other = null;
+  try {
+    prev = await getStrict('inscripciones', key);
+    docOwner = await getStrict('inscripciones-documento', docKey(f.documento));
+    if (docOwner && docOwner.key !== key) other = await getStrict('inscripciones', docOwner.key);
+  } catch (e) { log('almacén no disponible', e && e.message); return json(502, { ok: false, error: 'server' }); }
   if (prev && prev.estado === 'pagada') return json(409, { ok: false, error: 'already', ref: prev.ref });
   if (prev && prev.estado === 'procesando' && holds(prev, now)) return json(409, { ok: false, error: 'processing', ref: prev.ref });
   // Página de pago aún abierta para este correo: si los datos son los mismos, se reutiliza (no se reserva una segunda plaza).
@@ -66,11 +79,7 @@ export default async (req, ctx) => {
   const open = prev && holds(prev, now) && prev.url;
   if (open && prev.huella === huella) return json(200, { ok: true, url: prev.url, ref: prev.ref, reused: true });
 
-  const docOwner = await get('inscripciones-documento', docKey(f.documento));
-  if (docOwner && docOwner.key !== key) {
-    const other = await get('inscripciones', docOwner.key);
-    if (other && (other.estado === 'pagada' || holds(other, now))) return json(409, { ok: false, error: 'document' });
-  }
+  if (other && (other.estado === 'pagada' || holds(other, now))) return json(409, { ok: false, error: 'document' });
 
   // Código de preinscripción (opcional): debe existir.
   let pre = null;
@@ -130,7 +139,7 @@ export default async (req, ctx) => {
       expires_at: expires,
       success_url: `${origin}${pages.ok}?session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: `${origin}${pages.form}?pago=cancelado#inscribirse`
-    }, { idempotencyKey: `ins-${ref}-${sha(JSON.stringify(f)).slice(0, 12)}-${Math.floor(now / 60000)}` });
+    }, { idempotencyKey: `ins-${ref}-${randomUUID()}` });
   } catch (e) {
     log('Stripe rechazó la sesión', e && e.type, e && e.message);
     return json(502, { ok: false, error: 'server' });

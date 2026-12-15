@@ -238,7 +238,7 @@ test('estado público: caché corta que nunca cruza la hora de apertura; el esta
   assert.equal(r.headers.get('netlify-cdn-cache-control'), null);
 });
 
-test('correo saturado: reintenta; si no sale, la inscripción sigue pagada y queda marcada', async () => {
+test('correo saturado: la inscripción sigue pagada, se pide reintento a Stripe y el correo sale una sola vez', async () => {
   process.env.MAIL_RETRY_MS = '1';
   const good = process.env.RESEND_API_URL; let hits = 0, fails = 2;
   const bad = http.createServer((q, w) => { q.resume(); q.on('end', () => { hits++; const ko = hits <= fails; w.writeHead(ko ? 429 : 200, { 'content-type': 'application/json' }); w.end('{"id":"m"}'); }); });
@@ -248,9 +248,39 @@ test('correo saturado: reintenta; si no sale, la inscripción sigue pagada y que
   hits = 0; fails = 99;
   const email = 'sincorreo@example.com', n = 41414141;
   assert.equal((await post(base({ email, documento: n + 'TRWAGMYFPDXBNJZSQVHLCKE'[n % 23] }))).status, 200);
-  await send('checkout.session.completed', { ...[...sessions.values()].at(-1), status: 'complete', payment_status: 'paid' });
+  const pago = { ...[...sessions.values()].at(-1), status: 'complete', payment_status: 'paid' };
+  assert.equal((await send('checkout.session.completed', pago, 'evt_saturado')).status, 500, 'error → Stripe reintenta');
   const rec = await lib.get('inscripciones', lib.keyOf(email)); assert.equal(rec.estado, 'pagada'); assert.equal(rec.correoPendiente, true);
   process.env.RESEND_API_URL = good; bad.close();
+  const before = sent.length;
+  assert.equal((await send('checkout.session.completed', pago, 'evt_saturado')).status, 200);
+  await send('checkout.session.completed', pago, 'evt_saturado');
+  assert.equal(sent.slice(before).filter((m) => [].concat(m.to).includes(email)).length, 1);
+  const fin = await lib.get('inscripciones', lib.keyOf(email)); assert.equal(fin.correoPendiente, false); assert.equal(fin.numero, rec.numero);
+});
+
+test('correo rechazado por Resend (4xx): no se reintenta sin fin', async () => {
+  const good = process.env.RESEND_API_URL;
+  const bad = http.createServer((q, w) => { q.resume(); q.on('end', () => { w.writeHead(422); w.end('{}'); }); });
+  await new Promise((r) => bad.listen(0, r)); process.env.RESEND_API_URL = `http://127.0.0.1:${bad.address().port}/`;
+  const email = 'rechazado@example.com', n = 42424242;
+  assert.equal((await post(base({ email, documento: n + 'TRWAGMYFPDXBNJZSQVHLCKE'[n % 23] }))).status, 200);
+  assert.equal((await send('checkout.session.completed', { ...[...sessions.values()].at(-1), status: 'complete', payment_status: 'paid' })).status, 200);
+  assert.equal((await lib.get('inscripciones', lib.keyOf(email))).correoPendiente, true);
+  process.env.RESEND_API_URL = good; bad.close();
+});
+
+test('la web pública no acepta inscripciones con claves de prueba', async () => {
+  const st = await (await ins(new Request('https://ultratraillarre.org/api/inscripcion'), {})).json();
+  assert.equal(st.open, false); assert.equal(st.ready, false);
+  const r = await ins(new Request('https://ultratraillarre.org/api/inscripcion', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(base({ email: 'publica@example.com' })) }), { ip: '10.9.9.9' });
+  assert.equal(r.status, 503);
+});
+
+test('doce corredores con la misma IP pueden inscribirse', async () => {
+  const cap = process.env.INSCRIPCION_PLAZAS; process.env.INSCRIPCION_PLAZAS = '5000';
+  for (let i = 0; i < 12; i++) { const n = 43000000 + i; const r = await ins(new Request('http://x/api/inscripcion', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(base({ email: `club${i}@example.com`, documento: n + 'TRWAGMYFPDXBNJZSQVHLCKE'[n % 23] })) }), { ip: '10.8.8.8' }); assert.equal(r.status, 200); }
+  process.env.INSCRIPCION_PLAZAS = cap;
 });
 
 test.after(() => srv.close());
@@ -280,11 +310,12 @@ test('tras pagar o cancelar se vuelve a la misma web: la preview a la preview y 
   process.env.URL = publica; // Netlify da aquí la dirección pública también en las previsualizaciones
   try {
     for (const [i, [desde, vuelve, documento]] of casos.entries()) {
+      process.env.STRIPE_SECRET_KEY = desde === publica ? 'sk_live_simulada' : 'sk_test_simulada'; // la web pública solo funciona con claves reales
       const r = await ins(new Request(`${desde}/api/inscripcion`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(base({ email: `vuelta${i}@example.com`, documento })) }), { ip: `10.9.0.${i + 1}` });
       assert.equal(r.status, 200, JSON.stringify(await r.json()));
       const a = createdArgs.at(-1);
       assert.equal(a.success_url, `${vuelve}/inscripcion/confirmacion/?session_id={CHECKOUT_SESSION_ID}`);
       assert.equal(a.cancel_url, `${vuelve}/inscripcion/?pago=cancelado#inscribirse`);
     }
-  } finally { delete process.env.URL; process.env.INSCRIPCION_PLAZAS = '3'; }
+  } finally { delete process.env.URL; process.env.STRIPE_SECRET_KEY = 'sk_test_simulada'; process.env.INSCRIPCION_PLAZAS = '3'; }
 });

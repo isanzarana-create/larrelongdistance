@@ -62,6 +62,8 @@ async function confirm(session, s) {
   if (!r) { log('sesión sin ficha', session.id); await alertOrphan(session); return; }
   if (r.estado === 'pagada') {
     if (r.sesion !== session.id) { log(r.ref, 'PAGO DUPLICADO', session.id); await sendMail({ to: cfg().notifyTo, ...insInternal(r, { title: `Pago duplicado · ${r.ref}`, note: `Este corredor ya tenía la inscripción pagada y ha pagado otra vez (sesión ${session.id}). Devuelve el segundo pago desde el panel de Stripe; la inscripción buena sigue en pie.` }) }); }
+    // Reintento de Stripe del mismo pago: se envía solo lo que no llegó a salir.
+    else if (r.correoPendiente || r.avisoPendiente) await notify(key, r);
     return;
   }
   let metodo = '';
@@ -74,22 +76,36 @@ async function confirm(session, s) {
 
   const cap = insCfg().capacity;
   const numero = await nextNumber((await occupancy()).paid + 1, key);
-  const rec = { ...r, estado: 'pagada', pagada: new Date().toISOString(), importe: session.amount_total ?? r.importe, paymentIntent: typeof session.payment_intent === 'string' ? session.payment_intent : session.payment_intent?.id, sesion: session.id, metodo, numero, exceso: false, url: undefined, caduca: undefined };
+  const rec = { ...r, estado: 'pagada', pagada: new Date().toISOString(), importe: session.amount_total ?? r.importe, paymentIntent: typeof session.payment_intent === 'string' ? session.payment_intent : session.payment_intent?.id, sesion: session.id, metodo, numero, exceso: false, correoPendiente: true, avisoPendiente: true, url: undefined, caduca: undefined };
   await setStrict('inscripciones', key, rec);
   // Se recuenta después de guardar: si dos pagos llegan a la vez por la última plaza, se detecta siempre.
   const { paid } = await occupancy();
   if (paid > cap) { rec.exceso = true; await setStrict('inscripciones', key, rec); }
   if (r.codigo) { const pre = await get('preinscripciones-codigo', r.codigo); if (pre) await set('preinscripciones-codigo', r.codigo, { ...pre, usado: key, ref: r.ref }); }
 
-  const n = paid;
+  await notify(key, rec, paid);
+  log(rec.ref, 'PAGADA', { metodo, plazas: paid, exceso: rec.exceso });
+}
+
+/**
+ * Correo al corredor, aviso a la organización y fila en la hoja. Lo pendiente queda anotado en la ficha ANTES de enviar:
+ * si la función se corta o Resend falla, se responde error a Stripe, que reintenta durante días, y aquí se envía solo lo que falte.
+ */
+async function notify(key, rec, paid) {
+  const n = paid ?? (await occupancy()).paid;
   const note = rec.exceso ? 'ATENCIÓN: esta inscripción se ha pagado cuando ya estaban cubiertas las plazas (pagos simultáneos). Decide si amplías cupo o devuelves el importe desde Stripe.' : '';
+  const skip = { ok: true };
   const [toRunner, toOrg, sheet] = await Promise.all([
-    sendMail({ to: rec.email, ...insRunnerEmail(rec.lang, rec), tags: [{ name: 'tipo', value: 'inscripcion-corredor' }] }),
-    sendMail({ to: cfg().notifyTo, replyTo: rec.email, ...insInternal(rec, { paid: n, note }), tags: [{ name: 'tipo', value: 'inscripcion-aviso' }] }),
-    appendInsRow(rec)
+    rec.correoPendiente ? sendMail({ to: rec.email, ...insRunnerEmail(rec.lang, rec), tags: [{ name: 'tipo', value: 'inscripcion-corredor' }] }) : skip,
+    rec.avisoPendiente ? sendMail({ to: cfg().notifyTo, replyTo: rec.email, ...insInternal(rec, { paid: n, note }), tags: [{ name: 'tipo', value: 'inscripcion-aviso' }] }) : skip,
+    rec.avisoPendiente ? appendInsRow(rec) : { skipped: true }
   ]);
-  if (!toRunner.ok) { rec.correoPendiente = true; await set('inscripciones', key, rec); }
-  log(rec.ref, 'PAGADA', { metodo, plazas: n, runnerMail: toRunner.ok, orgMail: toOrg.ok, hoja: sheet.skipped ? 'no configurada' : sheet.ok, exceso: rec.exceso });
+  const out = { ...rec, correoPendiente: !toRunner.ok, avisoPendiente: !toOrg.ok };
+  await setStrict('inscripciones', key, out);
+  log(rec.ref, 'avisos', { corredor: toRunner.ok, organizacion: toOrg.ok, hoja: sheet.skipped ? 'no configurada o ya enviada' : sheet.ok });
+  // Dirección rechazada por Resend (4xx): reintentar no sirve; queda marcada en la ficha y en el registro.
+  const retry = (x) => !x.ok && !(x.status >= 400 && x.status < 500 && x.status !== 429);
+  if (retry(toRunner) || retry(toOrg)) throw new Error(`avisos pendientes de ${rec.ref}; Stripe reintentará`);
 }
 
 async function mark(session, estado, notify = false) {
