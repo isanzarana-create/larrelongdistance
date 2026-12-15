@@ -12,3 +12,13 @@ Hoja: «Preinscripciones Ultra Trail Larre®» (pestaña «Preinscripciones») e
 2. **Configuración del proyecto → Propiedades del script**: `TOKEN` = una clave larga aleatoria.
 3. **Implementar → Nueva implementación → Aplicación web**: ejecutar como *Yo*, acceso *Cualquier usuario*. Copia la URL `/exec`.
 4. Netlify → variables de entorno: `SHEETS_WEBHOOK_URL` = URL `/exec`, `SHEETS_WEBHOOK_TOKEN` = la misma clave. Redeploy: la hoja se rellena sola con todo el histórico.
+
+## Si un corredor pide que se borren sus datos
+Borrar solo la fila de la hoja no sirve: la sincronización diaria la vuelve a crear desde Netlify Blobs. Orden correcto:
+1. **Netlify → Blobs → `preinscripciones`**: abre el registro del corredor (la clave son los 40 primeros caracteres del SHA-256 de su correo en minúsculas), apunta su código y bórralo.
+2. **Netlify → Blobs → `preinscripciones-codigo`**: borra la entrada cuya clave es ese código.
+3. **Netlify → Forms → `larre-preinscripcion`**: borra el envío de ese correo (mira también en la pestaña de spam).
+4. **Hoja de Google**: borra la fila y comprueba al día siguiente que no ha vuelto.
+5. **Correo**: borra en ignacio@musubigara.org el aviso de esa preinscripción (y vacíalo de la papelera).
+
+No lo hagas a medias ni cambies el orden. Antes de borrar, confirma que la petición llega desde el correo con el que se preinscribió.
