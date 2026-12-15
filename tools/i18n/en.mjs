@@ -311,7 +311,8 @@ export default {
     h2: 'In the media',
     podcast: '{medio} podcast, episode #{n}',
     inLang: { es: 'in Spanish', eu: 'in Basque', fr: 'in French' },
-    tipo: { NewsArticle: 'Press', RadioReport: 'Radio', PodcastEpisode: 'Podcast' }
+    tipo: { NewsArticle: 'Press', RadioReport: 'Radio', PodcastEpisode: 'Podcast' },
+    leer: { NewsArticle: 'Read on {m}', RadioReport: 'Read on {m}' }
   },
   contact: {
     h2: 'Contact',

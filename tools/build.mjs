@@ -439,7 +439,8 @@ ${[['gpx', GPX, t.dl.items.gpx, false]].map(([k, f, [title, desc], isPdf]) => `<
     const when = m.tipo === 'PodcastEpisode' ? `${fill(t.media.podcast, { medio: m.medio, n: m.episodio })} · ${longDate(m.fecha, lang)}` : longDate(m.fecha, lang);
     const note = t.media.inLang[m.idioma] ? ` · ${t.media.inLang[m.idioma]}` : '';
     const ext = `<span class="sr"> (${esc(t.ui.new)})</span>`;
-    const more = m.enlaces ? `<p class="press-links">${m.enlaces.map(([n, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(n)} ${ICON.arrow}${ext}</a>`).join('')}</p>` : '';
+    const links = m.enlaces ? m.enlaces.map(([n, u]) => [`${n}: ${m.medio} #${m.episodio}`, u]) : [[t.media.leer[m.tipo].replace('{m}', m.medio), m.url]];
+    const more = `<p class="press-links">${links.map(([n, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(n)} ${ICON.arrow}${ext}</a>`).join('')}</p>`;
     return `<li class="press-i"><p class="press-k"><span>${esc(t.media.tipo[m.tipo])}</span></p><div><p class="press-m">${esc(m.medio)}</p><h3 class="press-t"><a href="${esc(m.url)}" target="_blank" rel="noopener" lang="${m.idioma}">${esc(m.titulo)}${ext}</a></h3><p class="press-d">${esc(when + note)}</p>${more}</div></li>`;
   }).join('')}</ul>`);
 

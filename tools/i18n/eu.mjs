@@ -311,7 +311,8 @@ export default {
     h2: 'Hedabideetan',
     podcast: '{medio} podcasta, {n}. atala',
     inLang: { es: 'gaztelaniaz', fr: 'frantsesez' },
-    tipo: { NewsArticle: 'Prentsa', RadioReport: 'Irratia', PodcastEpisode: 'Podcasta' }
+    tipo: { NewsArticle: 'Prentsa', RadioReport: 'Irratia', PodcastEpisode: 'Podcasta' },
+    leer: { NewsArticle: 'Irakurri: {m}', RadioReport: 'Irakurri: {m}' }
   },
   contact: {
     h2: 'Harremana',

@@ -221,8 +221,8 @@ tbody th{font-weight:700}
 .press-k{font:600 .66rem/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--granate);padding-top:.35em}
 .press-m{font:600 .78rem/1.4 var(--mono);letter-spacing:.04em;color:var(--ink-2)}
 .press-t{font:800 clamp(1.1rem,2.5vw,1.5rem)/1.22 var(--sans);letter-spacing:-.02em;margin:.35em 0 .5em;text-transform:none;text-wrap:pretty}
-.press-t a{color:var(--ink);text-decoration:none}
-.press-t a:hover{color:var(--granate);text-decoration:underline;text-decoration-thickness:2px}
+.press-t a{color:var(--ink);text-decoration:underline;text-decoration-color:var(--granate);text-decoration-thickness:2px;text-underline-offset:.2em}
+.press-t a:hover{color:var(--granate)}
 .press-d{font-size:.75rem;color:var(--ink-2)}
 .press-links{display:flex;flex-wrap:wrap;gap:0 1.6rem;margin-top:.3rem!important}
 .press-links a{display:inline-flex;align-items:center;gap:.4em;min-height:44px;font-weight:600}
