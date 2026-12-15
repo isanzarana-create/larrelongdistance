@@ -271,3 +271,20 @@ test('correo de confirmación: idiomas, nº de dorsal y caso fuera de cupo', asy
   const sinNum = insRunnerEmail('en', { ...r, numero: undefined });
   assert.ok(sinNum.html.includes('UTL-AAAA-BBBB') && !sinNum.html.includes('of 300 places'));
 });
+
+test('tras pagar o cancelar se vuelve a la misma web: la preview a la preview y cualquier otra dirección a la web pública', async () => {
+  process.env.INSCRIPCION_PLAZAS = '999';
+  const preview = 'https://deploy-preview-15--larrelongdistance.netlify.app';
+  const publica = 'https://ultratraillarre.org';
+  const casos = [[preview, preview, '00000001R'], [publica, publica, '00000002W'], ['https://deploy-preview-15--otra-web.netlify.app', publica, '00000003A'], ['https://larrelongdistance.netlify.app.malo.com', publica, '00000004G']];
+  process.env.URL = publica; // Netlify da aquí la dirección pública también en las previsualizaciones
+  try {
+    for (const [i, [desde, vuelve, documento]] of casos.entries()) {
+      const r = await ins(new Request(`${desde}/api/inscripcion`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(base({ email: `vuelta${i}@example.com`, documento })) }), { ip: `10.9.0.${i + 1}` });
+      assert.equal(r.status, 200, JSON.stringify(await r.json()));
+      const a = createdArgs.at(-1);
+      assert.equal(a.success_url, `${vuelve}/inscripcion/confirmacion/?session_id={CHECKOUT_SESSION_ID}`);
+      assert.equal(a.cancel_url, `${vuelve}/inscripcion/?pago=cancelado#inscribirse`);
+    }
+  } finally { delete process.env.URL; process.env.INSCRIPCION_PLAZAS = '3'; }
+});

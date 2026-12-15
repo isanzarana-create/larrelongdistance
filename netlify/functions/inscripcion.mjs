@@ -105,7 +105,8 @@ export default async (req, ctx) => {
   const seguro = f.seguro === 'dia' && c.seguroDia > 0 ? cents(c.seguroDia) : 0;
   const amount = cuota + seguro;
   const P = PRODUCT[lang];
-  const origin = base.siteUrl && /deploy-preview|--/.test(base.siteUrl) ? base.siteUrl : base.origin; // en previsualizaciones vuelve a la propia preview
+  // Se vuelve a la misma web desde la que se envió el formulario. process.env.URL no sirve: en las previsualizaciones también es la web pública.
+  const origin = /^https:\/\/[a-z0-9-]+--larrelongdistance\.netlify\.app$/.test(url.origin) ? url.origin : base.origin;
   const pages = PAGES[lang];
   const expires = Math.floor(now / 1000) + c.holdMinutes * 60 + 30;
   const meta = { ref, key, modalidad: f.modalidad, equipo: f.equipo.slice(0, 80), codigo: f.codigo, lang, talla: `${f.talla} ${f.corte}`, seguroDia: f.seguro === 'dia' ? (seguro ? 'cobrado' : 'pendiente de precio') : 'no' };
