@@ -5,7 +5,7 @@ export default {
   label: 'English',
   paths: { home: '/en/', aviso: '/en/legal-notice/', priv: '/en/privacy-policy/', reg: '/en/rules/' },
   meta: {
-    title: 'Ultra Trail Larre® · Ultra-trail in the Basque Country, Spain',
+    title: 'Ultra Trail Larre® 2027 · Official site · Basque Country ultra',
     description: 'Ultra Trail Larre®: the only 100% self-supported ultra-trail in the Basque Country (Euskadi), Spain. A 227 km, 5,590 m loop across Álava, 29–31 October 2027, solo or relay.',
     ogLine: 'Solo or relay · Álava · 29–31 Oct 2027',
     ogAlt: 'Ultra Trail Larre®: a self-supported ultra across the mountains of Álava, solo or relay, 29–31 October 2027'
@@ -155,7 +155,18 @@ export default {
     countdownLabel: 'Opens in',
     cta: 'Go to pre-registration',
     close: 'Close'
+  },  /* Aviso de apertura de la inscripción con pago (2 ene 2027). Mismo diseño que el de preinscripción. */
+  popupInscripcion: {
+    eyebrow: 'Ultra Trail Larre® · First edition',
+    title: 'Registration opens today',
+    titleOpen: 'Registration is now open!',
+    body: '300 spots, first come, first served. Go solo or as a relay team, and secure your place.',
+    countdownLabel: 'Opens in',
+    cta: 'Go to registration',
+    href: '/en/registration/',
+    close: 'Close'
   },
+
   pre: {
     h2: 'Pre-registration',
     lead: '300 places, allocated in order of pre-registration.',
@@ -299,7 +310,9 @@ export default {
   media: {
     h2: 'In the media',
     podcast: '{medio} podcast, episode #{n}',
-    inLang: { es: 'in Spanish', eu: 'in Basque' }
+    inLang: { es: 'in Spanish', eu: 'in Basque', fr: 'in French' },
+    tipo: { NewsArticle: 'Press', RadioReport: 'Radio', PodcastEpisode: 'Podcast' },
+    leer: { NewsArticle: 'Read on {m}', RadioReport: 'Read on {m}' }
   },
   contact: {
     h2: 'Contact',

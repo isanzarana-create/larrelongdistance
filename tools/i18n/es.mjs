@@ -5,7 +5,7 @@ export default {
   label: 'Castellano',
   paths: { home: '/', aviso: '/aviso-legal/', priv: '/politica-privacidad/', reg: '/reglamento/' },
   meta: {
-    title: 'Ultra Trail Larre® · Ultra-trail en Euskadi, España · 227 km',
+    title: 'Ultra Trail Larre® 2027 · Web oficial · Ultra-trail en Euskadi',
     description: 'Ultra Trail Larre®: el único ultra-trail 100% en autosuficiencia de Euskadi (País Vasco), España. 227 km y +5.590 m por Álava del 29 al 31 de octubre de 2027, individual o por relevos.',
     ogLine: 'Individual o por relevos · Álava · 29–31 oct. 2027',
     ogAlt: 'Ultra Trail Larre®: ultra-trail en autosuficiencia por las sierras de Álava, individual o por relevos, del 29 al 31 de octubre de 2027'
@@ -155,7 +155,18 @@ export default {
     countdownLabel: 'Abre en',
     cta: 'Ir a la preinscripción',
     close: 'Cerrar'
+  },  /* Aviso de apertura de la inscripción con pago (2 ene 2027). Mismo diseño que el de preinscripción. */
+  popupInscripcion: {
+    eyebrow: 'Ultra Trail Larre® · I Edición',
+    title: 'Hoy se abre la inscripción',
+    titleOpen: '¡La inscripción ya está abierta!',
+    body: '300 plazas por orden de llegada. Elige modalidad, individual o por relevos, y asegura tu plaza.',
+    countdownLabel: 'Abre en',
+    cta: 'Ir a la inscripción',
+    href: '/inscripcion/',
+    close: 'Cerrar'
   },
+
   pre: {
     h2: 'Preinscripción',
     lead: '300 plazas, asignadas por orden de llegada de la preinscripción.',
@@ -298,7 +309,9 @@ export default {
   media: {
     h2: 'En los medios',
     podcast: 'Podcast {medio}, episodio #{n}',
-    inLang: { eu: 'en euskera' }
+    inLang: { eu: 'en euskera', fr: 'en francés' },
+    tipo: { NewsArticle: 'Prensa', RadioReport: 'Radio', PodcastEpisode: 'Podcast' },
+    leer: { NewsArticle: 'Leer en {m}', RadioReport: 'Leer en {m}' }
   },
   contact: {
     h2: 'Contacto',

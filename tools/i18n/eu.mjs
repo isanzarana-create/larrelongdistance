@@ -6,7 +6,7 @@ export default {
   label: 'Euskara',
   paths: { home: '/eu/', aviso: '/eu/lege-oharra/', priv: '/eu/pribatutasun-politika/', reg: '/eu/araudia/' },
   meta: {
-    title: 'Ultra Trail Larre® · Euskadiko (EAE) ultra-trail-a · 227 km',
+    title: 'Ultra Trail Larre® 2027 · Webgune ofiziala · Euskadi, 227 km',
     description: 'Ultra Trail Larre®: Euskadiko (EAE) autohornikuntza %100eko ultra-trail bakarra. 227 km eta +5.590 m Araban, 2027ko urriaren 29tik 31ra, bakarka edo erreleboka.',
     ogLine: 'Bakarka edo erreleboka · Araba · 2027/10/29–31',
     ogAlt: 'Ultra Trail Larre®: autohornikuntzako ultra-trail-a Arabako mendilerroetan, bakarka edo erreleboka, 2027ko urriaren 29tik 31ra'
@@ -156,7 +156,18 @@ export default {
     countdownLabel: 'Irekitzeko:',
     cta: 'Aurre-izen-ematera joan',
     close: 'Itxi'
+  },  /* Aviso de apertura de la inscripción con pago (2 ene 2027). Mismo diseño que el de preinscripción. */
+  popupInscripcion: {
+    eyebrow: 'Ultra Trail Larre® · I. edizioa',
+    title: 'Gaur irekitzen da izen-ematea',
+    titleOpen: 'Izen-ematea irekita dago jada!',
+    body: '300 plaza, iritsiera-hurrenkeraren arabera. Aukeratu modalitatea, bakarka edo erreleboka, eta ziurtatu zure plaza.',
+    countdownLabel: 'Irekitzeko:',
+    cta: 'Izen-ematera joan',
+    href: '/inscripcion/',
+    close: 'Itxi'
   },
+
   pre: {
     h2: 'Aurre-izen-ematea',
     lead: '300 plaza, aurre-izen-emateak iritsi diren hurrenkeran esleituak.',
@@ -299,7 +310,9 @@ export default {
   media: {
     h2: 'Hedabideetan',
     podcast: '{medio} podcasta, {n}. atala',
-    inLang: { es: 'gaztelaniaz' }
+    inLang: { es: 'gaztelaniaz', fr: 'frantsesez' },
+    tipo: { NewsArticle: 'Prentsa', RadioReport: 'Irratia', PodcastEpisode: 'Podcasta' },
+    leer: { NewsArticle: 'Irakurri: {m}', RadioReport: 'Irakurri: {m}' }
   },
   contact: {
     h2: 'Harremana',

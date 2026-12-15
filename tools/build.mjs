@@ -261,7 +261,7 @@ function footer(t, isHome = false) {
   const c = H;
   const home = isHome ? '' : t.paths.home;
   return `<footer class="foot"><div class="wrap foot-in">
-<div class="foot-l"><p>© 2026 Ultra Trail Larre®</p>
+<div class="foot-l"><p>© 2026 Ultra Trail Larre® · ultratraillarre.org</p>
 <nav class="foot-r" aria-label="Legal"><a href="${t.routePage.path}">${esc(t.routePage.eyebrow)}</a><a href="${t.paths.reg}">${esc(t.ui.rules)}</a>${TOPICS[t.lang] ? TOPIC_KEYS.map((k) => `<a href="${TOPICS[t.lang][k].path}">${esc(TOPICS[t.lang][k].eyebrow)}</a>`).join('') : ''}<a href="${home}#medios">${esc(t.media.h2)}</a><a href="${t.paths.aviso}">${esc(t.ui.legal)}</a><a href="${t.paths.priv}">${esc(t.ui.privacy)}</a></nav></div>
 ${socials(t, 'icons-foot')}
 </div>
@@ -370,11 +370,11 @@ function launchPopup(t) {
   return `<dialog class="launch" id="launchPopup" aria-labelledby="launchTitle">
 <div class="launch-in">
 <button class="lb-x launch-x" type="button" data-launch="close" aria-label="${esc(P.close)}">×</button>
-<p class="launch-eyebrow">${esc(P.eyebrow)}</p>
+<p class="launch-eyebrow" id="launchEyebrow">${esc(P.eyebrow)}</p>
 <h2 class="launch-title" id="launchTitle">${esc(P.title)}</h2>
-<p class="launch-body">${esc(P.body)}</p>
+<p class="launch-body" id="launchBody">${esc(P.body)}</p>
 <p class="countdown launch-countdown" id="launchCountdown" aria-live="polite"><span class="countdown-label">${esc(P.countdownLabel)}</span> <strong id="launchCountdownVal"></strong></p>
-<a class="btn btn-main launch-cta" href="#preinscripcion" data-launch="close">${esc(P.cta)}</a>
+<a class="btn btn-main launch-cta" id="launchCta" href="#preinscripcion" data-launch="close">${esc(P.cta)}</a>
 </div>
 </dialog>`;
 }
@@ -435,19 +435,26 @@ ${[['gpx', GPX, t.dl.items.gpx, false]].map(([k, f, [title, desc], isPdf]) => `<
 <li><span class="k">${ICON.map}${esc(t.contact.labels.map)}</span><a href="${H.mapsSalida}" target="_blank" rel="noopener">${esc(t.contact.mapText)}<span class="sr"> (${esc(t.ui.new)})</span></a></li>
 </ul><p class="org">${t.contact.org}</p>`);
 
-  const media = sec('medios', 9, t.media.h2, `<ul class="points media">${MEDIOS.map((m) => {
-    const src = m.tipo === 'PodcastEpisode' ? fill(t.media.podcast, { medio: m.medio, n: m.episodio }) : `${m.medio}, ${longDate(m.fecha, lang)}`;
-    const note = t.media.inLang[m.idioma] ? ` (${esc(t.media.inLang[m.idioma])})` : '';
-    return `<li><a href="${esc(m.url)}" target="_blank" rel="noopener" lang="${m.idioma}">«${esc(m.titulo)}»<span class="sr"> (${esc(t.ui.new)})</span></a><br><span class="hint">${esc(src)}${note}</span></li>`;
+  const media = sec('medios', 9, t.media.h2, `<ul class="press">${MEDIOS.map((m) => {
+    const when = m.tipo === 'PodcastEpisode' ? `${fill(t.media.podcast, { medio: m.medio, n: m.episodio })} · ${longDate(m.fecha, lang)}` : longDate(m.fecha, lang);
+    const note = t.media.inLang[m.idioma] ? ` · ${t.media.inLang[m.idioma]}` : '';
+    const ext = `<span class="sr"> (${esc(t.ui.new)})</span>`;
+    const links = m.enlaces ? m.enlaces.map(([n, u]) => [`${n}: ${m.medio} #${m.episodio}`, u]) : [[t.media.leer[m.tipo].replace('{m}', m.medio), m.url]];
+    const more = `<p class="press-links">${links.map(([n, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(n)} ${ICON.arrow}${ext}</a>`).join('')}</p>`;
+    return `<li class="press-i"><p class="press-k"><span>${esc(t.media.tipo[m.tipo])}</span></p><div><p class="press-m">${esc(m.medio)}</p><h3 class="press-t"><a href="${esc(m.url)}" target="_blank" rel="noopener" lang="${m.idioma}">${esc(m.titulo)}${ext}</a></h3><p class="press-d">${esc(when + note)}</p>${more}</div></li>`;
   }).join('')}</ul>`);
+
 
   const i18n = {
     lang,
     email: H.email,
     opens: H.preinscripcionAbre,
-    popupFrom: H.preinscripcionPopupDesde,
-    popupUntil: H.preinscripcionPopupHasta,
-    popup: t.popup,
+    /* Avisos programados: el navegador elige solo el que toca por fecha. 'check' = además
+       exige que la pasarela diga que la inscripción está abierta (no anunciar algo cerrado). */
+    popups: [
+      { id: 'preinscripcion', from: H.preinscripcionPopupDesde, until: H.preinscripcionPopupHasta, opens: H.preinscripcionAbre, href: '#preinscripcion', ...t.popup },
+      { id: 'inscripcion', from: H.inscripcionPopupDesde, until: H.inscripcionPopupHasta, opens: H.inscripcionPopupDesde, check: '/api/inscripcion', ...t.popupInscripcion }
+    ],
     pre: { errors: t.pre.errors, ok: t.pre.ok, count: t.pre.form.count, copy: t.ui.copy, copied: t.ui.copied },
     col: { errors: t.partners.errors, ok: t.partners.ok },
     sending: { pre: t.pre.form.sending, col: t.partners.form.sending },
@@ -461,6 +468,9 @@ ${[['gpx', GPX, t.dl.items.gpx, false]].map(([k, f, [title, desc], isPdf]) => `<
   );
 }
 
+// Formas en que la gente escribe el nombre en el buscador (nombre del sitio en Google).
+const ALT_NAMES = ['Ultra Trail Larre', 'ultratraillarre', 'UltraTrailLarre', 'ultratraillarre.org'];
+
 function homeJsonLd(t, path) {
   const url = `${ORIGIN}${path}`;
   const org = `${ORIGIN}/#organization`;
@@ -469,8 +479,8 @@ function homeJsonLd(t, path) {
   return {
     '@context': 'https://schema.org',
     '@graph': [
-      { '@type': 'Organization', '@id': org, name: 'Ultra Trail Larre®', url: `${ORIGIN}/`, logo: { '@type': 'ImageObject', url: `${ORIGIN}/icon-512.png`, contentUrl: `${ORIGIN}/icon-512.png`, width: 512, height: 512, ...imgLicense(t) }, email: H.email, sameAs: [H.instagramUrl], parentOrganization: { '@type': 'Organization', name: 'Musubigara®', url: `${H.organizaUrl}/` }, contactPoint: { '@type': 'ContactPoint', contactType: 'customer support', email: H.email, availableLanguage: ['es', 'eu', 'en'] } },
-      { '@type': 'WebSite', '@id': site, url: `${ORIGIN}/`, name: 'Ultra Trail Larre®', inLanguage: ['es', 'eu', 'en'], publisher: { '@id': org } },
+      { '@type': 'Organization', '@id': org, name: 'Ultra Trail Larre®', alternateName: ALT_NAMES, url: `${ORIGIN}/`, logo: { '@type': 'ImageObject', url: `${ORIGIN}/icon-512.png`, contentUrl: `${ORIGIN}/icon-512.png`, width: 512, height: 512, ...imgLicense(t) }, email: H.email, sameAs: [H.instagramUrl], parentOrganization: { '@type': 'Organization', name: 'Musubigara®', url: `${H.organizaUrl}/` }, contactPoint: { '@type': 'ContactPoint', contactType: 'customer support', email: H.email, availableLanguage: ['es', 'eu', 'en'] } },
+      { '@type': 'WebSite', '@id': site, url: `${ORIGIN}/`, name: 'Ultra Trail Larre®', alternateName: ALT_NAMES, inLanguage: ['es', 'eu', 'en'], publisher: { '@id': org } },
       { '@type': 'WebPage', '@id': `${url}#webpage`, url, name: t.meta.title, description: t.meta.description, inLanguage: t.lang, isPartOf: { '@id': site }, about: { '@id': `${url}#event` }, breadcrumb: { '@id': `${url}#breadcrumb` }, primaryImageOfPage: { '@type': 'ImageObject', url: `${ORIGIN}/assets/og-${t.lang}.png`, contentUrl: `${ORIGIN}/assets/og-${t.lang}.png`, ...imgLicense(t) } },
       { '@type': 'BreadcrumbList', '@id': `${url}#breadcrumb`, itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Ultra Trail Larre®', item: url }] },
       {

@@ -1,12 +1,36 @@
 {
-  "_nota": "Menciones verificadas en medios (sección «En los medios» de la portada y subjectOf del SportsEvent). Solo enlaces ya publicados y comprobados; las nuevas se añaden al final.",
+  "_nota": "Menciones verificadas en medios (sección «En los medios» de la portada y subjectOf del SportsEvent). Solo enlaces ya publicados y comprobados. La más reciente va primero. 'enlaces' (opcional) añade otras plataformas del mismo contenido.",
   "items": [
     {
       "tipo": "NewsArticle",
-      "medio": "Gasteiz Hoy",
-      "titulo": "¿Correrías 227km sin avituallamientos por los montes de Álava? Nace Ultra Trail Larre",
-      "url": "https://www.gasteizhoy.com/ultra-trail-larre-alava-2027/",
-      "fecha": "2026-12-01",
+      "medio": "Pacing Trail",
+      "titulo": "Ultra Trail Larre 2027 : 227 km sans balisage ni ravitaillement organisé, avec 60 heures pour boucler Álava",
+      "url": "https://pacing-trail.fr/ultra-trail-larre-2027-227-km-autosuffisance-balisage-60-heures/",
+      "fecha": "2026-12-11",
+      "idioma": "fr"
+    },
+    {
+      "tipo": "RadioReport",
+      "medio": "Cadena SER · Radio Bilbao",
+      "titulo": "Álava prepara una ultratrail de 227 kilómetros sin señalización: tres días de aventura y navegación por montaña",
+      "url": "https://cadenaser.com/euskadi/2026/12/10/alava-prepara-una-ultratrail-de-227-kilometros-sin-senalizacion-tres-dias-de-aventura-y-navegacion-por-montana-radio-bilbao/",
+      "fecha": "2026-12-10",
+      "idioma": "es"
+    },
+    {
+      "tipo": "NewsArticle",
+      "medio": "Diario de Noticias de Navarra",
+      "titulo": "Nace en Álava una prueba de ultradistancia en montaña con un formato poco habitual: 'Solo tú, un tracker y tu brevet'",
+      "url": "https://www.noticiasdenavarra.com/atletismo/2026/12/08/nace-alava-prueba-ultradistancia-montana-11836105.html",
+      "fecha": "2026-12-08",
+      "idioma": "es"
+    },
+    {
+      "tipo": "NewsArticle",
+      "medio": "Diario de Noticias de Álava",
+      "titulo": "Nace en Álava otra prueba de ultradistancia en montaña",
+      "url": "https://www.noticiasdealava.eus/deportes/2026/12/07/nace-vitoria-prueba-ultradistancia-montana-11835156.html",
+      "fecha": "2026-12-07",
       "idioma": "es"
     },
     {
@@ -15,7 +39,26 @@
       "titulo": "Ultra Trail Larre® i eguneko gaia",
       "url": "https://open.spotify.com/episode/4oIJePKqciKFQ8usaI6pDR",
       "episodio": 11,
-      "idioma": "eu"
+      "idioma": "eu",
+      "fecha": "2026-12-03",
+      "enlaces": [
+        [
+          "Spotify",
+          "https://open.spotify.com/episode/4oIJePKqciKFQ8usaI6pDR"
+        ],
+        [
+          "YouTube",
+          "https://www.youtube.com/watch?v=-lTVhCLY3Is"
+        ]
+      ]
+    },
+    {
+      "tipo": "NewsArticle",
+      "medio": "Gasteiz Hoy",
+      "titulo": "¿Correrías 227km sin avituallamientos por los montes de Álava? Nace Ultra Trail Larre",
+      "url": "https://www.gasteizhoy.com/ultra-trail-larre-alava-2027/",
+      "fecha": "2026-12-01",
+      "idioma": "es"
     }
   ]
 }
