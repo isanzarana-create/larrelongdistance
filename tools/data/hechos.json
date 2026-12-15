@@ -22,6 +22,8 @@
   "preinscripcionPopupHasta": "2027-01-01T00:00:00+01:00",
   "cuotas": { "individual": 185, "relevos": 135 },
   "inscripcionAbre": "2027-01-02",
+  "inscripcionPopupDesde": "2027-01-02T00:00:00+01:00",
+  "inscripcionPopupHasta": "2027-02-01T00:00:00+01:00",
   "pagoDesde": "2027-01-02",
   "email": "ignacio@musubigara.org",
   "instagram": "ultratraillarre",

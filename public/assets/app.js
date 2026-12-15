@@ -21,28 +21,30 @@
     }
   } catch (e) { /* sin almacenamiento: no pasa nada */ }
 
-  /* ── popup de lanzamiento: aviso de preinscripción (solo portada) ── */
+  /* ── avisos de lanzamiento programados (solo portada): preinscripción e inscripción ── */
   const launch = $('#launchPopup');
-  if (launch && typeof launch.showModal === 'function' && I.popup && I.popupFrom) {
-    const KEY = 'larre-launch-dismissed-v1';
-    const from = new Date(I.popupFrom).getTime();
-    const until = I.popupUntil ? new Date(I.popupUntil).getTime() : Infinity;
-    const opensAt = new Date(I.opens).getTime();
+  const pop = (I.popups || []).find((p) => { const now = Date.now(), a = Date.parse(p.from), b = p.until ? Date.parse(p.until) : Infinity; return now >= a && now < b; });
+  if (launch && typeof launch.showModal === 'function' && pop) {
+    const KEY = `larre-launch-${pop.id}`;
+    const opensAt = Date.parse(pop.opens);
     const today = new Date().toDateString(); /* reaparece una vez al día mientras dure la ventana */
     let seen = false;
     try { seen = localStorage.getItem(KEY) === today; } catch (e) { /* sin almacenamiento */ }
-    if (!seen && Number.isFinite(from) && Date.now() >= from && Date.now() < until) {
-      const title = $('#launchTitle', launch), cd = $('#launchCountdown', launch), cdVal = $('#launchCountdownVal', launch);
+    const start = () => {
+      const title = $('#launchTitle', launch), cd = $('#launchCountdown', launch), cdVal = $('#launchCountdownVal', launch), cta = $('#launchCta', launch);
+      $('#launchEyebrow', launch).textContent = pop.eyebrow;
+      $('#launchBody', launch).textContent = pop.body;
+      cta.textContent = pop.cta; cta.setAttribute('href', pop.href);
       let timer;
       const tick = () => {
         const ms = opensAt - Date.now();
         if (Number.isFinite(opensAt) && ms > 0) {
-          title.textContent = I.popup.title;
+          title.textContent = pop.title;
           cd.hidden = false;
           const d = Math.floor(ms / 86400000), h = Math.floor(ms % 86400000 / 3600000), m = Math.floor(ms % 3600000 / 60000);
           cdVal.textContent = d > 0 ? `${d} d · ${h} h · ${m} min` : `${h} h · ${m} min`;
         } else {
-          title.textContent = I.popup.titleOpen;
+          title.textContent = pop.titleOpen;
           cd.hidden = true;
           clearInterval(timer);
         }
@@ -56,7 +58,9 @@
       });
       $$('[data-launch=close]', launch).forEach((el) => el.addEventListener('click', () => launch.close()));
       setTimeout(() => { try { launch.showModal(); } catch (e) { /* ya abierto o no soportado */ } }, 700);
-    }
+    };
+    if (!seen && !pop.check) start();
+    else if (!seen) fetch(pop.check, { headers: { Accept: 'application/json' } }).then((r) => (r.ok ? r.json() : null)).then((s) => { if (s && s.open) start(); }).catch(() => { /* sin confirmación de apertura no se anuncia */ });
   }
 
   /* ── menú ── */

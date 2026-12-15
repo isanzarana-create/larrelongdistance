@@ -9,7 +9,7 @@ import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const NEW = 'https://ultratraillarre.org';
-const OLD_HOSTS = ['larrelongdistance.org', 'www.larrelongdistance.org', 'larrelongdistance.com', 'www.larrelongdistance.com'];
+const OLD_HOSTS = ['larrelongdistance.org', 'www.larrelongdistance.org'];
 
 // Rutas de la web anterior → ancla equivalente de la nueva.
 const MAP = [
