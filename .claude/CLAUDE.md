@@ -35,6 +35,17 @@ Lee esto ANTES de tocar cualquier fichero. Estas reglas existen porque ya hubo f
 - Cada commit sin `[skip netlify]` es un despliegue y gasta créditos. Agrupa los cambios en el menor
   número de commits; en tandas de varios commits, todos llevan `[skip netlify]` menos el último.
 - Commits que no cambian la web publicada (como este fichero) llevan `[skip netlify]`.
+- **Máximo dos publicaciones por semana, martes y viernes** (decisión de Ignacio, 16/12/2026; vale para los
+  chats y para las tareas programadas). El resto de días, todo commit o fusión a `main` lleva
+  `[skip netlify]`: el cambio queda guardado y se le dice a Ignacio qué día sale.
+- El martes o el viernes, la primera sesión o tarea que trabaje en el repo publica todo lo acumulado en un
+  solo commit sin `[skip netlify]` (si no hay cambio propio, `git commit --allow-empty`), salvo que ese día
+  ya se haya publicado. Si una tarea encuentra cambios con más de 4 días sin publicar, los publica aunque
+  sea otro día; cuenta como una de las dos de la semana.
+- La verificación en vivo y la petición de indexación se hacen tras publicar, no tras el commit guardado.
+- No cuentan en el límite: la galería de Instagram (su robot publica cada 4 días y saca también lo acumulado).
+- Excepciones, que se publican en el momento: web o formulario caídos, un fallo de seguridad, lo necesario
+  para la apertura de inscripciones y pagos del 2 de enero de 2027, o que Ignacio diga «publícalo ya».
 
 ## 6. Antes de cambios grandes
 - Comenta las dudas con Ignacio antes de ejecutar cambios grandes de contenido o diseño.
