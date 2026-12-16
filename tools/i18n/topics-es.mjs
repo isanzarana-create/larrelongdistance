@@ -22,7 +22,7 @@ export default {
         '<strong>227 km</strong> y <strong>+5.590 m</strong> de desnivel positivo, en lazo, con salida y meta en el quiosco del Parque de La Florida (Vitoria-Gasteiz).',
         '<strong>Seis controles</strong>: cuatro confirmados (Peñacerrada, Laguardia, Santa Cruz de Campezo y Agurain) y dos por definir.',
         '<strong>Tiempo límite de 60 horas</strong> desde la salida, según el reglamento.',
-        '<strong>300 plazas</strong>. Cuota: <strong>185 €</strong> individual y <strong>135 €</strong> por participante en relevos.'
+        '<strong>300 plazas</strong>. Cuota: <strong>185 €</strong> individual y <strong>135 €</strong> por participante en relevos, más gastos de gestión.'
       ]],
       ['Código Cero', [
         'Lo que entra contigo en el monte, sale contigo del monte. En autosuficiencia, eso incluye cada envoltorio: quien carga con su comida, carga también con sus residuos. Abandonar cualquier residuo en el recorrido se sanciona.'
@@ -43,7 +43,7 @@ export default {
   relevos: {
     path: '/relevos/',
     metaTitle: 'Ultra trail por relevos en Euskadi | Ultra Trail Larre®',
-    metaDesc: 'Ultra trail por relevos en Euskadi: equipos de 3 o 4 personas se reparten 227 km en autosuficiencia por Álava con un único tracker. 135 € por participante.',
+    metaDesc: 'Ultra trail por relevos en Euskadi: equipos de 3 o 4 se reparten 227 km en autosuficiencia por Álava con un único tracker. 135 € por persona más gastos.',
     eyebrow: 'Relevos',
     h1: 'Ultra trail por relevos: 227 km en equipos de 3 o 4 personas',
     lead: 'Ultra Trail Larre® se puede correr en solitario o por relevos. En la modalidad por relevos, un equipo de 3 o 4 personas se reparte como quiera los 227 km y +5.590 m por las sierras de Álava, en Euskadi (País Vasco), España, con un único dorsal y un único tracker que pasa de un corredor al siguiente. Lo único obligatorio: pasar, en conjunto, por todos los controles.',
@@ -74,7 +74,7 @@ export default {
   inscripcion: {
     path: '/inscripcion/',
     metaTitle: 'Inscripción Ultra Trail Larre® 2027: fases, cuotas y plazas',
-    metaDesc: 'Cómo inscribirse en Ultra Trail Larre® 2027, ultra trail en Euskadi: preinscripción sin pago, inscripción con pago desde el 2 de enero, 185 € y 135 €, 300 plazas.',
+    metaDesc: 'Cómo inscribirse en Ultra Trail Larre® 2027, ultra trail en Euskadi: preinscripción sin pago, pago desde el 2 de enero, 185 € o 135 € más gastos.',
     eyebrow: 'Inscripción',
     h1: 'Inscripción en Ultra Trail Larre® 2027: preinscripción, pago y plazas',
     lead: 'Para correr Ultra Trail Larre®, el ultra-trail en autosuficiencia de 227 km y +5.590 m por las sierras de Álava (Euskadi), hay dos pasos: la preinscripción, sin pago, abierta desde el 1 de diciembre de 2026, y la inscripción, con pago, que se abre el 2 de enero de 2027. La plaza se confirma al pagar. Hay 300 plazas para la I Edición, del 29 al 31 de octubre de 2027.',
@@ -109,7 +109,7 @@ export default {
         'Tener <strong>18 años cumplidos</strong> en la fecha de la prueba, experiencia previa en carreras de montaña de larga distancia (no es una prueba de iniciación), aceptar el reglamento y el Código Cero, y <a href="#seguro-obligatorio">acreditar tu seguro personal</a> antes del 15 de octubre de 2027. En relevos, cada integrante cumple los requisitos de forma individual (artículos 6 y 8 del <a href="/reglamento/">reglamento</a>).'
       ]],
       ['Bajas, cancelación y cesión del dorsal', [
-        'La cuota no se devuelve, salvo por las causas médicas que enumera el reglamento. Puedes ceder tu dorsal a otra persona hasta el 30 de septiembre de 2027, por el procedimiento oficial (artículo 17).',
+        'La cuota no se devuelve, salvo por causas médicas tasadas, que el reglamento detallará antes del 2 de enero de 2027. Puedes ceder tu dorsal a otra persona hasta el 30 de septiembre de 2027, por el procedimiento oficial (artículo 17).',
         'Si la organización cancela la prueba antes del 1 de mayo de 2027, devuelve el importe íntegro. Desde esa fecha, cada participante inscrito recibe un bono por el importe íntegro para la siguiente edición (artículo 16).'
       ]]
     ],
@@ -119,7 +119,7 @@ export default {
       ['¿La preinscripción garantiza plaza?', 'No. La preinscripción no garantiza plaza: la plaza se confirma al pagar la inscripción, que se abre el 2 de enero de 2027. Las 300 plazas se asignan por orden de llegada de la preinscripción.'],
       ['¿Puedo inscribirme sin haberme preinscrito?', 'Sí. Desde el 2 de enero de 2027 puedes inscribirte y pagar directamente, mientras queden plazas.'],
       ['Me preinscribí: ¿cómo pago?', 'Desde el 2 de enero de 2027, introduciendo el código de referencia que recibiste por correo al preinscribirte. No hay un plazo de pago propio para preinscritos: pagas igual que el resto, hasta que se agoten las inscripciones.'],
-      ['¿Me devuelven la cuota si no puedo correr?', 'Solo por las causas médicas que enumera el artículo 17 del reglamento. En los demás casos puedes ceder tu dorsal a otra persona hasta el 30 de septiembre de 2027. Si la organización cancela la prueba antes del 1 de mayo de 2027, te devuelve el importe íntegro; después, recibes un bono para la siguiente edición.'],
+      ['¿Me devuelven la cuota si no puedo correr?', 'Solo por causas médicas tasadas, que el artículo 17 del reglamento detallará antes del 2 de enero de 2027. En los demás casos puedes ceder tu dorsal a otra persona hasta el 30 de septiembre de 2027. Si la organización cancela la prueba antes del 1 de mayo de 2027, te devuelve el importe íntegro; después, recibes un bono para la siguiente edición.'],
       ['¿Necesito estar federado/a?', 'No es obligatorio estar federado/a, pero sí tener un seguro de accidentes deportivos y de responsabilidad civil que cubra competiciones de carreras de montaña de larga distancia. Vale la licencia federativa de montaña 2027 con cobertura de competición, una póliza privada equivalente o el seguro de día que ofrece la organización en la inscripción.'],
       ['¿Qué pasa si no acredito mi seguro?', 'Debes subir tu licencia o el certificado de tu aseguradora hasta el 15 de octubre de 2027. Si no lo haces, no recibes dorsal ni puedes tomar la salida, y no hay devolución de la cuota.'],
       ['¿El seguro incluido en la cuota no es suficiente?', 'No. El seguro de accidentes de la organización es complementario. El reglamento exige además tu propio seguro de accidentes deportivos y de responsabilidad civil (artículo 11).'],

@@ -22,7 +22,7 @@ export default {
         '<strong>227 km</strong> and <strong>5,590 m</strong> of elevation gain on a loop that starts and finishes at the bandstand in La Florida Park, Vitoria-Gasteiz.',
         '<strong>Six checkpoints</strong>: four confirmed (Peñacerrada, Laguardia, Santa Cruz de Campezo and Agurain) and two still to be set.',
         '<strong>60-hour time limit</strong> from the start, as set in the rules.',
-        '<strong>300 places</strong>. Entry: <strong>€185</strong> solo and <strong>€135</strong> per runner in relay teams.'
+        '<strong>300 places</strong>. Entry: <strong>€185</strong> solo and <strong>€135</strong> per runner in relay teams, plus a handling fee.'
       ]],
       ['Zero Waste Code', [
         'What goes into the mountains with you comes out with you. When you are self-supported, that includes every wrapper: whoever carries their food carries their rubbish too. Leaving any waste on the course is penalised.'
@@ -43,7 +43,7 @@ export default {
   relevos: {
     path: '/en/relay/',
     metaTitle: 'Ultra trail relay in the Basque Country, Spain | Larre®',
-    metaDesc: 'A self-supported ultra trail relay in the Basque Country: teams of 3 or 4 share 227 km across Álava, Spain, with a single tracker. €135 per runner.',
+    metaDesc: 'A self-supported ultra trail relay in the Basque Country: teams of 3 or 4 share 227 km across Álava, Spain, with a single tracker. €135 each plus fee.',
     eyebrow: 'Relay',
     h1: 'An ultra trail relay: 227 km for teams of 3 or 4',
     lead: 'You can run Ultra Trail Larre® solo or as a relay. In the relay format, a team of 3 or 4 splits the 227 km and 5,590 m across the mountains of Álava, in the Basque Country (Euskadi), Spain, however it likes, with one bib and one tracker handed from runner to runner. The only rule: together, you must pass every checkpoint.',
@@ -74,7 +74,7 @@ export default {
   inscripcion: {
     path: '/en/registration/',
     metaTitle: 'Ultra Trail Larre® 2027 registration: dates, fees, places',
-    metaDesc: 'How to enter Ultra Trail Larre® 2027, a self-supported ultra in the Basque Country, Spain: free pre-registration, paid entry from 2 January, €185 or €135.',
+    metaDesc: 'How to enter Ultra Trail Larre® 2027, a self-supported ultra in the Basque Country: free pre-registration, paid entry from 2 January, €185 or €135 plus fee.',
     eyebrow: 'Registration',
     h1: 'Ultra Trail Larre® 2027 registration: pre-registration, payment and places',
     lead: 'Getting a place at Ultra Trail Larre®, the self-supported 227 km ultra-trail with 5,590 m of climbing across the mountains of Álava (Basque Country, Spain), takes two steps: free pre-registration, open since 1 December 2026, and paid registration, which opens on 2 January 2027. Your place is confirmed when you pay. There are 300 places for the first edition, 29 to 31 October 2027.',
@@ -109,7 +109,7 @@ export default {
         'You must be <strong>18 or over</strong> on race day, have previous long-distance mountain racing experience (this is not an entry-level race), accept the race rules and the Zero Waste Code, and <a href="#mandatory-insurance">prove your personal insurance</a> by 15 October 2027. In a relay team, each runner meets these requirements individually (articles 6 and 8 of the <a href="/en/rules/">race rules</a>).'
       ]],
       ['Withdrawals, cancellation and bib transfers', [
-        'Entry fees are not refundable, except for the medical reasons listed in the rules. You can transfer your bib to another person until 30 September 2027, through the official procedure (article 17).',
+        'Entry fees are not refundable, except for a closed list of medical reasons, which the rules will set out before 2 January 2027. You can transfer your bib to another person until 30 September 2027, through the official procedure (article 17).',
         'If the organiser cancels the race before 1 May 2027, you get a full refund. From that date, every registered runner receives a voucher for the full amount, valid for the next edition (article 16).'
       ]]
     ],
@@ -119,7 +119,7 @@ export default {
       ['Does pre-registration guarantee a place?', 'No. Your place is confirmed when you pay, from 2 January 2027. The 300 places are allocated in order of pre-registration.'],
       ['Can I register without pre-registering?', 'Yes. From 2 January 2027 you can register and pay directly, while places last.'],
       ['I pre-registered: how do I pay?', 'From 2 January 2027, by entering the reference code you received by email when you pre-registered. There is no separate payment window for pre-registered runners: you pay like everyone else, until entries sell out.'],
-      ['Can I get a refund if I cannot run?', 'Only for the medical reasons listed in article 17 of the rules. Otherwise, you can transfer your bib to another person until 30 September 2027. If the organiser cancels the race before 1 May 2027, you get a full refund; after that, you receive a voucher for the next edition.'],
+      ['Can I get a refund if I cannot run?', 'Only for a closed list of medical reasons, which article 17 of the rules will set out before 2 January 2027. Otherwise, you can transfer your bib to another person until 30 September 2027. If the organiser cancels the race before 1 May 2027, you get a full refund; after that, you receive a voucher for the next edition.'],
       ['Do I need a federation licence?', 'No, but you do need sports accident and civil liability insurance that covers long-distance mountain racing competitions. A 2027 mountain federation licence with competition cover, an equivalent private policy or the one-off race insurance offered during registration are all accepted.'],
       ['What happens if I do not prove my insurance?', 'You must upload your licence or your insurer’s certificate by 15 October 2027. If you do not, you will not receive a bib or be allowed to start, and the entry fee is not refunded.'],
       ['Is the insurance included in the entry fee enough?', 'No. The organiser’s accident insurance is complementary. The race rules also require your own sports accident and civil liability insurance (article 11).'],
