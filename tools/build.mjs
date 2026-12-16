@@ -35,7 +35,7 @@ const LANGS = { es, eu, en };
 const ORDER = ['es', 'eu', 'en'];
 // Páginas temáticas (autosuficiencia, relevos): de momento solo ES y EN; el euskera, cuando Ignacio lo revise.
 const TOPICS = { es: topicsEs, en: topicsEn };
-const TOPIC_KEYS = ['autosuficiencia', 'relevos', 'material', 'inscripcion'];
+const TOPIC_KEYS = ['autosuficiencia', 'relevos', 'material', 'asistencia', 'inscripcion'];
 const ORIGIN = H.origen;
 
 /* Datos de licencia para TODA imagen declarada como ImageObject (logo, imagen
@@ -556,9 +556,29 @@ function routePage(t) {
 ${routeBody(t, lang, false)}
 <h2>${esc(P.terrainTitle)}</h2><p>${esc(fill(P.terrain, { np, pv }))}</p>
 <h2>${esc(P.nextTitle)}</h2><ul class="points">${P.next.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
-<p class="sec-cta"><a class="btn btn-main" href="${home}#preinscripcion">${esc(P.ctaPre)}</a><a class="btn btn-line" href="${reg.href}" download>${esc(P.ctaRules)}</a><a class="link-arrow" href="${home}">${esc(t.ui.back)} ${ICON.arrow}</a></p>
+<p class="sec-cta"><a class="btn btn-main" href="${home}#preinscripcion">${esc(P.ctaPre)}</a><a class="btn btn-line" href="${reg.href}" download>${esc(P.ctaRules)}</a>${TOPICS[lang] ? `<a class="btn btn-line" href="${TOPICS[lang].asistencia.path}">${esc(TOPICS[lang].asistencia.h1)}</a>` : ''}<a class="link-arrow" href="${home}">${esc(t.ui.back)} ${ICON.arrow}</a></p>
 </article></main>\n${footer(t)}\n<script type="application/json" id="i18n">${JSON.stringify(i18n).replace(/</g, '\\u003c')}</script>\n<script src="/assets/app.js?v=${assetV.js}" defer></script>\n${CF_ANALYTICS}\n</body>\n</html>\n`
   );
+}
+
+/* Infografía animada: versión vertical en móvil y completa en pantallas anchas.
+   app.js reproduce solo la que está a la vista (y ninguna si se pide menos movimiento). */
+const MEDIA_V = '2026-12-16';
+function topicMedia(P) {
+  const M = P.media;
+  if (!M) return '';
+  const f = (kind, ext) => `/assets/asistencia/${kind}-${M.lang}-${MEDIA_V}.${ext}`;
+  const vid = (kind, cls, w, h) => `<video class="${cls}" data-auto controls muted loop playsinline preload="none" width="${w}" height="${h}" poster="${f(kind, 'webp')}" aria-label="${esc(M.label)}"><source src="${f(kind, 'mp4')}" type="video/mp4"></video>`;
+  const doc = (ext) => `/descargas/ultra-trail-larre-asistencia-${M.lang}.${ext}`;
+  return `<figure class="topic-media">${vid('movil', 'only-m', 1080, 1920)}${vid('escritorio', 'only-d', 2160, 2700)}<figcaption class="sr">${esc(M.alt)}</figcaption></figure>
+<p class="sec-cta"><a class="btn btn-main" href="${doc('pdf')}" download>${esc(M.pdf)}</a><a class="btn btn-line only-d" href="${doc('png')}" download>${esc(M.png)}</a><a class="btn btn-line only-m" href="/descargas/ultra-trail-larre-asistencia-movil-${M.lang}.png" download>${esc(M.png)}</a><a class="btn btn-line" href="/descargas/ultra-trail-larre.gpx" download>${esc(M.gpx)}</a></p>
+`;
+}
+function topicTable(P) {
+  const T = P.table;
+  if (!T) return '';
+  return `<h2>${esc(T.title)}</h2><table class="assist"><thead><tr>${T.cols.map((c) => `<th scope="col">${esc(c)}</th>`).join('')}</tr></thead><tbody>${T.rows.map(([k, n, a, ok]) => `<tr${ok ? ' class="ok"' : ''}><td class="k">${esc(k)}</td><th scope="row">${esc(n)}</th><td>${esc(a)}</td></tr>`).join('')}</tbody></table>
+`;
 }
 
 function topicPage(t, key) {
@@ -575,8 +595,8 @@ function topicPage(t, key) {
   return (
     head(t, { title: P.metaTitle, description: P.metaDesc, path, alternates, og: `/assets/og-${t.lang}.png`, jsonld }) +
     `\n<body data-page="tema">\n${header(t, { alternates, isHome: false })}\n<main id="main" tabindex="-1"><article class="wrap route-page"><p class="eyebrow">${esc(P.eyebrow)}</p><h1>${esc(P.h1)}</h1><p class="lead">${esc(P.lead)}</p>
-<p class="sec-cta"><a class="btn btn-main" href="${home}#preinscripcion">${esc(T.ctaPre)}</a></p>
-${body}
+${P.media ? topicMedia(P) + topicTable(P) : `<p class="sec-cta"><a class="btn btn-main" href="${home}#preinscripcion">${esc(T.ctaPre)}</a></p>
+`}${body}
 ${faq}
 ${more}
 <p class="sec-cta"><a class="btn btn-main" href="${home}#preinscripcion">${esc(T.ctaPre)}</a><a class="link-arrow" href="${home}">${esc(t.ui.back)} ${ICON.arrow}</a></p>
@@ -633,7 +653,7 @@ function llms() {
 ## Datos clave
 - Ubicación: Euskadi (País Vasco), España — territorio histórico (provincia) de Álava, con salida y meta en Vitoria-Gasteiz.
 - Distancia y desnivel: 227 km y +5.590 m de desnivel positivo, en lazo.
-- Formato: autosuficiencia, sin asistencia externa ni avituallamientos de organización. Recorrido sin señalizar: la navegación forma parte de la prueba (track GPX oficial). Un tracker y un brevet.
+- Formato: autosuficiencia, sin avituallamientos de organización. Asistencia externa solo en los puntos habilitados (${ORIGIN}/asistencia-externa/): Peñacerrada, Laguardia, Santa Cruz de Campezo y Agurain; fuera de ellos es causa de descalificación. Recorrido sin señalizar: la navegación forma parte de la prueba (track GPX oficial). Un tracker y un brevet.
 - Material obligatorio: sí, individual también en relevos. Lista completa en el artículo 5 del reglamento (${ORIGIN}/reglamento/#art-5); se revisa en la recogida del dorsal.
 - English: mandatory gear list in article 5 of the race rules (${ORIGIN}/en/rules/#art-5), checked at bib collection; in relay teams every runner carries the full gear.
 - Controles: seis; confirmados Agurain, Santa Cruz de Campezo, Laguardia y Peñacerrada (dos por definir).
@@ -659,6 +679,7 @@ function llms() {
 - [Inscripción: fases, cuotas y plazas](${ORIGIN}${topicsEs.inscripcion.path}) · [Registration](${ORIGIN}${topicsEn.inscripcion.path})
 - [Relevos](${ORIGIN}${topicsEs.relevos.path}) · [Relay](${ORIGIN}${topicsEn.relevos.path})
 - [Material obligatorio](${ORIGIN}/material-obligatorio/) · [Mandatory gear](${ORIGIN}/en/mandatory-gear/)
+- [Asistencia externa: puntos habilitados](${ORIGIN}${topicsEs.asistencia.path}) · [Outside assistance](${ORIGIN}${topicsEn.asistencia.path})
 - [Reglamento](${ORIGIN}${es.paths.reg}) · [Araudia](${ORIGIN}${eu.paths.reg}) · [Rules](${ORIGIN}${en.paths.reg})
 
 ## Documentos

@@ -496,3 +496,20 @@ html:not([data-theme=light]) .m-trail{stroke:var(--a7)}
 .ml-v{display:flex;justify-content:space-between;gap:1rem;font-variant-numeric:tabular-nums}
 .map-skip{flex:none}
 @media (max-width:560px){.map-hud{align-items:stretch}.map-legend{flex:1 1 100%}.map-skip{flex:1 1 100%}}
+
+/* ───────── asistencia externa: infografía animada y tabla de puntos ───────── */
+.topic-media{margin:2rem 0 1.5rem}
+.topic-media video{display:block;width:100%;height:auto;border-radius:var(--r);background:#0B0908}
+.topic-media .only-d{max-width:900px}
+.topic-media .only-m{max-width:460px;display:none}
+@media (max-width:760px){.topic-media .only-d{display:none}.topic-media .only-m{display:block}}
+.assist{width:100%;max-width:48rem;border-collapse:collapse;font-size:1rem;line-height:1.5}
+.assist th,.assist td{text-align:left;padding:.85em .6em .85em 0;border-bottom:1px solid var(--line);vertical-align:baseline}
+.assist thead th{font-size:.8125rem;font-weight:500;color:var(--ink-2)}
+.assist tbody th{font-weight:600}
+.assist .k{width:3.6em;font-weight:700;font-variant-numeric:tabular-nums}
+.assist .ok .k,.assist .ok td:last-child{color:var(--granate);font-weight:700}
+@media (max-width:760px){.route-page .assist~.points,.route-page .assist~p{font-size:.9375rem;line-height:1.7}}
+.assist~.points li{text-align:left}
+.sec-cta .only-m{display:none}
+@media (max-width:760px){.sec-cta .only-m{display:inline-flex}.sec-cta .only-d{display:none}}

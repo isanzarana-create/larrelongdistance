@@ -12,7 +12,7 @@
   </url>
   <url>
     <loc>https://ultratraillarre.org/eu/</loc>
-    <lastmod>2026-12-15</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://ultratraillarre.org/"/>
@@ -42,7 +42,7 @@
   </url>
   <url>
     <loc>https://ultratraillarre.org/eu/ibilbidea/</loc>
-    <lastmod>2026-12-15</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://ultratraillarre.org/ruta/"/>
@@ -72,7 +72,7 @@
   </url>
   <url>
     <loc>https://ultratraillarre.org/eu/lege-oharra/</loc>
-    <lastmod>2026-12-15</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.2</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://ultratraillarre.org/aviso-legal/"/>
@@ -102,7 +102,7 @@
   </url>
   <url>
     <loc>https://ultratraillarre.org/eu/pribatutasun-politika/</loc>
-    <lastmod>2026-12-15</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.2</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://ultratraillarre.org/politica-privacidad/"/>
@@ -203,6 +203,24 @@
     <xhtml:link rel="alternate" hreflang="es" href="https://ultratraillarre.org/material-obligatorio/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://ultratraillarre.org/en/mandatory-gear/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://ultratraillarre.org/en/mandatory-gear/"/>
+  </url>
+  <url>
+    <loc>https://ultratraillarre.org/asistencia-externa/</loc>
+    <lastmod>2026-12-16</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="es" href="https://ultratraillarre.org/asistencia-externa/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ultratraillarre.org/en/outside-assistance/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ultratraillarre.org/en/outside-assistance/"/>
+  </url>
+  <url>
+    <loc>https://ultratraillarre.org/en/outside-assistance/</loc>
+    <lastmod>2026-12-16</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="es" href="https://ultratraillarre.org/asistencia-externa/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ultratraillarre.org/en/outside-assistance/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ultratraillarre.org/en/outside-assistance/"/>
   </url>
   <url>
     <loc>https://ultratraillarre.org/inscripcion/</loc>

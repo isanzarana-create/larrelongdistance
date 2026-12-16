@@ -5,7 +5,7 @@
 ## Datos clave
 - Ubicación: Euskadi (País Vasco), España — territorio histórico (provincia) de Álava, con salida y meta en Vitoria-Gasteiz.
 - Distancia y desnivel: 227 km y +5.590 m de desnivel positivo, en lazo.
-- Formato: autosuficiencia, sin asistencia externa ni avituallamientos de organización. Recorrido sin señalizar: la navegación forma parte de la prueba (track GPX oficial). Un tracker y un brevet.
+- Formato: autosuficiencia, sin avituallamientos de organización. Asistencia externa solo en los puntos habilitados (https://ultratraillarre.org/asistencia-externa/): Peñacerrada, Laguardia, Santa Cruz de Campezo y Agurain; fuera de ellos es causa de descalificación. Recorrido sin señalizar: la navegación forma parte de la prueba (track GPX oficial). Un tracker y un brevet.
 - Material obligatorio: sí, individual también en relevos. Lista completa en el artículo 5 del reglamento (https://ultratraillarre.org/reglamento/#art-5); se revisa en la recogida del dorsal.
 - English: mandatory gear list in article 5 of the race rules (https://ultratraillarre.org/en/rules/#art-5), checked at bib collection; in relay teams every runner carries the full gear.
 - Controles: seis; confirmados Agurain, Santa Cruz de Campezo, Laguardia y Peñacerrada (dos por definir).
@@ -31,6 +31,7 @@
 - [Inscripción: fases, cuotas y plazas](https://ultratraillarre.org/inscripcion/) · [Registration](https://ultratraillarre.org/en/registration/)
 - [Relevos](https://ultratraillarre.org/relevos/) · [Relay](https://ultratraillarre.org/en/relay/)
 - [Material obligatorio](https://ultratraillarre.org/material-obligatorio/) · [Mandatory gear](https://ultratraillarre.org/en/mandatory-gear/)
+- [Asistencia externa: puntos habilitados](https://ultratraillarre.org/asistencia-externa/) · [Outside assistance](https://ultratraillarre.org/en/outside-assistance/)
 - [Reglamento](https://ultratraillarre.org/reglamento/) · [Araudia](https://ultratraillarre.org/eu/araudia/) · [Rules](https://ultratraillarre.org/en/rules/)
 
 ## Documentos

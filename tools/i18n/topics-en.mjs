@@ -7,11 +7,11 @@ export default {
     metaDesc: 'What a self-supported ultra trail really means: 227 km and 5,590 m across Álava, Basque Country, Spain, with no aid stations. Ultra Trail Larre®, Oct 2027.',
     eyebrow: 'Self-supported',
     h1: 'A self-supported ultra trail: 227 km across the Basque Country, no aid stations',
-    lead: 'Ultra Trail Larre® is a fully self-supported ultra-trail across the mountains of Álava, in the Basque Country (Euskadi), Spain: 227 km and 5,590 m of climbing with no aid stations and no outside assistance. Just you, a tracker and your brevet. The first edition runs from 29 to 31 October 2027, solo or as a relay team.',
+    lead: 'Ultra Trail Larre® is a self-supported ultra-trail across the mountains of Álava, in the Basque Country (Euskadi), Spain: 227 km and 5,590 m of climbing with no aid stations, and outside assistance only at the permitted points. Just you, a tracker and your brevet. The first edition runs from 29 to 31 October 2027, solo or as a relay team.',
     sections: [
       ['What self-supported means', [
-        'In a supported ultra, the organisers wait for you every so often with water, food and warm clothes. Here they don’t: the organisation provides no aid stations and no outside assistance along the course (article 5 of the <a href="/en/rules/">race rules</a>).',
-        'You decide what you carry, when you eat, when you sleep and how you manage water. Taking outside help that the self-supported format does not allow means disqualification. The course is not marked either: navigation is part of the race and is done with the official track. You prepare for it like an expedition, not a circuit.'
+        'In a supported ultra, the organisers wait for you every so often with water, food and warm clothes. Here they don’t: the organisation provides no aid stations, and your crew may only help you at the <a href="/en/outside-assistance/">permitted points</a> (article 5 of the <a href="/en/rules/#art-5">race rules</a>).',
+        'You decide what you carry, when you eat, when you sleep and how you manage water. Taking outside help anywhere else means disqualification. The course is not marked either: navigation is part of the race and is done with the official track. You prepare for it like an expedition, not a circuit.'
       ]],
       ['How to prepare', [
         'The rules set the principle: every runner decides on and carries what they need to finish — food, water, warm layers, lights, and navigation and safety gear — and is solely responsible for that choice.',
@@ -32,8 +32,8 @@ export default {
       ]]
     ],
     faq: [
-      ['Are there aid stations at Ultra Trail Larre®?', 'No. It is a self-supported race: the organisation provides no aid stations and no outside assistance along the course. Every runner carries what they need.'],
-      ['Can anyone help me during the race?', 'No. Taking outside help that the self-supported format does not allow means disqualification under the race rules.'],
+      ['Are there aid stations at Ultra Trail Larre®?', 'No. It is a self-supported race: the organisation provides no aid stations along the course. Every runner carries what they need.'],
+      ['Can anyone help me during the race?', 'Only at the <a href="/en/outside-assistance/">permitted points</a>: Peñacerrada, Laguardia, Santa Cruz de Campezo and Agurain. Taking outside help anywhere else means disqualification under the race rules.'],
       ['Is the course marked?', 'No. Navigation is part of the race: every runner finds their way with the official GPX track, which you can download from the route page.'],
       ['Is there a mandatory gear list?', 'Yes. <a href="/en/rules/#art-5">Article 5 of the race rules</a> sets it out: pack, phone, cup, water, two headlamps, survival blanket, whistle, bandage, food, waterproof and warm clothing, ID document and the GPX track available offline. Without the full gear at the pre-race check, you cannot start.'],
       ['Can I run it self-supported but as a team?', 'Yes. In the relay format, a team of 3 or 4 shares the 227 km with a single tracker. The whole team stays self-supported.']
@@ -66,7 +66,7 @@ export default {
       ['How many people are in a relay team?', '3 or 4, with one bib and one tracker per team.'],
       ['How do we split the 227 km?', 'However you like. The only requirement is that, together, the team passes every checkpoint in the order of the official course.'],
       ['How much does the relay cost?', '€135 per runner: €405 for a team of 3 and €540 for a team of 4.'],
-      ['Are there aid stations for relay teams?', 'No. The relay is also self-supported: no aid stations from the organisation and no outside assistance.'],
+      ['Are there aid stations for relay teams?', 'No. The relay is also self-supported: no aid stations from the organisation, and outside assistance only at the <a href="/en/outside-assistance/">permitted points</a>.'],
       ['Can a relay team share the mandatory gear?', 'No. The requirement is individual: each runner carries the full <a href="/en/rules/#art-5">mandatory gear</a> for the whole leg they run (article 5 of the race rules).']
     ],
     links: [['Mandatory gear', '/en/mandatory-gear/'], ['Self-supported', '/en/self-supported/'], ['Route and elevation', '/en/route/'], ['Race rules', '/en/rules/']]
@@ -136,7 +136,7 @@ export default {
     lead: 'Every Ultra Trail Larre® runner, solo or relay, carries the mandatory gear from start to finish. There are 18 items, set out in article 5 of the race rules and checked at bib collection. This page groups them by use. If anything differs, the race rules prevail.',
     sections: [
       ['Why gear matters more here', [
-        'In a supported ultra, you can fix a forgotten item at the next aid station. Here there isn’t one: the organisation provides no aid stations and no outside assistance, and the course is not marked. If you don’t carry it, you don’t have it.',
+        'In a supported ultra, you can fix a forgotten item at the next aid station. Here there isn’t one: the organisation provides no aid stations, outside assistance is limited to the <a href="/en/outside-assistance/">permitted points</a>, and the course is not marked. If you don’t carry it, you don’t have it.',
         'The date matters too. In late October, Vitoria-Gasteiz has around thirteen and a half hours between sunset and sunrise. With a 60-hour time limit, plan for more than one night in the mountains.'
       ]],
       ['Safety and communication', [
@@ -187,6 +187,37 @@ export default {
       ['Can the list change?', 'Yes, to add items or raise minimums depending on the weather forecast. The organiser notifies registered runners in writing before the start.']
     ],
     links: [['Race rules, article 5', '/en/rules/#art-5'], ['Self-supported', '/en/self-supported/'], ['Relay', '/en/relay/'], ['Route and GPX track', '/en/route/'], ['Registration', '/en/registration/']]
+  },
+  asistencia: {
+    path: '/en/outside-assistance/',
+    metaTitle: 'Outside assistance: permitted points | Larre®',
+    metaDesc: 'Where crews can help a runner at Ultra Trail Larre® 2027: Peñacerrada, Laguardia, Santa Cruz de Campezo and Agurain. Animated map, distances and rules.',
+    eyebrow: 'Assistance',
+    h1: 'Outside assistance: permitted points',
+    lead: 'Family and crew may only help a runner at Ultra Trail Larre® at four points: Peñacerrada, Laguardia, Santa Cruz de Campezo and Agurain. Outside them, no one may give or receive outside assistance.',
+    media: { lang: 'en', label: 'Animated map of the points where outside assistance is allowed', alt: '227 km course starting and finishing in Vitoria-Gasteiz, with outside assistance allowed at Peñacerrada (km 57), Laguardia (km 80), Santa Cruz de Campezo (km 121) and Agurain (km 150). Two checkpoints still to be set.', pdf: 'Download PDF', png: 'Download image', gpx: 'GPX track' },
+    table: { title: 'The points, kilometre by kilometre', cols: ['Km', 'Point', 'Assistance'], rows: [['0', 'Vitoria-Gasteiz', 'Start and finish'], ['57', 'Peñacerrada', 'Allowed', 1], ['80', 'Laguardia', 'Allowed', 1], ['121', 'Santa Cruz de Campezo', 'Allowed', 1], ['150', 'Agurain', 'Allowed', 1], ['—', 'Two checkpoints to be set', 'To be confirmed']] },
+    sections: [
+      ['Remember', [
+        '<strong>Only at these points.</strong> Outside them, no one may give or receive outside assistance. Doing so is grounds for disqualifying the runner.',
+        '<strong>No aid stations.</strong> The organiser provides no food or drink along the course.',
+        '<strong>Every checkpoint.</strong> You must go through all of them, in the order and direction of the course.',
+        '<strong>Zero Waste Code.</strong> Leave no waste behind.',
+        '<strong>Dropping out? Tell us.</strong> Contact the organiser or the nearest checkpoint. Emergencies: 112.'
+      ], 'remember'],
+      ['Subject to change', [
+        'The organiser may change the course, the checkpoints and the assistance points for justified reasons: safety, weather, roadworks, administrative authorisation or force majeure.',
+        'Any change will be notified to registered participants as early as possible and published on this website, as will the two remaining checkpoints.',
+        'Distances and altitudes are approximate. This document is for information: the current <a href="/en/rules/#art-5">race rules</a> and <a href="/en/route/">official track</a> prevail.'
+      ], 'changes']
+    ],
+    faq: [
+      ['Where can I help a runner?', 'At the four permitted points: Peñacerrada (km 57), Laguardia (km 80), Santa Cruz de Campezo (km 121) and Agurain (km 150). Distances are approximate.'],
+      ['What happens if a runner gets help anywhere else?', 'Receiving outside assistance away from the permitted points is grounds for disqualification under Articles 5.6 and 9 of the race rules.'],
+      ['Are there aid stations at the assistance points?', 'No. The organiser provides no food or drink along the course. The race is self-supported.'],
+      ['Can the assistance points change?', 'Yes, for justified reasons: safety, weather, roadworks, administrative authorisation or force majeure. The organiser notifies registered participants as early as possible and publishes the change on this page.']
+    ],
+    links: [['Race rules, article 5', '/en/rules/#art-5'], ['Route and GPX track', '/en/route/'], ['Self-supported', '/en/self-supported/'], ['Relay', '/en/relay/']]
   },
   ctaPre: 'Pre-registration',
   faqTitle: 'FAQ',
