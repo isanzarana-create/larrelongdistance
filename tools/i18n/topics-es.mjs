@@ -22,7 +22,7 @@ export default {
         '<strong>227 km</strong> y <strong>+5.590 m</strong> de desnivel positivo, en lazo, con salida y meta en el quiosco del Parque de La Florida (Vitoria-Gasteiz).',
         '<strong>Seis controles</strong>: cuatro confirmados (Peñacerrada, Laguardia, Santa Cruz de Campezo y Agurain) y dos por definir.',
         '<strong>Tiempo límite de 60 horas</strong> desde la salida, según el reglamento.',
-        '<strong>300 plazas</strong>. Cuota: <strong>185 €</strong> individual y <strong>135 €</strong> por participante en relevos.'
+        '<strong>300 plazas</strong>. Cuota: <strong>185 €</strong> individual y <strong>135 €</strong> por participante en relevos, más gastos de gestión.'
       ]],
       ['Código Cero', [
         'Lo que entra contigo en el monte, sale contigo del monte. En autosuficiencia, eso incluye cada envoltorio: quien carga con su comida, carga también con sus residuos. Abandonar cualquier residuo en el recorrido se sanciona.'
@@ -43,7 +43,7 @@ export default {
   relevos: {
     path: '/relevos/',
     metaTitle: 'Ultra trail por relevos en Euskadi | Ultra Trail Larre®',
-    metaDesc: 'Ultra trail por relevos en Euskadi: equipos de 3 o 4 personas se reparten 227 km en autosuficiencia por Álava con un único tracker. 135 € por participante.',
+    metaDesc: 'Ultra trail por relevos en Euskadi: equipos de 3 o 4 se reparten 227 km en autosuficiencia por Álava con un único tracker. 135 € por persona más gastos.',
     eyebrow: 'Relevos',
     h1: 'Ultra trail por relevos: 227 km en equipos de 3 o 4 personas',
     lead: 'Ultra Trail Larre® se puede correr en solitario o por relevos. En la modalidad por relevos, un equipo de 3 o 4 personas se reparte como quiera los 227 km y +5.590 m por las sierras de Álava, en Euskadi (País Vasco), España, con un único dorsal y un único tracker que pasa de un corredor al siguiente. Lo único obligatorio: pasar, en conjunto, por todos los controles.',
@@ -58,14 +58,14 @@ export default {
       ]],
       ['Cómo se inscribe un equipo', [
         'Cada integrante se preinscribe por separado, indicando la modalidad «relevos» y el mismo nombre de equipo. Cada uno debe cumplir individualmente los requisitos de participación: 18 años cumplidos y experiencia previa en carreras de montaña de larga distancia.',
-        'La cuota es de <strong>135 € por participante</strong> (405 € un equipo de 3; 540 € un equipo de 4). La preinscripción, sin pago, está abierta desde el 1 de diciembre de 2026 y no garantiza plaza; la inscripción, con pago, se abre el 2 de enero de 2027 y la plaza se confirma al pagar.',
+        'La cuota es de <strong>135 € por participante</strong> (405 € un equipo de 3; 540 € un equipo de 4), más gastos de gestión. La preinscripción, sin pago, está abierta desde el 1 de diciembre de 2026 y no garantiza plaza; la inscripción, con pago, se abre el 2 de enero de 2027 y la plaza se confirma al pagar.',
         'La persona que gestione la inscripción del equipo actúa como interlocutora con la organización. Cada integrante responde individualmente del reglamento, y un incumplimiento grave puede afectar a todo el equipo.'
       ]]
     ],
     faq: [
       ['¿Cuántas personas forman un equipo de relevos?', '3 o 4 personas, con un único dorsal y un único tracker por equipo.'],
       ['¿Cómo nos repartimos los 227 km?', 'Como queráis. Lo único obligatorio es que, en conjunto, el equipo pase por todos los controles en el orden del recorrido oficial.'],
-      ['¿Cuánto cuesta correr por relevos?', '135 € por participante: 405 € para un equipo de 3 y 540 € para un equipo de 4.'],
+      ['¿Cuánto cuesta correr por relevos?', '135 € por participante: 405 € para un equipo de 3 y 540 € para un equipo de 4, más gastos de gestión.'],
       ['¿Hay avituallamientos para los equipos?', 'No. La modalidad por relevos también es en autosuficiencia: sin avituallamientos de la organización y con asistencia externa solo en los <a href="/asistencia-externa/">puntos habilitados</a>.'],
       ['¿El material obligatorio se comparte entre el equipo?', 'No. La obligación es individual: cada integrante lleva el <a href="/reglamento/#art-5">material obligatorio</a> completo durante todo el tramo que corra (artículo 5 del reglamento).']
     ],
@@ -74,7 +74,7 @@ export default {
   inscripcion: {
     path: '/inscripcion/',
     metaTitle: 'Inscripción Ultra Trail Larre® 2027: fases, cuotas y plazas',
-    metaDesc: 'Cómo inscribirse en Ultra Trail Larre® 2027, ultra trail en Euskadi: preinscripción sin pago, inscripción con pago desde el 2 de enero, 185 € y 135 €, 300 plazas.',
+    metaDesc: 'Cómo inscribirse en Ultra Trail Larre® 2027, ultra trail en Euskadi: preinscripción sin pago, pago desde el 2 de enero, 185 € o 135 € más gastos.',
     eyebrow: 'Inscripción',
     h1: 'Inscripción en Ultra Trail Larre® 2027: preinscripción, pago y plazas',
     lead: 'Para correr Ultra Trail Larre®, el ultra-trail en autosuficiencia de 227 km y +5.590 m por las sierras de Álava (Euskadi), hay dos pasos: la preinscripción, sin pago, abierta desde el 1 de diciembre de 2026, y la inscripción, con pago, que se abre el 2 de enero de 2027. La plaza se confirma al pagar. Hay 300 plazas para la I Edición, del 29 al 31 de octubre de 2027.',
@@ -97,8 +97,8 @@ export default {
         'Además, la cuota incluye el seguro de accidentes de la organización durante la prueba. Es complementario: no sustituye a tu seguro personal.'
       ], 'seguro-obligatorio'],
       ['Cuotas y qué incluyen', [
-        '<strong>185 €</strong> en modalidad individual.',
-        '<strong>135 € por participante</strong> en relevos: 405 € un equipo de 3 y 540 € un equipo de 4.',
+        '<strong>185 €</strong> en modalidad individual, más gastos de gestión (IVA incluido).',
+        '<strong>135 € por participante</strong> en relevos: 405 € un equipo de 3 y 540 € un equipo de 4, más gastos de gestión (IVA incluido). El formulario de inscripción mostrará el total exacto antes de pagar.',
         'La cuota incluye el <strong>seguro de accidentes de la organización</strong> durante la prueba, complementario: el seguro personal sigue siendo obligatorio.',
         'Es una prueba en <a href="/autosuficiencia/">autosuficiencia</a>: no hay avituallamientos de la organización, ni para corredores individuales ni para equipos.'
       ]],
@@ -109,17 +109,17 @@ export default {
         'Tener <strong>18 años cumplidos</strong> en la fecha de la prueba, experiencia previa en carreras de montaña de larga distancia (no es una prueba de iniciación), aceptar el reglamento y el Código Cero, y <a href="#seguro-obligatorio">acreditar tu seguro personal</a> antes del 15 de octubre de 2027. En relevos, cada integrante cumple los requisitos de forma individual (artículos 6 y 8 del <a href="/reglamento/">reglamento</a>).'
       ]],
       ['Bajas, cancelación y cesión del dorsal', [
-        'La cuota no es reembolsable en caso de baja voluntaria, sea cual sea el motivo. No se admite la cesión del dorsal a otra persona (artículo 17).',
-        'Si la organización cancela o aplaza la prueba, no hay devolución en efectivo: cada participante inscrito recibe un bono por el importe íntegro de su cuota para la siguiente edición (artículo 16).'
+        'La cuota no se devuelve, salvo por causas médicas tasadas, que el reglamento detallará antes del 2 de enero de 2027. Puedes ceder tu dorsal a otra persona hasta el 30 de septiembre de 2027, por el procedimiento oficial (artículo 17).',
+        'Si la organización cancela la prueba antes del 1 de mayo de 2027, devuelve el importe íntegro. Desde esa fecha, cada participante inscrito recibe un bono por el importe íntegro para la siguiente edición (artículo 16).'
       ]]
     ],
     faq: [
       ['¿Cuándo se abre la inscripción de Ultra Trail Larre® 2027?', 'La preinscripción, sin pago, está abierta desde el 1 de diciembre de 2026. La inscripción, con pago, se abre el 2 de enero de 2027, y la plaza se confirma al pagar.'],
-      ['¿Cuánto cuesta la inscripción?', '185 € en modalidad individual y 135 € por participante en relevos (equipos de 3 o 4 personas). La cuota incluye el seguro de accidentes de la organización, complementario del seguro personal obligatorio.'],
+      ['¿Cuánto cuesta la inscripción?', '185 € en modalidad individual y 135 € por participante en relevos (equipos de 3 o 4 personas), con el IVA incluido, más los gastos de gestión. El formulario de inscripción mostrará el total exacto antes de pagar. La cuota incluye el seguro de accidentes de la organización, complementario del seguro personal obligatorio.'],
       ['¿La preinscripción garantiza plaza?', 'No. La preinscripción no garantiza plaza: la plaza se confirma al pagar la inscripción, que se abre el 2 de enero de 2027. Las 300 plazas se asignan por orden de llegada de la preinscripción.'],
       ['¿Puedo inscribirme sin haberme preinscrito?', 'Sí. Desde el 2 de enero de 2027 puedes inscribirte y pagar directamente, mientras queden plazas.'],
       ['Me preinscribí: ¿cómo pago?', 'Desde el 2 de enero de 2027, introduciendo el código de referencia que recibiste por correo al preinscribirte. No hay un plazo de pago propio para preinscritos: pagas igual que el resto, hasta que se agoten las inscripciones.'],
-      ['¿Me devuelven la cuota si no puedo correr?', 'No. La cuota no es reembolsable por baja voluntaria, sea cual sea el motivo, y no se admite la cesión del dorsal. Si la organización cancela o aplaza la prueba, recibes un bono por el importe íntegro para la siguiente edición.'],
+      ['¿Me devuelven la cuota si no puedo correr?', 'Solo por causas médicas tasadas, que el artículo 17 del reglamento detallará antes del 2 de enero de 2027. En los demás casos puedes ceder tu dorsal a otra persona hasta el 30 de septiembre de 2027. Si la organización cancela la prueba antes del 1 de mayo de 2027, te devuelve el importe íntegro; después, recibes un bono para la siguiente edición.'],
       ['¿Necesito estar federado/a?', 'No es obligatorio estar federado/a, pero sí tener un seguro de accidentes deportivos y de responsabilidad civil que cubra competiciones de carreras de montaña de larga distancia. Vale la licencia federativa de montaña 2027 con cobertura de competición, una póliza privada equivalente o el seguro de día que ofrece la organización en la inscripción.'],
       ['¿Qué pasa si no acredito mi seguro?', 'Debes subir tu licencia o el certificado de tu aseguradora hasta el 15 de octubre de 2027. Si no lo haces, no recibes dorsal ni puedes tomar la salida, y no hay devolución de la cuota.'],
       ['¿El seguro incluido en la cuota no es suficiente?', 'No. El seguro de accidentes de la organización es complementario. El reglamento exige además tu propio seguro de accidentes deportivos y de responsabilidad civil (artículo 11).'],
