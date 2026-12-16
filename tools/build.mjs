@@ -411,16 +411,17 @@ function homePage(t) {
 <div class="hero-marquee"><div class="hero-marquee-track"><h1 id="h1" class="hero-giant"><span>${giantWord}</span></h1><span class="hero-giant" aria-hidden="true"><span>${giantWord}</span></span></div></div></section>`;
 
   const race = sec('la-carrera', 1, t.race.h2, `<p class="lead">${esc(t.race.lead)}</p>
+<p class="race-jump"><a class="link-arrow" href="#ruta">${esc(t.hero.cta2)} ${ICON.arrow}</a></p>
 <div class="blocks">${t.race.blocks.map(([h, p]) => `<article class="block"><h3>${esc(h)}</h3><p>${esc(p)}</p></article>`).join('')}</div>
-<aside class="callout"><h3>${esc(t.race.forYouH)}</h3><p>${esc(t.race.forYou)}</p></aside>${TOPICS[lang] ? `<p class="hint">${esc(TOPICS[lang].homeLinks)} ${TOPIC_KEYS.map((k) => `<a href="${TOPICS[lang][k].path}">${esc(TOPICS[lang][k].eyebrow)}</a>`).join(' · ')}</p>` : ''}`);
+<aside class="callout"><h3>${esc(t.race.forYouH)}</h3><p>${esc(t.race.forYou)}</p></aside>
+<div class="race-route" id="ruta"><h2>${esc(t.route.h2)}</h2>
+${routeBody(t, lang, true)}</div>${TOPICS[lang] ? `<p class="hint">${esc(TOPICS[lang].homeLinks)} ${TOPIC_KEYS.map((k) => `<a href="${TOPICS[lang][k].path}">${esc(TOPICS[lang][k].eyebrow)}</a>`).join(' · ')}</p>` : ''}`);
 
-  const route = sec('ruta', 2, t.route.h2, routeBody(t, lang, true), 'sec-wide');
-
-  const zero = sec('codigo-cero', 3, t.zero.h2, `<p class="lead">${esc(t.zero.lead)}</p>
+  const zero = sec('codigo-cero', 2, t.zero.h2, `<p class="lead">${esc(t.zero.lead)}</p>
 <div class="blocks blocks-3">${t.zero.blocks.map(([h, p]) => `<article class="block"><h3>${esc(h)}</h3><p>${esc(p)}</p></article>`).join('')}</div>
 <p class="hint">${fill(t.zero.note, links)}</p>`);
 
-  const ig = sec('instagram', 6, t.ig.h2, `<p class="lead">${esc(t.ig.lead)}</p>${gallery(t)}`);
+  const ig = sec('instagram', 5, t.ig.h2, `<p class="lead">${esc(t.ig.lead)}</p>${gallery(t)}`);
 
   const pre = sec('preinscripcion', 0, t.pre.h2, `<p class="lead">${esc(t.pre.lead)}</p>
 <ul class="points">${t.pre.points.map((p) => `<li>${p}</li>`).join('')}</ul>
@@ -432,19 +433,19 @@ ${preForm(t)}
 <div class="notice notice-ok" id="preOk" role="status" tabindex="-1" hidden></div>
 </div>`, 'sec-pre');
 
-  const dl = sec('descargas', 4, t.dl.h2, `<p class="lead">${esc(t.dl.lead)}</p>
+  const dl = sec('descargas', 3, t.dl.h2, `<p class="lead">${esc(t.dl.lead)}</p>
 <ul class="dl">
 ${[['gpx', GPX, t.dl.items.gpx, false]].map(([k, f, [title, desc], isPdf]) => `<li><a class="btn btn-main" href="${f.href}" download>${ICON.dl}<span>${esc(title)}</span></a><p>${esc(desc)}</p><p class="meta">${isPdf ? t.dl.pdf : 'GPX'} · ${f.size} · ${esc(t.dl.version)} ${esc(isPdf ? ver : verGpx)}</p></li>`).join('')}
 </ul>`);
 
-  const faq = sec('faq', 7, t.faq.h2, `<p class="lead">${esc(t.faq.lead)}</p>
+  const faq = sec('faq', 6, t.faq.h2, `<p class="lead">${esc(t.faq.lead)}</p>
 <div class="faq">${t.faq.items.map(([q, a]) => `<details><summary><span>${esc(q)}</span><i aria-hidden="true"></i></summary><div class="ans"><p>${fill(a, links)}</p></div></details>`).join('')}</div>`);
 
-  const partners = sec('colabora', 5, t.partners.h2, `<p class="lead">${esc(t.partners.lead)}</p>
+  const partners = sec('colabora', 4, t.partners.h2, `<p class="lead">${esc(t.partners.lead)}</p>
 <div class="blocks blocks-4">${t.partners.types.map(([h, p]) => `<article class="block"><h3>${esc(h)}</h3><p>${esc(p)}</p></article>`).join('')}</div>
 <div class="col-form">${partnerForm(t)}<div class="notice notice-ok" id="colOk" role="status" tabindex="-1" hidden></div></div>`);
 
-  const contact = sec('contacto', 8, t.contact.h2, `<p class="lead">${esc(t.contact.lead)}</p>
+  const contact = sec('contacto', 7, t.contact.h2, `<p class="lead">${esc(t.contact.lead)}</p>
 <ul class="contact">
 <li><span class="k">${ICON.mail}${esc(t.contact.labels.email)}</span><a href="mailto:${H.email}">${H.email}</a></li>
 <li><span class="k">${ICON.ig}${esc(t.contact.labels.ig)}</span><a href="${H.instagramUrl}" target="_blank" rel="noopener">@${H.instagram}<span class="sr"> (${esc(t.ui.new)})</span></a></li>
@@ -453,7 +454,7 @@ ${[['gpx', GPX, t.dl.items.gpx, false]].map(([k, f, [title, desc], isPdf]) => `<
 <li><span class="k">${ICON.map}${esc(t.contact.labels.map)}</span><a href="${H.mapsSalida}" target="_blank" rel="noopener">${esc(t.contact.mapText)}<span class="sr"> (${esc(t.ui.new)})</span></a></li>
 </ul><p class="org">${t.contact.org}</p>`);
 
-  const media = sec('medios', 9, t.media.h2, `<ul class="press">${MEDIOS.map((m) => {
+  const media = sec('medios', 8, t.media.h2, `<ul class="press">${MEDIOS.map((m) => {
     const when = m.tipo === 'PodcastEpisode' ? `${fill(t.media.podcast, { medio: m.medio, n: m.episodio })} · ${longDate(m.fecha, lang)}` : longDate(m.fecha, lang);
     const note = t.media.inLang[m.idioma] ? ` · ${t.media.inLang[m.idioma]}` : '';
     const ext = `<span class="sr"> (${esc(t.ui.new)})</span>`;
@@ -463,7 +464,7 @@ ${[['gpx', GPX, t.dl.items.gpx, false]].map(([k, f, [title, desc], isPdf]) => `<
   }).join('')}</ul>`);
 
 
-  const canal = sec('canal', 10, t.canal.h2, canalBody(t));
+  const canal = sec('canal', 9, t.canal.h2, canalBody(t));
 
   const i18n = {
     lang,
@@ -485,7 +486,7 @@ ${[['gpx', GPX, t.dl.items.gpx, false]].map(([k, f, [title, desc], isPdf]) => `<
   const jsonld = homeJsonLd(t, alternates[lang]);
   return (
     head(t, { title: t.meta.title, description: t.meta.description, path: alternates[lang], alternates, og: `/assets/og-${lang}.png`, jsonld }) +
-    `\n<body data-page="home">\n${launchPopup(t)}\n${header(t, { alternates, isHome: true })}\n<main id="main" tabindex="-1">\n${hero}\n${pre}\n${race}\n${route}\n${zero}\n${dl}\n${partners}\n${ig}\n${faq}\n${contact}\n${media}\n${canal}\n</main>\n${footer(t, true)}\n${netlifyForms()}\n<script type="application/json" id="i18n">${JSON.stringify(i18n).replace(/</g, '\\u003c')}</script>\n<script src="/assets/app.js?v=${assetV.js}" defer></script>\n${CF_ANALYTICS}\n</body>\n</html>\n`
+    `\n<body data-page="home">\n${launchPopup(t)}\n${header(t, { alternates, isHome: true })}\n<main id="main" tabindex="-1">\n${hero}\n${pre}\n${race}\n${zero}\n${dl}\n${partners}\n${ig}\n${faq}\n${contact}\n${media}\n${canal}\n</main>\n${footer(t, true)}\n${netlifyForms()}\n<script type="application/json" id="i18n">${JSON.stringify(i18n).replace(/</g, '\\u003c')}</script>\n<script src="/assets/app.js?v=${assetV.js}" defer></script>\n${CF_ANALYTICS}\n</body>\n</html>\n`
   );
 }
 

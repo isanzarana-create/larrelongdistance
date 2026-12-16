@@ -115,7 +115,7 @@ main{flex:1 0 auto;display:flex;flex-direction:column}
 .js .sec.is-active{display:block}
 .js body.section-view .hero{display:none}
 .no-js .sec{border-top:1px solid var(--line)}
-.no-js #ruta,.no-js #instagram,.no-js #descargas,.no-js #colabora{background:var(--sand-2)}
+.no-js #instagram,.no-js #descargas,.no-js #colabora{background:var(--sand-2)}
 .sec .wrap{display:block}
 .sec-head{display:flex;flex-direction:column;align-items:flex-start;gap:1.2rem;margin-bottom:clamp(20px,3vw,32px)}
 .back-to-menu{display:inline-flex;align-items:center;gap:.5em;min-height:32px;padding:0 .85em 0 .7em;background:transparent;border:1px solid var(--line);border-radius:999px;color:var(--ink-2);font:500 .62rem/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;cursor:pointer}
@@ -381,8 +381,14 @@ table{font-size:.8125rem}
 .dl p.meta{color:var(--ink-2)}
 
 /* ───────── ruta interactiva, más ancha, firmes ───────── */
-#ruta .wrap{max-width:calc(1360px + var(--gut)*2)}
-#ruta .sec-body{max-width:none}
+#la-carrera .wrap{max-width:calc(1360px + var(--gut)*2)}
+#la-carrera .sec-body{max-width:none}
+#la-carrera .blocks,#la-carrera .callout{max-width:62rem}
+.race-jump{margin:0 0 1.8rem}
+.race-jump .link-arrow svg{transform:rotate(90deg)}
+.race-jump .link-arrow:hover svg{transform:rotate(90deg) translateX(4px)}
+.race-route{margin:clamp(56px,7vw,88px) 0 2.4rem;scroll-margin-top:96px}
+.race-route>h2{margin:0 0 clamp(20px,3vw,32px)}
 .route-live{display:grid;gap:1.4rem;margin:0 0 2.4rem}
 .map-svg{width:100%;height:auto;max-height:85vh;touch-action:pan-y;cursor:crosshair}
 .m-km circle{fill:var(--sand);stroke:var(--granate);stroke-width:2}

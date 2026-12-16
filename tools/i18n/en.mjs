@@ -40,7 +40,6 @@ export default {
   nav: [
     ['preinscripcion', 'Pre-registration'],
     ['la-carrera', 'The race'],
-    ['ruta', 'Route'],
     ['codigo-cero', 'Zero Waste Code'],
     ['descargas', 'Downloads'],
     ['colabora', 'Partner with us'],

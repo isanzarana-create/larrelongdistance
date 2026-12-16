@@ -41,7 +41,6 @@ export default {
   nav: [
     ['preinscripcion', 'Aurre-izen-ematea'],
     ['la-carrera', 'Lasterketa'],
-    ['ruta', 'Ibilbidea'],
     ['codigo-cero', 'Zero Kodea'],
     ['descargas', 'Deskargak'],
     ['colabora', 'Lagun gaitzazu'],

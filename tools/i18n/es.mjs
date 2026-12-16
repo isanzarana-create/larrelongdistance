@@ -40,7 +40,6 @@ export default {
   nav: [
     ['preinscripcion', 'Preinscripción'],
     ['la-carrera', 'La carrera'],
-    ['ruta', 'Ruta'],
     ['codigo-cero', 'Código Cero'],
     ['descargas', 'Descargas'],
     ['colabora', 'Colabora'],

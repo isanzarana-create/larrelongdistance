@@ -87,12 +87,14 @@
       scrollTo(0, 0);
     };
     const openSection = (id) => {
-      const t = id && document.getElementById(id);
-      if (!t || !t.classList.contains('sec')) return false;
+      const el = id && document.getElementById(id);
+      /* #ruta vive dentro de «La carrera»: se abre su sección y se baja hasta el punto pedido */
+      const t = el && el.closest('main > .sec');
+      if (!t) return false;
       sections.forEach((s) => s.classList.toggle('is-active', s === t));
       document.body.classList.add('section-view');
-      scrollTo(0, 0);
-      const h = $('h2', t);
+      if (el === t) scrollTo(0, 0); else el.scrollIntoView({ block: 'start' });
+      const h = $('h2', el) || $('h2', t);
       if (h) { h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); }
       return true;
     };
