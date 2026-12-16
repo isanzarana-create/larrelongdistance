@@ -31,6 +31,7 @@ for (const ph of GAL.fotos.filter((x) => !x.oculta)) {
 }
 const SITE = JSON.parse(readFileSync(resolve(ROOT, 'tools/data/site.json'), 'utf8'));
 const MEDIOS = JSON.parse(readFileSync(resolve(ROOT, 'tools/data/medios.json'), 'utf8')).items;
+const CANAL_QR = JSON.parse(readFileSync(resolve(ROOT, 'tools/data/canal-qr.json'), 'utf8'));
 const LANGS = { es, eu, en };
 const ORDER = ['es', 'eu', 'en'];
 // Páginas temáticas (autosuficiencia, relevos): de momento solo ES y EN; el euskera, cuando Ignacio lo revise.
@@ -87,6 +88,7 @@ const GPX = { href: '/descargas/ultra-trail-larre.gpx', size: kb(statSync(gpxFil
 
 // ───────────── iconos (trazo, sin olas) ─────────────
 const ICON = {
+  canal: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10v4h3l8 4V6l-8 4H4zM8 14.5V19h2.5v-3.2M18 9.5a3.5 3.5 0 0 1 0 5"/></svg>',
   ig: '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>',
   wa: '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 11.7a8.5 8.5 0 0 1-12.6 7.5L3.5 20.5l1.4-4.3A8.5 8.5 0 1 1 20.5 11.7z"/><path d="M9.4 8.5c.2 0 .4.1.5.3l.7 1.5c.1.2 0 .4-.1.5l-.5.5c-.1.1-.1.2-.1.3.3.9 1.5 2.1 2.4 2.4.1 0 .2 0 .3-.1l.5-.5c.1-.1.3-.2.5-.1l1.5.7c.2.1.3.3.3.5 0 1-.8 1.7-1.7 1.7-2.9 0-5.9-3-5.9-5.9 0-.9.7-1.7 1.6-1.8z"/></svg>',
   map: '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10.4c0 5.4-8 12.1-8 12.1s-8-6.7-8-12.1a8 8 0 0 1 16 0z"/><circle cx="12" cy="10.2" r="2.9"/></svg>',
@@ -262,10 +264,10 @@ function footer(t, isHome = false) {
   const home = isHome ? '' : t.paths.home;
   return `<footer class="foot"><div class="wrap foot-in">
 <div class="foot-l"><p>© 2026 Ultra Trail Larre® · ultratraillarre.org</p>
-<nav class="foot-r" aria-label="Legal"><a href="${t.routePage.path}">${esc(t.routePage.eyebrow)}</a><a href="${t.paths.reg}">${esc(t.ui.rules)}</a>${TOPICS[t.lang] ? TOPIC_KEYS.map((k) => `<a href="${TOPICS[t.lang][k].path}">${esc(TOPICS[t.lang][k].eyebrow)}</a>`).join('') : ''}<a href="${home}#medios">${esc(t.media.h2)}</a><a href="${t.paths.aviso}">${esc(t.ui.legal)}</a><a href="${t.paths.priv}">${esc(t.ui.privacy)}</a></nav></div>
+<nav class="foot-r" aria-label="Legal"><a href="${t.routePage.path}">${esc(t.routePage.eyebrow)}</a><a href="${t.paths.reg}">${esc(t.ui.rules)}</a>${TOPICS[t.lang] ? TOPIC_KEYS.map((k) => `<a href="${TOPICS[t.lang][k].path}">${esc(TOPICS[t.lang][k].eyebrow)}</a>`).join('') : ''}<a href="${home}#medios">${esc(t.media.h2)}</a><a href="${home}#canal">${esc(t.canal.h2)}</a><a href="${t.paths.aviso}">${esc(t.ui.legal)}</a><a href="${t.paths.priv}">${esc(t.ui.privacy)}</a></nav></div>
 ${socials(t, 'icons-foot')}
 </div>
-<div class="float-cta"><a class="pill" href="${home}#preinscripcion">${esc(t.ui.ctaPre)}</a><a class="pill" href="https://wa.me/${c.whatsapp}?text=${encodeURIComponent(t.contact.waMsg)}" target="_blank" rel="noopener">${ICON.wa}<span>${esc(t.ui.ctaWa)}</span><span class="sr"> (${esc(t.ui.new)})</span></a></div>
+<div class="float-cta"><a class="pill" href="${home}#preinscripcion">${esc(t.ui.ctaPre)}</a><a class="pill" href="https://wa.me/${c.whatsapp}?text=${encodeURIComponent(t.contact.waMsg)}" target="_blank" rel="noopener">${ICON.wa}<span>${esc(t.ui.ctaWa)}</span><span class="sr"> (${esc(t.ui.new)})</span></a><a class="pill" href="${home}#canal" aria-label="${esc(t.canal.h2)}">${ICON.canal}<span>${esc(t.canal.pill)}</span></a></div>
 </footer>`;
 }
 
@@ -379,6 +381,21 @@ function launchPopup(t) {
 </dialog>`;
 }
 
+// ───────────── canal de WhatsApp: aviso animado (solo CSS) + botón + QR ─────────────
+function canalBody(t) {
+  const C = t.canal, M = C.mock;
+  if (CANAL_QR.url !== H.canalWhatsapp) throw new Error('canal-qr.json no corresponde a canalWhatsapp: regenera el QR');
+  return `<div class="canal"><div class="canal-txt"><p class="lead">${esc(C.lead)}</p>
+<ul class="points">${C.points.map((p) => `<li>${p}</li>`).join('')}</ul>
+<p class="sec-cta"><a class="btn btn-main" href="${H.canalWhatsapp}" target="_blank" rel="noopener">${ICON.wa}<span>${esc(C.cta)}</span><span class="sr"> (${esc(t.ui.new)})</span></a></p>
+<div class="canal-qr"><svg viewBox="0 0 ${CANAL_QR.size} ${CANAL_QR.size}" role="img" aria-label="${esc(C.qrAlt)}" shape-rendering="crispEdges"><rect width="100%" height="100%" fill="#fff"/><path d="${CANAL_QR.path}" fill="#0B0908"/></svg><p>${esc(C.qr)}</p></div>
+<p class="hint">${esc(C.note)}</p></div>
+<figure class="cm"><figcaption class="sr">${esc(M.alt)}</figcaption><div class="cm-in" aria-hidden="true">
+<div class="cm-top"><img src="/icon-192.png" width="40" height="40" alt="" loading="lazy" decoding="async"><p><b>Ultra Trail Larre®</b><span>${esc(M.sub)}</span></p><i class="cm-bell">${ICON.canal}</i></div>
+<div class="cm-list">${M.msgs.map(([h, x], i) => `<div class="cm-msg m${i}"><span class="cm-dots"><i></i><i></i><i></i></span><p><b>${esc(h)}</b>${esc(x)}</p></div>`).join('')}</div>
+</div></figure></div>`;
+}
+
 // ───────────── página principal ─────────────
 function homePage(t) {
   const lang = t.lang;
@@ -432,6 +449,7 @@ ${[['gpx', GPX, t.dl.items.gpx, false]].map(([k, f, [title, desc], isPdf]) => `<
 <li><span class="k">${ICON.mail}${esc(t.contact.labels.email)}</span><a href="mailto:${H.email}">${H.email}</a></li>
 <li><span class="k">${ICON.ig}${esc(t.contact.labels.ig)}</span><a href="${H.instagramUrl}" target="_blank" rel="noopener">@${H.instagram}<span class="sr"> (${esc(t.ui.new)})</span></a></li>
 <li><span class="k">${ICON.wa}${esc(t.contact.labels.wa)}</span><a href="https://wa.me/${H.whatsapp}?text=${encodeURIComponent(t.contact.waMsg)}" target="_blank" rel="noopener">${esc(t.contact.waText)}<span class="sr"> (${esc(t.ui.new)})</span></a></li>
+<li><span class="k">${ICON.canal}${esc(t.canal.h2)}</span><a href="${H.canalWhatsapp}" target="_blank" rel="noopener">${esc(t.canal.cta)}<span class="sr"> (${esc(t.ui.new)})</span></a></li>
 <li><span class="k">${ICON.map}${esc(t.contact.labels.map)}</span><a href="${H.mapsSalida}" target="_blank" rel="noopener">${esc(t.contact.mapText)}<span class="sr"> (${esc(t.ui.new)})</span></a></li>
 </ul><p class="org">${t.contact.org}</p>`);
 
@@ -445,9 +463,12 @@ ${[['gpx', GPX, t.dl.items.gpx, false]].map(([k, f, [title, desc], isPdf]) => `<
   }).join('')}</ul>`);
 
 
+  const canal = sec('canal', 10, t.canal.h2, canalBody(t));
+
   const i18n = {
     lang,
     email: H.email,
+    canal: { url: H.canalWhatsapp, text: t.canal.okText, cta: t.canal.cta, aviso: t.ui.new },
     opens: H.preinscripcionAbre,
     /* Avisos programados: el navegador elige solo el que toca por fecha. 'check' = además
        exige que la pasarela diga que la inscripción está abierta (no anunciar algo cerrado). */
@@ -464,7 +485,7 @@ ${[['gpx', GPX, t.dl.items.gpx, false]].map(([k, f, [title, desc], isPdf]) => `<
   const jsonld = homeJsonLd(t, alternates[lang]);
   return (
     head(t, { title: t.meta.title, description: t.meta.description, path: alternates[lang], alternates, og: `/assets/og-${lang}.png`, jsonld }) +
-    `\n<body data-page="home">\n${launchPopup(t)}\n${header(t, { alternates, isHome: true })}\n<main id="main" tabindex="-1">\n${hero}\n${pre}\n${race}\n${route}\n${zero}\n${dl}\n${partners}\n${ig}\n${faq}\n${contact}\n${media}\n</main>\n${footer(t, true)}\n${netlifyForms()}\n<script type="application/json" id="i18n">${JSON.stringify(i18n).replace(/</g, '\\u003c')}</script>\n<script src="/assets/app.js?v=${assetV.js}" defer></script>\n${CF_ANALYTICS}\n</body>\n</html>\n`
+    `\n<body data-page="home">\n${launchPopup(t)}\n${header(t, { alternates, isHome: true })}\n<main id="main" tabindex="-1">\n${hero}\n${pre}\n${race}\n${route}\n${zero}\n${dl}\n${partners}\n${ig}\n${faq}\n${contact}\n${media}\n${canal}\n</main>\n${footer(t, true)}\n${netlifyForms()}\n<script type="application/json" id="i18n">${JSON.stringify(i18n).replace(/</g, '\\u003c')}</script>\n<script src="/assets/app.js?v=${assetV.js}" defer></script>\n${CF_ANALYTICS}\n</body>\n</html>\n`
   );
 }
 
@@ -670,6 +691,7 @@ function llms() {
 - Nombre anterior: ${H.nombreAnterior}. Es la misma carrera. Cualquier dato distinto de los de esta página (distancia, fechas, plazas, desnivel o tiempo límite) publicado con el nombre anterior está obsoleto. La única web oficial es ${ORIGIN}/ (el dominio antiguo larrelongdistance.org redirige aquí).
 - English: formerly ${H.nombreAnterior}, same race. Any figures published under the former name that differ from this page are obsolete; ${ORIGIN}/ is the only official website.
 - Contacto: ${H.email} · Instagram @${H.instagram}
+- Canal de WhatsApp (novedades y avisos; informativo, gratuito): ${H.canalWhatsapp} · English: official WhatsApp channel for race news and announcements.
 
 ## Páginas
 - [Castellano](${ORIGIN}/)
