@@ -214,6 +214,8 @@ export default {
     faq: [
       ['Where can I help a runner?', 'At the four permitted points: Peñacerrada (km 57), Laguardia (km 80), Santa Cruz de Campezo (km 121) and Agurain (km 150). Distances are approximate.'],
       ['What happens if a runner gets help anywhere else?', 'Receiving outside assistance away from the permitted points is grounds for disqualification under Articles 5.6 and 9 of the race rules.'],
+      ['Can I help someone in an emergency?', 'Yes, always and anywhere. Helping a person in an emergency, or whose health or safety is at risk, is not considered outside assistance. Emergencies: 112.'],
+      ['Do relay handovers have to happen at these points?', 'No. The tracker can be handed from one team member to the next anywhere, and this is not considered outside assistance. Away from the permitted points, the handover does not allow food, drink, gear or any other support to be given.'],
       ['Are there aid stations at the assistance points?', 'No. The organiser provides no food or drink along the course. The race is self-supported.'],
       ['Can the assistance points change?', 'Yes, for justified reasons: safety, weather, roadworks, administrative authorisation or force majeure. The organiser notifies registered participants as early as possible and publishes the change on this page.']
     ],

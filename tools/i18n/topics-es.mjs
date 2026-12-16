@@ -214,6 +214,8 @@ export default {
     faq: [
       ['¿Dónde puedo ayudar a un corredor?', 'En los cuatro puntos habilitados: Peñacerrada (km 57), Laguardia (km 80), Santa Cruz de Campezo (km 121) y Agurain (km 150). Los kilómetros son aproximados.'],
       ['¿Qué pasa si un corredor recibe ayuda fuera de esos puntos?', 'Recibir asistencia externa fuera de los puntos habilitados es causa de descalificación, según los artículos 5.6 y 9 del reglamento.'],
+      ['¿Se puede ayudar a alguien en una emergencia?', 'Sí, siempre y en cualquier punto. Auxiliar a una persona en una emergencia, o cuando su salud o su seguridad están en riesgo, no se considera asistencia externa. Emergencias: 112.'],
+      ['¿El relevo tiene que hacerse en estos puntos?', 'No. La entrega del tracker de un integrante al siguiente puede hacerse en cualquier punto y no se considera asistencia externa. Fuera de los puntos habilitados, esa entrega no permite dar comida, bebida, material ni otro apoyo.'],
       ['¿Hay avituallamientos en los puntos de asistencia?', 'No. La organización no ofrece comida ni bebida durante el recorrido. La carrera es en autosuficiencia.'],
       ['¿Pueden cambiar los puntos de asistencia?', 'Sí, por causas justificadas: seguridad, climatología, obras, autorización administrativa o fuerza mayor. La organización lo comunica a las personas inscritas con la mayor antelación posible y lo publica en esta página.']
     ],
