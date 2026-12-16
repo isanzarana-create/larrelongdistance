@@ -36,7 +36,7 @@ const LANGS = { es, eu, en };
 const ORDER = ['es', 'eu', 'en'];
 // Páginas temáticas (autosuficiencia, relevos): de momento solo ES y EN; el euskera, cuando Ignacio lo revise.
 const TOPICS = { es: topicsEs, en: topicsEn };
-const TOPIC_KEYS = ['autosuficiencia', 'relevos', 'inscripcion'];
+const TOPIC_KEYS = ['autosuficiencia', 'relevos', 'material', 'asistencia', 'inscripcion'];
 const ORIGIN = H.origen;
 
 /* Datos de licencia para TODA imagen declarada como ImageObject (logo, imagen
@@ -307,6 +307,7 @@ ${hiddenFields('larre-preinscripcion', t)}
 <div class="f"><label for="p-edad">${esc(f.edad)} ${req}</label><input id="p-edad" name="edad" type="number" inputmode="numeric" min="18" max="99" required></div>
 <div class="f"><label for="p-sexo">${esc(f.sexo)} ${req}</label><select id="p-sexo" name="sexo" required><option value="">${esc(f.sexoPh)}</option>${sexo}</select></div>
 <div class="f f-wide"><label for="p-email">${esc(f.email)} ${req}</label><input id="p-email" name="email" type="email" autocomplete="email" required maxlength="160"></div>
+<div class="f f-wide"><label for="p-tel">${esc(f.telefono)} ${req}</label><input id="p-tel" name="telefono" type="tel" inputmode="tel" autocomplete="tel" required maxlength="30" aria-describedby="p-tel-h"><p class="hint" id="p-tel-h">${esc(f.telefonoHint)}</p></div>
 <div class="f f-wide"><label for="p-ref">${esc(f.referencias)}</label><textarea id="p-ref" name="referencias" rows="3" maxlength="1200" aria-describedby="p-ref-h"></textarea><p class="hint" id="p-ref-h">${esc(f.referenciasHint)}</p></div>
 <fieldset class="f f-wide f-radio"><legend>${esc(f.federado)} ${req}</legend><label class="radio"><input type="radio" name="federado" value="si" required> <span>${esc(f.si)}</span></label><label class="radio"><input type="radio" name="federado" value="no"> <span>${esc(f.no)}</span></label></fieldset>
 <div class="f f-wide" id="p-fed-wrap" hidden><label for="p-fed">${esc(f.federacion)} ${req}</label><input id="p-fed" name="federacion" type="text" maxlength="120"></div>
@@ -314,7 +315,6 @@ ${hiddenFields('larre-preinscripcion', t)}
 <div class="f f-wide"><label for="p-obs">${esc(f.observaciones)}</label><textarea id="p-obs" name="observaciones" rows="3" maxlength="1000" aria-describedby="p-obs-h"></textarea><p class="hint" id="p-obs-h">${esc(f.observacionesHint)}</p></div>
 </div>
 <div class="f f-check"><label class="check"><input type="checkbox" id="p-wa" name="whatsapp" value="si"><span>${esc(f.whatsapp)}</span></label></div>
-<div class="f f-wide" id="p-tel-wrap" hidden><label for="p-tel">${esc(f.telefono)} ${req}</label><input id="p-tel" name="telefono" type="tel" inputmode="tel" autocomplete="tel" maxlength="30" aria-describedby="p-tel-h"><p class="hint" id="p-tel-h">${esc(f.telefonoHint)}</p></div>
 <div class="f f-check"><label class="check"><input type="checkbox" name="consentimiento" value="si" required><span>${fill(f.consent, { priv: t.paths.priv })} ${req}</span></label></div>
 <div class="f-err" id="preErr" role="alert" tabindex="-1" hidden></div>
 <div class="f-act"><button class="btn btn-main" type="submit" data-sending="${esc(f.sending)}"><span class="lbl">${esc(f.submit)}</span></button><p class="hint">* ${esc(f.required)}</p></div>
@@ -526,7 +526,7 @@ function legalPage(t, key) {
   const L = t.legal[key];
   const alternates = ORDER.reduce((a, l) => ((a[l] = LANGS[l].paths[key]), a), {});
   const path = t.paths[key];
-  const body = L.sections.map(([h, paras]) => `<h2>${esc(h)}</h2>${paras.map((p) => `<p>${fill(p, { priv: t.paths.priv, aviso: t.paths.aviso })}</p>`).join('')}`).join('');
+  const body = L.sections.map(([h, paras]) => `<h2${key === 'reg' && /^\d+\./.test(h) ? ` id="art-${parseInt(h, 10)}"` : ''}>${esc(h)}</h2>${paras.map((p) => `<p>${fill(p, { priv: t.paths.priv, aviso: t.paths.aviso })}</p>`).join('')}`).join('');
   const title = `${L.title} · Ultra Trail Larre®`;
   const jsonld = { '@context': 'https://schema.org', '@graph': [{ '@type': 'WebPage', '@id': `${ORIGIN}${path}#webpage`, url: `${ORIGIN}${path}`, name: title, description: L.metaDesc, inLanguage: t.lang, isPartOf: { '@id': `${ORIGIN}/#website` }, breadcrumb: { '@id': `${ORIGIN}${path}#breadcrumb` } }, { '@type': 'BreadcrumbList', '@id': `${ORIGIN}${path}#breadcrumb`, itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Ultra Trail Larre®', item: `${ORIGIN}${t.paths.home}` }, { '@type': 'ListItem', position: 2, name: L.title, item: `${ORIGIN}${path}` }] }] };
   return (
@@ -557,7 +557,7 @@ function routePage(t) {
 ${routeBody(t, lang, false)}
 <h2>${esc(P.terrainTitle)}</h2><p>${esc(fill(P.terrain, { np, pv }))}</p>
 <h2>${esc(P.nextTitle)}</h2><ul class="points">${P.next.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
-<p class="sec-cta"><a class="btn btn-main" href="${home}#preinscripcion">${esc(P.ctaPre)}</a><a class="btn btn-line" href="${reg.href}" download>${esc(P.ctaRules)}</a><a class="link-arrow" href="${home}">${esc(t.ui.back)} ${ICON.arrow}</a></p>
+<p class="sec-cta"><a class="btn btn-main" href="${home}#preinscripcion">${esc(P.ctaPre)}</a><a class="btn btn-line" href="${reg.href}" download>${esc(P.ctaRules)}</a>${TOPICS[lang] ? `<a class="btn btn-line" href="${TOPICS[lang].asistencia.path}">${esc(TOPICS[lang].asistencia.h1)}</a>` : ''}<a class="link-arrow" href="${home}">${esc(t.ui.back)} ${ICON.arrow}</a></p>
 </article></main>\n${footer(t)}\n<script type="application/json" id="i18n">${JSON.stringify(i18n).replace(/</g, '\\u003c')}</script>\n<script src="/assets/app.js?v=${assetV.js}" defer></script>\n${CF_ANALYTICS}\n</body>\n</html>\n`
   );
 }
@@ -595,7 +595,7 @@ ${inp('nacimiento', 'nacimiento', 'date', 'required min="1927-01-01" max="2009-1
 <div class="f"><label for="i-sexo">${esc(f.sexo)} ${req}</label><select id="i-sexo" name="sexo" required><option value="">${esc(f.sexoPh)}</option>${f.sexoOpts.map(([v, l]) => `<option value="${v}">${esc(l)}</option>`).join('')}</select></div>
 ${inp('pais', 'pais', 'text', 'required maxlength="60" autocomplete="country-name"')}
 ${inp('email', 'email', 'email', 'wide required maxlength="160" autocomplete="email" inputmode="email"', f.emailHint)}
-${inp('telefono', 'telefono', 'tel', 'required maxlength="30" autocomplete="tel" inputmode="tel"')}
+${inp('telefono', 'telefono', 'tel', 'wide required maxlength="30" autocomplete="tel" inputmode="tel"', f.telefonoHint)}
 ${inp('club', 'club', 'text', 'optional maxlength="120"')}
 ${inp('emerg', 'emergenciaNombre', 'text', 'required maxlength="120"')}
 ${inp('emergtel', 'emergenciaTelefono', 'tel', 'required maxlength="30" inputmode="tel"')}
@@ -639,6 +639,26 @@ function insOkPage(t) {
   );
 }
 
+/* Infografía animada: versión vertical en móvil y completa en pantallas anchas.
+   app.js reproduce solo la que está a la vista (y ninguna si se pide menos movimiento). */
+const MEDIA_V = '2026-12-16';
+function topicMedia(P) {
+  const M = P.media;
+  if (!M) return '';
+  const f = (kind, ext) => `/assets/asistencia/${kind}-${M.lang}-${MEDIA_V}.${ext}`;
+  const vid = (kind, cls, w, h) => `<video class="${cls}" data-auto controls muted loop playsinline preload="none" width="${w}" height="${h}" poster="${f(kind, 'webp')}" aria-label="${esc(M.label)}"><source src="${f(kind, 'mp4')}" type="video/mp4"></video>`;
+  const doc = (ext) => `/descargas/ultra-trail-larre-asistencia-${M.lang}.${ext}`;
+  return `<figure class="topic-media">${vid('movil', 'only-m', 1080, 1920)}${vid('escritorio', 'only-d', 2160, 2700)}<figcaption class="sr">${esc(M.alt)}</figcaption></figure>
+<p class="sec-cta"><a class="btn btn-main" href="${doc('pdf')}" download>${esc(M.pdf)}</a><a class="btn btn-line only-d" href="${doc('png')}" download>${esc(M.png)}</a><a class="btn btn-line only-m" href="/descargas/ultra-trail-larre-asistencia-movil-${M.lang}.png" download>${esc(M.png)}</a><a class="btn btn-line" href="/descargas/ultra-trail-larre.gpx" download>${esc(M.gpx)}</a></p>
+`;
+}
+function topicTable(P) {
+  const T = P.table;
+  if (!T) return '';
+  return `<h2>${esc(T.title)}</h2><table class="assist"><thead><tr>${T.cols.map((c) => `<th scope="col">${esc(c)}</th>`).join('')}</tr></thead><tbody>${T.rows.map(([k, n, a, ok]) => `<tr${ok ? ' class="ok"' : ''}><td class="k">${esc(k)}</td><th scope="row">${esc(n)}</th><td>${esc(a)}</td></tr>`).join('')}</tbody></table>
+`;
+}
+
 function topicPage(t, key) {
   const T = TOPICS[t.lang], P = T[key], path = P.path, url = `${ORIGIN}${path}`, home = t.paths.home;
   const alternates = Object.fromEntries(ORDER.filter((l) => TOPICS[l]).map((l) => [l, TOPICS[l][key].path]));
@@ -653,7 +673,7 @@ function topicPage(t, key) {
   return (
     head(t, { title: P.metaTitle, description: P.metaDesc, path, alternates, og: `/assets/og-${t.lang}.png`, jsonld }) +
     `\n<body data-page="tema">\n${header(t, { alternates, isHome: false })}\n<main id="main" tabindex="-1"><article class="wrap route-page"><p class="eyebrow">${esc(P.eyebrow)}</p><h1>${esc(P.h1)}</h1><p class="lead">${esc(P.lead)}</p>
-${key === 'inscripcion' ? '' : `<p class="sec-cta"><a class="btn btn-main" href="${home}#preinscripcion">${esc(T.ctaPre)}</a></p>`}
+${key === 'inscripcion' ? '' : P.media ? topicMedia(P) + topicTable(P) : `<p class="sec-cta"><a class="btn btn-main" href="${home}#preinscripcion">${esc(T.ctaPre)}</a></p>`}
 ${key === 'inscripcion' ? insSection(t) : ''}
 ${body}
 ${faq}
@@ -712,7 +732,9 @@ function llms() {
 ## Datos clave
 - Ubicación: Euskadi (País Vasco), España — territorio histórico (provincia) de Álava, con salida y meta en Vitoria-Gasteiz.
 - Distancia y desnivel: 227 km y +5.590 m de desnivel positivo, en lazo.
-- Formato: autosuficiencia, sin asistencia externa ni avituallamientos de organización. Recorrido sin señalizar: la navegación forma parte de la prueba (track GPX oficial). Un tracker y un brevet.
+- Formato: autosuficiencia, sin avituallamientos de organización. Asistencia externa solo en los puntos habilitados (${ORIGIN}/asistencia-externa/): Peñacerrada, Laguardia, Santa Cruz de Campezo y Agurain; fuera de ellos es causa de descalificación. Recorrido sin señalizar: la navegación forma parte de la prueba (track GPX oficial). Un tracker y un brevet.
+- Material obligatorio: sí, individual también en relevos. Lista completa en el artículo 5 del reglamento (${ORIGIN}/reglamento/#art-5); se revisa en la recogida del dorsal.
+- English: mandatory gear list in article 5 of the race rules (${ORIGIN}/en/rules/#art-5), checked at bib collection; in relay teams every runner carries the full gear.
 - Controles: seis; confirmados Agurain, Santa Cruz de Campezo, Laguardia y Peñacerrada (dos por definir).
 - Fecha: I Edición del 29 al 31 de octubre de 2027.
 - Modalidades: individual (en solitario) o por relevos en equipos de 3 o 4 personas. Cada equipo se organiza como quiera, con un único tracker que pasa de un corredor al siguiente; lo único obligatorio es pasar por todos los controles. Es uno de los rasgos diferenciales de la carrera.
@@ -735,6 +757,8 @@ function llms() {
 - [Autosuficiencia](${ORIGIN}${topicsEs.autosuficiencia.path}) · [Self-supported](${ORIGIN}${topicsEn.autosuficiencia.path})
 - [Inscripción: fases, cuotas y plazas](${ORIGIN}${topicsEs.inscripcion.path}) · [Registration](${ORIGIN}${topicsEn.inscripcion.path})
 - [Relevos](${ORIGIN}${topicsEs.relevos.path}) · [Relay](${ORIGIN}${topicsEn.relevos.path})
+- [Material obligatorio](${ORIGIN}/material-obligatorio/) · [Mandatory gear](${ORIGIN}/en/mandatory-gear/)
+- [Asistencia externa: puntos habilitados](${ORIGIN}${topicsEs.asistencia.path}) · [Outside assistance](${ORIGIN}${topicsEn.asistencia.path})
 - [Reglamento](${ORIGIN}${es.paths.reg}) · [Araudia](${ORIGIN}${eu.paths.reg}) · [Rules](${ORIGIN}${en.paths.reg})
 
 ## Documentos

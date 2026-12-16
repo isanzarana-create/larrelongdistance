@@ -347,3 +347,9 @@ test('tras pagar o cancelar se vuelve a la misma web: la preview a la preview y 
     }
   } finally { delete process.env.URL; process.env.STRIPE_SECRET_KEY = 'sk_test_simulada'; process.env.INSCRIPCION_PLAZAS = '3'; }
 });
+
+test('inscripción: el teléfono es obligatorio', async () => {
+  const { validateIns } = await import('../netlify/functions/_lib/inscripcion.mjs');
+  assert.equal(validateIns(base({ telefono: '' })).bad.telefono, 'phone');
+  assert.equal(validateIns(base({ telefono: '+34 600 000 000' })).bad.telefono, undefined);
+});

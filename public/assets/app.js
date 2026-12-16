@@ -257,13 +257,6 @@
     teamWrap.hidden = !relay; teamIn.required = relay; if (!relay) { teamIn.value = ''; teamIn.removeAttribute('aria-invalid'); }
   }));
 
-  /* WhatsApp: el móvil solo si se marca la casilla */
-  const waBox = $('#p-wa'), telWrap = $('#p-tel-wrap'), telIn = $('#p-tel');
-  if (waBox && telWrap && telIn) waBox.addEventListener('change', () => {
-    const on = waBox.checked;
-    telWrap.hidden = !on; telIn.required = on; if (!on) { telIn.value = ''; telIn.removeAttribute('aria-invalid'); }
-  });
-
   /* preinscripción: estado según el servidor */
   const preForm = $('#preForm');
   if (preForm) {
@@ -614,5 +607,20 @@ ${j.code ? `<div class="code"><output id="refCode" aria-label="${esc(I.pre.copy)
         .catch(() => show(null, O.error, false));
     };
     if (/^cs_(test|live)_/.test(sid)) check(); else show(null, O.pending, true);
+  }
+
+  /* Vídeos en bucle sin sonido: se reproducen solo mientras se ven y respetan «reducir movimiento». */
+  const autoVids = document.querySelectorAll('video[data-auto]');
+  if (autoVids.length && 'IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const held = new WeakSet();
+    const io = new IntersectionObserver((es) => es.forEach(({ target: v, isIntersecting }) => {
+      if (isIntersecting) { if (!held.has(v)) { const p = v.play(); if (p) p.catch(() => {}); } }
+      else if (!v.paused) { v.dataset.off = '1'; v.pause(); }
+    }), { threshold: 0.25 });
+    autoVids.forEach((v) => {
+      v.addEventListener('pause', () => { if (v.dataset.off) delete v.dataset.off; else held.add(v); });
+      v.addEventListener('play', () => held.delete(v));
+      io.observe(v);
+    });
   }
 })();

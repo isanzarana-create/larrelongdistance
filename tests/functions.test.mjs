@@ -22,7 +22,7 @@ delete process.env.URL;
 const pre = (await import('../netlify/functions/preinscripcion.mjs')).default;
 const col = (await import('../netlify/functions/colabora.mjs')).default;
 const post = (fn, data, ip = '10.0.0.1') => fn(new Request('http://x/api', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data) }), { ip });
-const base = (o = {}) => ({ idioma: 'es', t: 9000, modalidad: 'individual', nombre: 'Ane', apellidos: 'Etxeberria Ruiz', edad: 37, sexo: 'mujer', email: 'ane@example.com', referencias: 'UTMB 100K', federado: 'si', federacion: 'FEDME', descripcion: 'Corro por montaña desde hace diez años y me gustan las distancias largas.', observaciones: '', consentimiento: 'si', 'bot-field': '', ...o });
+const base = (o = {}) => ({ idioma: 'es', t: 9000, modalidad: 'individual', nombre: 'Ane', apellidos: 'Etxeberria Ruiz', edad: 37, sexo: 'mujer', email: 'ane@example.com', telefono: '+34 600 000 000', referencias: 'UTMB 100K', federado: 'si', federacion: 'FEDME', descripcion: 'Corro por montaña desde hace diez años y me gustan las distancias largas.', observaciones: '', consentimiento: 'si', 'bot-field': '', ...o });
 
 test('GET estado: abierta', async () => {
   const r = await pre(new Request('http://x/api/preinscripcion'), {});
@@ -184,11 +184,12 @@ test('hoja: la sincronización omite las pruebas anteriores a la apertura', asyn
   assert.equal(r.length, 1);
 });
 
-test('preinscripción: WhatsApp opcional normaliza el móvil y lo exige solo si se marca', async () => {
+test('preinscripción: teléfono obligatorio y normalizado, con o sin avisos por WhatsApp', async () => {
   const { validatePre } = await import('../netlify/functions/_lib/validate.mjs');
   const base = { modalidad: 'individual', nombre: 'A', apellidos: 'B', edad: '30', sexo: 'mujer', email: 'a@b.co', federado: 'no', descripcion: 'x'.repeat(25), consentimiento: 'si' };
   let r = validatePre({ ...base, telefono: '600 11 22 33' });
-  assert.equal(r.f.whatsapp, 'no'); assert.equal(r.f.telefono, ''); assert.deepEqual(r.bad, {});
+  assert.equal(r.f.whatsapp, 'no'); assert.equal(r.f.telefono, '+34600112233'); assert.deepEqual(r.bad, {});
+  assert.equal(validatePre(base).bad.telefono, 'required');
   r = validatePre({ ...base, whatsapp: 'si', telefono: '600 11 22 33' });
   assert.equal(r.f.telefono, '+34600112233'); assert.deepEqual(r.bad, {});
   r = validatePre({ ...base, whatsapp: 'si', telefono: '0033 6 12 34 56 78' });
