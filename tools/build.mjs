@@ -306,6 +306,7 @@ ${hiddenFields('larre-preinscripcion', t)}
 <div class="f"><label for="p-edad">${esc(f.edad)} ${req}</label><input id="p-edad" name="edad" type="number" inputmode="numeric" min="18" max="99" required></div>
 <div class="f"><label for="p-sexo">${esc(f.sexo)} ${req}</label><select id="p-sexo" name="sexo" required><option value="">${esc(f.sexoPh)}</option>${sexo}</select></div>
 <div class="f f-wide"><label for="p-email">${esc(f.email)} ${req}</label><input id="p-email" name="email" type="email" autocomplete="email" required maxlength="160"></div>
+<div class="f f-wide"><label for="p-tel">${esc(f.telefono)} ${req}</label><input id="p-tel" name="telefono" type="tel" inputmode="tel" autocomplete="tel" required maxlength="30" aria-describedby="p-tel-h"><p class="hint" id="p-tel-h">${esc(f.telefonoHint)}</p></div>
 <div class="f f-wide"><label for="p-ref">${esc(f.referencias)}</label><textarea id="p-ref" name="referencias" rows="3" maxlength="1200" aria-describedby="p-ref-h"></textarea><p class="hint" id="p-ref-h">${esc(f.referenciasHint)}</p></div>
 <fieldset class="f f-wide f-radio"><legend>${esc(f.federado)} ${req}</legend><label class="radio"><input type="radio" name="federado" value="si" required> <span>${esc(f.si)}</span></label><label class="radio"><input type="radio" name="federado" value="no"> <span>${esc(f.no)}</span></label></fieldset>
 <div class="f f-wide" id="p-fed-wrap" hidden><label for="p-fed">${esc(f.federacion)} ${req}</label><input id="p-fed" name="federacion" type="text" maxlength="120"></div>
@@ -313,7 +314,6 @@ ${hiddenFields('larre-preinscripcion', t)}
 <div class="f f-wide"><label for="p-obs">${esc(f.observaciones)}</label><textarea id="p-obs" name="observaciones" rows="3" maxlength="1000" aria-describedby="p-obs-h"></textarea><p class="hint" id="p-obs-h">${esc(f.observacionesHint)}</p></div>
 </div>
 <div class="f f-check"><label class="check"><input type="checkbox" id="p-wa" name="whatsapp" value="si"><span>${esc(f.whatsapp)}</span></label></div>
-<div class="f f-wide" id="p-tel-wrap" hidden><label for="p-tel">${esc(f.telefono)} ${req}</label><input id="p-tel" name="telefono" type="tel" inputmode="tel" autocomplete="tel" maxlength="30" aria-describedby="p-tel-h"><p class="hint" id="p-tel-h">${esc(f.telefonoHint)}</p></div>
 <div class="f f-check"><label class="check"><input type="checkbox" name="consentimiento" value="si" required><span>${fill(f.consent, { priv: t.paths.priv })} ${req}</span></label></div>
 <div class="f-err" id="preErr" role="alert" tabindex="-1" hidden></div>
 <div class="f-act"><button class="btn btn-main" type="submit" data-sending="${esc(f.sending)}"><span class="lbl">${esc(f.submit)}</span></button><p class="hint">* ${esc(f.required)}</p></div>
