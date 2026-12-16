@@ -107,8 +107,8 @@ export default {
         'You must be <strong>18 or over</strong> on race day, have previous long-distance mountain racing experience (this is not an entry-level race), accept the race rules and the Zero Waste Code, and <a href="#mandatory-insurance">prove your personal insurance</a> by 15 October 2027. In a relay team, each runner meets these requirements individually (articles 6 and 8 of the <a href="/en/rules/">race rules</a>).'
       ]],
       ['Withdrawals, cancellation and bib transfers', [
-        'Entry fees are not refundable if you withdraw, whatever the reason. Bibs cannot be transferred to another person (article 17).',
-        'If the organiser cancels or postpones the race, there is no cash refund: every registered runner receives a voucher for the full fee, valid for the next edition (article 16).'
+        'Entry fees are not refundable, except for the medical reasons listed in the rules. You can transfer your bib to another person until 30 September 2027, through the official procedure (article 17).',
+        'If the organiser cancels the race before 1 May 2027, you get a full refund. From that date, every registered runner receives a voucher for the full amount, valid for the next edition (article 16).'
       ]]
     ],
     faq: [
@@ -117,7 +117,7 @@ export default {
       ['Does pre-registration guarantee a place?', 'No. Your place is confirmed when you pay, from 2 January 2027. The 300 places are allocated in order of pre-registration.'],
       ['Can I register without pre-registering?', 'Yes. From 2 January 2027 you can register and pay directly, while places last.'],
       ['I pre-registered: how do I pay?', 'From 2 January 2027, by entering the reference code you received by email when you pre-registered. There is no separate payment window for pre-registered runners: you pay like everyone else, until entries sell out.'],
-      ['Can I get a refund if I cannot run?', 'No. Fees are not refundable on withdrawal, whatever the reason, and bibs cannot be transferred. If the organiser cancels or postpones the race, you receive a voucher for the full fee for the next edition.'],
+      ['Can I get a refund if I cannot run?', 'Only for the medical reasons listed in article 17 of the rules. Otherwise, you can transfer your bib to another person until 30 September 2027. If the organiser cancels the race before 1 May 2027, you get a full refund; after that, you receive a voucher for the next edition.'],
       ['Do I need a federation licence?', 'No, but you do need sports accident and civil liability insurance that covers long-distance mountain racing competitions. A 2027 mountain federation licence with competition cover, an equivalent private policy or the one-off race insurance offered during registration are all accepted.'],
       ['What happens if I do not prove my insurance?', 'You must upload your licence or your insurer’s certificate by 15 October 2027. If you do not, you will not receive a bib or be allowed to start, and the entry fee is not refunded.'],
       ['Is the insurance included in the entry fee enough?', 'No. The organiser’s accident insurance is complementary. The race rules also require your own sports accident and civil liability insurance (article 11).'],

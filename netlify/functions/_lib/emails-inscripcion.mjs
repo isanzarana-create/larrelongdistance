@@ -36,7 +36,7 @@ const I = {
     payTitle: 'Resumen del pago', fee: { individual: 'Inscripción individual', relevos: 'Inscripción en relevos' }, mgmt: 'Gastos de gestión', base: 'Base imponible', vat: `IVA (${IVA} %)`, ins: 'Seguro de día de la organización', insPend: 'Seguro de día · pendiente de precio (te lo cobraremos aparte)', total: 'Total pagado', method: 'Método de pago',
     given: 'Tus datos', name: 'Nombre y apellidos', doc: 'Documento', insDecl: 'Seguro declarado', insT: { licencia: 'Licencia federativa', poliza: 'Póliza privada', dia: 'Seguro de día de la organización' }, img: 'Uso de imagen', news: 'Novedades por correo', yes: 'Sí', no: 'No',
     help: '¿Algo no está bien o necesitas cambiar un dato? Responde a este correo citando tu número de inscripción.',
-    nonRefund: 'La cuota no es reembolsable por baja voluntaria y no se admite la cesión del dorsal (art. 17).',
+    nonRefund: 'La cuota no se devuelve, salvo por las causas médicas del art. 17. Puedes ceder tu dorsal hasta el 30 de septiembre de 2027 por el procedimiento oficial (art. 17).',
     calTitle: 'Ultra Trail Larre® · I Edición', calDesc: (r) => `Tu número de inscripción es ${r}. Salida y meta: quiosco del Parque de La Florida (Vitoria-Gasteiz).`,
     legal: 'Recibes este correo porque te has inscrito en Ultra Trail Larre® con esta dirección. Tratamos tus datos según nuestra política de privacidad:', rulesUrl: '/reglamento/'
   },
@@ -53,7 +53,7 @@ const I = {
     payTitle: 'Ordainketaren laburpena', fee: { individual: 'Izen-ematea bakarka', relevos: 'Izen-ematea erreleboka' }, mgmt: 'Kudeaketa-gastuak', base: 'Zerga-oinarria', vat: `BEZa (% ${IVA})`, ins: 'Antolakuntzaren eguneko asegurua', insPend: 'Eguneko asegurua · prezioa zehazteko (aparte kobratuko dizugu)', total: 'Ordaindutakoa guztira', method: 'Ordainketa-modua',
     given: 'Zure datuak', name: 'Izen-abizenak', doc: 'Agiria', insDecl: 'Adierazitako asegurua', insT: { licencia: 'Federazio-lizentzia', poliza: 'Poliza pribatua', dia: 'Antolakuntzaren eguneko asegurua' }, img: 'Irudiaren erabilera', news: 'Berriak posta bidez', yes: 'Bai', no: 'Ez',
     help: 'Zerbait ez dago ondo edo daturen bat aldatu behar duzu? Erantzun mezu honi zure izen-emate zenbakia aipatuz.',
-    nonRefund: 'Kuota ez da itzultzen norberak uko eginez gero, eta ezin da dortsala beste bati laga (17. art.).',
+    nonRefund: 'Kuota ez da itzultzen, 17. artikuluko arrazoi medikoengatik izan ezik. Dortsala beste bati laga diezaiokezu 2027ko irailaren 30era arte, prozedura ofizialaren bidez (17. art.).',
     calTitle: 'Ultra Trail Larre® · I. Edizioa', calDesc: (r) => `Zure izen-emate zenbakia ${r} da. Irteera eta helmuga: La Florida parkeko kioskoa (Vitoria-Gasteiz).`,
     legal: 'Mezu hau jasotzen duzu helbide honekin Ultra Trail Larre®-n izena eman duzulako. Zure datuak gure pribatutasun-politikaren arabera tratatzen ditugu:', rulesUrl: '/eu/araudia/'
   },
@@ -70,7 +70,7 @@ const I = {
     payTitle: 'Payment summary', fee: { individual: 'Solo registration', relevos: 'Relay registration' }, mgmt: 'Handling fee', base: 'Taxable base', vat: `VAT (${IVA}%)`, ins: 'Organisation day insurance', insPend: 'Day insurance · price to be confirmed (charged separately)', total: 'Total paid', method: 'Payment method',
     given: 'Your details', name: 'Full name', doc: 'ID document', insDecl: 'Insurance declared', insT: { licencia: 'Federation licence', poliza: 'Private policy', dia: 'Organisation day insurance' }, img: 'Image use', news: 'News by email', yes: 'Yes', no: 'No',
     help: 'Something not right, or need to change a detail? Reply to this email quoting your registration number.',
-    nonRefund: 'The fee is not refundable if you withdraw, and bibs cannot be transferred (art. 17).',
+    nonRefund: 'The fee is not refundable, except for the medical reasons in art. 17. You can transfer your bib until 30 September 2027 through the official procedure (art. 17).',
     calTitle: 'Ultra Trail Larre® · 1st Edition', calDesc: (r) => `Your registration number is ${r}. Start and finish: kiosk in La Florida Park (Vitoria-Gasteiz).`,
     legal: 'You are receiving this email because you registered for Ultra Trail Larre® with this address. We process your data according to our privacy policy:', rulesUrl: '/en/rules/'
   }

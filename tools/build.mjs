@@ -616,7 +616,7 @@ ${chk('aceptaReglamento', f.aceptaReglamento)}
 ${chk('aceptaSeguro', esc(f.aceptaSeguro))}
 ${chk('aceptaNoReembolso', esc(f.aceptaNoReembolso))}
 ${chk('consentimiento', fill(f.consent, { priv: t.paths.priv }))}
-${opt('permisoImagen', esc(f.permisoImagen))}
+${chk('permisoImagen', esc(f.permisoImagen))}
 ${opt('novedades', esc(f.novedades))}
 <aside class="ins-sum" id="insSum" aria-live="polite"><p class="ins-sum-h">${esc(f.resumen)}</p><dl id="insSumRows"><div><dt>${esc(f.resElige)}</dt><dd></dd></div></dl><p class="ins-sum-pay">${esc(f.metodos)}</p></aside>
 <div class="f-err" id="insErr" role="alert" tabindex="-1" hidden></div>

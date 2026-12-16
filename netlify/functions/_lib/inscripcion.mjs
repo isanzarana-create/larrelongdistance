@@ -153,8 +153,9 @@ export function validateIns(raw) {
   if (!yes(raw.aceptaSeguro)) bad.aceptaSeguro = 'consent';
   if (!yes(raw.aceptaNoReembolso)) bad.aceptaNoReembolso = 'consent';
   if (!yes(raw.consentimiento)) bad.consentimiento = 'consent';
-  // Opcionales y separados (no condicionan la inscripción).
-  f.permisoImagen = yes(raw.permisoImagen);
+  // Permiso de imagen: obligatorio (decisión de Ignacio, 16 dic 2026; art. 15 del reglamento).
+  f.permisoImagen = yes(raw.permisoImagen); if (!f.permisoImagen) bad.permisoImagen = 'consent';
+  // Opcional y separado (no condiciona la inscripción).
   f.novedades = yes(raw.novedades);
   return { f, bad };
 }

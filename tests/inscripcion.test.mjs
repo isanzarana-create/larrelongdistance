@@ -50,6 +50,8 @@ test('validación: DNI con letra incorrecta, menor de edad y aceptaciones', asyn
   assert.equal(r.status, 422);
   const j = await r.json();
   assert.equal(j.fields.documento, 'doc'); assert.equal(j.fields.nacimiento, 'age'); assert.equal(j.fields.aceptaNoReembolso, 'consent');
+  const r3 = await post(base({ permisoImagen: '', email: 'z@example.com' }));
+  assert.equal(r3.status, 422); assert.equal((await r3.json()).fields.permisoImagen, 'consent');
   const r2 = await post(base({ talla: 'XXXL', corte: '', conocio: 'tiktok', email: 'y@example.com' }));
   const j2 = await r2.json();
   assert.equal(j2.fields.talla, 'required'); assert.equal(j2.fields.corte, 'required'); assert.equal(j2.fields.conocio, 'required');

@@ -107,8 +107,8 @@ export default {
         'Tener <strong>18 años cumplidos</strong> en la fecha de la prueba, experiencia previa en carreras de montaña de larga distancia (no es una prueba de iniciación), aceptar el reglamento y el Código Cero, y <a href="#seguro-obligatorio">acreditar tu seguro personal</a> antes del 15 de octubre de 2027. En relevos, cada integrante cumple los requisitos de forma individual (artículos 6 y 8 del <a href="/reglamento/">reglamento</a>).'
       ]],
       ['Bajas, cancelación y cesión del dorsal', [
-        'La cuota no es reembolsable en caso de baja voluntaria, sea cual sea el motivo. No se admite la cesión del dorsal a otra persona (artículo 17).',
-        'Si la organización cancela o aplaza la prueba, no hay devolución en efectivo: cada participante inscrito recibe un bono por el importe íntegro de su cuota para la siguiente edición (artículo 16).'
+        'La cuota no se devuelve, salvo por las causas médicas que enumera el reglamento. Puedes ceder tu dorsal a otra persona hasta el 30 de septiembre de 2027, por el procedimiento oficial (artículo 17).',
+        'Si la organización cancela la prueba antes del 1 de mayo de 2027, devuelve el importe íntegro. Desde esa fecha, cada participante inscrito recibe un bono por el importe íntegro para la siguiente edición (artículo 16).'
       ]]
     ],
     faq: [
@@ -117,7 +117,7 @@ export default {
       ['¿La preinscripción garantiza plaza?', 'No. La preinscripción no garantiza plaza: la plaza se confirma al pagar la inscripción, que se abre el 2 de enero de 2027. Las 300 plazas se asignan por orden de llegada de la preinscripción.'],
       ['¿Puedo inscribirme sin haberme preinscrito?', 'Sí. Desde el 2 de enero de 2027 puedes inscribirte y pagar directamente, mientras queden plazas.'],
       ['Me preinscribí: ¿cómo pago?', 'Desde el 2 de enero de 2027, introduciendo el código de referencia que recibiste por correo al preinscribirte. No hay un plazo de pago propio para preinscritos: pagas igual que el resto, hasta que se agoten las inscripciones.'],
-      ['¿Me devuelven la cuota si no puedo correr?', 'No. La cuota no es reembolsable por baja voluntaria, sea cual sea el motivo, y no se admite la cesión del dorsal. Si la organización cancela o aplaza la prueba, recibes un bono por el importe íntegro para la siguiente edición.'],
+      ['¿Me devuelven la cuota si no puedo correr?', 'Solo por las causas médicas que enumera el artículo 17 del reglamento. En los demás casos puedes ceder tu dorsal a otra persona hasta el 30 de septiembre de 2027. Si la organización cancela la prueba antes del 1 de mayo de 2027, te devuelve el importe íntegro; después, recibes un bono para la siguiente edición.'],
       ['¿Necesito estar federado/a?', 'No es obligatorio estar federado/a, pero sí tener un seguro de accidentes deportivos y de responsabilidad civil que cubra competiciones de carreras de montaña de larga distancia. Vale la licencia federativa de montaña 2027 con cobertura de competición, una póliza privada equivalente o el seguro de día que ofrece la organización en la inscripción.'],
       ['¿Qué pasa si no acredito mi seguro?', 'Debes subir tu licencia o el certificado de tu aseguradora hasta el 15 de octubre de 2027. Si no lo haces, no recibes dorsal ni puedes tomar la salida, y no hay devolución de la cuota.'],
       ['¿El seguro incluido en la cuota no es suficiente?', 'No. El seguro de accidentes de la organización es complementario. El reglamento exige además tu propio seguro de accidentes deportivos y de responsabilidad civil (artículo 11).'],

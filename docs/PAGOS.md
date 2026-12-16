@@ -45,7 +45,7 @@ Las claves las pegas tú en Netlify. Nunca van en el repositorio ni en un chat.
 
 ### D. Paso a real (antes del 2 ene 2027)
 1. Cambia `STRIPE_SECRET_KEY` a `sk_live_…`. Crea el webhook en modo real y pon su `whsec_…`.
-2. Fusiona la rama en `main`.
+2. **Antes de fusionar:** la rama debe llevar el reglamento nuevo (arts. 15, 16, 17 y 19, en ES, EU y EN). El formulario, Stripe y los correos ya remiten a él. Después, fusiona la rama en `main`.
 3. Haz un pago real pequeño de prueba si quieres y devuélvelo desde el panel.
 
 ## PayPal
