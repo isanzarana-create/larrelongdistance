@@ -6,7 +6,7 @@ export default {
   paths: { home: '/', aviso: '/aviso-legal/', priv: '/politica-privacidad/', reg: '/reglamento/' },
   meta: {
     title: 'Ultra Trail Larre® 2027 · Web oficial · Ultra-trail en Euskadi',
-    description: 'Ultra Trail Larre®: el único ultra-trail 100% en autosuficiencia de Euskadi (País Vasco), España. 227 km y +5.590 m por Álava del 29 al 31 de octubre de 2027, individual o por relevos.',
+    description: 'Ultra Trail Larre®: 227 km en autosuficiencia por Álava, Euskadi (País Vasco), España. Del 29 al 31 de octubre de 2027, individual o por relevos.',
     ogLine: 'Individual o por relevos · Álava · 29–31 oct. 2027',
     ogAlt: 'Ultra Trail Larre®: ultra-trail en autosuficiencia por las sierras de Álava, individual o por relevos, del 29 al 31 de octubre de 2027'
   },

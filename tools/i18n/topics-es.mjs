@@ -38,7 +38,7 @@ export default {
       ['¿Hay lista de material obligatorio?', 'Sí. El <a href="/reglamento/#art-5">artículo 5 del reglamento</a> la detalla: mochila, móvil, vaso, agua, dos frontales, manta de supervivencia, silbato, venda, comida, ropa impermeable y de abrigo, documento de identidad y track GPX sin conexión. Sin el material completo en la revisión previa no se puede tomar la salida.'],
       ['¿Se puede correr en autosuficiencia pero en equipo?', 'Sí. En la modalidad por relevos, un equipo de 3 o 4 personas se reparte los 227 km con un único tracker. La autosuficiencia se mantiene para todo el equipo.']
     ],
-    links: [['Relevos', '/relevos/'], ['Ruta y desnivel', '/ruta/'], ['Reglamento', '/reglamento/']]
+    links: [['Material obligatorio', '/material-obligatorio/'], ['Relevos', '/relevos/'], ['Ruta y desnivel', '/ruta/'], ['Reglamento', '/reglamento/']]
   },
   relevos: {
     path: '/relevos/',
@@ -69,7 +69,7 @@ export default {
       ['¿Hay avituallamientos para los equipos?', 'No. La modalidad por relevos también es en autosuficiencia: sin avituallamientos de la organización ni asistencia externa.'],
       ['¿El material obligatorio se comparte entre el equipo?', 'No. La obligación es individual: cada integrante lleva el <a href="/reglamento/#art-5">material obligatorio</a> completo durante todo el tramo que corra (artículo 5 del reglamento).']
     ],
-    links: [['Autosuficiencia', '/autosuficiencia/'], ['Ruta y desnivel', '/ruta/'], ['Reglamento', '/reglamento/']]
+    links: [['Material obligatorio', '/material-obligatorio/'], ['Autosuficiencia', '/autosuficiencia/'], ['Ruta y desnivel', '/ruta/'], ['Reglamento', '/reglamento/']]
   },
   inscripcion: {
     path: '/inscripcion/',
@@ -126,6 +126,67 @@ export default {
       ['¿Cómo se inscribe un equipo de relevos?', 'Cada integrante se inscribe por separado, indicando la modalidad «relevos» y el mismo nombre de equipo. Más detalles en la página de <a href="/relevos/">relevos</a>.']
     ],
     links: [['Autosuficiencia', '/autosuficiencia/'], ['Relevos', '/relevos/'], ['Ruta y desnivel', '/ruta/'], ['Reglamento', '/reglamento/']]
+  },
+  material: {
+    path: '/material-obligatorio/',
+    metaTitle: 'Material obligatorio ultra trail: lista 2027 | Larre®',
+    metaDesc: 'Material obligatorio de Ultra Trail Larre® 2027: la lista completa para 227 km en autosuficiencia, mínimos, revisión, sanciones y qué lleva cada relevista.',
+    eyebrow: 'Material',
+    h1: 'Material obligatorio en un ultra trail en autosuficiencia de 227 km',
+    lead: 'Ultra Trail Larre® exige un material obligatorio a cada corredor, individual o por relevos, desde la salida hasta la meta. Son 18 elementos, recogidos en el artículo 5 del reglamento, que se revisan al recoger el dorsal. Esta página los ordena por uso. Si algo no coincide, manda el reglamento.',
+    sections: [
+      ['Por qué aquí pesa más que en otras carreras', [
+        'En un ultra con avituallamientos, un olvido se arregla en el siguiente puesto. Aquí no hay siguiente puesto: la organización no presta avituallamiento ni asistencia externa, y el recorrido no está señalizado. Lo que no llevas, no lo tienes.',
+        'La fecha también cuenta. A finales de octubre, en Vitoria-Gasteiz hay unas trece horas y media entre la puesta y la salida del sol. Con un tiempo límite de 60 horas, conviene contar con más de una noche en el monte.'
+      ]],
+      ['Seguridad y comunicación', [
+        '<strong>Teléfono móvil</strong> con línea activa y cobertura de voz y datos en España, la aplicación de seguimiento instalada y los números de seguridad guardados. Encendido toda la prueba; el modo avión está prohibido. Recomendación: batería externa con cable.',
+        '<strong>Manta de supervivencia</strong> de 1,40 × 2,00 m como mínimo.',
+        '<strong>Silbato.</strong>',
+        '<strong>Venda elástica autoadhesiva</strong> de 100 × 6 cm como mínimo.',
+        '<strong>Documento de identidad</strong> original y en vigor.'
+      ], 'seguridad'],
+      ['Luz y navegación', [
+        '<strong>Dos linternas frontales</strong>, cada una con su juego de pilas o baterías de repuesto. Recomendación: la principal, de al menos 200 lúmenes.',
+        '<strong>Track oficial (GPX)</strong> cargado en el móvil o en un GPS y utilizable sin conexión de datos. Recomendación: un dispositivo GPS independiente del teléfono, con autonomía o recarga para toda la prueba.',
+        'Descarga el <a href="/ruta/">track y el perfil</a> con tiempo y comprueba en casa, en modo avión, que el mapa se abre. En carrera, el teléfono va siempre conectado.'
+      ], 'luz-y-navegacion'],
+      ['Agua, comida y mochila', [
+        '<strong>Mochila o chaleco de carrera</strong> con capacidad para todo el material. Es la misma durante todo el recorrido; en relevos, cada integrante usa la suya.',
+        '<strong>Reserva de agua</strong> de 1 litro como mínimo. Recomendación: 1,5 litros. La organización puede elevar el mínimo a 2 litros según la previsión, avisando antes de la salida.',
+        '<strong>Vaso personal</strong> de 15 cl como mínimo. Los bidones y los soft flasks con tapón o válvula no valen como vaso.',
+        '<strong>Reserva alimentaria.</strong> Recomendación: 800 kcal (por ejemplo, 2 geles y 2 barritas de 65 g). Es una reserva, no la comida de toda la carrera: el resto lo calculas tú.'
+      ], 'agua-y-comida'],
+      ['Ropa de abrigo e impermeable', [
+        '<strong>Chaqueta impermeable y transpirable</strong> con capucha integrada, membrana y costuras termoselladas. Un cortavientos o una prenda solo con tratamiento hidrófugo no cumple. Recomendación: columna de agua de 10.000 a 20.000 mm y RET inferior a 13.',
+        '<strong>Sobrepantalón impermeable y transpirable</strong> de pierna larga, con costuras termoselladas.',
+        '<strong>Segunda capa térmica</strong> de manga larga, sin algodón, de al menos 180 g en talla M; o una camiseta térmica de manga larga de al menos 110 g en talla M más una chaqueta cortavientos con tratamiento DWR.',
+        '<strong>Pantalón o mallas de pierna larga</strong>, o mallas con perneras o calcetines que cubran toda la pierna.',
+        '<strong>Gorra, bandana o tubular</strong> para cubrir la cabeza.',
+        '<strong>Gorro</strong> o, en su lugar, un segundo tubular.',
+        '<strong>Guantes</strong> cálidos e impermeables.'
+      ], 'ropa'],
+      ['Por relevos: cada integrante, su material completo', [
+        'La obligación es individual. En un <a href="/relevos/">equipo de 3 o 4 personas</a> se comparten el dorsal y el tracker, pero no el material: cada integrante lleva la lista completa durante todo el tramo que corra, también si su relevo es corto o de día.'
+      ], 'relevos'],
+      ['Revisión y sanciones', [
+        'La organización comprueba el material en la <strong>recogida del dorsal</strong>: sin el material completo no se puede tomar la salida hasta completarlo. También puede revisarlo, entero o por muestreo, en cualquier control o punto del recorrido.',
+        'Si durante la prueba falta cualquier elemento, hay penalización en tiempo. Es causa de <strong>descalificación</strong> que falte el móvil, las frontales, la manta de supervivencia, la chaqueta impermeable o la reserva de agua; también el incumplimiento reiterado y negarse a la revisión (artículos 5.4 y 9 del <a href="/reglamento/#art-5">reglamento</a>).',
+        'Según la previsión meteorológica, la organización puede ampliar la lista o elevar sus mínimos, avisando por escrito a los inscritos antes de la salida.'
+      ], 'revision'],
+      ['Un mínimo, no una recomendación de equipaje', [
+        'La lista fija el mínimo de seguridad. No te exime de adaptar el equipo a la previsión y a tu ritmo: en <a href="/autosuficiencia/">autosuficiencia</a>, la comida, el agua entre tramos y el descanso los decides tú. Y todo lo que entra contigo en el monte sale contigo, envoltorios incluidos: es el Código Cero.'
+      ]]
+    ],
+    faq: [
+      ['¿Cuál es el material obligatorio de Ultra Trail Larre®?', 'Mochila o chaleco, teléfono móvil, vaso, 1 litro de agua como mínimo, dos frontales con repuesto, manta de supervivencia, silbato, venda elástica, reserva de comida, chaqueta impermeable, mallas o pantalón largo, gorra o tubular, segunda capa térmica, gorro, guantes, sobrepantalón impermeable, documento de identidad y track GPX sin conexión.'],
+      ['¿Vale un cortavientos como chaqueta impermeable?', 'No. La chaqueta debe llevar capucha integrada, membrana impermeable y transpirable y costuras termoselladas. Un cortavientos o una prenda solo con tratamiento hidrófugo no cumple.'],
+      ['¿Necesito un reloj GPS?', 'No es obligatorio. Es obligatorio llevar el track oficial en el móvil o en un dispositivo GPS y poder usarlo sin conexión. Se recomienda un GPS independiente del teléfono.'],
+      ['¿En relevos se puede repartir el material entre el equipo?', 'No. Cada integrante lleva el material obligatorio completo durante todo el tramo que corra.'],
+      ['¿Qué pasa si me falta algo?', 'En la revisión previa, no puedes tomar la salida hasta completarlo. Durante la prueba, hay penalización en tiempo o, en los casos del artículo 5.4 del reglamento, descalificación.'],
+      ['¿Puede cambiar la lista?', 'Sí, para añadir elementos o elevar mínimos según la previsión meteorológica. La organización lo comunica por escrito a los inscritos antes de la salida.']
+    ],
+    links: [['Reglamento, artículo 5', '/reglamento/#art-5'], ['Autosuficiencia', '/autosuficiencia/'], ['Relevos', '/relevos/'], ['Ruta y track GPX', '/ruta/'], ['Inscripción', '/inscripcion/']]
   },
   ctaPre: 'Preinscripción',
   faqTitle: 'Preguntas frecuentes',

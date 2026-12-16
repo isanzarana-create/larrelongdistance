@@ -6,7 +6,7 @@ export default {
   paths: { home: '/en/', aviso: '/en/legal-notice/', priv: '/en/privacy-policy/', reg: '/en/rules/' },
   meta: {
     title: 'Ultra Trail Larre® 2027 · Official site · Basque Country ultra',
-    description: 'Ultra Trail Larre®: the only 100% self-supported ultra-trail in the Basque Country (Euskadi), Spain. A 227 km, 5,590 m loop across Álava, 29–31 October 2027, solo or relay.',
+    description: 'Ultra Trail Larre®: a 227 km self-supported ultra-trail in the Basque Country (Euskadi), Spain. 29–31 October 2027, solo or as a relay team.',
     ogLine: 'Solo or relay · Álava · 29–31 Oct 2027',
     ogAlt: 'Ultra Trail Larre®: a self-supported ultra across the mountains of Álava, solo or relay, 29–31 October 2027'
   },

@@ -38,7 +38,7 @@ export default {
       ['Is there a mandatory gear list?', 'Yes. <a href="/en/rules/#art-5">Article 5 of the race rules</a> sets it out: pack, phone, cup, water, two headlamps, survival blanket, whistle, bandage, food, waterproof and warm clothing, ID document and the GPX track available offline. Without the full gear at the pre-race check, you cannot start.'],
       ['Can I run it self-supported but as a team?', 'Yes. In the relay format, a team of 3 or 4 shares the 227 km with a single tracker. The whole team stays self-supported.']
     ],
-    links: [['Relay', '/en/relay/'], ['Route and elevation', '/en/route/'], ['Race rules', '/en/rules/']]
+    links: [['Mandatory gear', '/en/mandatory-gear/'], ['Relay', '/en/relay/'], ['Route and elevation', '/en/route/'], ['Race rules', '/en/rules/']]
   },
   relevos: {
     path: '/en/relay/',
@@ -69,7 +69,7 @@ export default {
       ['Are there aid stations for relay teams?', 'No. The relay is also self-supported: no aid stations from the organisation and no outside assistance.'],
       ['Can a relay team share the mandatory gear?', 'No. The requirement is individual: each runner carries the full <a href="/en/rules/#art-5">mandatory gear</a> for the whole leg they run (article 5 of the race rules).']
     ],
-    links: [['Self-supported', '/en/self-supported/'], ['Route and elevation', '/en/route/'], ['Race rules', '/en/rules/']]
+    links: [['Mandatory gear', '/en/mandatory-gear/'], ['Self-supported', '/en/self-supported/'], ['Route and elevation', '/en/route/'], ['Race rules', '/en/rules/']]
   },
   inscripcion: {
     path: '/en/registration/',
@@ -126,6 +126,67 @@ export default {
       ['How does a relay team register?', 'Each runner registers separately, choosing the relay category and the same team name. See the <a href="/en/relay/">relay page</a> for details.']
     ],
     links: [['Self-supported', '/en/self-supported/'], ['Relay', '/en/relay/'], ['Route and elevation', '/en/route/'], ['Race rules', '/en/rules/']]
+  },
+  material: {
+    path: '/en/mandatory-gear/',
+    metaTitle: 'Ultra trail mandatory gear list 2027, Spain | Larre®',
+    metaDesc: 'Mandatory gear for Ultra Trail Larre® 2027: the full list for a 227 km self-supported ultra in Spain, with minimums, gear checks, penalties and relay rules.',
+    eyebrow: 'Gear',
+    h1: 'Mandatory gear for a 227 km self-supported ultra trail',
+    lead: 'Every Ultra Trail Larre® runner, solo or relay, carries the mandatory gear from start to finish. There are 18 items, set out in article 5 of the race rules and checked at bib collection. This page groups them by use. If anything differs, the race rules prevail.',
+    sections: [
+      ['Why gear matters more here', [
+        'In a supported ultra, you can fix a forgotten item at the next aid station. Here there isn’t one: the organisation provides no aid stations and no outside assistance, and the course is not marked. If you don’t carry it, you don’t have it.',
+        'The date matters too. In late October, Vitoria-Gasteiz has around thirteen and a half hours between sunset and sunrise. With a 60-hour time limit, plan for more than one night in the mountains.'
+      ]],
+      ['Safety and communication', [
+        '<strong>Mobile phone</strong> with an active line and voice and data coverage in Spain (switch roaming on if your line is foreign), the tracking app installed and the safety numbers saved. It stays on throughout; flight mode is forbidden. Recommended: a power bank and cable.',
+        '<strong>Survival blanket</strong>, at least 1.40 × 2.00 m.',
+        '<strong>Whistle.</strong>',
+        '<strong>Self-adhesive elastic bandage</strong>, at least 100 × 6 cm.',
+        '<strong>Identity document</strong>, original and valid: passport or national identity card.'
+      ], 'safety'],
+      ['Light and navigation', [
+        '<strong>Two headlamps</strong>, each with a set of spare batteries. Recommended: a main lamp of at least 200 lumens.',
+        '<strong>Official GPX track</strong> loaded on your phone or a GPS device and usable offline. Recommended: a GPS device independent of your phone, with enough battery or charging for the whole race.',
+        'Download the <a href="/en/route/">track and profile</a> early and check at home, in flight mode, that the map opens. During the race your phone stays connected.'
+      ], 'light-and-navigation'],
+      ['Water, food and pack', [
+        '<strong>Running pack or vest</strong> large enough for all the gear. It is the same one for the whole course; in relays, each runner uses their own.',
+        '<strong>Water reserve</strong> of at least 1 litre. Recommended: 1.5 litres. The organiser may raise the minimum to 2 litres depending on the forecast, with notice before the start.',
+        '<strong>Personal cup</strong> of at least 15 cl. Bottles and soft flasks with a cap or valve do not count as a cup.',
+        '<strong>Food reserve.</strong> Recommended: 800 kcal (for example, 2 gels and 2 bars of 65 g). It is a reserve, not your food for the race: the rest is yours to plan.'
+      ], 'water-and-food'],
+      ['Warm and waterproof clothing', [
+        '<strong>Waterproof, breathable jacket</strong> with an integrated hood, a membrane and taped seams. A windproof or a garment with only a water-repellent finish does not qualify. Recommended: 10,000 to 20,000 mm water column and RET below 13.',
+        '<strong>Waterproof, breathable overtrousers</strong>, full length, with taped seams.',
+        '<strong>Second thermal layer</strong>, long-sleeved and cotton-free, at least 180 g in size M; or a long-sleeved thermal top of at least 110 g in size M plus a windproof jacket with a DWR finish.',
+        '<strong>Full-length trousers or tights</strong>, or tights with leg sleeves or socks that cover the whole leg.',
+        '<strong>Cap, bandana or neck tube</strong> to cover your head.',
+        '<strong>Warm hat</strong> or, instead, a second neck tube.',
+        '<strong>Gloves</strong>, warm and waterproof.'
+      ], 'clothing'],
+      ['Relay teams: full gear for every runner', [
+        'The requirement is individual. A <a href="/en/relay/">team of 3 or 4</a> shares the bib and the tracker, but not the gear: each runner carries the full list for the whole leg they run, even if that leg is short or in daylight.'
+      ], 'relay'],
+      ['Gear checks and penalties', [
+        'The organiser checks your gear at <strong>bib collection</strong>: without the full list you cannot start until you complete it. Gear may also be checked, in full or by sampling, at any control or point on the course.',
+        'Missing any item during the race means a time penalty. Missing the phone, the headlamps, the survival blanket, the waterproof jacket or the water reserve means <strong>disqualification</strong>, as do repeated breaches and refusing a check (articles 5.4 and 9 of the <a href="/en/rules/#art-5">race rules</a>).',
+        'Depending on the weather forecast, the organiser may add items or raise the minimums, notifying registered runners in writing before the start.'
+      ], 'checks'],
+      ['A minimum, not a packing list', [
+        'The list sets the safety minimum. It does not replace your own judgement on the forecast and your pace: in a <a href="/en/self-supported/">self-supported</a> race, food, water between sections and rest are your call. And whatever goes into the mountains with you comes out with you, wrappers included: that is the Zero Waste Code.'
+      ]]
+    ],
+    faq: [
+      ['What is the mandatory gear for Ultra Trail Larre®?', 'Pack or vest, mobile phone, cup, at least 1 litre of water, two headlamps with spare batteries, survival blanket, whistle, elastic bandage, food reserve, waterproof jacket, full-length tights or trousers, cap or neck tube, second thermal layer, warm hat, gloves, waterproof overtrousers, identity document and the GPX track available offline.'],
+      ['Does a windproof jacket count as a waterproof?', 'No. The jacket must have an integrated hood, a waterproof and breathable membrane and taped seams. A windproof or a garment with only a water-repellent finish does not qualify.'],
+      ['Do I need a GPS watch?', 'It is not mandatory. You must carry the official track on your phone or a GPS device and be able to use it offline. A GPS device independent of your phone is recommended.'],
+      ['Can a relay team split the gear between runners?', 'No. Each runner carries the full mandatory gear for the whole leg they run.'],
+      ['What happens if something is missing?', 'At the pre-race check, you cannot start until you complete it. During the race, there is a time penalty or, in the cases listed in article 5.4 of the race rules, disqualification.'],
+      ['Can the list change?', 'Yes, to add items or raise minimums depending on the weather forecast. The organiser notifies registered runners in writing before the start.']
+    ],
+    links: [['Race rules, article 5', '/en/rules/#art-5'], ['Self-supported', '/en/self-supported/'], ['Relay', '/en/relay/'], ['Route and GPX track', '/en/route/'], ['Registration', '/en/registration/']]
   },
   ctaPre: 'Pre-registration',
   faqTitle: 'FAQ',
