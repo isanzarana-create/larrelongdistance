@@ -15,7 +15,8 @@ export default {
       ]],
       ['Cómo se prepara', [
         'El reglamento fija el principio: cada corredor decide y lleva consigo lo que necesita para completar la prueba —alimentación, agua, abrigo, iluminación y material de navegación y seguridad— y es el único responsable de esa decisión.',
-        'La organización podrá publicar, con antelación suficiente a la inscripción, una lista de material obligatorio o recomendado. Mientras tanto, la mejor herramienta es el propio recorrido: el <a href="/ruta/">perfil, el mapa y el track GPX</a> te permiten planificar cada tramo entre controles.'
+        'Sobre esa base hay un mínimo común: el <a href="/reglamento/#art-5">material obligatorio</a> (artículo 5). Incluye, entre otros elementos, teléfono móvil con línea activa, reserva de agua de 1 litro como mínimo, dos frontales con repuesto, manta de supervivencia, chaqueta impermeable con capucha y el track oficial disponible sin conexión. Se revisa en la recogida del dorsal y puede revisarse en cualquier punto del recorrido.',
+        'Con el material resuelto, la mejor herramienta es el propio recorrido: el <a href="/ruta/">perfil, el mapa y el track GPX</a> te permiten planificar cada tramo entre controles.'
       ]],
       ['Las cifras', [
         '<strong>227 km</strong> y <strong>+5.590 m</strong> de desnivel positivo, en lazo, con salida y meta en el quiosco del Parque de La Florida (Vitoria-Gasteiz).',
@@ -34,7 +35,7 @@ export default {
       ['¿Hay avituallamientos en Ultra Trail Larre®?', 'No. Es una prueba en autosuficiencia: la organización no presta avituallamiento ni asistencia externa durante el recorrido. Cada corredor lleva lo que necesita.'],
       ['¿Puede ayudarme alguien durante la carrera?', 'No. Recibir asistencia externa no permitida por el régimen de autosuficiencia es causa de descalificación, según el reglamento.'],
       ['¿Está señalizado el recorrido?', 'No. La navegación forma parte de la prueba: cada corredor se orienta con el track oficial (GPX), que puedes descargar desde la página de la ruta.'],
-      ['¿Hay lista de material obligatorio?', 'Todavía no. La organización podrá publicarla con antelación suficiente a la inscripción; si se publica, pasará a formar parte del reglamento.'],
+      ['¿Hay lista de material obligatorio?', 'Sí. El <a href="/reglamento/#art-5">artículo 5 del reglamento</a> la detalla: mochila, móvil, vaso, agua, dos frontales, manta de supervivencia, silbato, venda, comida, ropa impermeable y de abrigo, documento de identidad y track GPX sin conexión. Sin el material completo en la revisión previa no se puede tomar la salida.'],
       ['¿Se puede correr en autosuficiencia pero en equipo?', 'Sí. En la modalidad por relevos, un equipo de 3 o 4 personas se reparte los 227 km con un único tracker. La autosuficiencia se mantiene para todo el equipo.']
     ],
     links: [['Relevos', '/relevos/'], ['Ruta y desnivel', '/ruta/'], ['Reglamento', '/reglamento/']]
@@ -65,7 +66,8 @@ export default {
       ['¿Cuántas personas forman un equipo de relevos?', '3 o 4 personas, con un único dorsal y un único tracker por equipo.'],
       ['¿Cómo nos repartimos los 227 km?', 'Como queráis. Lo único obligatorio es que, en conjunto, el equipo pase por todos los controles en el orden del recorrido oficial.'],
       ['¿Cuánto cuesta correr por relevos?', '135 € por participante: 405 € para un equipo de 3 y 540 € para un equipo de 4.'],
-      ['¿Hay avituallamientos para los equipos?', 'No. La modalidad por relevos también es en autosuficiencia: sin avituallamientos de la organización ni asistencia externa.']
+      ['¿Hay avituallamientos para los equipos?', 'No. La modalidad por relevos también es en autosuficiencia: sin avituallamientos de la organización ni asistencia externa.'],
+      ['¿El material obligatorio se comparte entre el equipo?', 'No. La obligación es individual: cada integrante lleva el <a href="/reglamento/#art-5">material obligatorio</a> completo durante todo el tramo que corra (artículo 5 del reglamento).']
     ],
     links: [['Autosuficiencia', '/autosuficiencia/'], ['Ruta y desnivel', '/ruta/'], ['Reglamento', '/reglamento/']]
   },

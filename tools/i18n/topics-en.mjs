@@ -15,7 +15,8 @@ export default {
       ]],
       ['How to prepare', [
         'The rules set the principle: every runner decides on and carries what they need to finish — food, water, warm layers, lights, and navigation and safety gear — and is solely responsible for that choice.',
-        'The organisation may publish a list of compulsory or recommended kit well before registration. Until then, the course itself is your best tool: the <a href="/en/route/">profile, map and GPX track</a> let you plan every stretch between checkpoints.'
+        'On top of that there is a common minimum: the <a href="/en/rules/#art-5">mandatory gear</a> (article 5). Among other items, it includes a mobile phone with an active line, at least 1 litre of water, two headlamps with spare batteries, a survival blanket, a hooded waterproof jacket and the official track available offline. It is checked at bib collection and may be checked anywhere on the course.',
+        'Once your gear is sorted, the course itself is your best tool: the <a href="/en/route/">profile, map and GPX track</a> let you plan every stretch between checkpoints.'
       ]],
       ['Key figures', [
         '<strong>227 km</strong> and <strong>5,590 m</strong> of elevation gain on a loop that starts and finishes at the bandstand in La Florida Park, Vitoria-Gasteiz.',
@@ -34,7 +35,7 @@ export default {
       ['Are there aid stations at Ultra Trail Larre®?', 'No. It is a self-supported race: the organisation provides no aid stations and no outside assistance along the course. Every runner carries what they need.'],
       ['Can anyone help me during the race?', 'No. Taking outside help that the self-supported format does not allow means disqualification under the race rules.'],
       ['Is the course marked?', 'No. Navigation is part of the race: every runner finds their way with the official GPX track, which you can download from the route page.'],
-      ['Is there a compulsory kit list?', 'Not yet. The organisation may publish one well before registration; if it does, it becomes part of the rules.'],
+      ['Is there a mandatory gear list?', 'Yes. <a href="/en/rules/#art-5">Article 5 of the race rules</a> sets it out: pack, phone, cup, water, two headlamps, survival blanket, whistle, bandage, food, waterproof and warm clothing, ID document and the GPX track available offline. Without the full gear at the pre-race check, you cannot start.'],
       ['Can I run it self-supported but as a team?', 'Yes. In the relay format, a team of 3 or 4 shares the 227 km with a single tracker. The whole team stays self-supported.']
     ],
     links: [['Relay', '/en/relay/'], ['Route and elevation', '/en/route/'], ['Race rules', '/en/rules/']]
@@ -65,7 +66,8 @@ export default {
       ['How many people are in a relay team?', '3 or 4, with one bib and one tracker per team.'],
       ['How do we split the 227 km?', 'However you like. The only requirement is that, together, the team passes every checkpoint in the order of the official course.'],
       ['How much does the relay cost?', '€135 per runner: €405 for a team of 3 and €540 for a team of 4.'],
-      ['Are there aid stations for relay teams?', 'No. The relay is also self-supported: no aid stations from the organisation and no outside assistance.']
+      ['Are there aid stations for relay teams?', 'No. The relay is also self-supported: no aid stations from the organisation and no outside assistance.'],
+      ['Can a relay team share the mandatory gear?', 'No. The requirement is individual: each runner carries the full <a href="/en/rules/#art-5">mandatory gear</a> for the whole leg they run (article 5 of the race rules).']
     ],
     links: [['Self-supported', '/en/self-supported/'], ['Route and elevation', '/en/route/'], ['Race rules', '/en/rules/']]
   },

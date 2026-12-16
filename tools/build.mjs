@@ -525,7 +525,7 @@ function legalPage(t, key) {
   const L = t.legal[key];
   const alternates = ORDER.reduce((a, l) => ((a[l] = LANGS[l].paths[key]), a), {});
   const path = t.paths[key];
-  const body = L.sections.map(([h, paras]) => `<h2>${esc(h)}</h2>${paras.map((p) => `<p>${fill(p, { priv: t.paths.priv, aviso: t.paths.aviso })}</p>`).join('')}`).join('');
+  const body = L.sections.map(([h, paras]) => `<h2${key === 'reg' && /^\d+\./.test(h) ? ` id="art-${parseInt(h, 10)}"` : ''}>${esc(h)}</h2>${paras.map((p) => `<p>${fill(p, { priv: t.paths.priv, aviso: t.paths.aviso })}</p>`).join('')}`).join('');
   const title = `${L.title} · Ultra Trail Larre®`;
   const jsonld = { '@context': 'https://schema.org', '@graph': [{ '@type': 'WebPage', '@id': `${ORIGIN}${path}#webpage`, url: `${ORIGIN}${path}`, name: title, description: L.metaDesc, inLanguage: t.lang, isPartOf: { '@id': `${ORIGIN}/#website` }, breadcrumb: { '@id': `${ORIGIN}${path}#breadcrumb` } }, { '@type': 'BreadcrumbList', '@id': `${ORIGIN}${path}#breadcrumb`, itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Ultra Trail Larre®', item: `${ORIGIN}${t.paths.home}` }, { '@type': 'ListItem', position: 2, name: L.title, item: `${ORIGIN}${path}` }] }] };
   return (
@@ -634,6 +634,8 @@ function llms() {
 - Ubicación: Euskadi (País Vasco), España — territorio histórico (provincia) de Álava, con salida y meta en Vitoria-Gasteiz.
 - Distancia y desnivel: 227 km y +5.590 m de desnivel positivo, en lazo.
 - Formato: autosuficiencia, sin asistencia externa ni avituallamientos de organización. Recorrido sin señalizar: la navegación forma parte de la prueba (track GPX oficial). Un tracker y un brevet.
+- Material obligatorio: sí, individual también en relevos. Lista completa en el artículo 5 del reglamento (${ORIGIN}/reglamento/#art-5); se revisa en la recogida del dorsal.
+- English: mandatory gear list in article 5 of the race rules (${ORIGIN}/en/rules/#art-5), checked at bib collection; in relay teams every runner carries the full gear.
 - Controles: seis; confirmados Agurain, Santa Cruz de Campezo, Laguardia y Peñacerrada (dos por definir).
 - Fecha: I Edición del 29 al 31 de octubre de 2027.
 - Modalidades: individual (en solitario) o por relevos en equipos de 3 o 4 personas. Cada equipo se organiza como quiera, con un único tracker que pasa de un corredor al siguiente; lo único obligatorio es pasar por todos los controles. Es uno de los rasgos diferenciales de la carrera.

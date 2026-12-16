@@ -358,7 +358,7 @@ export default {
     },
     reg: {
       title: 'Reglamento',
-      metaDesc: 'Reglamento oficial de Ultra Trail Larre®, I Edición: participación, autosuficiencia, material obligatorio, controles, tiempo límite, seguro, responsabilidad y Código Cero.',
+      metaDesc: 'Reglamento oficial de Ultra Trail Larre® 2027: autosuficiencia, material obligatorio, controles, tiempo límite, relevos, seguro y Código Cero.',
       date: '14 de diciembre de 2026',
       sections: [
         ['1. Objeto y ámbito de aplicación', ['Este reglamento regula la participación en Ultra Trail Larre®, I Edición (del 29 al 31 de octubre de 2027), y vincula a la organización y a toda persona que se inscriba. La preinscripción no implica la aceptación de este reglamento: la aceptación expresa se produce al completar la inscripción, con pago, en la fase que se abre el 2 de enero de 2027. Este reglamento prevalece sobre cualquier información anterior publicada en la web, en redes sociales o en comunicaciones informales de la organización.']],

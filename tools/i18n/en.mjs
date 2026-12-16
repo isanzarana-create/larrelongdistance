@@ -359,7 +359,7 @@ export default {
     },
     reg: {
       title: 'Race rules',
-      metaDesc: 'Official race rules of Ultra Trail Larre®, 1st Edition: entry, self-sufficiency, mandatory gear, controls, time limit, insurance, liability and the Zero Waste Code.',
+      metaDesc: 'Official race rules of Ultra Trail Larre® 2027: self-sufficiency, mandatory gear, controls, time limit, relay teams, insurance and the Zero Waste Code.',
       date: '14 December 2026',
       sections: [
         ['1. Purpose and scope', ['These rules govern participation in Ultra Trail Larre®, 1st Edition (29 to 31 October 2027), and bind the organiser and everyone who registers. Pre-registering does not imply acceptance of these rules: express acceptance happens when you complete registration, with payment, in the phase that opens on 2 January 2027. These rules prevail over any earlier information published on the website, on social media or in informal communications from the organiser.']],
