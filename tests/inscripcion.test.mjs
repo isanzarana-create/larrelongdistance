@@ -154,7 +154,7 @@ test('seguro de día: sin precio queda pendiente; con precio va en una segunda l
   assert.equal(r.status, 200);
   let a = createdArgs.at(-1);
   assert.equal(a.line_items.length, 1); assert.equal(a.metadata.seguroDia, 'pendiente de precio');
-  process.env.SEGURO_DIA_PRECIO = '12,50';
+  process.env.SEGURO_DIA_COSTE = '10,50'; process.env.SEGURO_DIA_SUPLEMENTO = '2';
   const g = await (await ins(new Request('http://x/api/inscripcion'), {})).json();
   assert.equal(g.fees.seguroDia, 12.5);
   r = await post(base({ email: 'dia2@example.com', documento: '13131313S', seguro: 'dia', seguroEntidad: '', seguroNumero: '' }));
@@ -162,7 +162,33 @@ test('seguro de día: sin precio queda pendiente; con precio va en una segunda l
   a = createdArgs.at(-1);
   assert.equal(a.line_items.length, 2); assert.equal(a.line_items[1].price_data.unit_amount, 1250); assert.equal(a.line_items[1].tax_rates, undefined);
   assert.equal([...sessions.values()].at(-1).amount_total, 18500 + 1250);
-  delete process.env.SEGURO_DIA_PRECIO;
+  delete process.env.SEGURO_DIA_COSTE; delete process.env.SEGURO_DIA_SUPLEMENTO;
+});
+
+test('gastos de gestión: solo sobre la cuota, redondeo al céntimo, mismo importe en formulario, cobro, correos y hoja', async () => {
+  const { insRunnerEmail, insInternal } = await import('../netlify/functions/_lib/emails-inscripcion.mjs');
+  const { insRowOf, INS_HEADERS } = await import('../netlify/functions/_lib/sheets.mjs');
+  const { gestionDe } = await import('../netlify/functions/_lib/inscripcion.mjs');
+  process.env.GASTOS_GESTION_PCT = '7,3 %'; process.env.SEGURO_DIA_COSTE = '10,50'; process.env.SEGURO_DIA_SUPLEMENTO = '2';
+  try {
+    const g = await (await ins(new Request('http://x/api/inscripcion'), {})).json();
+    assert.deepEqual(g.fees.gestion, { individual: 13.51, relevos: 9.86 }); // 13,505 y 9,855 €
+    assert.ok(!JSON.stringify(g).includes('7.3') && !JSON.stringify(g).includes('10.5'), 'ni el porcentaje ni el coste del seguro son públicos');
+    const r = await post(base({ email: 'gestion@example.com', documento: '15243687T', seguro: 'dia', seguroEntidad: '', seguroNumero: '' }));
+    assert.equal(r.status, 200);
+    const a = createdArgs.at(-1);
+    assert.deepEqual(a.line_items.map((l) => l.price_data.unit_amount), [18500, 1351, 1250]);
+    assert.deepEqual(a.line_items[1].tax_rates, a.line_items[0].tax_rates);
+    assert.ok(!/7[.,]3|10[.,]5/.test(JSON.stringify(a)), 'Stripe no enseña los datos internos');
+    const rec = { ref: 'UTL-AAAA-BBBB', nombre: 'Ane', apellidos: 'E', modalidad: 'individual', importe: 21101, importeCuota: 18500, importeGestion: 1351, importeSeguro: 1250, costeSeguro: 1050, talla: 'S', corte: 'mujer', seguro: 'dia', documento: '15243687T', numero: 5 };
+    for (const lang of ['es', 'eu', 'en']) assert.match(insRunnerEmail(lang, rec).text, /13[.,]51/);
+    assert.ok(!/10[.,]50/.test(insRunnerEmail('es', rec).text), 'el corredor no ve el coste interno');
+    assert.match(insInternal(rec).text, /aseguradora 10,50/);
+    assert.equal(insRowOf(rec).length, INS_HEADERS.length); assert.deepEqual(insRowOf(rec).slice(-2), [13.51, 10.5]);
+    assert.equal(gestionDe(18500, 0), 0);
+    process.env.GASTOS_GESTION_PCT = 'cinco';
+    assert.equal((await (await ins(new Request('http://x/api/inscripcion'), {})).json()).fees.gestion.individual, 0);
+  } finally { delete process.env.GASTOS_GESTION_PCT; delete process.env.SEGURO_DIA_COSTE; delete process.env.SEGURO_DIA_SUPLEMENTO; }
 });
 
 test('cerrada antes de la apertura', async () => {

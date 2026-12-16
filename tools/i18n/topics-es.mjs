@@ -57,14 +57,14 @@ export default {
       ]],
       ['Cómo se inscribe un equipo', [
         'Cada integrante se preinscribe por separado, indicando la modalidad «relevos» y el mismo nombre de equipo. Cada uno debe cumplir individualmente los requisitos de participación: 18 años cumplidos y experiencia previa en carreras de montaña de larga distancia.',
-        'La cuota es de <strong>135 € por participante</strong> (405 € un equipo de 3; 540 € un equipo de 4). La preinscripción, sin pago, está abierta desde el 1 de diciembre de 2026 y no garantiza plaza; la inscripción, con pago, se abre el 2 de enero de 2027 y la plaza se confirma al pagar.',
+        'La cuota es de <strong>135 € por participante</strong> (405 € un equipo de 3; 540 € un equipo de 4), más gastos de gestión. La preinscripción, sin pago, está abierta desde el 1 de diciembre de 2026 y no garantiza plaza; la inscripción, con pago, se abre el 2 de enero de 2027 y la plaza se confirma al pagar.',
         'La persona que gestione la inscripción del equipo actúa como interlocutora con la organización. Cada integrante responde individualmente del reglamento, y un incumplimiento grave puede afectar a todo el equipo.'
       ]]
     ],
     faq: [
       ['¿Cuántas personas forman un equipo de relevos?', '3 o 4 personas, con un único dorsal y un único tracker por equipo.'],
       ['¿Cómo nos repartimos los 227 km?', 'Como queráis. Lo único obligatorio es que, en conjunto, el equipo pase por todos los controles en el orden del recorrido oficial.'],
-      ['¿Cuánto cuesta correr por relevos?', '135 € por participante: 405 € para un equipo de 3 y 540 € para un equipo de 4.'],
+      ['¿Cuánto cuesta correr por relevos?', '135 € por participante: 405 € para un equipo de 3 y 540 € para un equipo de 4, más gastos de gestión.'],
       ['¿Hay avituallamientos para los equipos?', 'No. La modalidad por relevos también es en autosuficiencia: sin avituallamientos de la organización ni asistencia externa.']
     ],
     links: [['Autosuficiencia', '/autosuficiencia/'], ['Ruta y desnivel', '/ruta/'], ['Reglamento', '/reglamento/']]
@@ -95,8 +95,8 @@ export default {
         'Además, la cuota incluye el seguro de accidentes de la organización durante la prueba. Es complementario: no sustituye a tu seguro personal.'
       ], 'seguro-obligatorio'],
       ['Cuotas y qué incluyen', [
-        '<strong>185 €</strong> en modalidad individual (IVA incluido).',
-        '<strong>135 € por participante</strong> en relevos: 405 € un equipo de 3 y 540 € un equipo de 4 (IVA incluido).',
+        '<strong>185 €</strong> en modalidad individual, más gastos de gestión (IVA incluido).',
+        '<strong>135 € por participante</strong> en relevos: 405 € un equipo de 3 y 540 € un equipo de 4, más gastos de gestión (IVA incluido). El formulario muestra el total exacto antes de pagar.',
         'La cuota incluye el <strong>seguro de accidentes de la organización</strong> durante la prueba, complementario: el seguro personal sigue siendo obligatorio.',
         'Es una prueba en <a href="/autosuficiencia/">autosuficiencia</a>: no hay avituallamientos de la organización, ni para corredores individuales ni para equipos.'
       ]],
@@ -113,7 +113,7 @@ export default {
     ],
     faq: [
       ['¿Cuándo se abre la inscripción de Ultra Trail Larre® 2027?', 'La preinscripción, sin pago, está abierta desde el 1 de diciembre de 2026. La inscripción, con pago, se abre el 2 de enero de 2027, y la plaza se confirma al pagar.'],
-      ['¿Cuánto cuesta la inscripción?', '185 € en modalidad individual y 135 € por participante en relevos (equipos de 3 o 4 personas), con el IVA incluido. La cuota incluye el seguro de accidentes de la organización, complementario del seguro personal obligatorio.'],
+      ['¿Cuánto cuesta la inscripción?', '185 € en modalidad individual y 135 € por participante en relevos (equipos de 3 o 4 personas), con el IVA incluido, más los gastos de gestión. El formulario muestra el total exacto antes de pagar. La cuota incluye el seguro de accidentes de la organización, complementario del seguro personal obligatorio.'],
       ['¿La preinscripción garantiza plaza?', 'No. La preinscripción no garantiza plaza: la plaza se confirma al pagar la inscripción, que se abre el 2 de enero de 2027. Las 300 plazas se asignan por orden de llegada de la preinscripción.'],
       ['¿Puedo inscribirme sin haberme preinscrito?', 'Sí. Desde el 2 de enero de 2027 puedes inscribirte y pagar directamente, mientras queden plazas.'],
       ['Me preinscribí: ¿cómo pago?', 'Desde el 2 de enero de 2027, introduciendo el código de referencia que recibiste por correo al preinscribirte. No hay un plazo de pago propio para preinscritos: pagas igual que el resto, hasta que se agoten las inscripciones.'],

@@ -28,6 +28,16 @@ const EMAIL = /^[^\s@<>()"',;:]+@[^\s@<>()"',;:]+\.[^\s@<>()"',;:]{2,}$/;
 const clean = (v, max) => String(v ?? '').replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '').replace(/[\r\n]+/g, (m) => (m.length > 2 ? '\n\n' : m)).trim().slice(0, max);
 const oneLine = (v, max) => clean(v, max).replace(/\s*\n\s*/g, ' ');
 
+/** Número de una variable de entorno: admite coma decimal, «%» y «€». Vacío = 0; si no se entiende, avisa y vale 0. */
+const envNum = (name) => {
+  const raw = String(process.env[name] || '').replace(/[%€\s]/g, '').replace(',', '.');
+  if (!raw) return 0;
+  const n = Number(raw);
+  if (Number.isFinite(n) && n >= 0) return n;
+  console.log(`[inscripcion] ATENCIÓN: ${name} no es un número válido; se usa 0`);
+  return 0;
+};
+
 export const insCfg = () => ({
   stripeKey: process.env.STRIPE_SECRET_KEY || '',
   webhookSecret: process.env.STRIPE_WEBHOOK_SECRET || '',
@@ -36,8 +46,12 @@ export const insCfg = () => ({
   capacity: Number(process.env.INSCRIPCION_PLAZAS || 300),
   feeSolo: Number(process.env.CUOTA_INDIVIDUAL || 185),
   feeRelay: Number(process.env.CUOTA_RELEVOS || 135),
-  // Seguro de día de la organización: precio en euros (0 o vacío = aún sin precio; no se cobra en la inscripción).
-  seguroDia: Math.max(0, Number(String(process.env.SEGURO_DIA_PRECIO || '0').replace(',', '.')) || 0),
+  // Datos internos: solo en variables de Netlify. Este repositorio es público: no escribas aquí sus valores.
+  // Gastos de gestión: porcentaje sobre la cuota (vacío = no se cobran).
+  gestionPct: envNum('GASTOS_GESTION_PCT'),
+  // Seguro de día = coste de la aseguradora + suplemento por participante. Sin coste, aún no hay precio y no se cobra.
+  seguroCoste: envNum('SEGURO_DIA_COSTE'),
+  seguroDia: envNum('SEGURO_DIA_COSTE') > 0 ? (cents(envNum('SEGURO_DIA_COSTE')) + cents(envNum('SEGURO_DIA_SUPLEMENTO'))) / 100 : 0,
   iva: 21, // las cuotas llevan el IVA incluido (decisión de Ignacio, 14 dic 2026)
   taxRateId: process.env.STRIPE_TAX_RATE_ID || '',
   facturas: process.env.STRIPE_FACTURAS === 'si',
@@ -54,6 +68,8 @@ export function stripe() {
 }
 /** Euros (pueden tener decimales) → céntimos enteros. */
 export const cents = (eur) => Math.round(Number(eur) * 100);
+/** Gastos de gestión de una cuota, en céntimos. Única fórmula: la usan el cobro y el resumen del formulario. */
+export const gestionDe = (cuotaCents, pct = insCfg().gestionPct) => Math.round((cuotaCents * pct) / 100);
 /** Desglose de un importe con el IVA incluido: base imponible e IVA, en céntimos. */
 export const ivaDesglose = (totalCents, pct = insCfg().iva) => { const base = Math.round(totalCents / (1 + pct / 100)); return { base, iva: totalCents - base }; };
 

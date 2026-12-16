@@ -57,14 +57,14 @@ export default {
       ]],
       ['How a team registers', [
         'Each member pre-registers separately, choosing the relay option and the same team name. Each one must meet the entry requirements individually: 18 or over, with previous long-distance mountain racing experience.',
-        'Entry is <strong>€135 per runner</strong> (€405 for a team of 3; €540 for a team of 4). Pre-registration (no payment) has been open since 1 December 2026 and does not guarantee a place; registration with payment opens on 2 January 2027, and your place is confirmed once you pay.',
+        'Entry is <strong>€135 per runner</strong> (€405 for a team of 3; €540 for a team of 4), plus a handling fee. Pre-registration (no payment) has been open since 1 December 2026 and does not guarantee a place; registration with payment opens on 2 January 2027, and your place is confirmed once you pay.',
         'Whoever handles the team’s registration is the contact person with the organisation. Every member is individually bound by the rules, and a serious breach by one member can affect the whole team.'
       ]]
     ],
     faq: [
       ['How many people are in a relay team?', '3 or 4, with one bib and one tracker per team.'],
       ['How do we split the 227 km?', 'However you like. The only requirement is that, together, the team passes every checkpoint in the order of the official course.'],
-      ['How much does the relay cost?', '€135 per runner: €405 for a team of 3 and €540 for a team of 4.'],
+      ['How much does the relay cost?', '€135 per runner: €405 for a team of 3 and €540 for a team of 4, plus a handling fee.'],
       ['Are there aid stations for relay teams?', 'No. The relay is also self-supported: no aid stations from the organisation and no outside assistance.']
     ],
     links: [['Self-supported', '/en/self-supported/'], ['Route and elevation', '/en/route/'], ['Race rules', '/en/rules/']]
@@ -95,8 +95,8 @@ export default {
         'The entry fee also includes the organiser’s accident insurance during the race. It is complementary: it does not replace your personal insurance.'
       ], 'mandatory-insurance'],
       ['Entry fees and what they include', [
-        '<strong>€185</strong> solo (VAT included).',
-        '<strong>€135 per runner</strong> in a relay team: €405 for a team of 3 and €540 for a team of 4 (VAT included).',
+        '<strong>€185</strong> solo, plus a handling fee (VAT included).',
+        '<strong>€135 per runner</strong> in a relay team: €405 for a team of 3 and €540 for a team of 4, plus a handling fee (VAT included). The form shows the exact total before you pay.',
         'The fee includes the <strong>organiser’s accident insurance</strong> during the race. It is complementary: your personal insurance is still mandatory.',
         'The race is <a href="/en/self-supported/">self-supported</a>: there are no aid stations, for solo runners or for teams.'
       ]],
@@ -113,7 +113,7 @@ export default {
     ],
     faq: [
       ['When does registration for Ultra Trail Larre® 2027 open?', 'Free pre-registration has been open since 1 December 2026. Paid registration opens on 2 January 2027, and your place is confirmed when you pay.'],
-      ['How much is the entry fee?', '€185 solo and €135 per runner in a relay team of 3 or 4, VAT included. The fee includes the organiser’s accident insurance, which complements the personal insurance every runner must have.'],
+      ['How much is the entry fee?', '€185 solo and €135 per runner in a relay team of 3 or 4, VAT included, plus a handling fee. The form shows the exact total before you pay. The fee includes the organiser’s accident insurance, which complements the personal insurance every runner must have.'],
       ['Does pre-registration guarantee a place?', 'No. Your place is confirmed when you pay, from 2 January 2027. The 300 places are allocated in order of pre-registration.'],
       ['Can I register without pre-registering?', 'Yes. From 2 January 2027 you can register and pay directly, while places last.'],
       ['I pre-registered: how do I pay?', 'From 2 January 2027, by entering the reference code you received by email when you pre-registered. There is no separate payment window for pre-registered runners: you pay like everyone else, until entries sell out.'],

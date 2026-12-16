@@ -498,7 +498,7 @@ ${j.code ? `<div class="code"><output id="refCode" aria-label="${esc(I.pre.copy)
       $$('[data-seguro]', insForm).forEach((w) => { w.hidden = !own; const i = $('input', w); i.required = own; if (!own) i.value = ''; });
     }));
     /* resumen con el total (IVA incluido) y borrador guardado en esta pestaña */
-    let fees = { individual: 185, relevos: 135, seguroDia: null };
+    let fees = { individual: 185, relevos: 135, gestion: null, seguroDia: null };
     const sumRows = $('#insSumRows');
     const eur = (n) => new Intl.NumberFormat(document.documentElement.lang === 'en' ? 'en-IE' : 'es-ES', { style: 'currency', currency: 'EUR', minimumFractionDigits: Number.isInteger(n) ? 0 : 2 }).format(n);
     const row = (k, v, cls) => { const d = document.createElement('div'); if (cls) d.className = cls; const dt = document.createElement('dt'); dt.textContent = k; const dd = document.createElement('dd'); if (v && v.nodeType) dd.appendChild(v); else { dd.textContent = v; if (/^\d[\d.,\s\u00a0\u202f]*€$|^€/.test(v)) dd.className = 'num'; } d.append(dt, dd); return d; };
@@ -510,6 +510,8 @@ ${j.code ? `<div class="code"><output id="refCode" aria-label="${esc(I.pre.copy)
       if (!m) { sumRows.appendChild(row(F.resElige, '')); lbl.textContent = orig; return; }
       let total = fees[m.value] || 0;
       sumRows.appendChild(row(F.resCuota[m.value], eur(fees[m.value] || 0)));
+      const g = (fees.gestion && fees.gestion[m.value]) || 0;
+      if (g) { sumRows.appendChild(row(F.resGestion, eur(g))); total += g; }
       if (sg && sg.value === 'dia') { sumRows.appendChild(row(F.resSeguro, fees.seguroDia ? eur(fees.seguroDia) : F.resSeguroPend)); total += fees.seguroDia || 0; }
       const tv = document.createElement('span'); tv.textContent = eur(total); const sm = document.createElement('small'); sm.textContent = F.resIva; tv.appendChild(sm);
       sumRows.appendChild(row(F.resTotal, tv, 'tot'));

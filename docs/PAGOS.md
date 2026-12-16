@@ -28,7 +28,12 @@ El código no fija los métodos de pago. Se activan y desactivan en el panel de 
 | `INSCRIPCION_ABRE` | opcional; por defecto `2027-01-02T00:00:00+01:00` |
 | `INSCRIPCION_CIERRA` | opcional; por defecto `2027-10-15T23:59:59+02:00` |
 | `INSCRIPCION_PLAZAS` | opcional; por defecto `300` (cuenta por corredor, también en relevos) |
+| `GASTOS_GESTION_PCT` | porcentaje de gastos de gestión sobre la cuota. Vacío = no se cobran |
+| `SEGURO_DIA_COSTE` | lo que cobra la aseguradora por participante, en euros. Vacío = seguro sin precio: no se cobra en la inscripción |
+| `SEGURO_DIA_SUPLEMENTO` | euros que se suman al coste del seguro |
 | `SHEETS_INSCRIPCIONES_URL` | opcional; app web de Apps Script para una hoja «Inscripciones» (columnas en `_lib/sheets.mjs`, `INS_HEADERS`) |
+
+Los gastos de gestión y el seguro son datos internos: sus valores van solo en Netlify, porque este repositorio es público. El corredor ve los importes en euros antes de pagar. Cambiar una variable exige un nuevo despliegue.
 
 Las claves las pegas tú en Netlify. Nunca van en el repositorio ni en un chat.
 
