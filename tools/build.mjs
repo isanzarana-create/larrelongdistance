@@ -75,6 +75,9 @@ const longDate = (iso, lang) => {
   return `${d} ${MONTHS.en[m - 1]} ${y}`;
 };
 
+// Formas de pago del formulario: icono publicado por cada marca (public/assets/pagos/) y su nombre. El nombre es el texto accesible.
+const PAGOS = ['Visa', 'Mastercard', 'American Express', 'Apple Pay', 'Google Pay', 'Bizum', 'PayPal', 'Revolut Pay', 'Klarna'];
+const PAY_LIST = `<ul class="ins-pay" aria-labelledby="insPay">${PAGOS.map((n) => `<li><img src="/assets/pagos/${n.toLowerCase().replace(/ /g, '-')}.svg" width="57" height="36" alt="" decoding="async">${n}</li>`).join('')}</ul>`;
 const assetV = { css: hash(resolve(PUB, 'assets/larre.css')), js: hash(resolve(PUB, 'assets/app.js')) };
 
 // PDF disponibles (los genera tools/make-pdfs.mjs)
@@ -640,7 +643,7 @@ ${chk('aceptaNoReembolso', esc(f.aceptaNoReembolso))}
 ${chk('consentimiento', fill(f.consent, { priv: t.paths.priv }))}
 ${chk('permisoImagen', esc(f.permisoImagen))}
 ${opt('novedades', esc(f.novedades))}
-<aside class="ins-sum" id="insSum" aria-live="polite"><p class="ins-sum-h">${esc(f.resumen)}</p><dl id="insSumRows"><div><dt>${esc(f.resElige)}</dt><dd></dd></div></dl><p class="ins-sum-pay">${esc(f.metodos)}</p></aside>
+<aside class="ins-sum" id="insSum" aria-live="polite"><p class="ins-sum-h">${esc(f.resumen)}</p><dl id="insSumRows"><div><dt>${esc(f.resElige)}</dt><dd></dd></div></dl><p class="ins-sum-pay" id="insPay">${esc(f.metodos)}</p>${PAY_LIST}</aside>
 <div class="f-err" id="insErr" role="alert" tabindex="-1" hidden></div>
 <div class="f-act"><button class="btn btn-main" type="submit" data-sending="${esc(f.sending)}"><span class="lbl">${esc(f.submit)}</span></button><p class="hint">* ${esc(f.required)} · ${esc(f.secure)}</p></div>
 </form>
