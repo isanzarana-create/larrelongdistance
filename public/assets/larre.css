@@ -115,7 +115,7 @@ main{flex:1 0 auto;display:flex;flex-direction:column}
 .js .sec.is-active{display:block}
 .js body.section-view .hero{display:none}
 .no-js .sec{border-top:1px solid var(--line)}
-.no-js #ruta,.no-js #instagram,.no-js #descargas,.no-js #colabora{background:var(--sand-2)}
+.no-js #instagram,.no-js #descargas,.no-js #colabora{background:var(--sand-2)}
 .sec .wrap{display:block}
 .sec-head{display:flex;flex-direction:column;align-items:flex-start;gap:1.2rem;margin-bottom:clamp(20px,3vw,32px)}
 .back-to-menu{display:inline-flex;align-items:center;gap:.5em;min-height:32px;padding:0 .85em 0 .7em;background:transparent;border:1px solid var(--line);border-radius:999px;color:var(--ink-2);font:500 .62rem/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;cursor:pointer}
@@ -381,8 +381,14 @@ table{font-size:.8125rem}
 .dl p.meta{color:var(--ink-2)}
 
 /* ───────── ruta interactiva, más ancha, firmes ───────── */
-#ruta .wrap{max-width:calc(1360px + var(--gut)*2)}
-#ruta .sec-body{max-width:none}
+#la-carrera .wrap{max-width:calc(1360px + var(--gut)*2)}
+#la-carrera .sec-body{max-width:none}
+#la-carrera .blocks,#la-carrera .callout{max-width:62rem}
+.race-jump{margin:0 0 1.8rem}
+.race-jump .link-arrow svg{transform:rotate(90deg)}
+.race-jump .link-arrow:hover svg{transform:rotate(90deg) translateX(4px)}
+.race-route{margin:clamp(56px,7vw,88px) 0 2.4rem;scroll-margin-top:96px}
+.race-route>h2{margin:0 0 clamp(20px,3vw,32px)}
 .route-live{display:grid;gap:1.4rem;margin:0 0 2.4rem}
 .map-svg{width:100%;height:auto;max-height:85vh;touch-action:pan-y;cursor:crosshair}
 .m-km circle{fill:var(--sand);stroke:var(--granate);stroke-width:2}
@@ -553,3 +559,51 @@ input[type=date]{min-height:48px}
 .assist~.points li{text-align:left}
 .sec-cta .only-m{display:none}
 @media (max-width:760px){.sec-cta .only-m{display:inline-flex}.sec-cta .only-d{display:none}}
+
+/* ───────── canal de WhatsApp: los avisos entran uno a uno al abrir la sección ───────── */
+.canal{display:grid;gap:2.4rem}
+.canal .points{margin-bottom:1.6rem}
+.canal .sec-cta{margin-top:0}
+.canal-qr{display:none}
+.canal-qr svg{width:128px;height:128px;flex:none;border-radius:8px}
+.canal-qr p{margin:0;max-width:14rem;font:400 .75rem/1.6 var(--mono);color:var(--ink-2)}
+.cm{width:100%;max-width:400px}
+.cm-in{border:1px solid var(--line);border-radius:22px;background:var(--sand-2);overflow:hidden}
+.cm-top{display:flex;align-items:center;gap:.8rem;padding:.9rem 1rem;border-bottom:1px solid var(--line);background:var(--paper)}
+.cm-top img{width:40px;height:40px;border-radius:50%}
+.cm-top p{margin:0;flex:1;font:400 .7rem/1.5 var(--mono);color:var(--ink-2)}
+.cm-top b{display:block;font-size:.8125rem;font-weight:600;color:var(--ink)}
+.cm-bell{color:var(--granate);transform-origin:50% 60%}
+.cm-bell svg{width:22px;height:22px}
+.cm-list{display:grid;gap:.8rem;padding:1.2rem 1rem 1.4rem}
+.cm-msg{position:relative;width:88%;padding:.75rem .95rem;background:var(--paper);border:1px solid var(--line);border-radius:4px 16px 16px 16px;transform-origin:0 0}
+.cm-msg p{margin:0;font:400 .8125rem/1.6 var(--mono);color:var(--ink)}
+.cm-msg b{display:block;font-size:.72rem;font-weight:600;color:var(--granate)}
+.cm-dots{position:absolute;inset:0;display:flex;align-items:center;gap:5px;padding-left:1rem;opacity:0}
+.cm-dots i{width:7px;height:7px;border-radius:50%;background:var(--ink-2)}
+@media (prefers-reduced-motion:no-preference){
+  .cm-msg{--d:.5s;animation:cmIn .4s cubic-bezier(.2,.7,.2,1) var(--d) both}
+  .cm-msg.m1{--d:2.4s}.cm-msg.m2{--d:4.3s}
+  .cm-msg .cm-dots{animation:cmDots 1s linear var(--d) both}
+  .cm-msg .cm-dots i{animation:cmHop .5s ease-in-out var(--d) 2 alternate both}
+  .cm-msg .cm-dots i:nth-child(2){animation-delay:calc(var(--d) + .12s)}
+  .cm-msg .cm-dots i:nth-child(3){animation-delay:calc(var(--d) + .24s)}
+  .cm-msg p{animation:cmTxt .35s ease calc(var(--d) + .95s) both}
+  .cm-bell{animation:cmBell .5s ease 1.45s 1,cmBell .5s ease 3.35s 1,cmBell .5s ease 5.25s 1}
+}
+@keyframes cmIn{from{opacity:0;transform:translateY(12px) scale(.94)}to{opacity:1;transform:none}}
+@keyframes cmDots{0%,88%{opacity:1}100%{opacity:0}}
+@keyframes cmHop{from{transform:none}to{transform:translateY(-4px)}}
+@keyframes cmTxt{from{opacity:0}to{opacity:1}}
+@keyframes cmBell{0%,100%{transform:none}25%{transform:rotate(-14deg)}60%{transform:rotate(10deg)}}
+.ok-canal{margin-top:1.6rem;display:grid;justify-items:start;gap:.8rem}
+@media (min-width:760px){
+  .canal-qr{display:flex;align-items:center;gap:1.2rem;margin:1.6rem 0}
+}
+@media (min-width:900px){.canal{grid-template-columns:minmax(0,1fr) minmax(0,400px);gap:4rem;align-items:start}}
+.canal .hint{margin-top:1.4rem}
+/* en móvil la animación queda más abajo: espera en pausa hasta que se ve (app.js añade .seen) */
+.js .cm:not(.seen) *{animation-play-state:paused!important}
+@media (max-width:899px){.float-cta .pill{flex:1 1 auto}}
+/* los botones fijos no tapan los enlaces del pie */
+@media (min-width:900px){.foot{padding-bottom:84px}}

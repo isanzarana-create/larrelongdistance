@@ -87,12 +87,14 @@
       scrollTo(0, 0);
     };
     const openSection = (id) => {
-      const t = id && document.getElementById(id);
-      if (!t || !t.classList.contains('sec')) return false;
+      const el = id && document.getElementById(id);
+      /* #ruta vive dentro de «La carrera»: se abre su sección y se baja hasta el punto pedido */
+      const t = el && el.closest('main > .sec');
+      if (!t) return false;
       sections.forEach((s) => s.classList.toggle('is-active', s === t));
       document.body.classList.add('section-view');
-      scrollTo(0, 0);
-      const h = $('h2', t);
+      if (el === t) scrollTo(0, 0); else el.scrollIntoView({ block: 'start' });
+      const h = $('h2', el) || $('h2', t);
       if (h) { h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); }
       return true;
     };
@@ -267,7 +269,8 @@
       ok.innerHTML = `<h3>${esc(O.title)}</h3><p>${esc(fill(j.already ? O.already : O.lead, { nombre: d.nombre }))}</p>
 ${j.code ? `<div class="code"><output id="refCode" aria-label="${esc(I.pre.copy)}">${code}</output><button class="btn btn-line" type="button" id="copyBtn">${esc(I.pre.copy)}</button></div>
 <p>${j.mailSent === false ? esc(fill(O.mailFailed, { email: I.email })) : fill(O.next, { email: esc(d.email) })}</p>` : ''}
-<ol>${O.steps.map((s) => `<li>${esc(s)}</li>`).join('')}</ol>`;
+<ol>${O.steps.map((s) => `<li>${esc(s)}</li>`).join('')}</ol>
+${I.canal ? `<div class="ok-canal"><p>${esc(I.canal.text)}</p><a class="btn btn-line" href="${esc(I.canal.url)}" target="_blank" rel="noopener">${esc(I.canal.cta)}<span class="sr"> (${esc(I.canal.aviso)})</span></a></div>` : ''}`;
       preForm.hidden = true; ok.hidden = false; ok.focus();
       ok.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' });
       const cb = $('#copyBtn');
@@ -607,6 +610,15 @@ ${j.code ? `<div class="code"><output id="refCode" aria-label="${esc(I.pre.copy)
         .catch(() => show(null, O.error, false));
     };
     if (/^cs_(test|live)_/.test(sid)) check(); else show(null, O.pending, true);
+  }
+
+  /* Canal de WhatsApp: los avisos empiezan a entrar cuando el recuadro está a la vista. */
+  const cm = $('.cm');
+  if (cm) {
+    if ('IntersectionObserver' in window) {
+      const seen = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { cm.classList.add('seen'); seen.disconnect(); } }, { threshold: 0.35 });
+      seen.observe(cm);
+    } else cm.classList.add('seen');
   }
 
   /* Vídeos en bucle sin sonido: se reproducen solo mientras se ven y respetan «reducir movimiento». */
