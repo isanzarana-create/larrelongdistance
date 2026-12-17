@@ -3,11 +3,11 @@
 ## Cómo funciona
 1. El corredor rellena el formulario de `/inscripcion/` (o `/en/registration/`).
 2. `POST /api/inscripcion` valida los datos, reserva la plaza 30 minutos y crea una página de pago de Stripe.
-3. El corredor paga en la página de Stripe. Ve los métodos activados en el panel que sirven para su país y su dispositivo: tarjeta, Apple Pay, Google Pay, Bizum, PayPal, Klarna, iDEAL | Wero…
+3. El corredor paga en la página de Stripe. Ve los métodos activados en el panel que sirven para su país y su dispositivo: tarjeta, Apple Pay, Google Pay, Bizum, PayPal, iDEAL | Wero…
 4. Stripe avisa a `POST /api/stripe-webhook` (firmado). **Solo ahí** la inscripción pasa a «pagada», se envía el correo al corredor y el aviso a Ignacio, y se marca el código de preinscripción como usado.
 5. El corredor vuelve a `/inscripcion/confirmacion/`, que muestra el estado.
 
-El código no fija los métodos de pago. Se activan y desactivan en el panel de Stripe, sin tocar la web.
+El código no fija los métodos de pago, salvo Klarna, que está excluida (decisión de Ignacio, 17 dic 2026). Se activan y desactivan en el panel de Stripe, sin tocar la web.
 
 ## Pasos de Ignacio (en este orden)
 
@@ -17,7 +17,7 @@ El código no fija los métodos de pago. Se activan y desactivan en el panel de 
    - URL: `https://ultratraillarre.org/api/stripe-webhook`. Para probar en una previsualización, usa la URL de la previsualización.
    - Eventos: `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `checkout.session.async_payment_failed`, `checkout.session.expired`, `charge.refunded`, `charge.dispute.created`.
    - Copia el **secreto de firma** `whsec_…`.
-3. **Configuración → Métodos de pago**. Activa Tarjetas, Apple Pay, Google Pay, Bizum (pide aprobación y tu DNI en Configuración → Impuestos), Klarna, iDEAL | Wero y PayPal (conecta tu cuenta PayPal Business; ver más abajo).
+3. **Configuración → Métodos de pago**. Activa Tarjetas, Apple Pay, Google Pay, Bizum (pide aprobación y tu DNI en Configuración → Impuestos), iDEAL | Wero y PayPal (conecta tu cuenta PayPal Business; ver más abajo).
 4. **Configuración → Empresa → Datos públicos**. Revisa el nombre que verá el corredor y el texto del extracto bancario, por ejemplo `ULTRA TRAIL LARRE`.
 
 ### B. Netlify → Site configuration → Environment variables
@@ -63,7 +63,6 @@ Las claves las pegas tú en Netlify. Nunca van en el repositorio ni en un chat.
 Tienes una cuenta PayPal Business aparte. Lo recomendado es **conectarla dentro de Stripe** (Configuración → Métodos de pago → PayPal). Así PayPal aparece en la misma página de pago y la web no necesita una segunda integración. Puedes elegir que el dinero se liquide en tu saldo de Stripe o en tu saldo de PayPal.
 
 ## Riesgos conocidos (peor caso)
-- **Klarna** restringe a organizadores de eventos y venta de entradas. Puede rechazar la cuenta o retirarla más adelante. El resto de métodos sigue funcionando.
 - **Bizum** exige aprobación, DNI y el NIF visible en la web (ya está en el aviso legal). No admite pagos de más de 5.000 €.
 - **Pagos simultáneos con la última plaza:** si dos personas pagan a la vez la plaza 300, la segunda queda «pagada» con el aviso «SUPERA EL CUPO». Tú decides si amplías el cupo o devuelves el importe. Nada se devuelve automáticamente.
 - **iDEAL** está pasando a llamarse Wero (2026–2028). Stripe lo gestiona, pero puede pedirte activar Wero más adelante.

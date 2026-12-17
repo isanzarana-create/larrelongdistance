@@ -21,11 +21,11 @@ process.env.DATOS_CLAVE = CLAVE;
 delete process.env.URL;
 
 const real = new Stripe('sk_test_simulada');
-const sessions = new Map(); let n = 0; let stripeCae = false;
+const sessions = new Map(); let n = 0; let stripeCae = false; let ultimosArgs;
 const fake = {
   webhooks: real.webhooks,
   checkout: { sessions: {
-    create: async (args) => { if (stripeCae) throw new Error('caído'); const id = `cs_test_${++n}seg`; const s = { id, url: `https://checkout.stripe.com/c/pay/${id}`, status: 'open', payment_status: 'unpaid', amount_total: 18500, metadata: args.metadata, payment_intent: `pi_${n}` }; sessions.set(id, s); return s; },
+    create: async (args) => { ultimosArgs = args; if (stripeCae) throw new Error('caído'); const id = `cs_test_${++n}seg`; const s = { id, url: `https://checkout.stripe.com/c/pay/${id}`, status: 'open', payment_status: 'unpaid', amount_total: 18500, metadata: args.metadata, payment_intent: `pi_${n}` }; sessions.set(id, s); return s; },
     retrieve: async (id) => sessions.get(id),
     expire: async (id) => { const s = sessions.get(id); if (s.status !== 'open') throw new Error('no abierta'); s.status = 'expired'; return s; }
   } },
@@ -208,4 +208,12 @@ test('quien paga sí ve su número en la página de confirmación', async () => 
 test('los textos del formulario no enseñan el número y explican el tope', async () => {
   const F = (await import('../tools/i18n/inscripcion-form.mjs')).default;
   for (const l of ['es', 'en']) { assert.ok(!F[l].errTop.already.includes('{ref}')); assert.ok(F[l].errTop.holds.includes('30')); }
+});
+
+test('Klarna no se ofrece: ni en la página de pago de Stripe ni en el formulario', async () => {
+  reset();
+  assert.equal((await post(datos(900), '9.1.1.1')).status, 200);
+  assert.deepEqual(ultimosArgs.excluded_payment_method_types, ['klarna']);
+  const { readFile } = await import('node:fs/promises');
+  for (const p of ['inscripcion', 'en/registration', 'politica-privacidad', 'en/privacy-policy', 'eu/pribatutasun-politika']) assert.ok(!/klarna/i.test(await readFile(new URL(`../public/${p}/index.html`, import.meta.url), 'utf8')), p);
 });

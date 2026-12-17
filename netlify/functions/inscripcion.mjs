@@ -139,6 +139,7 @@ export default async (req, ctx) => {
   try {
     session = await s.checkout.sessions.create({
       mode: 'payment',
+      excluded_payment_method_types: ['klarna'], // decisión de Ignacio (17 dic 2026), aunque siga activa en el panel de Stripe
       line_items,
       customer_email: f.email,
       client_reference_id: ref,
