@@ -9,7 +9,7 @@
   },
   "scripts": {
     "build:site": "node tools/build.mjs",
-    "test": "node --test tests/functions.test.mjs tests/inscripcion.test.mjs"
+    "test": "node --test tests/functions.test.mjs tests/inscripcion.test.mjs tests/seguridad-inscripcion.test.mjs"
   },
   "dependencies": {
     "@netlify/blobs": "^10.7.13",

@@ -2,7 +2,8 @@
 // Verifica la firma con STRIPE_WEBHOOK_SECRET y procesa cada evento una sola vez.
 import Stripe from 'stripe';
 import { cfg, json } from './_lib/handler.mjs';
-import { insCfg, stripe, occupancy, get, set, getStrict, setStrict, nextNumber } from './_lib/inscripcion.mjs';
+import { insCfg, stripe, occupancy, liberarHuecos, get, set, getStrict, setStrict, nextNumber } from './_lib/inscripcion.mjs';
+import { hayClave } from './_lib/cifrado.mjs';
 import { sendMail } from './_lib/mail.mjs';
 import { insRunnerEmail, insInternal } from './_lib/emails-inscripcion.mjs';
 import { appendInsRow } from './_lib/sheets.mjs';
@@ -16,6 +17,8 @@ export default async (req) => {
   const c = insCfg();
   const s = stripe();
   if (!s || !c.webhookSecret) { log('Faltan STRIPE_SECRET_KEY o STRIPE_WEBHOOK_SECRET'); return json(500, { ok: false }); }
+
+  if (!hayClave()) { log('Falta DATOS_CLAVE'); return json(500, { ok: false }); } // Stripe reintentará: no se pierde el pago
 
   const raw = await req.text();
   let event;
@@ -76,11 +79,12 @@ async function confirm(session, s) {
 
   const cap = insCfg().capacity;
   const numero = await nextNumber((await occupancy()).paid + 1, key);
-  const rec = { ...r, estado: 'pagada', pagada: new Date().toISOString(), importe: session.amount_total ?? r.importe, paymentIntent: typeof session.payment_intent === 'string' ? session.payment_intent : session.payment_intent?.id, sesion: session.id, metodo, numero, exceso: false, correoPendiente: true, avisoPendiente: true, url: undefined, caduca: undefined };
+  const rec = { ...r, estado: 'pagada', pagada: new Date().toISOString(), importe: session.amount_total ?? r.importe, paymentIntent: typeof session.payment_intent === 'string' ? session.payment_intent : session.payment_intent?.id, sesion: session.id, metodo, numero, huecos: undefined, exceso: false, correoPendiente: true, avisoPendiente: true, url: undefined, caduca: undefined };
   await setStrict('inscripciones', key, rec);
   // Se recuenta después de guardar: si dos pagos llegan a la vez por la última plaza, se detecta siempre.
   const { paid } = await occupancy();
   if (paid > cap) { rec.exceso = true; await setStrict('inscripciones', key, rec); }
+  await liberarHuecos(r.huecos, key); // pagada: deja de contar en el tope de su conexión
   if (r.codigo) { const pre = await get('preinscripciones-codigo', r.codigo); if (pre) await set('preinscripciones-codigo', r.codigo, { ...pre, usado: key, ref: r.ref }); }
 
   await notify(key, rec, paid);
@@ -114,6 +118,7 @@ async function mark(session, estado, notify = false) {
   if (r.sesion && r.sesion !== session.id) return; // sesión antigua sustituida por otra
   const rec = { ...r, estado, actualizada: new Date().toISOString(), ...(estado === 'procesando' ? { caduca: new Date(Date.now() + 7 * 864e5).toISOString() } : {}) };
   await set('inscripciones', key, rec);
+  if (estado !== 'procesando') await liberarHuecos(r.huecos, key);
   log(r.ref, estado);
   if (notify) await sendMail({ to: cfg().notifyTo, ...insInternal(rec, { title: `Pago fallido · ${r.ref}`, note: 'El banco ha rechazado un pago diferido. La plaza queda libre; el corredor puede volver a intentarlo.' }) });
 }

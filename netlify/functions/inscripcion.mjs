@@ -5,8 +5,9 @@
 // El pago se confirma SOLO en el webhook firmado (stripe-webhook.mjs), nunca desde el navegador.
 import { cfg, json, rateLimited, readBody, clientIp, pickLang } from './_lib/handler.mjs';
 import { randomUUID } from 'node:crypto';
-import { insCfg, stripe, isTestKey, validateIns, occupancy, holds, normTeam, keyOf, docKey, dataPrint, get, getStrict, setStrict, cents, gestionDe, ivaRateId } from './_lib/inscripcion.mjs';
+import { insCfg, stripe, isTestKey, validateIns, occupancy, holds, equipoId, reservarHuecos, liberarHuecos, keyOf, docKey, dataPrint, get, getStrict, setStrict, cents, gestionDe, ivaRateId } from './_lib/inscripcion.mjs';
 import { newCode } from './_lib/code.mjs';
+import { hayClave } from './_lib/cifrado.mjs';
 
 export const config = { path: '/api/inscripcion' };
 const log = (...a) => console.log('[inscripcion]', ...a);
@@ -39,7 +40,7 @@ export default async (req, ctx) => {
     // Caché de 15 s en la CDN: la noche de la apertura miles de visitas no leen 300 fichas cada una. Nunca cruza la hora de apertura ni la de cierre.
     const left = [c.opens, c.closes].map((d) => Math.floor((Date.parse(d) - Date.now()) / 1000)).filter((x) => x >= 0);
     const ttl = Math.min(15, ...left);
-    const ready = Boolean(stripe()) && !testOnPublic(url);
+    const ready = Boolean(stripe()) && hayClave() && !testOnPublic(url);
     return json(200, { open: ready && w.open && taken < c.capacity, opens: c.opens, closes: c.closes, remaining: Math.max(0, c.capacity - taken), full: taken >= c.capacity, fees: { individual: c.feeSolo, relevos: c.feeRelay, gestion: { individual: gestionDe(cents(c.feeSolo)) / 100, relevos: gestionDe(cents(c.feeRelay)) / 100 }, seguroDia: c.seguroDia || null, iva: c.iva }, ready }, ttl > 0 ? { 'netlify-cdn-cache-control': `public, max-age=${ttl}` } : {});
   }
   if (req.method !== 'POST') return json(405, { ok: false, error: 'server' }, { Allow: 'GET, POST' });
@@ -55,6 +56,7 @@ export default async (req, ctx) => {
   if (!w.open) return json(403, { ok: false, error: w.before ? 'notyet' : 'closed' });
   const s = stripe();
   if (!s) { log('STRIPE_SECRET_KEY no configurada'); return json(503, { ok: false, error: 'server' }); }
+  if (!hayClave()) { log('ATENCIÓN: DATOS_CLAVE no configurada o mal escrita; sin ella no se guardan datos personales'); return json(503, { ok: false, error: 'server' }); }
   if (testOnPublic(url)) { log('ATENCIÓN: claves de prueba en la web pública; inscripción rechazada'); return json(503, { ok: false, error: 'server' }); }
 
   const { f, bad } = validateIns(body);
@@ -71,13 +73,14 @@ export default async (req, ctx) => {
     docOwner = await getStrict('inscripciones-documento', docKey(f.documento));
     if (docOwner && docOwner.key !== key) other = await getStrict('inscripciones', docOwner.key);
   } catch (e) { log('almacén no disponible', e && e.message); return json(502, { ok: false, error: 'server' }); }
-  if (prev && prev.estado === 'pagada') return json(409, { ok: false, error: 'already', ref: prev.ref });
-  if (prev && prev.estado === 'procesando' && holds(prev, now)) return json(409, { ok: false, error: 'processing', ref: prev.ref });
+  // El número de inscripción nunca se devuelve aquí: quien envía el formulario puede haber escrito el correo de otra persona.
+  if (prev && prev.estado === 'pagada') return json(409, { ok: false, error: 'already' });
+  if (prev && prev.estado === 'procesando' && holds(prev, now)) return json(409, { ok: false, error: 'processing' });
   // Página de pago aún abierta para este correo: si los datos son los mismos, se reutiliza (no se reserva una segunda plaza).
   // Si ha cambiado algo (modalidad, equipo, talla…), se cierra la anterior y se crea otra con los datos e importe nuevos.
   const huella = dataPrint({ ...f, lang });
   const open = prev && holds(prev, now) && prev.url;
-  if (open && prev.huella === huella) return json(200, { ok: true, url: prev.url, ref: prev.ref, reused: true });
+  if (open && prev.huella === huella) return json(200, { ok: true, url: prev.url, reused: true });
 
   if (other && (other.estado === 'pagada' || holds(other, now))) return json(409, { ok: false, error: 'document' });
 
@@ -93,22 +96,29 @@ export default async (req, ctx) => {
   const taken = occupied - (prev && holds(prev, now) ? 1 : 0); // su propia reserva no cuenta contra él
   if (taken >= c.capacity) return json(409, { ok: false, error: 'full' });
   if (f.modalidad === 'relevos') {
-    const team = normTeam(f.equipo);
-    const members = list.filter((r) => r.modalidad === 'relevos' && normTeam(r.equipo) === team && r.email !== f.email && holds(r, now)).length;
+    const team = equipoId(f.equipo);
+    const members = list.filter((r) => r.modalidad === 'relevos' && r.equipoId === team && r.key !== key && holds(r, now)).length;
     if (members >= 4) return json(409, { ok: false, error: 'teamfull' });
   }
+
+  const expires = Math.floor(now / 1000) + c.holdMinutes * 60 + 30;
+  let huecos;
+  try { huecos = await reservarHuecos(clientIp(req, ctx), key, expires * 1000, now); } catch (e) { log('almacén no disponible', e && e.message); return json(502, { ok: false, error: 'server' }); }
+  if (!huecos) { log('tope de plazas sin pagar por conexión'); return json(429, { ok: false, error: 'holds' }); }
+  const falla = async (status, error) => { await liberarHuecos(huecos, key); return json(status, { ok: false, error }); };
 
   if (open) {
     try { await s.checkout.sessions.expire(prev.sesion); } catch (e) {
       // Solo se puede cerrar una página abierta. Si ya está pagada, no se crea otra: evita cobrar dos veces.
       let st = null; try { st = await s.checkout.sessions.retrieve(prev.sesion); } catch { /* sin respuesta de Stripe */ }
-      if (!st) return json(502, { ok: false, error: 'server' });
-      if (st.status === 'complete') return json(409, { ok: false, error: 'processing', ref: prev.ref });
-      if (st.status === 'open') return json(502, { ok: false, error: 'server' });
+      if (!st) return falla(502, 'server');
+      if (st.status === 'complete') return falla(409, 'processing');
+      if (st.status === 'open') return falla(502, 'server');
     }
   }
 
-  const ref = prev && prev.ref ? prev.ref : newCode('UTL');
+  // Se conserva el número solo si es la misma persona (mismo correo y mismo documento).
+  const ref = prev && prev.ref && prev.documento === f.documento ? prev.ref : newCode('UTL');
   const cuota = cents(f.modalidad === 'relevos' ? c.feeRelay : c.feeSolo);
   // Seguro de día: se cobra en el mismo pago solo si ya tiene precio (SEGURO_DIA_COSTE); si no, queda pendiente.
   const seguro = f.seguro === 'dia' && c.seguroDia > 0 ? cents(c.seguroDia) : 0;
@@ -118,7 +128,6 @@ export default async (req, ctx) => {
   // Se vuelve a la misma web desde la que se envió el formulario. process.env.URL no sirve: en las previsualizaciones también es la web pública.
   const origin = /^https:\/\/[a-z0-9-]+--larrelongdistance\.netlify\.app$/.test(url.origin) ? url.origin : base.origin;
   const pages = PAGES[lang];
-  const expires = Math.floor(now / 1000) + c.holdMinutes * 60 + 30;
   const meta = { ref, key, modalidad: f.modalidad, equipo: f.equipo.slice(0, 80), codigo: f.codigo, lang, talla: `${f.talla} ${f.corte}`, seguroDia: f.seguro === 'dia' ? (seguro ? 'cobrado' : 'pendiente de precio') : 'no' };
   const iva = await ivaRateId(s);
   // El seguro es una prima de seguro: va sin IVA (art. 20.Uno.16 LIVA); a confirmar con el asesor de Ignacio.
@@ -144,10 +153,10 @@ export default async (req, ctx) => {
     }, { idempotencyKey: `ins-${ref}-${randomUUID()}` });
   } catch (e) {
     log('Stripe rechazó la sesión', e && e.type, e && e.message);
-    return json(502, { ok: false, error: 'server' });
+    return falla(502, 'server');
   }
 
-  const record = { ...f, ref, lang, huella, estado: 'pendiente', importe: amount, importeCuota: cuota, importeGestion: gestion, importeSeguro: seguro, costeSeguro: seguro ? cents(c.seguroCoste) : 0, seguroPendiente: f.seguro === 'dia' && !seguro, sesion: session.id, url: session.url, caduca: new Date(expires * 1000).toISOString(), creada: prev?.creada || new Date(now).toISOString(), actualizada: new Date(now).toISOString() };
+  const record = { ...f, ref, lang, huella, estado: 'pendiente', importe: amount, importeCuota: cuota, importeGestion: gestion, importeSeguro: seguro, costeSeguro: seguro ? cents(c.seguroCoste) : 0, seguroPendiente: f.seguro === 'dia' && !seguro, sesion: session.id, huecos, url: session.url, caduca: new Date(expires * 1000).toISOString(), creada: prev?.creada || new Date(now).toISOString(), actualizada: new Date(now).toISOString() };
   try {
     await setStrict('inscripciones', key, record);
     await setStrict('inscripciones-documento', docKey(f.documento), { key });
@@ -156,10 +165,10 @@ export default async (req, ctx) => {
     // Sin ficha guardada no se manda a nadie a pagar.
     log(ref, 'no se pudo guardar la ficha', e && e.message);
     try { await s.checkout.sessions.expire(session.id); } catch { /* caduca sola en 30 min */ }
-    return json(502, { ok: false, error: 'server' });
+    return falla(502, 'server');
   }
   log(ref, 'sesión creada', session.id, f.modalidad);
-  return json(200, { ok: true, url: session.url, ref });
+  return json(200, { ok: true, url: session.url });
 };
 
 /** Estado de un pago para la página de confirmación. Solo devuelve lo imprescindible. */
@@ -169,10 +178,12 @@ async function sessionStatus(sid) {
   if (!link) return json(404, { ok: false });
   const r = await get('inscripciones', link.key);
   if (!r) return json(404, { ok: false });
-  let estado = r.estado;
+  // Una página de pago antigua o sustituida no da acceso a la ficha actual: puede ser de otra persona con el mismo correo.
+  const suya = r.sesion === sid;
+  let estado = suya ? r.estado : 'caducada', pagado = suya && ['pagada', 'procesando'].includes(r.estado);
   // Si el webhook aún no ha llegado, se consulta a Stripe (solo lectura; la confirmación sigue siendo del webhook).
-  if (estado === 'pendiente' && r.sesion === sid && stripe()) {
-    try { const ses = await stripe().checkout.sessions.retrieve(sid); if (ses.status === 'complete') estado = ses.payment_status === 'paid' ? 'procesando' : 'procesando-banco'; } catch { /* se queda en pendiente */ }
+  if (!pagado && (!suya || estado === 'pendiente') && stripe()) {
+    try { const ses = await stripe().checkout.sessions.retrieve(sid); if (ses.status === 'complete') { pagado = suya; estado = ses.payment_status === 'paid' ? 'procesando' : 'procesando-banco'; } } catch { /* se queda en pendiente */ }
   }
-  return json(200, { ok: true, estado, ref: r.ref, nombre: r.nombre });
+  return json(200, { ok: true, estado, ...(pagado ? { ref: r.ref, nombre: r.nombre } : {}) });
 }

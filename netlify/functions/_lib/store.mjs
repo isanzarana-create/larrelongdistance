@@ -38,6 +38,20 @@ export async function claim(name, key, value) {
   mem.set(`${name}/${key}`, value); return true;
 }
 
+/** Registro con su etiqueta de versión, para sustituirlo solo si nadie lo ha cambiado (ver `replace`). */
+export async function getWithTag(name, key) {
+  const s = await store(name);
+  if (s) { const r = await s.getWithMetadata(key, { type: 'json' }); return r ? { value: r.data, tag: r.etag } : null; }
+  const v = mem.get(`${name}/${key}`); return v ? { value: v, tag: v } : null;
+}
+/** Sustituye el registro solo si sigue en la versión `tag` (atómico). true = sustituido; false = otro se adelantó. */
+export async function replace(name, key, value, tag) {
+  const s = await store(name);
+  if (s) return (await s.setJSON(key, value, { onlyIfMatch: tag })).modified;
+  if (mem.get(`${name}/${key}`) !== tag) return false;
+  mem.set(`${name}/${key}`, value); return true;
+}
+
 /** Todos los registros guardados bajo `name`, como [{key, value}] (mejor esfuerzo; omite los ilegibles). */
 export async function all(name) {
   const s = await store(name);
@@ -69,3 +83,7 @@ export async function rateLimited(kind, ip, max = 5, windowMs = 15 * 60 * 1000) 
   if (list.length >= max) return true;
   list.push(now); await set('ratelimit', key, list); return false;
 }
+
+/** Solo para pruebas automáticas. */
+export const _vaciarMemoria = () => mem.clear();
+export const _volcadoMemoria = () => [...mem].map(([k, v]) => `${k} ${JSON.stringify(v)}`).join('\n');

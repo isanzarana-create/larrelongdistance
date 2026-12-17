@@ -25,6 +25,8 @@ El código no fija los métodos de pago. Se activan y desactivan en el panel de 
 |---|---|
 | `STRIPE_SECRET_KEY` | `sk_test_…` para probar; `sk_live_…` al abrir |
 | `STRIPE_WEBHOOK_SECRET` | `whsec_…` del destino de webhook (uno distinto en prueba y en real) |
+| `DATOS_CLAVE` | **obligatoria**: clave que cifra los datos de los corredores. Sin ella la inscripción no se abre. Ver «Seguridad de los datos» |
+| `INSCRIPCION_MAX_SIN_PAGAR` | opcional; plazas sin pagar a la vez por conexión. Por defecto `8` |
 | `INSCRIPCION_ABRE` | opcional; por defecto `2027-01-02T00:00:00+01:00` |
 | `INSCRIPCION_CIERRA` | opcional; por defecto `2027-10-15T23:59:59+02:00` |
 | `INSCRIPCION_PLAZAS` | opcional; por defecto `300` (cuenta por corredor, también en relevos) |
@@ -47,6 +49,15 @@ Las claves las pegas tú en Netlify. Nunca van en el repositorio ni en un chat.
 1. Cambia `STRIPE_SECRET_KEY` a `sk_live_…`. Crea el webhook en modo real y pon su `whsec_…`.
 2. **Antes de fusionar:** el reglamento ya lleva los arts. 7, 9, 15, 16, 17 y 19 nuevos (ES, EU, EN). La lista de causas médicas del art. 17.2 está publicada. `GASTOS_GESTION_PCT` debe dar los totales del art. 7 (194,25 € y 141,75 €). Después, fusiona la rama en `main`.
 3. Haz un pago real pequeño de prueba si quieres y devuélvelo desde el panel.
+
+## Seguridad de los datos
+- **Cifrado.** Cada ficha se guarda cifrada (AES-256-GCM) en Netlify Blobs. Solo quedan sin cifrar el estado, la caducidad, la modalidad y una huella del equipo, que hacen falta para contar plazas. Las claves del almacén son huellas con secreto: no permiten adivinar un DNI ni un correo.
+- **`DATOS_CLAVE`.** Genérala en PowerShell y pégala en Netlify marcada como secreta, sin pasarla por chat ni por correo:
+  `$b=[byte[]]::new(32);[Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($b);[Convert]::ToBase64String($b)|Set-Clipboard`
+  Usa una clave distinta para *Production* y para *Deploy Previews*. **Guarda la de producción en tu gestor de contraseñas: si se pierde o se cambia, las fichas guardadas no se pueden leer.** No la cambies con inscripciones abiertas.
+- **Qué no cubre.** El correo de aviso a la organización y la hoja de Google de inscripciones (si se activa) llevan los datos legibles: ahí protege el acceso a esas cuentas. Stripe recibe nombre y correo.
+- **Plazas sin pagar.** Una conexión puede tener 8 reservas sin pagar a la vez; al pagar o caducar (30 min) se libera el hueco. En IPv6 cuenta la red (/64), con un tope conjunto de 24 por bloque /48. Si un club grande choca con el tope, sube `INSCRIPCION_MAX_SIN_PAGAR` y vuelve a desplegar.
+- **Borrar a un corredor que lo pida.** La clave de su ficha se calcula con `DATOS_CLAVE` puesta en el entorno: `node -e "import('./netlify/functions/_lib/inscripcion.mjs').then(m=>console.log(m.keyOf('correo@ejemplo.com')))"`.
 
 ## PayPal
 Tienes una cuenta PayPal Business aparte. Lo recomendado es **conectarla dentro de Stripe** (Configuración → Métodos de pago → PayPal). Así PayPal aparece en la misma página de pago y la web no necesita una segunda integración. Puedes elegir que el dinero se liquide en tu saldo de Stripe o en tu saldo de PayPal.

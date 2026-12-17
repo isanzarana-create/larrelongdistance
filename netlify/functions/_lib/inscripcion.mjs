@@ -2,15 +2,26 @@
 // Todo lo secreto viene de variables de entorno de Netlify (nunca del repo).
 import Stripe from 'stripe';
 import { get as rawGet, set as rawSet, getStrict as rawGetStrict, setStrict as rawSetStrict, claim as rawClaim, all as rawAll, sha } from './store.mjs';
+import { cifrar, descifrar, huellaSecreta } from './cifrado.mjs';
+import { ocuparHuecos, soltarHuecos } from './huecos.mjs';
 
 // Con claves de prueba de Stripe (previsualizaciones, ensayo), las inscripciones se guardan en almacenes aparte
 // («…-prueba»): así un pago de prueba nunca ocupa una plaza real ni marca como usado un código real de preinscripción.
 const SEPARADOS = /^(inscripciones|stripe-eventos)/;
 const sname = (name) => (SEPARADOS.test(name) && isTestKey() ? `${name}-prueba` : name);
-export const get = (name, key) => rawGet(sname(name), key);
-export const set = (name, key, value) => (name === 'preinscripciones-codigo' && isTestKey() ? Promise.resolve(false) : rawSet(sname(name), key, value));
-export const getStrict = (name, key) => rawGetStrict(sname(name), key);
-export const setStrict = (name, key, value) => rawSetStrict(sname(name), key, value);
+
+// Las fichas se guardan cifradas. Fuera del cifrado solo queda lo que hace falta para contar plazas, y nada identifica al corredor:
+// así las plazas se cuentan bien aunque falte la clave (si no se contaran, se vendería de más).
+const guardar = (name, key, v) => (name === 'inscripciones' ? { v: 1, estado: v.estado, caduca: v.caduca, modalidad: v.modalidad, equipoId: v.equipo ? equipoId(v.equipo) : undefined, datos: cifrar(v, `${sname(name)}/${key}`) } : v);
+const abrir = (name, key, v) => (name === 'inscripciones' && v && v.datos ? descifrar(v.datos, `${sname(name)}/${key}`) : v);
+export const get = async (name, key) => {
+  const v = await rawGet(sname(name), key);
+  try { return abrir(name, key, v); } catch (e) { console.log('[inscripcion] ATENCIÓN: ficha ilegible; revisa DATOS_CLAVE', e && e.message); return null; }
+};
+export const set = async (name, key, value) => (name === 'preinscripciones-codigo' && isTestKey() ? false : rawSet(sname(name), key, guardar(name, key, value)));
+/** Si la ficha existe pero no se puede descifrar, lanza un error: nunca se da por «no existe». */
+export const getStrict = async (name, key) => abrir(name, key, await rawGetStrict(sname(name), key));
+export const setStrict = async (name, key, value) => rawSetStrict(sname(name), key, guardar(name, key, value));
 const all = (name) => rawAll(sname(name));
 
 /** Número de inscripción único, aunque dos pagos se confirmen en el mismo instante. */
@@ -56,6 +67,8 @@ export const insCfg = () => ({
   taxRateId: process.env.STRIPE_TAX_RATE_ID || '',
   facturas: process.env.STRIPE_FACTURAS === 'si',
   holdMinutes: 30, // vida de la página de pago de Stripe (mínimo que permite Stripe: 30 min)
+  // Plazas sin pagar que puede tener a la vez una misma conexión (las pagadas no cuentan).
+  maxSinPagar: Math.floor(envNum('INSCRIPCION_MAX_SIN_PAGAR')) || 8,
   raceDate: '2027-10-29'
 });
 
@@ -161,15 +174,18 @@ export function validateIns(raw) {
 }
 
 // ───────────── plazas ─────────────
-// «inscripciones»: una ficha por corredor (clave = sha del correo), estado pendiente | pagada | caducada | anulada.
+// «inscripciones»: una ficha por corredor (clave = huella secreta del correo), cifrada; estado pendiente | pagada | caducada | anulada.
 // Una plaza cuenta si está pagada o si tiene una página de pago abierta y aún no caducada.
 export const holds = (rec, now = Date.now()) => rec.estado === 'pagada' || (['pendiente', 'procesando'].includes(rec.estado) && rec.caduca && Date.parse(rec.caduca) > now);
 export async function occupancy(now = Date.now()) {
-  const list = (await all('inscripciones')).map((x) => x.value);
+  const list = (await all('inscripciones')).map((x) => ({ ...x.value, key: x.key }));
   const taken = list.filter((r) => holds(r, now));
   return { taken: taken.length, paid: list.filter((r) => r.estado === 'pagada').length, list };
 }
-export const keyOf = (email) => sha(email);
-export const docKey = (doc) => sha('doc:' + doc);
+export const keyOf = (email) => huellaSecreta('correo:' + email);
+export const docKey = (doc) => huellaSecreta('doc:' + doc);
+export const equipoId = (equipo) => huellaSecreta('equipo:' + normTeam(equipo));
+export const reservarHuecos = (ip, key, hasta, now) => ocuparHuecos(sname('inscripciones-huecos'), ip, insCfg().maxSinPagar, key, hasta, now);
+export const liberarHuecos = (huecos, key) => soltarHuecos(sname('inscripciones-huecos'), huecos, key);
 /** Huella de lo que ha escrito el corredor: si cambia algo, la página de pago anterior ya no vale. */
 export const dataPrint = (f) => sha(JSON.stringify(f));

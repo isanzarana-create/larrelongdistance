@@ -15,6 +15,7 @@ process.env.STRIPE_WEBHOOK_SECRET = 'whsec_prueba';
 process.env.INSCRIPCION_ABRE = '2020-01-01T00:00:00+01:00';
 process.env.INSCRIPCION_CIERRA = '2999-01-01T00:00:00+01:00';
 process.env.INSCRIPCION_PLAZAS = '3';
+process.env.DATOS_CLAVE = Buffer.alloc(32, 7).toString('base64');
 delete process.env.URL;
 
 const real = new Stripe('sk_test_simulada');
@@ -61,7 +62,7 @@ test('validación: DNI con letra incorrecta, menor de edad y aceptaciones', asyn
 test('crea la página de pago con métodos dinámicos, importe y caducidad', async () => {
   const r = await post(base());
   const j = await r.json();
-  assert.equal(r.status, 200, JSON.stringify(j)); assert.match(j.url, /^https:\/\/checkout\.stripe\.com/); assert.match(j.ref, /^UTL-/);
+  assert.equal(r.status, 200, JSON.stringify(j)); assert.match(j.url, /^https:\/\/checkout\.stripe\.com/); assert.match(createdArgs.at(-1).client_reference_id, /^UTL-/);
   const a = createdArgs.at(-1);
   assert.equal(a.payment_method_types, undefined, 'sin lista fija: Stripe muestra los métodos activados');
   assert.equal(a.line_items[0].price_data.unit_amount, 18500); assert.equal(a.line_items[0].price_data.currency, 'eur');
@@ -107,7 +108,7 @@ test('webhook: pago completado → pagada, correos y código marcado; evento rep
   assert.equal(r1.status, 200);
   assert.equal(sent.length, 2);
   const runner = sent.find((m) => m.to[0] === 'pre@example.com');
-  assert.match(runner.subject, /Estás dentro/); assert.ok(runner.text.includes(j.ref)); assert.ok(runner.text.includes('135,00 €'));
+  assert.match(runner.subject, /Estás dentro/); assert.ok(runner.text.includes(createdArgs.at(-1).client_reference_id)); assert.ok(runner.text.includes('135,00 €'));
   assert.ok(runner.text.includes('111,57 €') && runner.text.includes('23,43 €'), 'desglose de IVA de 135 €');
   assert.ok(runner.html.includes('#A3202F') && runner.html.includes('M · mujer'), 'correo visual con la paleta de la web y la talla');
   assert.equal(runner.attachments[0].filename, 'ultra-trail-larre-2027.ics');
@@ -206,7 +207,7 @@ test('cambiar de modalidad tras cancelar: cierra la página anterior y cobra el 
   const sa = [...sessions.values()].at(-1); assert.equal(sa.amount_total, 18500);
   const b = await (await post(base({ ...who, modalidad: 'relevos', equipo: 'Cambio' }))).json();
   const sb = [...sessions.values()].at(-1);
-  assert.equal(b.ref, a.ref); assert.notEqual(b.url, a.url); assert.equal(sb.amount_total, 13500); assert.equal(sa.status, 'expired');
+  assert.equal(sb.metadata.ref, sa.metadata.ref); assert.notEqual(b.url, a.url); assert.equal(sb.amount_total, 13500); assert.equal(sa.status, 'expired');
   // El aviso de caducidad de la primera página no toca la nueva.
   await send('checkout.session.expired', sa);
   assert.equal((await lib.get('inscripciones', lib.keyOf(who.email))).estado, 'pendiente');
@@ -305,9 +306,9 @@ test('la web pública no acepta inscripciones con claves de prueba', async () =>
   assert.equal(r.status, 503);
 });
 
-test('doce corredores con la misma IP pueden inscribirse', async () => {
+test('doce corredores con la misma IP pueden inscribirse (pagando sobre la marcha: tope de 8 sin pagar)', async () => {
   const cap = process.env.INSCRIPCION_PLAZAS; process.env.INSCRIPCION_PLAZAS = '5000';
-  for (let i = 0; i < 12; i++) { const n = 43000000 + i; const r = await ins(new Request('http://x/api/inscripcion', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(base({ email: `club${i}@example.com`, documento: n + 'TRWAGMYFPDXBNJZSQVHLCKE'[n % 23] })) }), { ip: '10.8.8.8' }); assert.equal(r.status, 200); }
+  for (let i = 0; i < 12; i++) { const n = 43000000 + i; const r = await ins(new Request('http://x/api/inscripcion', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(base({ email: `club${i}@example.com`, documento: n + 'TRWAGMYFPDXBNJZSQVHLCKE'[n % 23] })) }), { ip: '10.8.8.8' }); assert.equal(r.status, 200); await send('checkout.session.completed', { ...[...sessions.values()].at(-1), status: 'complete', payment_status: 'paid' }); }
   process.env.INSCRIPCION_PLAZAS = cap;
 });
 
