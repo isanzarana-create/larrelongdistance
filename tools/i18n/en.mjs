@@ -244,7 +244,8 @@ export default {
     h2: 'Downloads',
     lead: 'To read at your own pace and take with you.',
     items: {
-      gpx: ['Route track', 'The whole route as a GPX file, with the start and finish marked, ready to load onto your watch or phone.']
+      gpx: ['Route track', 'The whole route as a GPX file, with the start and finish marked, ready to load onto your watch or phone.'],
+      roadbook: ['Roadbook', 'The route kilometre by kilometre: water, food open as you pass, turns, shelters, the Cabredo cut-off and drop bag, and timings for your crew.', 'Interactive page, in Spanish']
     },
     version: 'version',
     pdf: 'PDF'
@@ -272,7 +273,8 @@ export default {
   },
   partners: {
     h2: 'Partner with us',
-    lead: 'Ultra Trail Larre® is a small race, made with care. If you want to get involved, we start with a conversation, not a deck.',
+    lead: 'Ultra Trail Larre® is a small race, made with care. If you want to get involved, we start with a conversation. If you would rather read first, here is our sponsorship deck.',
+    dossier: ['Sponsorship deck (PDF)', 'Dossier en castellano (PDF)'],
     types: [
       ['Brands', 'Durable, well-made kit and products that make sense in the mountains. Tell us what you would do and why it fits.'],
       ['Institutions', 'Territory, support and open doors: bodies that want their region to be discovered with respect.'],

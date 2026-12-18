@@ -244,7 +244,8 @@ export default {
     h2: 'Descargas',
     lead: 'Para leer con calma y llevar contigo.',
     items: {
-      gpx: ['Track de la ruta', 'El recorrido completo en GPX, con la salida y meta marcadas, listo para cargar en tu reloj o en tu móvil.']
+      gpx: ['Track de la ruta', 'El recorrido completo en GPX, con la salida y meta marcadas, listo para cargar en tu reloj o en tu móvil.'],
+      roadbook: ['Roadbook', 'El recorrido kilómetro a kilómetro: agua, comida abierta a tu paso, giros, refugios, el corte y la bolsa de vida de Cabredo y horarios para quien te acompaña.', 'Web interactiva']
     },
     version: 'versión',
     pdf: 'PDF'
@@ -271,7 +272,8 @@ export default {
   },
   partners: {
     h2: 'Colabora',
-    lead: 'Ultra Trail Larre® es una carrera pequeña y hecha con cuidado. Si quieres sumarte, empezamos por una conversación, no por un dosier.',
+    lead: 'Ultra Trail Larre® es una carrera pequeña y hecha con cuidado. Si quieres sumarte, empezamos por una conversación. Si antes prefieres leer, aquí tienes el dossier.',
+    dossier: ['Dossier de patrocinio (PDF)', 'Dossier in English (PDF)'],
     types: [
       ['Marcas', 'Material y producto duradero, hecho con criterio, que tenga sentido en el monte. Cuéntanos qué harías y por qué encaja.'],
       ['Instituciones', 'Territorio, apoyo y puertas abiertas: entidades que quieren que su comarca se conozca con respeto.'],

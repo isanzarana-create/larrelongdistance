@@ -20,6 +20,7 @@ const CF_ANALYTICS = `<!-- Cloudflare Web Analytics --><script defer src="https:
 import topicsEn from './i18n/topics-en.mjs';
 import { BOOT } from './boot.mjs';
 import VOL, { SIZES } from './i18n/vol.mjs';
+import { makeRoadbook, ROADBOOK_PATH } from './make-roadbook.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const PUB = resolve(ROOT, 'public');
@@ -442,6 +443,7 @@ ${preForm(t)}
   const dl = sec('descargas', 3, t.dl.h2, `<p class="lead">${esc(t.dl.lead)}</p>
 <ul class="dl">
 ${[['gpx', GPX, t.dl.items.gpx, false]].map(([k, f, [title, desc], isPdf]) => `<li><a class="btn btn-main" href="${f.href}" download>${ICON.dl}<span>${esc(title)}</span></a><p>${esc(desc)}</p><p class="meta">${isPdf ? t.dl.pdf : 'GPX'} · ${f.size} · ${esc(t.dl.version)} ${esc(isPdf ? ver : verGpx)}</p></li>`).join('')}
+<li><a class="btn btn-line" href="${ROADBOOK_PATH}"${t.lang === 'es' ? '' : ' hreflang="es"'}>${ICON.arrow}<span>${esc(t.dl.items.roadbook[0])}</span></a><p>${esc(t.dl.items.roadbook[1])}</p><p class="meta">${esc(t.dl.items.roadbook[2])}</p></li>
 </ul>`);
 
   const faq = sec('faq', 6, t.faq.h2, `<p class="lead">${esc(t.faq.lead)}</p>
@@ -449,6 +451,7 @@ ${[['gpx', GPX, t.dl.items.gpx, false]].map(([k, f, [title, desc], isPdf]) => `<
 
   const partners = sec('colabora', 4, t.partners.h2, `<p class="lead">${esc(t.partners.lead)}</p>
 <div class="blocks blocks-4">${t.partners.types.map(([h, p]) => `<article class="block"><h3>${esc(h)}</h3><p>${esc(p)}</p></article>`).join('')}</div>
+<p class="sec-cta">${(t.lang === 'en' ? ['en', 'es'] : ['es', 'en']).map((l, i) => `<a class="btn ${i ? 'btn-line' : 'btn-main'}" href="/descargas/ultra-trail-larre-dossier-patrocinio-${l}.pdf" hreflang="${l}" download>${ICON.dl}<span>${esc(t.partners.dossier[i])}</span></a>`).join('')}</p>
 <div class="col-form">${partnerForm(t)}<div class="notice notice-ok" id="colOk" role="status" tabindex="-1" hidden></div></div>`);
 
   const contact = sec('contacto', 7, t.contact.h2, `<p class="lead">${esc(t.contact.lead)}</p>
@@ -721,6 +724,7 @@ function sitemap() {
     { key: 'priv', prio: '0.2', freq: 'yearly', alts: { es: es.paths.priv, eu: eu.paths.priv, en: en.paths.priv } },
     { key: 'reg', prio: '0.6', freq: 'monthly', alts: { es: es.paths.reg, eu: eu.paths.reg, en: en.paths.reg } },
     { key: 'vol', prio: '0.5', freq: 'monthly', alts: VOL_ALTS },
+    { key: 'roadbook', prio: '0.7', freq: 'monthly', alts: { es: ROADBOOK_PATH } },
     ...TOPIC_KEYS.map((k) => ({ key: k, prio: '0.8', freq: 'monthly', alts: Object.fromEntries(ORDER.filter((l) => TOPICS[l]).map((l) => [l, TOPICS[l][k].path])) }))
   ];
   /* lastmod real por URL: la fecha del último cambio de su HTML (hoy si este
@@ -734,7 +738,7 @@ function sitemap() {
     const changed = git(['status', '--porcelain', '--', rel]) ? today : git(['log', '-1', '--format=%cd', '--date=format-local:%Y-%m-%d', '--', rel]);
     return [H.docsVersion, changed].filter(Boolean).sort().pop();
   };
-  const xml = pages.flatMap((p) => ORDER.filter((l) => p.alts[l]).map((l) => `  <url>\n    <loc>${ORIGIN}${p.alts[l]}</loc>\n    <lastmod>${last(p.alts[l])}</lastmod>\n    <changefreq>${p.freq}</changefreq>\n    <priority>${p.prio}</priority>\n${ORDER.filter((a) => p.alts[a]).map((a) => `    <xhtml:link rel="alternate" hreflang="${a}" href="${ORIGIN}${p.alts[a]}"/>`).join('\n')}\n    <xhtml:link rel="alternate" hreflang="x-default" href="${ORIGIN}${p.alts.en}"/>\n  </url>`)).join('\n');
+  const xml = pages.flatMap((p) => ORDER.filter((l) => p.alts[l]).map((l) => `  <url>\n    <loc>${ORIGIN}${p.alts[l]}</loc>\n    <lastmod>${last(p.alts[l])}</lastmod>\n    <changefreq>${p.freq}</changefreq>\n    <priority>${p.prio}</priority>\n${ORDER.filter((a) => p.alts[a]).map((a) => `    <xhtml:link rel="alternate" hreflang="${a}" href="${ORIGIN}${p.alts[a]}"/>`).join('\n')}\n    <xhtml:link rel="alternate" hreflang="x-default" href="${ORIGIN}${p.alts.en || p.alts.es}"/>\n  </url>`)).join('\n');
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${xml}\n</urlset>\n`;
 }
 
@@ -802,6 +806,7 @@ for (const l of ORDER) {
 }
 for (const l of Object.keys(TOPICS)) for (const k of TOPIC_KEYS) write(`${TOPICS[l][k].path.slice(1)}index.html`, topicPage(LANGS[l], k));
 for (const l of ORDER) write(`${VOL[l].path.slice(1)}index.html`, volPage(LANGS[l]));
+makeRoadbook(PUB);
 write('404.html', notFoundPage());
 write('sitemap.xml', sitemap());
 write('robots.txt', robots());

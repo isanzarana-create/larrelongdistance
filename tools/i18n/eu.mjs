@@ -245,7 +245,8 @@ export default {
     h2: 'Deskargak',
     lead: 'Patxadaz irakurtzeko eta zurekin eramateko.',
     items: {
-      gpx: ['Ibilbidearen tracka', 'Ibilbide osoa GPX formatuan, irteera eta helmuga markatuta, zure erlojuan edo telefonoan kargatzeko prest.']
+      gpx: ['Ibilbidearen tracka', 'Ibilbide osoa GPX formatuan, irteera eta helmuga markatuta, zure erlojuan edo telefonoan kargatzeko prest.'],
+      roadbook: ['Roadbook-a', 'Ibilbidea kilometroz kilometro: ura, igarotzean irekita dagoen janaria, bihurguneak, aterpeak, Kabredoko mozketa eta bizi-poltsa, eta laguntzaileentzako ordutegiak.', 'Web interaktiboa, gaztelaniaz']
     },
     version: 'bertsioa',
     pdf: 'PDF'
@@ -272,7 +273,8 @@ export default {
   },
   partners: {
     h2: 'Lagun gaitzazu',
-    lead: 'Ultra Trail Larre® lasterketa txikia da, kontuz eginekoa. Bat egin nahi baduzu, elkarrizketa batekin hasiko gara, ez dosier batekin.',
+    lead: 'Ultra Trail Larre® lasterketa txikia da, kontuz eginekoa. Bat egin nahi baduzu, elkarrizketa batekin hasiko gara. Lehenago irakurri nahi baduzu, hemen duzu dosierra.',
+    dossier: ['Babesletza-dosierra, gaztelaniaz (PDF)', 'Sponsorship deck, in English (PDF)'],
     types: [
       ['Markak', 'Material eta produktu iraunkorrak, irizpidez eginak, mendian zentzua dutenak. Kontatu zer egingo zenukeen eta zergatik datorren ondo.'],
       ['Erakundeak', 'Lurraldea, laguntza eta ateak irekita: bere eskualdea errespetuz ezagutarazi nahi duten erakundeak.'],
