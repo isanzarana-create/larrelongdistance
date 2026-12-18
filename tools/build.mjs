@@ -643,6 +643,7 @@ ${chk('aceptaNoReembolso', esc(f.aceptaNoReembolso))}
 ${chk('consentimiento', fill(f.consent, { priv: t.paths.priv }))}
 ${chk('permisoImagen', esc(f.permisoImagen))}
 ${opt('novedades', esc(f.novedades))}
+${opt('merch', esc(f.merch))}
 <aside class="ins-sum" id="insSum" aria-live="polite"><p class="ins-sum-h">${esc(f.resumen)}</p><dl id="insSumRows"><div><dt>${esc(f.resElige)}</dt><dd></dd></div></dl><p class="ins-sum-pay" id="insPay">${esc(f.metodos)}</p>${PAY_LIST}</aside>
 <div class="f-err" id="insErr" role="alert" tabindex="-1" hidden></div>
 <div class="f-act"><button class="btn btn-main" type="submit" data-sending="${esc(f.sending)}"><span class="lbl">${esc(f.submit)}</span></button><p class="hint">* ${esc(f.required)} · ${esc(f.secure)}</p></div>

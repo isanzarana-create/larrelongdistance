@@ -20,7 +20,7 @@ const SITE = 'https://ultratraillarre.org';
 // Recursos gráficos del correo (public/correo/, generados con tools/make-mail-assets.py). Subir ASSETS_V al regenerarlos.
 const ASSETS = `${SITE}/correo`; const ASSETS_V = '1';
 const asset = (f) => `${ASSETS}/${f}?v=${ASSETS_V}`;
-const RACE = { start: '2027-10-29', end: '2027-10-31', km: 227, d: 5590, plazas: 300, place: 'Quiosco del Parque de La Florida, Vitoria-Gasteiz', mail: 'ignacio@musubigara.org', ig: 'https://www.instagram.com/ultratraillarre/' };
+const RACE = { start: '2027-10-29', end: '2027-11-01', km: 227, d: 5590, plazas: 300, place: 'Quiosco del Parque de La Florida, Vitoria-Gasteiz', mail: 'ignacio@musubigara.org', ig: 'https://www.instagram.com/ultratraillarre/' };
 
 const I = {
   es: {
@@ -29,7 +29,7 @@ const I = {
     intro: 'Hemos recibido tu pago y tu plaza en la I Edición de Ultra Trail Larre® está confirmada. 227 kilómetros en autosuficiencia por las sierras de Álava te esperan.',
     bib: 'Nº de inscripción', mode: 'Modalidad', solo: 'Individual', relay: 'Relevos', team: 'Equipo', shirt: 'Camiseta', fit: { hombre: 'hombre', mujer: 'mujer' }, start: 'Salida', startV: '29 OCT 2027',
     countdown: (n) => (n > 1 ? `Faltan ${n} días para la salida` : n === 1 ? 'Falta 1 día para la salida' : 'La salida es hoy'),
-    facts: [['227 km', 'en autosuficiencia'], ['+5.590 m', 'de desnivel positivo'], ['29–31 OCT', 'La Florida · Vitoria-Gasteiz']],
+    facts: [['227 km', 'en autosuficiencia'], ['+5.590 m', 'de desnivel positivo'], ['29 OCT–1 NOV', 'La Florida · Vitoria-Gasteiz']],
     nextTitle: 'Tus próximos pasos',
     next: [['Acredita tu seguro', 'Hasta el 15 de octubre de 2027, responde a este correo con tu licencia federativa 2027 o el certificado de tu póliza. Sin seguro acreditado no hay dorsal (art. 11).'], ['Lee el reglamento', 'Al inscribirte has aceptado el reglamento y el Código Cero. Repásalo con calma: la navegación forma parte de la prueba.'], ['Guarda la fecha', 'Del 29 al 31 de octubre de 2027, salida y meta en el quiosco del Parque de La Florida (Vitoria-Gasteiz).'], ['Síguenos', 'Contamos todas las novedades de la carrera en Instagram, @ultratraillarre.']],
     btnCal: 'Añadir al calendario', btnIns: 'Acreditar mi seguro', btnRules: 'Leer el reglamento', insSubject: (r) => `Seguro · ${r}`,
@@ -46,7 +46,7 @@ const I = {
     intro: 'Zure ordainketa jaso dugu eta Ultra Trail Larre®-ren I. Edizioko zure plaza berretsita dago. Arabako mendilerroetan zehar 227 kilometro autonomian zain dituzu.',
     bib: 'Izen-emate zenbakia', mode: 'Modalitatea', solo: 'Bakarka', relay: 'Erreleboka', team: 'Taldea', shirt: 'Kamiseta', fit: { hombre: 'gizonezkoa', mujer: 'emakumezkoa' }, start: 'Irteera', startV: '2027 URR 29',
     countdown: (n) => (n > 1 ? `${n} egun falta dira irteerarako` : n === 1 ? 'Egun 1 falta da irteerarako' : 'Gaur da irteera'),
-    facts: [['227 km', 'autonomian'], ['+5.590 m', 'desnibel positibo'], ['URR 29–31', 'La Florida · Vitoria-Gasteiz']],
+    facts: [['227 km', 'autonomian'], ['+5.590 m', 'desnibel positibo'], ['URR 29–AZA 1', 'La Florida · Vitoria-Gasteiz']],
     nextTitle: 'Zure hurrengo urratsak',
     next: [['Egiaztatu zure asegurua', '2027ko urriaren 15a baino lehen, erantzun mezu honi zure 2027ko federazio-lizentzia edo polizaren ziurtagiria erantsiz. Aseguru egiaztaturik gabe ez dago dortsalik (11. art.).'], ['Irakurri araudia', 'Izena ematean araudia eta Zero Kodea onartu dituzu. Berrikusi lasai: nabigazioa probaren parte da.'], ['Gorde data', '2027ko urriaren 29tik 31ra; irteera eta helmuga La Florida parkeko kioskoan (Vitoria-Gasteiz).'], ['Jarraitu gaitzazu', 'Lasterketaren berri guztiak Instagramen ematen ditugu, @ultratraillarre.']],
     btnCal: 'Egutegira gehitu', btnIns: 'Nire asegurua egiaztatu', btnRules: 'Araudia irakurri', insSubject: (r) => `Asegurua · ${r}`,
@@ -63,7 +63,7 @@ const I = {
     intro: 'We have received your payment and your place in the 1st Edition of Ultra Trail Larre® is confirmed. 227 self-supported kilometres across the mountains of Álava are waiting for you.',
     bib: 'Registration no.', mode: 'Category', solo: 'Solo', relay: 'Relay', team: 'Team', shirt: 'T-shirt', fit: { hombre: 'men', mujer: 'women' }, start: 'Start', startV: '29 OCT 2027',
     countdown: (n) => (n > 1 ? `${n} days to the start` : n === 1 ? '1 day to the start' : 'Race day is today'),
-    facts: [['227 km', 'self-supported'], ['+5,590 m', 'elevation gain'], ['29–31 OCT', 'La Florida · Vitoria-Gasteiz']],
+    facts: [['227 km', 'self-supported'], ['+5,590 m', 'elevation gain'], ['29 OCT–1 NOV', 'La Florida · Vitoria-Gasteiz']],
     nextTitle: 'Your next steps',
     next: [['Prove your insurance', 'By 15 October 2027, reply to this email with your 2027 federation licence or your policy certificate. No proven insurance, no bib (art. 11).'], ['Read the rules', 'You accepted the rules and the Zero Code when registering. Read them calmly: navigation is part of the race.'], ['Save the date', '29–31 October 2027, start and finish at the kiosk in La Florida Park (Vitoria-Gasteiz).'], ['Follow us', 'We share all race news on Instagram, @ultratraillarre.']],
     btnCal: 'Add to calendar', btnIns: 'Prove my insurance', btnRules: 'Read the rules', insSubject: (r) => `Insurance · ${r}`,
@@ -81,7 +81,7 @@ const I = {
 // Textos de la pieza visual (cabecera, dorsal, cuenta atrás, ruta, stories).
 const X = {
   es: {
-    heroAlt: 'Estás dentro. Ultra Trail Larre®, I Edición: 227 km y +5.590 m de desnivel, del 29 al 31 de octubre de 2027.',
+    heroAlt: 'Estás dentro. Ultra Trail Larre®, I Edición: 227 km y +5.590 m de desnivel, del 29 de octubre al 1 de noviembre de 2027.',
     lead: (n) => `${n}, ya es oficial.`,
     intro: 'Hemos recibido tu pago y tu plaza en la I Edición de Ultra Trail Larre® está confirmada. Solo tú, un tracker y tu brevet: 227 kilómetros en autosuficiencia por las sierras de Álava.',
     bibBand: 'Ultra Trail Larre® · I Edición', bibNo: 'Inscripción nº', of: (n) => `de ${n} plazas`, ref: 'Referencia',
@@ -94,7 +94,7 @@ const X = {
     seeYou: 'Nos vemos en la salida.'
   },
   eu: {
-    heroAlt: 'Barruan zaude. Ultra Trail Larre®, I. Edizioa: 227 km eta +5.590 m desnibel, 2027ko urriaren 29tik 31ra.',
+    heroAlt: 'Barruan zaude. Ultra Trail Larre®, I. Edizioa: 227 km eta +5.590 m desnibel, 2027ko urriaren 29tik azaroaren 1era.',
     lead: (n) => `${n}, ofiziala da jada.`,
     intro: 'Zure ordainketa jaso dugu eta Ultra Trail Larre®-ren I. Edizioko zure plaza berretsita dago. Zu, tracker bat eta zure brevet-a besterik ez: 227 kilometro autonomian Arabako mendilerroetan zehar.',
     bibBand: 'Ultra Trail Larre® · I. Edizioa', bibNo: 'Izen-emate zk.', of: (n) => `${n} plazatik`, ref: 'Erreferentzia',
@@ -107,7 +107,7 @@ const X = {
     seeYou: 'Irteeran ikusiko dugu elkar.'
   },
   en: {
-    heroAlt: "You're in. Ultra Trail Larre®, 1st Edition: 227 km and +5,590 m of elevation gain, 29–31 October 2027.",
+    heroAlt: "You're in. Ultra Trail Larre®, 1st Edition: 227 km and +5,590 m of elevation gain, 29 October–1 November 2027.",
     lead: (n) => `${n}, it's official.`,
     intro: 'We have received your payment and your place in the 1st Edition of Ultra Trail Larre® is confirmed. Just you, a tracker and your brevet: 227 self-supported kilometres across the mountains of Álava.',
     bibBand: 'Ultra Trail Larre® · 1st Edition', bibNo: 'Registration no.', of: (n) => `of ${n} places`, ref: 'Reference',
@@ -147,6 +147,13 @@ const label = (s, col = C.ink) => `<div style="font:700 12px/1 ${MONO};letter-sp
 const fullImg = (src, alt, w, h, href) => { const img = `<img src="${esc(src)}" width="600" alt="${esc(alt)}" style="display:block;width:100%;max-width:600px;height:auto;border:0;outline:none;text-decoration:none;background:${C.sand};color:${C.ink};font:400 14px/1.5 ${MONO}" ${h ? `height="${Math.round(600 * h / w)}"` : ''}>`; return href ? `<a href="${esc(href)}" style="text-decoration:none">${img}</a>` : img; };
 // Agujeros de imperdible del dorsal.
 const pin = `<span style="display:inline-block;width:12px;height:12px;border-radius:6px;background:${C.paper};border:1.5px solid ${C.bibInk2}"></span>`;
+
+// Código de merchandising (10 %), solo si el corredor marcó la casilla.
+const M = {
+  es: { title: 'Tu código de merchandising', intro: 'Has pedido el 10 % de descuento en el merchandising oficial. Este es tu código:', rules: 'Es personal y de un solo uso. Se canjea en la recogida de dorsales, donde lo comprobaremos en nuestra lista, y caduca al terminar la recogida de dorsales.' },
+  eu: { title: 'Zure merchandising-kodea', intro: 'Merchandising ofizialean %10eko deskontua eskatu duzu. Hau da zure kodea:', rules: 'Pertsonala eta erabilera bakarrekoa da. Dortsalak jasotzean trukatzen da, gure zerrendan egiaztatuko dugu, eta dortsalen banaketa amaitzean iraungitzen da.' },
+  en: { title: 'Your merchandise code', intro: 'You asked for the 10% discount on official merchandise. This is your code:', rules: 'It is personal and single-use. Redeem it at bib collection, where we will check it against our list; it expires when bib collection ends.' }
+};
 
 export function insRunnerEmail(lang, r, now = new Date()) {
   const L = lang in I ? lang : 'es';
@@ -223,6 +230,7 @@ ${num ? `<div style="padding:0 0 16px;font:500 13px/1.4 ${MONO};letter-spacing:2
 <table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>${btn(stories, x.shareBtn, true)}${btn(RACE.ig, '@ultratraillarre')}</tr></table></td></tr></table></td></tr>
 
 <tr><td class="px" style="padding:28px 32px 4px"><div style="padding:18px 20px;background:${C.paper};border:1px solid ${C.line};border-radius:12px"><div style="padding-bottom:10px">${label(t.payTitle)}</div>${kv(pay)}${r.seguroPendiente ? `<p style="margin:10px 0 0;font:400 13px/1.5 ${MONO};color:${C.ink2}">${esc(t.insPend)}</p>` : ''}<p style="margin:10px 0 0;font:400 12px/1.5 ${MONO};color:${C.ink2}">${esc(t.nonRefund)}</p></div></td></tr>
+${r.merchCodigo ? `<tr><td class="px" style="padding:24px 32px 4px"><div style="padding-bottom:10px">${label(M[L].title)}</div><p style="margin:0 0 10px;font:400 14px/1.7 ${MONO};color:${C.ink2}">${esc(M[L].intro)}</p><div style="display:inline-block;border:1.5px dashed ${C.granate};border-radius:8px;padding:10px 14px;font:700 18px/1 ${MONO};letter-spacing:2px;color:${C.ink}">${esc(r.merchCodigo)}</div><p style="margin:10px 0 0;font:400 13px/1.6 ${MONO};color:${C.ink2}">${esc(M[L].rules)}</p></td></tr>` : ''}
 <tr><td class="px" style="padding:24px 32px 4px"><div style="padding-bottom:10px">${label(t.given)}</div>${kv(data)}</td></tr>
 
 <tr><td class="px" style="padding:24px 32px 32px;font:400 14px/1.7 ${MONO};color:${C.ink2}">${esc(x.help(r.ref))}
@@ -233,7 +241,7 @@ ${num ? `<div style="padding:0 0 16px;font:500 13px/1.4 ${MONO};letter-spacing:2
 <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px"><tr><td class="px" style="padding:16px 32px;font:400 11px/1.6 ${MONO};color:${C.ink2}">${esc(t.legal)} <a href="${SITE}${base.priv}" style="color:${C.granate}">ultratraillarre.org${esc(base.priv)}</a></td></tr></table>
 </td></tr></table></body></html>`;
 
-  const text = [x.lead(r.nombre), '', x.intro, '', ...(num ? [`${x.bibNo} ${pad3(num)} (${x.of(RACE.plazas)})`] : []), `${t.bib}: ${r.ref}`, `${t.mode}: ${team}`, `${t.shirt}: ${shirt}`, x.bibNote, '', `${days} ${daysTxt} · ${x.when}`, '', `${x.routeTitle}: ${x.routeText} ${SITE}${x.routeUrl}`, '', t.nextTitle, ...t.next.slice(0, 3).map(([h, p], i) => `${i + 1}. ${h}: ${p}`), '', `${t.btnCal}: ${gcal}`, `${t.btnRules}: ${SITE}${t.rulesUrl}`, '', `${x.shareTitle} ${x.shareText}`, `${x.shareBtn}: ${stories}`, '', t.payTitle, ...pay.map(([k, v]) => `${k}: ${v}`), ...(r.seguroPendiente ? [t.insPend] : []), t.nonRefund, '', t.given, ...data.map(([k, v]) => `${k}: ${v}`), '', x.help(r.ref), '', x.seeYou, base.sign, 'Ultra Trail Larre®', home, '', `${t.legal} ${SITE}${base.priv}`].join('\n');
+  const text = [x.lead(r.nombre), '', x.intro, '', ...(num ? [`${x.bibNo} ${pad3(num)} (${x.of(RACE.plazas)})`] : []), `${t.bib}: ${r.ref}`, `${t.mode}: ${team}`, `${t.shirt}: ${shirt}`, x.bibNote, '', `${days} ${daysTxt} · ${x.when}`, '', `${x.routeTitle}: ${x.routeText} ${SITE}${x.routeUrl}`, '', t.nextTitle, ...t.next.slice(0, 3).map(([h, p], i) => `${i + 1}. ${h}: ${p}`), '', `${t.btnCal}: ${gcal}`, `${t.btnRules}: ${SITE}${t.rulesUrl}`, '', `${x.shareTitle} ${x.shareText}`, `${x.shareBtn}: ${stories}`, '', t.payTitle, ...pay.map(([k, v]) => `${k}: ${v}`), ...(r.seguroPendiente ? [t.insPend] : []), t.nonRefund, '', ...(r.merchCodigo ? [M[L].title, M[L].intro, `    ${r.merchCodigo}`, M[L].rules, ''] : []), t.given, ...data.map(([k, v]) => `${k}: ${v}`), '', x.help(r.ref), '', x.seeYou, base.sign, 'Ultra Trail Larre®', home, '', `${t.legal} ${SITE}${base.priv}`].join('\n');
   const attachments = [{ filename: 'ultra-trail-larre-2027.ics', content: Buffer.from(ics, 'utf8').toString('base64') }];
   return { subject: t.subject(r.ref), html, text, attachments };
 }
@@ -244,7 +252,7 @@ export function insInternal(r, extra = {}) {
   const gestion = r.importeGestion || 0;
   const cuota = r.importeCuota ?? ((r.importe || 0) - gestion - (r.importeSeguro || 0));
   const { base, iva } = desglose(cuota + gestion);
-  const rows = [['Nº inscripción', r.ref], ['Estado', r.estado + (r.exceso ? ' · ⚠ SUPERA EL CUPO DE PLAZAS' : '')], ['Importe total', fmtEur(r.importe || 0)], ['Cuota (IVA incl.)', fmtEur(cuota)], ['Gastos de gestión (IVA incl.)', gestion ? fmtEur(gestion) : '—'], ['Base e IVA', `base ${fmtEur(base)} + IVA ${fmtEur(iva)}`], ['Seguro de día cobrado', r.importeSeguro ? `${fmtEur(r.importeSeguro)} · aseguradora ${fmtEur(r.costeSeguro || 0)} + suplemento ${fmtEur(r.importeSeguro - (r.costeSeguro || 0))}` : '—'], ['Método de pago', r.metodo || '—'], ['Pago Stripe', r.paymentIntent || '—'], ['Código preinscripción', r.codigo || '— (sin preinscripción)'], ['Idioma', (r.lang || 'es').toUpperCase()], ['Modalidad', r.modalidad === 'relevos' ? `Relevos · equipo «${r.equipo}»` : 'Individual'], ['Camiseta', r.talla ? `${r.talla} · ${r.corte}` : '—'], ['Nombre', r.nombre], ['Apellidos', r.apellidos], ['Documento', r.documento], ['Nacimiento', `${r.nacimiento} (${r.edad} años el día de la prueba)`], ['Sexo', r.sexo], ['Correo', r.email], ['Teléfono', r.telefono], ['País', r.pais], ['Contacto de emergencia', `${r.emergenciaNombre} · ${r.emergenciaTelefono}`], ['Club', r.club || '—'], ['Seguro', seg + (r.seguroEntidad ? ` · ${r.seguroEntidad} · ${r.seguroNumero}` : '')], ['Cómo nos conoció', (CONOCIO[r.conocio] || '—') + (r.conocioDetalle ? ` · ${r.conocioDetalle}` : '')], ['Permiso de imagen', r.permisoImagen ? 'Sí' : 'No'], ['Novedades por correo', r.novedades ? 'Sí' : 'No'], ['Observaciones', r.observaciones || '—'], ['Plazas pagadas', String(extra.paid ?? '—')], ['Pagada', r.pagada || '—']];
+  const rows = [['Nº inscripción', r.ref], ['Estado', r.estado + (r.exceso ? ' · ⚠ SUPERA EL CUPO DE PLAZAS' : '')], ['Importe total', fmtEur(r.importe || 0)], ['Cuota (IVA incl.)', fmtEur(cuota)], ['Gastos de gestión (IVA incl.)', gestion ? fmtEur(gestion) : '—'], ['Base e IVA', `base ${fmtEur(base)} + IVA ${fmtEur(iva)}`], ['Seguro de día cobrado', r.importeSeguro ? `${fmtEur(r.importeSeguro)} · aseguradora ${fmtEur(r.costeSeguro || 0)} + suplemento ${fmtEur(r.importeSeguro - (r.costeSeguro || 0))}` : '—'], ['Método de pago', r.metodo || '—'], ['Pago Stripe', r.paymentIntent || '—'], ['Código preinscripción', r.codigo || '— (sin preinscripción)'], ['Idioma', (r.lang || 'es').toUpperCase()], ['Modalidad', r.modalidad === 'relevos' ? `Relevos · equipo «${r.equipo}»` : 'Individual'], ['Camiseta', r.talla ? `${r.talla} · ${r.corte}` : '—'], ['Nombre', r.nombre], ['Apellidos', r.apellidos], ['Documento', r.documento], ['Nacimiento', `${r.nacimiento} (${r.edad} años el día de la prueba)`], ['Sexo', r.sexo], ['Correo', r.email], ['Teléfono', r.telefono], ['País', r.pais], ['Contacto de emergencia', `${r.emergenciaNombre} · ${r.emergenciaTelefono}`], ['Club', r.club || '—'], ['Seguro', seg + (r.seguroEntidad ? ` · ${r.seguroEntidad} · ${r.seguroNumero}` : '')], ['Cómo nos conoció', (CONOCIO[r.conocio] || '—') + (r.conocioDetalle ? ` · ${r.conocioDetalle}` : '')], ['Permiso de imagen', r.permisoImagen ? 'Sí' : 'No'], ['Novedades por correo', r.novedades ? 'Sí' : 'No'], ['Merchandising 10 %', r.merchCodigo ? `Sí · ${r.merchCodigo}` : 'No'], ['Observaciones', r.observaciones || '—'], ['Plazas pagadas', String(extra.paid ?? '—')], ['Pagada', r.pagada || '—']];
   const title = extra.title || `Nueva inscripción pagada · ${r.ref}`;
   const html = shell('es', { title, pre: `${r.nombre} ${r.apellidos}`, body: `${extra.note ? `<p style="margin:0 0 10px"><strong>${esc(extra.note)}</strong></p>` : ''}<p style="margin:0 0 10px">Responde a este correo para escribir directamente a ${esc(r.nombre)}.</p>${rowsHtml(rows)}`, legal: 'Aviso interno de ultratraillarre.org.' });
   return { subject: `${title} · ${r.nombre} ${r.apellidos}`, html, text: [extra.note || '', ...rows.map(([k, v]) => `${k}: ${v}`)].join('\n') };

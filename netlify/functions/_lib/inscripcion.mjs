@@ -170,6 +170,8 @@ export function validateIns(raw) {
   f.permisoImagen = yes(raw.permisoImagen); if (!f.permisoImagen) bad.permisoImagen = 'consent';
   // Opcional y separado (no condiciona la inscripción).
   f.novedades = yes(raw.novedades);
+  // Merchandising oficial con 10 % de descuento (18 dic 2026): el código se genera al confirmarse el pago.
+  f.merch = yes(raw.merch);
   return { f, bad };
 }
 
