@@ -17,6 +17,19 @@ async function post(payload, timeout) {
   } catch (e) { return { ok: false, error: String(e) }; }
 }
 
+// Inscripciones pagadas: hoja aparte, solo si existe SHEETS_INSCRIPCIONES_URL (app web de Apps Script propia).
+export const INS_HEADERS = ['Pagada', 'Nº inscripción', 'Estado', 'Importe (€)', 'Método', 'Modalidad', 'Equipo', 'Nombre', 'Apellidos', 'Documento', 'Nacimiento', 'Edad en carrera', 'Sexo', 'Correo', 'Teléfono', 'País', 'Emergencia', 'Tel. emergencia', 'Club', 'Seguro', 'Entidad seguro', 'Nº seguro', 'Código preinscripción', 'Idioma', 'Observaciones', 'Pago Stripe', 'Talla', 'Corte', 'Cómo nos conoció', 'Detalle', 'Permiso imagen', 'Novedades', 'Seguro de día cobrado (€)', 'Seguro de día pendiente', 'Gastos de gestión (€)', 'Coste del seguro (€)'];
+export const insRowOf = (r) => [r.pagada, r.ref, r.estado, (r.importe || 0) / 100, r.metodo || '', r.modalidad === 'relevos' ? 'Relevos' : 'Individual', r.equipo || '', r.nombre, r.apellidos, r.documento, r.nacimiento, r.edad, r.sexo, r.email, r.telefono, r.pais, r.emergenciaNombre, r.emergenciaTelefono, r.club || '', r.seguro, r.seguroEntidad || '', r.seguroNumero || '', r.codigo || '', r.lang, r.observaciones || '', r.paymentIntent || '', r.talla || '', r.corte || '', r.conocio || '', r.conocioDetalle || '', r.permisoImagen ? 'Sí' : 'No', r.novedades ? 'Sí' : 'No', (r.importeSeguro || 0) / 100, r.seguroPendiente ? 'Sí' : 'No', (r.importeGestion || 0) / 100, (r.costeSeguro || 0) / 100];
+export async function appendInsRow(r) {
+  const url = process.env.SHEETS_INSCRIPCIONES_URL || '';
+  const c = cfg();
+  if (!url || !c.sheetsToken) return { ok: false, skipped: true };
+  try {
+    const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ token: c.sheetsToken, row: insRowOf(r) }), signal: AbortSignal.timeout(8000) });
+    const t = await res.text();
+    return { ok: res.ok && /"ok":\s*true/.test(t), status: res.status };
+  } catch (e) { return { ok: false, error: String(e) }; }
+}
 /** Añade una fila (el Apps Script ignora el código si ya está en la hoja). */
 export const appendRow = (row) => post({ row }, 8000);
 

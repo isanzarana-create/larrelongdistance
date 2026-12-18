@@ -12,13 +12,15 @@ const PUB = resolve(ROOT, 'public');
 process.env.LARRE_STORE ||= 'memory';
 const pre = (await import('../netlify/functions/preinscripcion.mjs')).default;
 const col = (await import('../netlify/functions/colabora.mjs')).default;
+const ins = (await import('../netlify/functions/inscripcion.mjs')).default;
+const hook = (await import('../netlify/functions/stripe-webhook.mjs')).default;
 const MIME = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.avif': 'image/avif', '.woff2': 'font/woff2', '.pdf': 'application/pdf', '.gpx': 'application/gpx+xml', '.xml': 'application/xml', '.txt': 'text/plain; charset=utf-8', '.ico': 'image/x-icon', '.webmanifest': 'application/manifest+json' };
 const port = Number(process.argv[2] || 8081);
 http.createServer(async (req, res) => {
   const url = new URL(req.url, `http://localhost:${port}`);
   if (url.pathname.startsWith('/api/')) {
     const chunks = []; for await (const c of req) chunks.push(c);
-    const fn = url.pathname === '/api/preinscripcion' ? pre : url.pathname === '/api/colabora' ? col : null;
+    const fn = url.pathname === '/api/preinscripcion' ? pre : url.pathname === '/api/colabora' ? col : url.pathname === '/api/inscripcion' ? ins : url.pathname === '/api/stripe-webhook' ? hook : null;
     if (!fn) { res.writeHead(404); return res.end(); }
     const r = await fn(new Request(url, { method: req.method, headers: req.headers, body: ['GET', 'HEAD'].includes(req.method) ? undefined : Buffer.concat(chunks) }), { ip: req.socket.remoteAddress });
     res.writeHead(r.status, Object.fromEntries(r.headers)); return res.end(Buffer.from(await r.arrayBuffer()));

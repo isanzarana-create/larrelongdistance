@@ -14,9 +14,9 @@ const fold = (line) => {
 const nextDay = (iso) => { const d = new Date(iso + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + 1); return `${d.getUTCFullYear()}${pad(d.getUTCMonth() + 1)}${pad(d.getUTCDate())}`; };
 
 /** dateISO: 'YYYY-MM-DD' (evento de día completo). Devuelve el .ics como texto. */
-export function buildIcs({ uid, dateISO, summary, description, url }) {
+export function buildIcs({ uid, dateISO, endISO, summary, description, url, location }) {
   const start = dateISO.replace(/-/g, '');
-  const end = nextDay(dateISO);
+  const end = nextDay(endISO || dateISO);
   const lines = [
     'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Ultra Trail Larre//ES', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH',
     'BEGIN:VEVENT',
@@ -26,6 +26,7 @@ export function buildIcs({ uid, dateISO, summary, description, url }) {
     `DTEND;VALUE=DATE:${end}`,
     `SUMMARY:${esc(summary)}`,
     `DESCRIPTION:${esc(description)}`,
+    location ? `LOCATION:${esc(location)}` : null,
     url ? `URL:${url}` : null,
     'END:VEVENT', 'END:VCALENDAR'
   ].filter(Boolean);
@@ -33,9 +34,9 @@ export function buildIcs({ uid, dateISO, summary, description, url }) {
 }
 
 /** Enlace "Añadir a Google Calendar" equivalente, como respaldo si el cliente de correo no reconoce el adjunto. */
-export function gcalUrl({ dateISO, summary, description, url }) {
+export function gcalUrl({ dateISO, endISO, summary, description, url, location }) {
   const start = dateISO.replace(/-/g, '');
-  const end = nextDay(dateISO);
-  const p = new URLSearchParams({ action: 'TEMPLATE', text: summary, dates: `${start}/${end}`, details: description + (url ? `\n\n${url}` : '') });
+  const end = nextDay(endISO || dateISO);
+  const p = new URLSearchParams({ action: 'TEMPLATE', text: summary, dates: `${start}/${end}`, details: description + (url ? `\n\n${url}` : ''), ...(location ? { location } : {}) });
   return `https://calendar.google.com/calendar/render?${p.toString()}`;
 }

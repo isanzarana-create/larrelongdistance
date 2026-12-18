@@ -1,7 +1,7 @@
 // Plantillas de correo (HTML con tablas e estilos en línea para Gmail/Outlook/móvil + texto plano).
 // EU: primera pasada técnica, pendiente de revisión.
 import { buildIcs, gcalUrl } from './ics.mjs';
-const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+export const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const SAND = '#000000', PAPER = '#000000', INK = '#FFFFFF', INK2 = '#BDBDBD', LINE = '#4A4A4A', GRANATE = '#FFFFFF'; // blanco y negro, como la web
 const SERIF = "'IBM Plex Mono','Courier New',Courier,monospace", SANS = SERIF;
 
@@ -50,7 +50,7 @@ const DATA = {
 };
 const TIPO = { es: { marca: 'Marca', institucion: 'Institución', medio: 'Medio de comunicación', operador: 'Operador de eventos', otro: 'Otro' }, eu: { marca: 'Marka', institucion: 'Erakundea', medio: 'Komunikabidea', operador: 'Ekitaldi-operadorea', otro: 'Beste bat' }, en: { marca: 'Brand', institucion: 'Institution', medio: 'Media', operador: 'Event operator', otro: 'Other' } };
 
-function shell(lang, o) {
+export function shell(lang, o) {
   const t = T[lang];
   return `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark light"><meta name="supported-color-schemes" content="dark light"><title>${esc(o.title)}</title></head>
 <body style="margin:0;padding:0;background:${SAND};-webkit-text-size-adjust:100%">
@@ -65,7 +65,7 @@ function shell(lang, o) {
 <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px"><tr><td style="padding:16px 32px;font:400 12px/1.5 ${SANS};color:${INK2}">${esc(o.legal)} <a href="https://ultratraillarre.org${t.priv}" style="color:${GRANATE}">ultratraillarre.org${esc(t.priv)}</a></td></tr></table>
 </td></tr></table></body></html>`;
 }
-const rowsHtml = (rows) => `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:6px 0 0">${rows.map(([k, v]) => `<tr><td valign="top" style="padding:8px 12px 8px 0;border-top:1px solid ${LINE};width:34%;font:400 12px/1.5 ${SANS};letter-spacing:1px;text-transform:uppercase;color:${INK2}">${esc(k)}</td><td valign="top" style="padding:8px 0;border-top:1px solid ${LINE};font:400 14px/1.6 ${SANS};color:${INK}">${esc(v).replace(/\n/g, '<br>')}</td></tr>`).join('')}</table>`;
+export const rowsHtml = (rows) => `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:6px 0 0">${rows.map(([k, v]) => `<tr><td valign="top" style="padding:8px 12px 8px 0;border-top:1px solid ${LINE};width:34%;font:400 12px/1.5 ${SANS};letter-spacing:1px;text-transform:uppercase;color:${INK2}">${esc(k)}</td><td valign="top" style="padding:8px 0;border-top:1px solid ${LINE};font:400 14px/1.6 ${SANS};color:${INK}">${esc(v).replace(/\n/g, '<br>')}</td></tr>`).join('')}</table>`;
 
 export function runnerEmail(lang, f, code) {
   const t = T[lang];
@@ -108,3 +108,5 @@ export function internalCol(f, lang, meta) {
   const html = shell('es', { title: `Nueva propuesta de colaboración`, pre: `${f.empresa} · ${f.persona}`, body: `<p style="margin:0 0 10px">Responde a este correo para escribir directamente a ${esc(f.persona)}.</p>${rowsHtml(rows)}`, legal: 'Aviso interno de ultratraillarre.org.' });
   return { subject: `Colaboración · ${f.empresa} · ${TIPO.es[f.tipo]}`, html, text: rows.map(([k, v]) => `${k}: ${v}`).join('\n') };
 }
+
+export { T as MAIL_T };

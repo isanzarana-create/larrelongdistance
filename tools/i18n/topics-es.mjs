@@ -98,7 +98,7 @@ export default {
       ], 'seguro-obligatorio'],
       ['Cuotas y qué incluyen', [
         '<strong>185 €</strong> en modalidad individual, más gastos de gestión (IVA incluido).',
-        '<strong>135 € por participante</strong> en relevos: 405 € un equipo de 3 y 540 € un equipo de 4, más gastos de gestión (IVA incluido). El formulario de inscripción mostrará el total exacto antes de pagar.',
+        '<strong>135 € por participante</strong> en relevos: 405 € un equipo de 3 y 540 € un equipo de 4, más gastos de gestión (IVA incluido). El formulario muestra el total exacto antes de pagar.',
         'La cuota incluye el <strong>seguro de accidentes de la organización</strong> durante la prueba, complementario: el seguro personal sigue siendo obligatorio.',
         'Es una prueba en <a href="/autosuficiencia/">autosuficiencia</a>: no hay avituallamientos de la organización, ni para corredores individuales ni para equipos.'
       ]],
@@ -115,7 +115,7 @@ export default {
     ],
     faq: [
       ['¿Cuándo se abre la inscripción de Ultra Trail Larre® 2027?', 'La preinscripción, sin pago, está abierta desde el 1 de diciembre de 2026. La inscripción, con pago, se abre el 2 de enero de 2027, y la plaza se confirma al pagar.'],
-      ['¿Cuánto cuesta la inscripción?', '185 € en modalidad individual y 135 € por participante en relevos (equipos de 3 o 4 personas), con el IVA incluido, más los gastos de gestión. El formulario de inscripción mostrará el total exacto antes de pagar. La cuota incluye el seguro de accidentes de la organización, complementario del seguro personal obligatorio.'],
+      ['¿Cuánto cuesta la inscripción?', '185 € en modalidad individual y 135 € por participante en relevos (equipos de 3 o 4 personas), con el IVA incluido, más los gastos de gestión. El formulario muestra el total exacto antes de pagar. La cuota incluye el seguro de accidentes de la organización, complementario del seguro personal obligatorio.'],
       ['¿La preinscripción garantiza plaza?', 'No. La preinscripción no garantiza plaza: la plaza se confirma al pagar la inscripción, que se abre el 2 de enero de 2027. Las 300 plazas se asignan por orden de llegada de la preinscripción.'],
       ['¿Puedo inscribirme sin haberme preinscrito?', 'Sí. Desde el 2 de enero de 2027 puedes inscribirte y pagar directamente, mientras queden plazas.'],
       ['Me preinscribí: ¿cómo pago?', 'Desde el 2 de enero de 2027, introduciendo el código de referencia que recibiste por correo al preinscribirte. No hay un plazo de pago propio para preinscritos: pagas igual que el resto, hasta que se agoten las inscripciones.'],

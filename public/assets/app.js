@@ -161,7 +161,7 @@
     const l = el.closest('.f') && ($('label', el.closest('.f')) || $('legend', el.closest('.f')));
     return l ? l.textContent.replace(/\*/g, '').trim() : el.name;
   };
-  const clearErrors = (form) => $$('[aria-invalid]', form).forEach((n) => n.removeAttribute('aria-invalid'));
+  const clearErrors = (form) => { $$('[aria-invalid]', form).forEach((n) => n.removeAttribute('aria-invalid')); $$('.f-msg', form).forEach((n) => n.remove()); };
 
   function validate(form, E) {
     const errs = [];
@@ -176,7 +176,7 @@
       if (el.type === 'number' && v) { const n = Number(v); if (!Number.isInteger(n) || n < +el.min || n > +el.max) return bad(el, E.age); }
       if (el.minLength > 0 && v && v.length < el.minLength) bad(el, fill(E.min, { min: el.minLength }));
     });
-    ['modalidad', 'federado'].forEach((n) => {
+    ['modalidad', 'federado', 'seguro', 'corte'].forEach((n) => {
       const g = $$(`input[name=${n}]`, form);
       if (g.length && !g.some((r) => r.checked)) { g[0].setAttribute('aria-invalid', 'true'); errs.push({ el: g[0], msg: E.required, label: $('legend', g[0].closest('fieldset')).textContent.replace(/\*/g, '').trim() }); }
     });
@@ -188,7 +188,16 @@
     box.innerHTML = `<p>${esc(E.title)}</p><ul>${errs.map((x, i) => `<li><a href="#" data-i="${i}">${esc(x.el.type === 'checkbox' ? x.msg : (x.label || labelOf(x.el)))}</a>${x.el.type === 'checkbox' ? '' : ': ' + esc(x.msg)}</li>`).join('')}</ul>`;
     box.hidden = false;
     box.addEventListener('click', (e) => { const a = e.target.closest('a[data-i]'); if (a) { e.preventDefault(); errs[+a.dataset.i].el.focus(); } }, { once: true });
-    box.focus();
+    // Además del resumen, el aviso aparece junto a cada campo y se lleva al usuario al primero (clave en el móvil).
+    errs.forEach((x) => {
+      const wrap = x.el.closest('.f-check') || x.el.closest('fieldset') || x.el.closest('.f');
+      if (!wrap || $('.f-msg', wrap)) return;
+      const m = document.createElement('p'); m.className = 'f-msg'; m.textContent = x.msg; wrap.appendChild(m);
+    });
+    const first = errs[0] && errs[0].el;
+    const target = first && (first.closest('.f-check') || first.closest('fieldset') || first.closest('.f'));
+    if (target) { target.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center' }); try { first.focus({ preventScroll: true }); } catch (x) { first.focus(); } }
+    else box.focus();
   }
   function showMessage(box, text) { box.innerHTML = `<p>${esc(text)}</p>`; box.hidden = false; box.focus(); }
 
@@ -245,8 +254,8 @@
 
   /* modalidad: nombre del equipo solo en relevos */
   const teamWrap = $('#p-team-wrap'), teamIn = $('#p-team');
-  $$('input[name=modalidad]').forEach((r) => r.addEventListener('change', () => {
-    const relay = $('input[name=modalidad]:checked').value === 'relevos';
+  if (teamWrap) $$('#preForm input[name=modalidad]').forEach((r) => r.addEventListener('change', () => {
+    const relay = $('#preForm input[name=modalidad]:checked').value === 'relevos';
     teamWrap.hidden = !relay; teamIn.required = relay; if (!relay) { teamIn.value = ''; teamIn.removeAttribute('aria-invalid'); }
   }));
 
@@ -465,6 +474,142 @@ ${I.canal ? `<div class="ok-canal"><p>${esc(I.canal.text)}</p><a class="btn btn-
       }).catch(() => { loading = false; });
     };
     load();
+  }
+  /* ── inscripción con pago: formulario → página de pago de Stripe ── */
+  const insForm = $('#insForm');
+  if (insForm) {
+    let F = {};
+    try { F = JSON.parse($('#insI18n').textContent); } catch (e) { F = {}; }
+    const E = Object.assign({ title: F.errTop.validation }, F.err);
+    const state = $('#insState'), err = $('#insErr');
+    const submit = $('button[type=submit]', insForm), lbl = $('.lbl', submit), orig = lbl.textContent;
+    const say = (text) => { state.textContent = text; state.hidden = false; };
+    const team = $('#i-team-wrap'), teamIn = $('#i-team');
+    $$('input[name=modalidad]', insForm).forEach((r) => r.addEventListener('change', () => {
+      const relay = $('input[name=modalidad]:checked', insForm).value === 'relevos';
+      team.hidden = !relay; teamIn.required = relay; if (!relay) teamIn.value = '';
+    }));
+    $$('input[name=seguro]', insForm).forEach((r) => r.addEventListener('change', () => {
+      const own = $('input[name=seguro]:checked', insForm).value !== 'dia';
+      $$('[data-seguro]', insForm).forEach((w) => { w.hidden = !own; const i = $('input', w); i.required = own; if (!own) i.value = ''; });
+    }));
+    /* resumen con el total (IVA incluido) y borrador guardado en esta pestaña */
+    let fees = { individual: 185, relevos: 135, gestion: null, seguroDia: null };
+    const sumRows = $('#insSumRows');
+    const eur = (n) => new Intl.NumberFormat(document.documentElement.lang === 'en' ? 'en-IE' : 'es-ES', { style: 'currency', currency: 'EUR', minimumFractionDigits: Number.isInteger(n) ? 0 : 2 }).format(n);
+    const row = (k, v, cls) => { const d = document.createElement('div'); if (cls) d.className = cls; const dt = document.createElement('dt'); dt.textContent = k; const dd = document.createElement('dd'); if (v && v.nodeType) dd.appendChild(v); else { dd.textContent = v; if (/^\d[\d.,\s\u00a0\u202f]*€$|^€/.test(v)) dd.className = 'num'; } d.append(dt, dd); return d; };
+    const summary = () => {
+      const m = $('input[name=modalidad]:checked', insForm), sg = $('input[name=seguro]:checked', insForm);
+      $$('[data-seguro-precio]', insForm).forEach((x) => { x.textContent = fees.seguroDia ? `· ${eur(fees.seguroDia)}` : `· ${F.resSeguroPend}`; });
+      if (!sumRows) return;
+      sumRows.textContent = '';
+      if (!m) { sumRows.appendChild(row(F.resElige, '')); lbl.textContent = orig; return; }
+      let total = fees[m.value] || 0;
+      sumRows.appendChild(row(F.resCuota[m.value], eur(fees[m.value] || 0)));
+      const g = (fees.gestion && fees.gestion[m.value]) || 0;
+      if (g) { sumRows.appendChild(row(F.resGestion, eur(g))); total += g; }
+      if (sg && sg.value === 'dia') { sumRows.appendChild(row(F.resSeguro, fees.seguroDia ? eur(fees.seguroDia) : F.resSeguroPend)); total += fees.seguroDia || 0; }
+      const tv = document.createElement('span'); tv.textContent = eur(total); const sm = document.createElement('small'); sm.textContent = F.resIva; tv.appendChild(sm);
+      sumRows.appendChild(row(F.resTotal, tv, 'tot'));
+      if (!submit.disabled) lbl.textContent = fill(F.submitTotal, { total: eur(total) });
+    };
+    const DKEY = 'larre-ins-borrador';
+    const save = () => { try { const d = {}; new FormData(insForm).forEach((v, k) => { if (!['t', 'bot-field', 'idioma'].includes(k)) d[k] = v; }); sessionStorage.setItem(DKEY, JSON.stringify(d)); } catch (x) { /* sin almacenamiento */ } };
+    const restore = () => {
+      let d = null; try { d = JSON.parse(sessionStorage.getItem(DKEY) || 'null'); } catch (x) { d = null; }
+      if (!d) return false;
+      Object.keys(d).forEach((k) => { const el = insForm.elements[k]; if (!el) return; if (el.length && el[0] && (el[0].type === 'radio')) { $$(`input[name="${k}"]`, insForm).forEach((r) => { r.checked = r.value === d[k]; }); } else if (el.type === 'checkbox') el.checked = d[k] === el.value; else el.value = d[k]; });
+      $$('input[name=modalidad],input[name=seguro]', insForm).forEach((r) => { if (r.checked) r.dispatchEvent(new Event('change')); });
+      return true;
+    };
+    insForm.addEventListener('change', () => { summary(); save(); });
+    insForm.addEventListener('input', () => save());
+    try {
+      const q = new URLSearchParams(location.search);
+      if (restore()) { const dr = $('#insDraft'); if (dr) dr.hidden = false; }
+      if (q.get('pago') === 'cancelado') say(F.cancelled);
+      const c = q.get('codigo'); if (c) insForm.elements.codigo.value = c.toUpperCase();
+    } catch (e) { /* sin parámetros */ }
+    insForm.addEventListener('input', (e) => e.target.removeAttribute && e.target.removeAttribute('aria-invalid'));
+    insForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      err.hidden = true; clearErrors(insForm);
+      const errs = validate(insForm, E);
+      if (errs.length) { showErrors(err, E, errs); return; }
+      const data = {};
+      new FormData(insForm).forEach((v, k) => { data[k] = typeof v === 'string' ? v.trim() : v; });
+      data.t = String(Date.now() - T0);
+      submit.disabled = true; submit.setAttribute('aria-busy', 'true'); lbl.textContent = submit.dataset.sending;
+      let leaving = false;
+      try {
+        const res = await fetch(insForm.action, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(data) });
+        let j = null; try { j = await res.json(); } catch (x) { j = null; }
+        if (res.ok && j && j.ok && /^https:\/\/checkout\.stripe\.com\//.test(j.url)) { leaving = true; location.assign(j.url); return; }
+        if (j && j.error === 'validation' && j.fields) {
+          const list = [];
+          Object.keys(j.fields).forEach((k) => { const el = insForm.elements[k]; if (el) { const first = el.length ? el[0] : el; first.setAttribute('aria-invalid', 'true'); list.push({ el: first, msg: E[j.fields[k]] || E.required }); } });
+          if (list.length) { showErrors(err, E, list); return; }
+        }
+        const key = j && j.error && F.errTop[j.error] ? j.error : (res.status === 429 ? 'rate' : 'server');
+        showMessage(err, fill(F.errTop[key], { ref: (j && j.ref) || '' }));
+      } catch (x) {
+        showMessage(err, F.errTop.server);
+      } finally {
+        if (!leaving) { submit.disabled = false; submit.removeAttribute('aria-busy'); lbl.textContent = orig; }
+      }
+    });
+    const opensAt = Date.parse(F.opensIso || ''), closedMsg = () => (Date.now() >= opensAt ? F.errTop.server : fill(F.closed, { date: F.opensDate }));
+    let loads = 0;
+    const load = () => {
+    const ctl = new AbortController(); const to = setTimeout(() => ctl.abort(), 12000);
+    loads++;
+    fetch('/api/inscripcion', { headers: { Accept: 'application/json' }, signal: ctl.signal })
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error('status'))))
+      .then((s) => {
+        if (s.fees) fees = Object.assign(fees, s.fees);
+        summary();
+        if (s.open) { insForm.hidden = false; if (loads > 1) state.hidden = true; if (s.remaining <= 50) say(fill(F.remaining, { n: s.remaining })); }
+        else if (s.full) say(F.full);
+        else if (Date.now() < Date.parse(s.opens)) {
+          say(fill(F.closed, { date: F.opensDate }));
+          // Quien espera con la página abierta ve el formulario solo, unos segundos después de la hora (repartidos).
+          const wait = Date.parse(s.opens) - Date.now();
+          if (wait < 864e5) setTimeout(load, wait + 1500 + Math.random() * 4000);
+        }
+        else say(F.closedEnd);
+      })
+      .catch(() => { if (loads < 3) setTimeout(load, 1500 * loads); else say(closedMsg()); })
+      .finally(() => clearTimeout(to));
+    };
+    load();
+  }
+
+  /* ── confirmación de inscripción (vuelta desde Stripe) ── */
+  const okBox = $('#insOk');
+  if (okBox) {
+    let O = {};
+    try { O = JSON.parse($('#insOkI18n').textContent); } catch (e) { O = {}; }
+    const title = $('#okTitle'), back = $('#insOkBack');
+    const sid = new URLSearchParams(location.search).get('session_id') || '';
+    let tries = 0;
+    const show = (h1, text, showBack) => { if (h1) title.textContent = h1; okBox.textContent = text; back.hidden = !showBack; };
+    const check = () => {
+      tries++;
+      fetch(`/api/inscripcion?session_id=${encodeURIComponent(sid)}`, { headers: { Accept: 'application/json' } })
+        .then((r) => (r.status === 404 ? { estado: 'desconocida' } : r.ok ? r.json() : Promise.reject(new Error('status'))))
+        .then((j) => {
+          const v = { name: j.nombre || '', ref: j.ref || '' };
+          if (j.estado === 'pagada' || j.estado === 'procesando') { try { sessionStorage.removeItem('larre-ins-borrador'); } catch (x) { /* nada */ } }
+          if (j.estado === 'pagada') return show(O.eyebrow, fill(O.paid, v), false);
+          if (j.estado === 'procesando') { show(null, fill(O.processing, v), false); if (tries < 10) setTimeout(check, 3000); return; }
+          if (j.estado === 'procesando-banco') return show(null, fill(O.bank, v), false);
+          if (j.estado === 'fallida' || j.estado === 'caducada') return show(null, O.failed, true);
+          if (tries < 4) { setTimeout(check, 2500); return; }
+          show(null, O.pending, true);
+        })
+        .catch(() => show(null, O.error, false));
+    };
+    if (/^cs_(test|live)_/.test(sid)) check(); else show(null, O.pending, true);
   }
 
   /* Canal de WhatsApp: los avisos empiezan a entrar cuando el recuadro está a la vista. */

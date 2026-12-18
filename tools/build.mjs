@@ -18,6 +18,7 @@ import topicsEs from './i18n/topics-es.mjs';
 // Cloudflare Web Analytics (sin cookies). Token del sitio ultratraillarre.org.
 const CF_ANALYTICS = `<!-- Cloudflare Web Analytics --><script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "1264da0932bf47f89a4b03578c430f77"}'></script><!-- End Cloudflare Web Analytics -->`;
 import topicsEn from './i18n/topics-en.mjs';
+import INSF from './i18n/inscripcion-form.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const PUB = resolve(ROOT, 'public');
@@ -74,6 +75,9 @@ const longDate = (iso, lang) => {
   return `${d} ${MONTHS.en[m - 1]} ${y}`;
 };
 
+// Formas de pago del formulario: icono publicado por cada marca (public/assets/pagos/) y su nombre. El nombre es el texto accesible.
+const PAGOS = ['Visa', 'Mastercard', 'American Express', 'Apple Pay', 'Google Pay', 'Bizum', 'PayPal', 'Revolut Pay'];
+const PAY_LIST = `<ul class="ins-pay" aria-labelledby="insPay">${PAGOS.map((n) => `<li><img src="/assets/pagos/${n.toLowerCase().replace(/ /g, '-')}.svg" width="57" height="36" alt="" decoding="async">${n}</li>`).join('')}</ul>`;
 const assetV = { css: hash(resolve(PUB, 'assets/larre.css')), js: hash(resolve(PUB, 'assets/app.js')) };
 
 // PDF disponibles (los genera tools/make-pdfs.mjs)
@@ -583,6 +587,83 @@ ${routeBody(t, lang, false)}
   );
 }
 
+// ───────────── inscripción con pago (Stripe Checkout) ─────────────
+const fmtDate = (lang, iso) => new Date(iso + 'T12:00:00Z').toLocaleDateString(lang === 'en' ? 'en-GB' : 'es-ES', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+function insSection(t) {
+  const f = INSF[t.lang]; if (!f) return '';
+  const req = `<span class="req" aria-hidden="true">*</span>`;
+  const inp = (id, name, type, extra = '', hint = '') => `<div class="f${/wide/.test(extra) ? ' f-wide' : ''}"><label for="i-${id}">${esc(f[name])} ${/optional/.test(extra) ? '' : req}</label><input id="i-${id}" name="${name}" type="${type}" ${extra.replace(/\b(wide|optional)\b/g, '')}${hint ? ` aria-describedby="i-${id}-h"` : ''}>${hint ? `<p class="hint" id="i-${id}-h">${esc(hint)}</p>` : ''}</div>`;
+  const chk = (name, html) => `<div class="f f-check"><label class="check"><input type="checkbox" name="${name}" value="si" required><span>${html} ${req}</span></label></div>`;
+  const opt = (name, html) => `<div class="f f-check"><label class="check"><input type="checkbox" name="${name}" value="si"><span>${html}</span></label></div>`;
+  const i18n = { opensDate: fmtDate(t.lang, H.inscripcionAbre), opensIso: `${H.inscripcionAbre}T00:00:00+01:00`, ...f, ok: undefined };
+  return `<section class="ins" id="inscribirse" aria-labelledby="ins-h"><h2 id="ins-h">${esc(f.h2)}</h2><p class="lead">${esc(f.lead)}</p>
+<p class="callout" id="insState" role="status" hidden></p>
+<noscript><p class="callout">${esc(f.noscript)}</p></noscript>
+<ol class="ins-steps" aria-label="${esc(f.steps.join(' · '))}">${f.steps.map((x, i) => `<li${i ? '' : ' aria-current="step"'}><span class="n">${String(i + 1).padStart(2, '0')}</span> ${esc(x)}</li>`).join('')}</ol>
+<form class="form" id="insForm" method="post" action="/api/inscripcion" novalidate hidden>
+<input type="hidden" name="idioma" value="${t.lang}"><input type="hidden" name="t" value=""><p class="hp" aria-hidden="true"><label>No rellenar<input type="text" name="bot-field" tabindex="-1" autocomplete="off"></label></p>
+<p class="callout" id="insDraft" role="status" hidden>${esc(f.draft)}</p>
+<h3 class="ins-h">[01] ${esc(f.secCarrera)}</h3>
+<div class="f-grid">
+<fieldset class="f f-wide f-radio"><legend>${esc(f.modalidad)} ${req}</legend>${f.modalidadOpts.map(([v, l], i) => `<label class="radio"><input type="radio" name="modalidad" value="${v}"${i ? '' : ' required'}> <span>${esc(l)}</span></label>`).join('')}</fieldset>
+<div class="f f-wide" id="i-team-wrap" hidden><label for="i-team">${esc(f.equipo)} ${req}</label><input id="i-team" name="equipo" type="text" maxlength="80" aria-describedby="i-team-h"><p class="hint" id="i-team-h">${esc(f.equipoHint)}</p></div>
+${inp('codigo', 'codigo', 'text', 'wide optional maxlength="20" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="LARRE-XXXX-XXXX"', f.codigoHint)}
+<div class="f"><label for="i-talla">${esc(f.talla)} ${req}</label><select id="i-talla" name="talla" required aria-describedby="i-talla-h"><option value="">${esc(f.tallaPh)}</option>${['XS', 'S', 'M', 'L', 'XL', 'XXL'].map((v) => `<option value="${v}">${v}</option>`).join('')}</select><p class="hint" id="i-talla-h">${esc(f.tallaHint)}</p></div>
+<fieldset class="f f-radio f-inline"><legend>${esc(f.corte)} ${req}</legend>${f.corteOpts.map(([v, l], i) => `<label class="radio"><input type="radio" name="corte" value="${v}"${i ? '' : ' required'}> <span>${esc(l)}</span></label>`).join('')}</fieldset>
+</div>
+<h3 class="ins-h">[02] ${esc(f.secDatos)}</h3>
+<div class="f-grid">
+${inp('nombre', 'nombre', 'text', 'required maxlength="80" autocomplete="given-name"')}
+${inp('apellidos', 'apellidos', 'text', 'required maxlength="120" autocomplete="family-name"')}
+${inp('documento', 'documento', 'text', 'required maxlength="20" autocomplete="off" autocapitalize="characters" spellcheck="false"', f.documentoHint)}
+${inp('nacimiento', 'nacimiento', 'date', 'required min="1927-01-01" max="2009-10-29" autocomplete="bday"', f.nacimientoHint)}
+<div class="f"><label for="i-sexo">${esc(f.sexo)} ${req}</label><select id="i-sexo" name="sexo" required><option value="">${esc(f.sexoPh)}</option>${f.sexoOpts.map(([v, l]) => `<option value="${v}">${esc(l)}</option>`).join('')}</select></div>
+${inp('pais', 'pais', 'text', 'required maxlength="60" autocomplete="country-name"')}
+${inp('email', 'email', 'email', 'wide required maxlength="160" autocomplete="email" inputmode="email"', f.emailHint)}
+${inp('telefono', 'telefono', 'tel', 'wide required maxlength="30" autocomplete="tel" inputmode="tel"', f.telefonoHint)}
+${inp('club', 'club', 'text', 'optional maxlength="120"')}
+${inp('emerg', 'emergenciaNombre', 'text', 'required maxlength="120"')}
+${inp('emergtel', 'emergenciaTelefono', 'tel', 'required maxlength="30" inputmode="tel"')}
+</div>
+<h3 class="ins-h">[03] ${esc(f.secSeguro)}</h3>
+<div class="f-grid">
+<fieldset class="f f-wide f-radio"><legend>${esc(f.seguro)} ${req}</legend>${f.seguroOpts.map(([v, l], i) => `<label class="radio"><input type="radio" name="seguro" value="${v}"${i ? '' : ' required'}> <span>${esc(l)}${v === 'dia' ? ' <span class="seg-precio" data-seguro-precio></span>' : ''}</span></label>`).join('')}<p class="hint">${esc(f.seguroHint)}</p></fieldset>
+<div class="f" data-seguro hidden><label for="i-segent">${esc(f.seguroEntidad)} ${req}</label><input id="i-segent" name="seguroEntidad" type="text" maxlength="120"></div>
+<div class="f" data-seguro hidden><label for="i-segnum">${esc(f.seguroNumero)} ${req}</label><input id="i-segnum" name="seguroNumero" type="text" maxlength="60"></div>
+</div>
+<h3 class="ins-h">[04] ${esc(f.secFinal)}</h3>
+<div class="f-grid">
+<div class="f"><label for="i-conocio">${esc(f.conocio)} ${req}</label><select id="i-conocio" name="conocio" required><option value="">${esc(f.conocioPh)}</option>${f.conocioOpts.map(([v, l]) => `<option value="${v}">${esc(l)}</option>`).join('')}</select></div>
+<div class="f"><label for="i-conocio2">${esc(f.conocioDetalle)}</label><input id="i-conocio2" name="conocioDetalle" type="text" maxlength="120" placeholder="${esc(f.conocioDetallePh)}"></div>
+<div class="f f-wide"><label for="i-obs">${esc(f.observaciones)}</label><textarea id="i-obs" name="observaciones" rows="3" maxlength="1000"></textarea></div>
+</div>
+${chk('aceptaReglamento', f.aceptaReglamento)}
+${chk('aceptaSeguro', esc(f.aceptaSeguro))}
+${chk('aceptaNoReembolso', esc(f.aceptaNoReembolso))}
+${chk('consentimiento', fill(f.consent, { priv: t.paths.priv }))}
+${chk('permisoImagen', esc(f.permisoImagen))}
+${opt('novedades', esc(f.novedades))}
+<aside class="ins-sum" id="insSum" aria-live="polite"><p class="ins-sum-h">${esc(f.resumen)}</p><dl id="insSumRows"><div><dt>${esc(f.resElige)}</dt><dd></dd></div></dl><p class="ins-sum-pay" id="insPay">${esc(f.metodos)}</p>${PAY_LIST}</aside>
+<div class="f-err" id="insErr" role="alert" tabindex="-1" hidden></div>
+<div class="f-act"><button class="btn btn-main" type="submit" data-sending="${esc(f.sending)}"><span class="lbl">${esc(f.submit)}</span></button><p class="hint">* ${esc(f.required)} · ${esc(f.secure)}</p></div>
+</form>
+<script type="application/json" id="insI18n">${JSON.stringify(i18n).replace(/</g, '\\u003c')}</script>
+</section>`;
+}
+
+function insOkPage(t) {
+  const f = INSF[t.lang], O = f.ok;
+  const alternates = Object.fromEntries(Object.keys(INSF).map((l) => [l, INSF[l].ok.path]));
+  return (
+    head(t, { title: O.title, description: O.checking, path: O.path, alternates, og: `/assets/og-${t.lang}.png`, noindex: true }) +
+    `\n<body data-page="tema">\n${header(t, { alternates, isHome: false })}\n<main id="main" tabindex="-1"><article class="wrap route-page"><p class="eyebrow">${esc(O.eyebrow)}</p><h1 id="okTitle">${esc(O.checking)}</h1>
+<p class="lead" id="insOk" role="status" aria-live="polite"></p>
+<p class="sec-cta"><a class="btn btn-line" id="insOkBack" href="${TOPICS[t.lang].inscripcion.path}#inscribirse" hidden>${esc(O.back)}</a><a class="link-arrow" href="${t.paths.home}">${esc(t.ui.back)} ${ICON.arrow}</a></p>
+<script type="application/json" id="insOkI18n">${JSON.stringify(O).replace(/</g, '\\u003c')}</script>
+</article></main>\n${footer(t)}\n<script src="/assets/app.js?v=${assetV.js}" defer></script>\n</body>\n</html>\n`
+  );
+}
+
 /* Infografía animada: versión vertical en móvil y completa en pantallas anchas.
    app.js reproduce solo la que está a la vista (y ninguna si se pide menos movimiento). */
 const MEDIA_V = '2026-12-16';
@@ -617,8 +698,9 @@ function topicPage(t, key) {
   return (
     head(t, { title: P.metaTitle, description: P.metaDesc, path, alternates, og: `/assets/og-${t.lang}.png`, jsonld }) +
     `\n<body data-page="tema">\n${header(t, { alternates, isHome: false })}\n<main id="main" tabindex="-1"><article class="wrap route-page"><p class="eyebrow">${esc(P.eyebrow)}</p><h1>${esc(P.h1)}</h1><p class="lead">${esc(P.lead)}</p>
-${P.media ? topicMedia(P) + topicTable(P) : `<p class="sec-cta"><a class="btn btn-main" href="${home}#preinscripcion">${esc(T.ctaPre)}</a></p>
-`}${body}
+${key === 'inscripcion' ? '' : P.media ? topicMedia(P) + topicTable(P) : `<p class="sec-cta"><a class="btn btn-main" href="${home}#preinscripcion">${esc(T.ctaPre)}</a></p>`}
+${key === 'inscripcion' ? insSection(t) : ''}
+${body}
 ${faq}
 ${more}
 <p class="sec-cta"><a class="btn btn-main" href="${home}#preinscripcion">${esc(T.ctaPre)}</a><a class="link-arrow" href="${home}">${esc(t.ui.back)} ${ICON.arrow}</a></p>
@@ -723,6 +805,7 @@ for (const l of ORDER) {
   for (const k of ['aviso', 'priv', 'reg']) write(`${t.paths[k].slice(1)}index.html`, legalPage(t, k));
 }
 for (const l of Object.keys(TOPICS)) for (const k of TOPIC_KEYS) write(`${TOPICS[l][k].path.slice(1)}index.html`, topicPage(LANGS[l], k));
+for (const l of Object.keys(INSF)) write(`${INSF[l].ok.path.slice(1)}index.html`, insOkPage(LANGS[l]));
 write('404.html', notFoundPage());
 write('sitemap.xml', sitemap());
 write('robots.txt', robots());
