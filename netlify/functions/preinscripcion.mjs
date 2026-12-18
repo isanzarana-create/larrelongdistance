@@ -2,6 +2,7 @@
 import { cfg, json, rateLimited, get, set, sha, readBody, clientIp, pickLang } from './_lib/handler.mjs';
 import { validatePre } from './_lib/validate.mjs';
 import { newCode } from './_lib/code.mjs';
+import { merchCodeFor } from './_lib/merch.mjs';
 import { sendMail } from './_lib/mail.mjs';
 import { runnerEmail, internalPre } from './_lib/emails.mjs';
 import { appendRow, rowOf } from './_lib/sheets.mjs';
@@ -50,11 +51,10 @@ export default async (req, ctx) => {
   const code = newCode();
   const when = new Date().toISOString();
   // Código de merchandising (10 %): personal, de un solo uso; se marca como canjeado en la recogida de dorsales.
-  if (f.merch === 'si') f.merchCodigo = newCode('MERCH');
+  if (f.merch === 'si') f.merchCodigo = await merchCodeFor(f.email, code, 'preinscripcion');
   const record = { code, when, lang, ...f };
   const persisted = await set('preinscripciones', key, record);
   await set('preinscripciones-codigo', code, { key, when });
-  if (f.merchCodigo) await set('merch-codigo', f.merchCodigo, { key, origen: 'preinscripcion', ref: code, when, canjeado: false });
 
   // Copia de seguridad en Netlify Forms (mejor esfuerzo).
   let formsOk = false;
