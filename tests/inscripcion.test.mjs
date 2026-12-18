@@ -187,7 +187,7 @@ test('gastos de gestión: solo sobre la cuota, redondeo al céntimo, mismo impor
     for (const lang of ['es', 'eu', 'en']) assert.match(insRunnerEmail(lang, rec).text, /13[.,]51/);
     assert.ok(!/10[.,]50/.test(insRunnerEmail('es', rec).text), 'el corredor no ve el coste interno');
     assert.match(insInternal(rec).text, /aseguradora 10,50/);
-    assert.equal(insRowOf(rec).length, INS_HEADERS.length); assert.deepEqual(insRowOf(rec).slice(-2), [13.51, 10.5]);
+    assert.equal(insRowOf(rec).length, INS_HEADERS.length); assert.deepEqual(insRowOf(rec).slice(-5, -3), [13.51, 10.5]);
     assert.equal(gestionDe(18500, 0), 0);
     process.env.GASTOS_GESTION_PCT = 'cinco';
     assert.equal((await (await ins(new Request('http://x/api/inscripcion'), {})).json()).fees.gestion.individual, 0);
@@ -353,4 +353,22 @@ test('inscripción: el teléfono es obligatorio', async () => {
   const { validateIns } = await import('../netlify/functions/_lib/inscripcion.mjs');
   assert.equal(validateIns(base({ telefono: '' })).bad.telefono, 'phone');
   assert.equal(validateIns(base({ telefono: '+34 600 000 000' })).bad.telefono, undefined);
+});
+
+test('merchandising 10 %: el pago genera el código o reutiliza el de la preinscripción (uno por persona)', async () => {
+  const { merchCodeFor } = await import('../netlify/functions/_lib/merch.mjs');
+  (await import('../netlify/functions/_lib/store.mjs'))._vaciarMemoria(); // plazas libres para esta prueba
+  const previo = await merchCodeFor('merchpre@example.com', 'LARRE-AAAA-BBBB', 'preinscripcion');
+  assert.match(previo, /^MERCH-/);
+  for (const [email, doc, esperado] of [['merchpre@example.com', '22222222J', previo], ['merchnuevo@example.com', '33333333P', null]]) {
+    const pr = await post(base({ email, documento: doc, merch: 'si' })); assert.equal(pr.status, 200, JSON.stringify(await pr.clone().json()));
+    const s = [...sessions.values()].at(-1);
+    sent.length = 0;
+    await send('checkout.session.completed', { ...s, status: 'complete', payment_status: 'paid' });
+    const runner = sent.find((m) => m.to[0] === email); const org = sent.find((m) => m.to[0] !== email);
+    const mc = (runner.text.match(/MERCH-[0-9A-Z]{4}-[0-9A-Z]{4}/) || [])[0];
+    assert.ok(mc, 'código en el correo'); if (esperado) assert.equal(mc, esperado);
+    assert.ok(runner.html.includes(mc) && org.text.includes(mc));
+    assert.equal(await merchCodeFor(email, 'otra'), mc, 'un solo código por persona');
+  }
 });
