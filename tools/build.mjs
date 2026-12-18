@@ -523,7 +523,7 @@ function homeJsonLd(t, path) {
         url,
         image: `${ORIGIN}/assets/og-${t.lang}.png`,
         inLanguage: t.lang,
-        // Fechas oficiales de la I Edición (hechos.json): salida el 29 de octubre de 2027 a las 16:00 y cierre de meta (66 h) el 1 de noviembre a las 9:00.
+        // Fechas oficiales de la I Edición (hechos.json): salida el 29 de octubre de 2027 a las 14:00 y cierre de meta (60 h) el 1 de noviembre a la 1:00.
         startDate: H.salidaInicio,
         endDate: H.metaCierre,
         eventStatus: 'https://schema.org/EventScheduled',
@@ -759,9 +759,9 @@ function llms() {
 - Material obligatorio: sí, individual también en relevos. Lista completa en el artículo 5 del reglamento (${ORIGIN}/reglamento/#art-5); se revisa en la recogida del dorsal.
 - English: mandatory gear list in article 5 of the race rules (${ORIGIN}/en/rules/#art-5), checked at bib collection; in relay teams every runner carries the full gear.
 - Controles: seis; confirmados Agurain, Santa Cruz de Campezo, Laguardia y Peñacerrada (dos por definir).
-- Fecha: I Edición del 29 de octubre al 1 de noviembre de 2027. Salida el viernes 29 de octubre a las 16:00.
-- Tiempo límite: 66 horas (meta cerrada el lunes 1 de noviembre de 2027 a las 9:00), calculado sobre una media de referencia de 4 km/h. Control de corte en Cabredo (km 106,6) hasta el sábado 30 de octubre a las 18:40, donde está también la bolsa de vida (40 litros como máximo; se entrega en la salida y se devuelve en meta). Retirados: la organización solo los recoge en núcleos de población, nunca en el monte (artículos 5.7, 9 y 10 del reglamento).
-- English: 66-hour time limit (finish closes Monday 1 November 2027 at 9:00), based on 4 km/h; cut-off and drop bag at Cabredo (km 106.6) until Saturday 30 October at 18:40.
+- Fecha: I Edición del 29 de octubre al 1 de noviembre de 2027. Salida el viernes 29 de octubre a las 14:00.
+- Tiempo límite: 60 horas (meta cerrada el lunes 1 de noviembre de 2027 a la 1:00), calculado sobre una media de referencia de 4 km/h. Control de corte en Cabredo (km 106,6) hasta el sábado 30 de octubre a las 16:40, donde está también la bolsa de vida (40 litros como máximo; se entrega en la salida y se devuelve en meta). Retirados: la organización solo los recoge en núcleos de población, nunca en el monte (artículos 5.7, 9 y 10 del reglamento).
+- English: 60-hour time limit (finish closes Monday 1 November 2027 at 1:00), based on 4 km/h; cut-off and drop bag at Cabredo (km 106.6) until Saturday 30 October at 16:40.
 - Modalidades: individual (en solitario) o por relevos en equipos de 3 o 4 personas. Cada equipo se organiza como quiera, con un único tracker que pasa de un corredor al siguiente; lo único obligatorio es pasar por todos los controles. Es uno de los rasgos diferenciales de la carrera.
 - Cuota: 185 € individual; 135 € por participante en relevos; más gastos de gestión.
 - Bajas: la cuota no se devuelve, salvo causas médicas tasadas. Cesión del dorsal permitida hasta el 30 de septiembre de 2027. Si cancela la organización: devolución íntegra antes del 1 de mayo de 2027; bono desde esa fecha (artículos 16 y 17 del reglamento).

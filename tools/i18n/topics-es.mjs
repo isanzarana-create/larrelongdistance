@@ -21,8 +21,8 @@ export default {
       ['Las cifras', [
         '<strong>227 km</strong> y <strong>+5.590 m</strong> de desnivel positivo, en lazo, con salida y meta en el quiosco del Parque de La Florida (Vitoria-Gasteiz).',
         '<strong>Seis controles</strong>: cuatro confirmados (Peñacerrada, Laguardia, Santa Cruz de Campezo y Agurain) y dos por definir.',
-        '<strong>Tiempo límite de 66 horas</strong> desde la salida (viernes 29 de octubre, 16:00): la meta cierra el lunes 1 de noviembre a las 9:00. Se calcula sobre una media de referencia de 4 km/h (<a href="/reglamento/#art-9">artículo 9</a>).',
-        '<strong>Control de corte en Cabredo</strong> (km 106,6): hay que pasar antes del sábado 30 a las 18:40. Allí está también la <strong>bolsa de vida</strong>, de 40 litros como máximo, que entregas en la salida y recuperas en meta.',
+        '<strong>Tiempo límite de 60 horas</strong> desde la salida (viernes 29 de octubre, 14:00): la meta cierra el lunes 1 de noviembre a la 1:00. Se calcula sobre una media de referencia de 4 km/h (<a href="/reglamento/#art-9">artículo 9</a>).',
+        '<strong>Control de corte en Cabredo</strong> (km 106,6): hay que pasar antes del sábado 30 a las 16:40. Allí está también la <strong>bolsa de vida</strong>, de 40 litros como máximo, que entregas en la salida y recuperas en meta.',
         '<strong>300 plazas</strong>. Cuota: <strong>185 €</strong> individual y <strong>135 €</strong> por participante en relevos, más gastos de gestión.'
       ]],
       ['Código Cero', [
@@ -52,7 +52,7 @@ export default {
     sections: [
       ['Cómo funcionan los relevos', [
         'Cada equipo se organiza libremente el reparto del recorrido. Hay un único dorsal y un único tracker por equipo, que se entrega de un corredor al siguiente. Es obligatorio pasar por todos los controles, en el sentido y el orden del recorrido oficial (artículos 3 y 8 del <a href="/reglamento/">reglamento</a>).',
-        'La autosuficiencia se mantiene: tampoco hay avituallamientos de la organización para los equipos. El tiempo límite, 66 horas desde la salida, y el control de corte de Cabredo (km 106,6, sábado a las 18:40) se aplican al equipo, que entrega una sola bolsa de vida.'
+        'La autosuficiencia se mantiene: tampoco hay avituallamientos de la organización para los equipos. El tiempo límite, 60 horas desde la salida, y el control de corte de Cabredo (km 106,6, sábado a las 16:40) se aplican al equipo, que entrega una sola bolsa de vida.'
       ]],
       ['Un reto de equipo', [
         'Un ultra de 227 km en autosuficiencia que también se vive en equipo. Es un formato pensado para clubes de montaña y de trail, grupos de entrenamiento o boxes de CrossFit que quieren un reto común sin que cada integrante tenga que cubrir toda la distancia.',
@@ -139,7 +139,7 @@ export default {
     sections: [
       ['Por qué aquí pesa más que en otras carreras', [
         'En un ultra con avituallamientos, un olvido se arregla en el siguiente puesto. Aquí no hay siguiente puesto: la organización no presta avituallamiento, la asistencia externa se limita a los <a href="/asistencia-externa/">puntos habilitados</a> y el recorrido no está señalizado. Lo que no llevas, no lo tienes.',
-        'La fecha también cuenta. A finales de octubre, en Vitoria-Gasteiz hay unas trece horas y media entre la puesta y la salida del sol. Con un tiempo límite de 66 horas, conviene contar con más de una noche en el monte.'
+        'La fecha también cuenta. A finales de octubre, en Vitoria-Gasteiz hay unas trece horas y media entre la puesta y la salida del sol. Con un tiempo límite de 60 horas, conviene contar con más de una noche en el monte.'
       ]],
       ['Seguridad y comunicación', [
         '<strong>Teléfono móvil</strong> con línea activa y cobertura de voz y datos en España, la aplicación de seguimiento instalada y los números de seguridad guardados. Encendido toda la prueba; el modo avión está prohibido. Recomendación: batería externa con cable.',

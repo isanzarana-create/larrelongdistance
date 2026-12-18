@@ -1,7 +1,7 @@
 """Dossier de patrocinio de Ultra Trail Larre® en PDF (A4, ES y EN).
 
 Fuente: docs/dossier/*.html (las páginas del artefacto «Dossier de patrocinio 2027», con las fechas
-y el tiempo límite de 66 h al día) y docs/dossier/corredores.jpg. Salida:
+y el tiempo límite de 60 h al día) y docs/dossier/corredores.jpg. Salida:
 public/descargas/ultra-trail-larre-dossier-patrocinio-{es,en}.pdf
 Requisitos: pip install playwright; Chrome (CHROME_PATH) o el Chromium de Playwright.
 Uso: python3 tools/make-dossier.py

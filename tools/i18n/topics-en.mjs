@@ -21,8 +21,8 @@ export default {
       ['Key figures', [
         '<strong>227 km</strong> and <strong>5,590 m</strong> of elevation gain on a loop that starts and finishes at the bandstand in La Florida Park, Vitoria-Gasteiz.',
         '<strong>Six checkpoints</strong>: four confirmed (Peñacerrada, Laguardia, Santa Cruz de Campezo and Agurain) and two still to be set.',
-        '<strong>66-hour time limit</strong> from the start (Friday 29 October, 16:00): the finish closes on Monday 1 November at 9:00. It is based on a reference average of 4 km/h (<a href="/en/rules/#art-9">article 9</a>).',
-        '<strong>Cut-off control at Cabredo</strong> (km 106.6): you must pass before 18:40 on Saturday 30. Your <strong>drop bag</strong> is there too: up to 40 litres, handed in at the start and returned at the finish.',
+        '<strong>60-hour time limit</strong> from the start (Friday 29 October, 14:00): the finish closes on Monday 1 November at 1:00. It is based on a reference average of 4 km/h (<a href="/en/rules/#art-9">article 9</a>).',
+        '<strong>Cut-off control at Cabredo</strong> (km 106.6): you must pass before 16:40 on Saturday 30. Your <strong>drop bag</strong> is there too: up to 40 litres, handed in at the start and returned at the finish.',
         '<strong>300 places</strong>. Entry: <strong>€185</strong> solo and <strong>€135</strong> per runner in relay teams, plus a handling fee.'
       ]],
       ['Zero Waste Code', [
@@ -52,7 +52,7 @@ export default {
     sections: [
       ['How the relay works', [
         'Each team decides freely how to split the course. There is one bib and one tracker per team, handed from one runner to the next. Every checkpoint must be passed, in the direction and order of the official course (articles 3 and 8 of the <a href="/en/rules/">race rules</a>).',
-        'It is still self-supported: there are no aid stations for teams either. The 66-hour time limit from the start and the Cabredo cut-off (km 106.6, Saturday at 18:40) apply to the team, which hands in a single drop bag.'
+        'It is still self-supported: there are no aid stations for teams either. The 60-hour time limit from the start and the Cabredo cut-off (km 106.6, Saturday at 16:40) apply to the team, which hands in a single drop bag.'
       ]],
       ['A team challenge', [
         'A 227 km self-supported ultra that you can also live as a team. The format suits mountain and trail running clubs, training groups or CrossFit boxes that want a shared challenge without every member having to cover the full distance.',
@@ -139,7 +139,7 @@ export default {
     sections: [
       ['Why gear matters more here', [
         'In a supported ultra, you can fix a forgotten item at the next aid station. Here there isn’t one: the organisation provides no aid stations, outside assistance is limited to the <a href="/en/outside-assistance/">permitted points</a>, and the course is not marked. If you don’t carry it, you don’t have it.',
-        'The date matters too. In late October, Vitoria-Gasteiz has around thirteen and a half hours between sunset and sunrise. With a 66-hour time limit, plan for more than one night in the mountains.'
+        'The date matters too. In late October, Vitoria-Gasteiz has around thirteen and a half hours between sunset and sunrise. With a 60-hour time limit, plan for more than one night in the mountains.'
       ]],
       ['Safety and communication', [
         '<strong>Mobile phone</strong> with an active line and voice and data coverage in Spain (switch roaming on if your line is foreign), the tracking app installed and the safety numbers saved. It stays on throughout; flight mode is forbidden. Recommended: a power bank and cable.',
