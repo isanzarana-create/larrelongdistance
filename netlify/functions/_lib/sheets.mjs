@@ -2,15 +2,16 @@
 // Se activa solo si existen SHEETS_WEBHOOK_URL (URL de la app web de Apps Script) y SHEETS_WEBHOOK_TOKEN.
 import { cfg } from './config.mjs';
 
-export const HEADERS = ['Fecha', 'Código', 'Nombre', 'Apellidos', 'Edad', 'Sexo', 'Correo', 'Referencias', 'Federado', 'Federación', 'Descripción', 'Observaciones', 'Idioma', 'Modalidad', 'Equipo', 'WhatsApp', 'Teléfono'];
+export const HEADERS = ['Fecha', 'Código', 'Nombre', 'Apellidos', 'Edad', 'Sexo', 'Correo', 'Referencias', 'Federado', 'Federación', 'Descripción', 'Observaciones', 'Idioma', 'Modalidad', 'Equipo', 'WhatsApp', 'Teléfono', 'Merchandising 10 %', 'Código merchandising', 'Canjeado'];
 
-export const rowOf = (code, when, lang, f) => [when, code, f.nombre, f.apellidos, f.edad, f.sexo, f.email, f.referencias, f.federado === 'si' ? 'Sí' : 'No', f.federacion || '', f.descripcion, f.observaciones || '', lang, f.modalidad === 'relevos' ? 'Relevos' : 'Individual', f.equipo || '', f.whatsapp === 'si' ? 'Sí' : 'No', f.telefono || ''];
+export const rowOf = (code, when, lang, f) => [when, code, f.nombre, f.apellidos, f.edad, f.sexo, f.email, f.referencias, f.federado === 'si' ? 'Sí' : 'No', f.federacion || '', f.descripcion, f.observaciones || '', lang, f.modalidad === 'relevos' ? 'Relevos' : 'Individual', f.equipo || '', f.whatsapp === 'si' ? 'Sí' : 'No', f.telefono || '', f.merch === 'si' ? 'Sí' : 'No', f.merchCodigo || '', ''];
 
-async function post(payload, timeout) {
+async function post(payload, timeout, target = 'pre') {
   const c = cfg();
-  if (!c.sheetsUrl || !c.sheetsToken) return { ok: false, skipped: true };
+  const [url, token] = target === 'vol' ? [c.volSheetsUrl, c.volSheetsToken] : [c.sheetsUrl, c.sheetsToken];
+  if (!url || !token) return { ok: false, skipped: true };
   try {
-    const r = await fetch(c.sheetsUrl, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ token: c.sheetsToken, ...payload }), signal: AbortSignal.timeout(timeout) });
+    const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ token, ...payload }), signal: AbortSignal.timeout(timeout) });
     const t = await r.text();
     let j = {}; try { j = JSON.parse(t); } catch { /* respuesta no JSON */ }
     return { ok: r.ok && j.ok === true, status: r.status, added: j.added, total: j.total };
@@ -29,3 +30,10 @@ export const rowsOfRecords = (records) => records
   .filter((v) => v && v.code && v.when)
   .sort((a, b) => String(a.when).localeCompare(String(b.when)))
   .map((v) => rowOf(v.code, v.when, v.lang || 'es', v));
+
+// ── Voluntarios: hoja nueva y separada (docs/apps-script-voluntarios.gs). Columna 2 = Id, que no se repite. ──
+export const VOL_HEADERS = ['Fecha', 'Id', 'Nombre', 'Apellidos', 'DNI/NIE', 'Fecha de nacimiento', 'Móvil', 'Correo', 'Población', 'Talla', 'Corte', 'Experiencia', 'Carreras o voluntariados previos', 'Primeros auxilios o rescate', 'Vehículo propio', 'Carné', 'Disponibilidad', 'Puesto preferido', 'Zona', 'Idiomas', 'Salud', 'Emergencia: nombre', 'Emergencia: teléfono', 'Permiso de imagen', 'Idioma'];
+const yn = (v) => (v === 'si' ? 'Sí' : 'No');
+const FRANJA = { 'vie-tarde': 'Vie. tarde', 'vie-noche': 'Vie. noche', 'sab-manana': 'Sáb. mañana', 'sab-tarde': 'Sáb. tarde', 'sab-noche': 'Sáb. noche', 'dom-manana': 'Dom. mañana', 'dom-tarde': 'Dom. tarde', 'dom-noche': 'Dom. noche', 'lun-manana': 'Lun. mañana' };
+export const volRowOf = (id, when, lang, f) => [when, id, f.nombre, f.apellidos, f.dni, f.nacimiento, f.telefono, f.email, f.poblacion, f.talla, f.corte === 'mujer' ? 'Mujer' : 'Hombre', f.nivel, f.previas || '', f.formacion || '', yn(f.vehiculo), yn(f.carne), (f.disponibilidad || []).map((k) => FRANJA[k] || k).join(', '), f.puesto || '', f.zona || '', f.idiomas || '', f.salud || '', f.emergNombre, f.emergTel, yn(f.imagen), lang];
+export const appendVolRow = (row) => post({ row }, 8000, 'vol');

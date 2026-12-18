@@ -567,3 +567,26 @@ html:not([data-theme=light]) .m-trail{stroke:var(--a7)}
 @media (max-width:899px){.float-cta .pill{flex:1 1 auto}}
 /* los botones fijos no tapan los enlaces del pie */
 @media (min-width:900px){.foot{padding-bottom:84px}}
+
+/* ───────── botón de modo claro u oscuro (sol y luna), junto al menú ───────── */
+.theme-btn{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;margin-inline:-5px;padding:0;background:transparent;color:var(--ink);border:0;border-radius:999px;cursor:pointer;transition:color .2s,background-color .2s}
+.theme-btn svg{width:20px;height:20px}
+.theme-btn:hover{color:var(--granate)}
+@media (hover:hover){.theme-btn:hover{background:var(--sand-2)}}
+@media (max-width:559px){.theme-btn{width:34px;height:40px;margin-inline:-4px}.theme-btn svg{width:18px;height:18px}.top-r .lang a{min-width:26px;padding-inline:.2em}}
+.theme-btn .i-moon{display:none}
+html[data-theme=light] .theme-btn .i-sun{display:none}
+html[data-theme=light] .theme-btn .i-moon{display:block}
+.no-js .theme-btn{display:none}
+/* modo claro: los vídeos e imágenes de la infografía de asistencia son oscuros; se enmarcan para que no floten */
+html[data-theme=light] .topic-media video,html[data-theme=light] .topic-media img{border-radius:var(--r);box-shadow:0 0 0 1px var(--line)}
+
+/* ───────── formulario de voluntariado ───────── */
+.vol-page .form{margin-top:2rem;max-width:52rem}
+.vol-page .f-sec{font-size:1rem;margin:1.6rem 0 0;padding-top:1rem;border-top:1px solid var(--line)}
+.vol-page .f-sec:first-of-type{border-top:0;padding-top:0}
+.f-checks{border:0;margin:0;padding:0}
+.f-checks legend{padding:0;margin-bottom:.3rem}
+.checks-grid{display:grid;gap:.4rem 1.2rem;grid-template-columns:1fr}
+@media (min-width:640px){.checks-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.vol-link{margin-top:1.2rem}

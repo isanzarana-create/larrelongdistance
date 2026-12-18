@@ -7,7 +7,7 @@ export default {
     metaDesc: 'Qué significa correr un ultra trail en autosuficiencia: 227 km y +5.590 m por Álava (Euskadi) sin avituallamientos. Ultra Trail Larre®, octubre de 2027.',
     eyebrow: 'Autosuficiencia',
     h1: 'Ultra trail en autosuficiencia: 227 km por Euskadi sin avituallamientos',
-    lead: 'Ultra Trail Larre® es un ultra-trail en autosuficiencia por las sierras de Álava, en Euskadi (País Vasco), España: 227 km y +5.590 m sin avituallamientos de la organización y con asistencia externa solo en los puntos habilitados. Solo tú, un tracker y tu brevet. La I Edición se corre del 29 al 31 de octubre de 2027, en solitario o por relevos.',
+    lead: 'Ultra Trail Larre® es un ultra-trail en autosuficiencia por las sierras de Álava, en Euskadi (País Vasco), España: 227 km y +5.590 m sin avituallamientos de la organización y con asistencia externa solo en los puntos habilitados. Solo tú, un tracker y tu brevet. La I Edición se corre del 29 de octubre al 1 de noviembre de 2027, en solitario o por relevos.',
     sections: [
       ['Qué significa autosuficiencia en un ultra trail', [
         'En un ultra con avituallamientos, la organización te espera cada cierto número de kilómetros con agua, comida y abrigo. En autosuficiencia no: la organización no presta avituallamiento, y tus acompañantes solo pueden asistirte en los <a href="/asistencia-externa/">puntos habilitados</a> (artículo 5 del <a href="/reglamento/#art-5">reglamento</a>).',
@@ -15,13 +15,14 @@ export default {
       ]],
       ['Cómo se prepara', [
         'El reglamento fija el principio: cada corredor decide y lleva consigo lo que necesita para completar la prueba —alimentación, agua, abrigo, iluminación y material de navegación y seguridad— y es el único responsable de esa decisión.',
-        'Sobre esa base hay un mínimo común: el <a href="/reglamento/#art-5">material obligatorio</a> (artículo 5). Incluye, entre otros elementos, teléfono móvil con línea activa, reserva de agua de 1 litro como mínimo, dos frontales con repuesto, manta de supervivencia, chaqueta impermeable con capucha y el track oficial disponible sin conexión. Se revisa en la recogida del dorsal y puede revisarse en cualquier punto del recorrido.',
+        'Sobre esa base hay un mínimo común: el <a href="/reglamento/#art-5">material obligatorio</a> (artículo 5). Incluye, entre otros elementos, teléfono móvil con línea activa, recipientes para portar 1,5 litros de agua como mínimo, 100 € en efectivo, navaja de montaña, dos frontales con repuesto, manta de supervivencia, chaqueta impermeable con capucha y el track oficial disponible sin conexión. Se revisa en la recogida del dorsal y puede revisarse en cualquier punto del recorrido.',
         'Con el material resuelto, la mejor herramienta es el propio recorrido: el <a href="/ruta/">perfil, el mapa y el track GPX</a> te permiten planificar cada tramo entre controles.'
       ]],
       ['Las cifras', [
         '<strong>227 km</strong> y <strong>+5.590 m</strong> de desnivel positivo, en lazo, con salida y meta en el quiosco del Parque de La Florida (Vitoria-Gasteiz).',
         '<strong>Seis controles</strong>: cuatro confirmados (Peñacerrada, Laguardia, Santa Cruz de Campezo y Agurain) y dos por definir.',
-        '<strong>Tiempo límite de 60 horas</strong> desde la salida, según el reglamento.',
+        '<strong>Tiempo límite de 66 horas</strong> desde la salida (viernes 29 de octubre, 16:00): la meta cierra el lunes 1 de noviembre a las 9:00. Se calcula sobre una media de referencia de 4 km/h (<a href="/reglamento/#art-9">artículo 9</a>).',
+        '<strong>Control de corte en Cabredo</strong> (km 106,6): hay que pasar antes del sábado 30 a las 18:40. Allí está también la <strong>bolsa de vida</strong>, de 40 litros como máximo, que entregas en la salida y recuperas en meta.',
         '<strong>300 plazas</strong>. Cuota: <strong>185 €</strong> individual y <strong>135 €</strong> por participante en relevos, más gastos de gestión.'
       ]],
       ['Código Cero', [
@@ -32,10 +33,11 @@ export default {
       ]]
     ],
     faq: [
-      ['¿Hay avituallamientos en Ultra Trail Larre®?', 'No. Es una prueba en autosuficiencia: la organización no presta avituallamiento durante el recorrido. Cada corredor lleva lo que necesita.'],
+      ['¿Hay avituallamientos en Ultra Trail Larre®?', 'No. Es una prueba en autosuficiencia: la organización no presta avituallamiento durante el recorrido. Cada corredor lleva lo que necesita. La única ayuda de la organización es la bolsa de vida de Cabredo (km 106,6), con tu propio material: la entregas en la salida, con 40 litros como máximo, y la recuperas en meta.'],
+      ['¿Qué pasa si abandono?', 'La organización solo recoge a quien se retira en un núcleo de población del recorrido o cercano a él, nunca en el monte. Si abandonas, sigue por tus medios hasta la localidad más próxima y avisa a la organización. Ante una lesión o un riesgo para tu integridad, llama al 112 (SOS Deiak).'],
       ['¿Puede ayudarme alguien durante la carrera?', 'Solo en los <a href="/asistencia-externa/">puntos habilitados</a>: Peñacerrada, Laguardia, Santa Cruz de Campezo y Agurain. Recibir asistencia externa fuera de ellos es causa de descalificación, según el reglamento.'],
       ['¿Está señalizado el recorrido?', 'No. La navegación forma parte de la prueba: cada corredor se orienta con el track oficial (GPX), que puedes descargar desde la página de la ruta.'],
-      ['¿Hay lista de material obligatorio?', 'Sí. El <a href="/reglamento/#art-5">artículo 5 del reglamento</a> la detalla: mochila, móvil, vaso, agua, dos frontales, manta de supervivencia, silbato, venda, comida, ropa impermeable y de abrigo, documento de identidad y track GPX sin conexión. Sin el material completo en la revisión previa no se puede tomar la salida.'],
+      ['¿Hay lista de material obligatorio?', 'Sí. El <a href="/reglamento/#art-5">artículo 5 del reglamento</a> la detalla: mochila, móvil, vaso, recipientes para 1,5 litros de agua, dos frontales, manta de supervivencia, silbato, venda, comida, ropa impermeable y de abrigo, documento de identidad, track GPX sin conexión, 100 € en efectivo y navaja de montaña. Sin el material completo en la revisión previa no se puede tomar la salida.'],
       ['¿Se puede correr en autosuficiencia pero en equipo?', 'Sí. En la modalidad por relevos, un equipo de 3 o 4 personas se reparte los 227 km con un único tracker. La autosuficiencia se mantiene para todo el equipo.']
     ],
     links: [['Material obligatorio', '/material-obligatorio/'], ['Relevos', '/relevos/'], ['Ruta y desnivel', '/ruta/'], ['Reglamento', '/reglamento/']]
@@ -50,7 +52,7 @@ export default {
     sections: [
       ['Cómo funcionan los relevos', [
         'Cada equipo se organiza libremente el reparto del recorrido. Hay un único dorsal y un único tracker por equipo, que se entrega de un corredor al siguiente. Es obligatorio pasar por todos los controles, en el sentido y el orden del recorrido oficial (artículos 3 y 8 del <a href="/reglamento/">reglamento</a>).',
-        'La autosuficiencia se mantiene: tampoco hay avituallamientos de la organización para los equipos. El tiempo límite, 60 horas desde la salida, se aplica al equipo.'
+        'La autosuficiencia se mantiene: tampoco hay avituallamientos de la organización para los equipos. El tiempo límite, 66 horas desde la salida, y el control de corte de Cabredo (km 106,6, sábado a las 18:40) se aplican al equipo, que entrega una sola bolsa de vida.'
       ]],
       ['Un reto de equipo', [
         'Un ultra de 227 km en autosuficiencia que también se vive en equipo. Es un formato pensado para clubes de montaña y de trail, grupos de entrenamiento o boxes de CrossFit que quieren un reto común sin que cada integrante tenga que cubrir toda la distancia.',
@@ -77,7 +79,7 @@ export default {
     metaDesc: 'Cómo inscribirse en Ultra Trail Larre® 2027, ultra trail en Euskadi: preinscripción sin pago, pago desde el 2 de enero, 185 € o 135 € más gastos.',
     eyebrow: 'Inscripción',
     h1: 'Inscripción en Ultra Trail Larre® 2027: preinscripción, pago y plazas',
-    lead: 'Para correr Ultra Trail Larre®, el ultra-trail en autosuficiencia de 227 km y +5.590 m por las sierras de Álava (Euskadi), hay dos pasos: la preinscripción, sin pago, abierta desde el 1 de diciembre de 2026, y la inscripción, con pago, que se abre el 2 de enero de 2027. La plaza se confirma al pagar. Hay 300 plazas para la I Edición, del 29 al 31 de octubre de 2027.',
+    lead: 'Para correr Ultra Trail Larre®, el ultra-trail en autosuficiencia de 227 km y +5.590 m por las sierras de Álava (Euskadi), hay dos pasos: la preinscripción, sin pago, abierta desde el 1 de diciembre de 2026, y la inscripción, con pago, que se abre el 2 de enero de 2027. La plaza se confirma al pagar. Hay 300 plazas para la I Edición, del 29 de octubre al 1 de noviembre de 2027.',
     sections: [
       ['Fase 1 · Preinscripción, sin pago (abierta desde el 1 de diciembre de 2026)', [
         'Te preinscribes desde el <a href="/#preinscripcion">formulario de la portada</a>, en la modalidad individual o por relevos. Pedimos modalidad y, en relevos, el nombre del equipo; nombre, apellidos, edad, sexo, correo, referencias en otras pruebas, si estás federado/a en montaña y una breve descripción personal, que es obligatoria: sirve para validar la preinscripción, no para filtrar.',
@@ -89,7 +91,7 @@ export default {
         'Al confirmar la plaza se pide el DNI u otro documento identificativo y debes declarar tu <a href="#seguro-obligatorio">seguro personal obligatorio</a> (artículo 11).'
       ]],
       ['Seguro obligatorio: sin seguro acreditado no hay dorsal', [
-        'Para correr Ultra Trail Larre® necesitas un <strong>seguro de accidentes deportivos y de responsabilidad civil</strong> válido del 29 al 31 de octubre de 2027, que cubra expresamente competiciones de carreras de montaña de larga distancia, también de noche y en autosuficiencia. Es un requisito del <a href="/reglamento/">reglamento</a> (artículo 11) y se aplica sin excepciones.',
+        'Para correr Ultra Trail Larre® necesitas un <strong>seguro de accidentes deportivos y de responsabilidad civil</strong> válido del 29 de octubre al 1 de noviembre de 2027, que cubra expresamente competiciones de carreras de montaña de larga distancia, también de noche y en autosuficiencia. Es un requisito del <a href="/reglamento/">reglamento</a> (artículo 11) y se aplica sin excepciones.',
         '<strong>Qué seguro vale.</strong> Una de estas tres opciones: (1) <strong>licencia federativa de montaña 2027</strong> en una modalidad que cubra competiciones (muchas licencias básicas solo cubren la práctica recreativa: compruébalo con tu federación); (2) <strong>póliza privada</strong> con coberturas equivalentes; o (3) el <strong>seguro de día</strong> que ofrece la organización, opcional, que se contrata en la propia inscripción y cubre accidentes y responsabilidad civil durante toda la prueba. Su precio se publicará en esta página antes de que se abra la inscripción, el 2 de enero de 2027.',
         '<strong>Cómo se acredita, en tres pasos.</strong> (1) <strong>Al inscribirte</strong>, declaras qué seguro tienes: federación y número de licencia, aseguradora y número de póliza, o el seguro de día. (2) <strong>Hasta el 15 de octubre de 2027</strong> incluido, subes el carné federativo o el certificado de tu aseguradora por el enlace que te enviaremos por correo. (3) <strong>En la recogida del dorsal</strong> lo comprobamos con tu documento de identidad.',
         '<strong>Si no lo acreditas a tiempo, no recibes dorsal ni puedes tomar la salida</strong>, y no hay devolución de la cuota (artículos 6 y 11).',
@@ -133,18 +135,20 @@ export default {
     metaDesc: 'Material obligatorio de Ultra Trail Larre® 2027: la lista completa para 227 km en autosuficiencia, mínimos, revisión, sanciones y qué lleva cada relevista.',
     eyebrow: 'Material',
     h1: 'Material obligatorio en un ultra trail en autosuficiencia de 227 km',
-    lead: 'Ultra Trail Larre® exige un material obligatorio a cada corredor, individual o por relevos, desde la salida hasta la meta. Son 18 elementos, recogidos en el artículo 5 del reglamento, que se revisan al recoger el dorsal. Esta página los ordena por uso. Si algo no coincide, manda el reglamento.',
+    lead: 'Ultra Trail Larre® exige un material obligatorio a cada corredor, individual o por relevos, desde la salida hasta la meta. Son 20 elementos, recogidos en el artículo 5 del reglamento, que se revisan al recoger el dorsal. Esta página los ordena por uso. Si algo no coincide, manda el reglamento.',
     sections: [
       ['Por qué aquí pesa más que en otras carreras', [
         'En un ultra con avituallamientos, un olvido se arregla en el siguiente puesto. Aquí no hay siguiente puesto: la organización no presta avituallamiento, la asistencia externa se limita a los <a href="/asistencia-externa/">puntos habilitados</a> y el recorrido no está señalizado. Lo que no llevas, no lo tienes.',
-        'La fecha también cuenta. A finales de octubre, en Vitoria-Gasteiz hay unas trece horas y media entre la puesta y la salida del sol. Con un tiempo límite de 60 horas, conviene contar con más de una noche en el monte.'
+        'La fecha también cuenta. A finales de octubre, en Vitoria-Gasteiz hay unas trece horas y media entre la puesta y la salida del sol. Con un tiempo límite de 66 horas, conviene contar con más de una noche en el monte.'
       ]],
       ['Seguridad y comunicación', [
         '<strong>Teléfono móvil</strong> con línea activa y cobertura de voz y datos en España, la aplicación de seguimiento instalada y los números de seguridad guardados. Encendido toda la prueba; el modo avión está prohibido. Recomendación: batería externa con cable.',
         '<strong>Manta de supervivencia</strong> de 1,40 × 2,00 m como mínimo.',
         '<strong>Silbato.</strong>',
         '<strong>Venda elástica autoadhesiva</strong> de 100 × 6 cm como mínimo.',
-        '<strong>Documento de identidad</strong> original y en vigor.'
+        '<strong>Documento de identidad</strong> original y en vigor.',
+        '<strong>Dinero en efectivo:</strong> 100 € como mínimo.',
+        '<strong>Navaja de montaña.</strong>'
       ], 'seguridad'],
       ['Luz y navegación', [
         '<strong>Dos linternas frontales</strong>, cada una con su juego de pilas o baterías de repuesto. Recomendación: la principal, de al menos 200 lúmenes.',
@@ -153,7 +157,7 @@ export default {
       ], 'luz-y-navegacion'],
       ['Agua, comida y mochila', [
         '<strong>Mochila o chaleco de carrera</strong> con capacidad para todo el material. Es la misma durante todo el recorrido; en relevos, cada integrante usa la suya.',
-        '<strong>Reserva de agua</strong> de 1 litro como mínimo. Recomendación: 1,5 litros. La organización puede elevar el mínimo a 2 litros según la previsión, avisando antes de la salida.',
+        '<strong>Reserva de agua:</strong> recipientes con capacidad para portar un mínimo de 1,5 litros de agua. La organización puede elevar el mínimo a 2 litros según la previsión, avisando antes de la salida.',
         '<strong>Vaso personal</strong> de 15 cl como mínimo. Los bidones y los soft flasks con tapón o válvula no valen como vaso.',
         '<strong>Reserva alimentaria.</strong> Recomendación: 800 kcal (por ejemplo, 2 geles y 2 barritas de 65 g). Es una reserva, no la comida de toda la carrera: el resto lo calculas tú.'
       ], 'agua-y-comida'],
@@ -179,7 +183,7 @@ export default {
       ]]
     ],
     faq: [
-      ['¿Cuál es el material obligatorio de Ultra Trail Larre®?', 'Mochila o chaleco, teléfono móvil, vaso, 1 litro de agua como mínimo, dos frontales con repuesto, manta de supervivencia, silbato, venda elástica, reserva de comida, chaqueta impermeable, mallas o pantalón largo, gorra o tubular, segunda capa térmica, gorro, guantes, sobrepantalón impermeable, documento de identidad y track GPX sin conexión.'],
+      ['¿Cuál es el material obligatorio de Ultra Trail Larre®?', 'Mochila o chaleco, teléfono móvil, vaso, recipientes para portar 1,5 litros de agua como mínimo, dos frontales con repuesto, manta de supervivencia, silbato, venda elástica, reserva de comida, chaqueta impermeable, mallas o pantalón largo, gorra o tubular, segunda capa térmica, gorro, guantes, sobrepantalón impermeable, documento de identidad, track GPX sin conexión, 100 € en efectivo y navaja de montaña.'],
       ['¿Vale un cortavientos como chaqueta impermeable?', 'No. La chaqueta debe llevar capucha integrada, membrana impermeable y transpirable y costuras termoselladas. Un cortavientos o una prenda solo con tratamiento hidrófugo no cumple.'],
       ['¿Necesito un reloj GPS?', 'No es obligatorio. Es obligatorio llevar el track oficial en el móvil o en un dispositivo GPS y poder usarlo sin conexión. Se recomienda un GPS independiente del teléfono.'],
       ['¿En relevos se puede repartir el material entre el equipo?', 'No. Cada integrante lleva el material obligatorio completo durante todo el tramo que corra.'],
@@ -196,14 +200,14 @@ export default {
     h1: 'Asistencia externa: puntos habilitados',
     lead: 'Familiares y acompañantes solo pueden asistir a un corredor de Ultra Trail Larre® en cuatro puntos: Peñacerrada, Laguardia, Santa Cruz de Campezo y Agurain. Fuera de ellos no se puede prestar ni recibir asistencia externa.',
     media: { lang: 'es', label: 'Mapa animado de los puntos habilitados para asistencia externa', alt: 'Recorrido de 227 km con salida y meta en Vitoria-Gasteiz y asistencia externa permitida en Peñacerrada (km 57), Laguardia (km 80), Santa Cruz de Campezo (km 121) y Agurain (km 150). Dos controles por definir.', pdf: 'Descargar en PDF', png: 'Descargar imagen', gpx: 'Track GPX' },
-    table: { title: 'Los puntos, kilómetro a kilómetro', cols: ['Km', 'Punto', 'Asistencia'], rows: [['0', 'Vitoria-Gasteiz', 'Salida y meta'], ['57', 'Peñacerrada', 'Permitida', 1], ['80', 'Laguardia', 'Permitida', 1], ['121', 'Santa Cruz de Campezo', 'Permitida', 1], ['150', 'Agurain', 'Permitida', 1], ['—', 'Dos controles por definir', 'Por confirmar']] },
+    table: { title: 'Los puntos, kilómetro a kilómetro', cols: ['Km', 'Punto', 'Asistencia'], rows: [['0', 'Vitoria-Gasteiz', 'Salida y meta'], ['57', 'Peñacerrada', 'Permitida', 1], ['80', 'Laguardia', 'Permitida', 1], ['107', 'Cabredo · corte y bolsa de vida', 'Por confirmar'], ['121', 'Santa Cruz de Campezo', 'Permitida', 1], ['150', 'Agurain', 'Permitida', 1], ['—', 'Dos controles por definir', 'Por confirmar']] },
     sections: [
       ['Recuerda', [
         '<strong>Solo en estos puntos.</strong> Fuera de ellos no se puede prestar ni recibir asistencia externa. Hacerlo es causa de descalificación del corredor.',
         '<strong>Sin avituallamiento.</strong> La organización no ofrece comida ni bebida durante el recorrido.',
         '<strong>Todos los controles.</strong> Es obligatorio pasar por ellos en el orden y el sentido del recorrido.',
         '<strong>Código Cero.</strong> No dejes ningún residuo.',
-        '<strong>Si te retiras, avisa.</strong> A la organización o en el control más próximo. Emergencias: 112.'
+        '<strong>Si te retiras, ve a un pueblo y avisa.</strong> La organización solo recoge en núcleos de población, nunca en el monte. Emergencias: 112.'
       ], 'recuerda'],
       ['Información sujeta a cambios', [
         'La organización se reserva la posibilidad de modificar el recorrido, los controles y los puntos de asistencia por causas justificadas: seguridad, climatología, obras, autorización administrativa o fuerza mayor.',
