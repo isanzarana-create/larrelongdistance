@@ -21,7 +21,7 @@ export default {
       ['Key figures', [
         '<strong>227 km</strong> and <strong>5,590 m</strong> of elevation gain on a loop that starts and finishes at the bandstand in La Florida Park, Vitoria-Gasteiz.',
         '<strong>Six checkpoints</strong>: four confirmed (Peñacerrada, Laguardia, Santa Cruz de Campezo and Agurain) and two still to be set.',
-        '<strong>60-hour time limit</strong> from the start (Friday 29 October, 14:00): the finish closes on Monday 1 November at 1:00. It is based on a reference average of 4 km/h (<a href="/en/rules/#art-9">article 9</a>).',
+        '<strong>60-hour time limit</strong> from the start (Friday 29 October, 14:00): the finish closes on Monday 1 November at 1:00 a.m.. The cut-off is based on a reference average of 4 km/h and the 60-hour limit leaves a margin over that average (<a href="/en/rules/#art-9">article 9</a>).',
         '<strong>Cut-off control at Cabredo</strong> (km 106.6): you must pass before 16:40 on Saturday 30. Your <strong>drop bag</strong> is there too: up to 40 litres, handed in at the start and returned at the finish.',
         '<strong>300 places</strong>. Entry: <strong>€185</strong> solo and <strong>€135</strong> per runner in relay teams, plus a handling fee.'
       ]],

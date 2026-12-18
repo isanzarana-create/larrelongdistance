@@ -14,6 +14,8 @@ Lee esto ANTES de tocar cualquier fichero. Estas reglas existen porque ya hubo f
 ## 2. Comprobar antes de subir
 - Ejecuta `node tools/check-seo.mjs --root public` (la ruta es `tools/`, no `scripts/`) y debe terminar en «✓ Todo correcto».
 - Si sale en rojo, NO subas nada hasta corregirlo.
+- `check-seo` compara además las horas y el tiempo límite de los textos y del evento de schema.org con
+  `tools/data/hechos.json`. Si cambia un dato de la carrera, cámbialo primero en `hechos.json` y después en los textos.
 
 ## 3. Una incidencia no está cerrada hasta verla en verde
 - Tras cada push, abre `github.com/isanzarana-create/larrelongdistance/actions` y comprueba que
@@ -31,6 +33,10 @@ Lee esto ANTES de tocar cualquier fichero. Estas reglas existen porque ya hubo f
 - Si falta un dato, no lo inventes ni publiques incompleto: pregunta a Ignacio.
 - Antes de cada commit que toque datos estructurados, pasa la Prueba de resultados enriquecidos de Google.
 
+## 4 bis. Reglamento
+- Cada vez que se toque el reglamento (ES/EU/EN), pasa el subagente `reglamento-reviewer` antes del commit
+  y corrige lo que señale. La revisión final del euskera es de Ignacio.
+
 ## 5. Despliegues de Netlify = créditos
 - Cada commit sin `[skip netlify]` es un despliegue y gasta créditos. Agrupa los cambios en el menor
   número de commits; en tandas de varios commits, todos llevan `[skip netlify]` menos el último.
@@ -44,6 +50,8 @@ Lee esto ANTES de tocar cualquier fichero. Estas reglas existen porque ya hubo f
   sea otro día; cuenta como una de las dos de la semana.
 - La verificación en vivo y la petición de indexación se hacen tras publicar, no tras el commit guardado.
 - No cuentan en el límite: la galería de Instagram (su robot publica cada 4 días y saca también lo acumulado).
+- El hook `tools/hooks/aviso-publicacion.mjs` pide confirmación si un commit o push a `main` publicaría fuera de
+  martes o viernes sin `[skip netlify]` ni «publícalo ya». El hook `tools/hooks/no-editar-netlify-toml.mjs` impide editar `netlify.toml` a mano.
 - Excepciones, que se publican en el momento: web o formulario caídos, un fallo de seguridad, lo necesario
   para la apertura de inscripciones y pagos del 2 de enero de 2027, o que Ignacio diga «publícalo ya».
 

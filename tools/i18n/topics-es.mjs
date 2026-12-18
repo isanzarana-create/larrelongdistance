@@ -21,7 +21,7 @@ export default {
       ['Las cifras', [
         '<strong>227 km</strong> y <strong>+5.590 m</strong> de desnivel positivo, en lazo, con salida y meta en el quiosco del Parque de La Florida (Vitoria-Gasteiz).',
         '<strong>Seis controles</strong>: cuatro confirmados (Peñacerrada, Laguardia, Santa Cruz de Campezo y Agurain) y dos por definir.',
-        '<strong>Tiempo límite de 60 horas</strong> desde la salida (viernes 29 de octubre, 14:00): la meta cierra el lunes 1 de noviembre a la 1:00. Se calcula sobre una media de referencia de 4 km/h (<a href="/reglamento/#art-9">artículo 9</a>).',
+        '<strong>Tiempo límite de 60 horas</strong> desde la salida (viernes 29 de octubre, 14:00): la meta cierra el lunes 1 de noviembre a la 1:00 de la madrugada. El control de corte se calcula sobre una media de referencia de 4 km/h y el tiempo límite de 60 h deja margen sobre esa media (<a href="/reglamento/#art-9">artículo 9</a>).',
         '<strong>Control de corte en Cabredo</strong> (km 106,6): hay que pasar antes del sábado 30 a las 16:40. Allí está también la <strong>bolsa de vida</strong>, de 40 litros como máximo, que entregas en la salida y recuperas en meta.',
         '<strong>300 plazas</strong>. Cuota: <strong>185 €</strong> individual y <strong>135 €</strong> por participante en relevos, más gastos de gestión.'
       ]],
