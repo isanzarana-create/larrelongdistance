@@ -19,6 +19,7 @@ import topicsEs from './i18n/topics-es.mjs';
 const CF_ANALYTICS = `<!-- Cloudflare Web Analytics --><script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "1264da0932bf47f89a4b03578c430f77"}'></script><!-- End Cloudflare Web Analytics -->`;
 import topicsEn from './i18n/topics-en.mjs';
 import { BOOT } from './boot.mjs';
+import VOL, { SIZES } from './i18n/vol.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const PUB = resolve(ROOT, 'public');
@@ -259,7 +260,7 @@ ${socials(t, 'icons-top')}
 <button class="theme-btn" id="themeBtn" type="button" aria-pressed="false" aria-label="${esc(t.ui.themeLight)}" title="${esc(t.ui.themeLight)}" data-light="${esc(t.ui.themeLight)}" data-dark="${esc(t.ui.themeDark)}">${ICON.sun}${ICON.moon}</button>
 <button class="menu-btn" id="menuBtn" type="button" aria-expanded="false" aria-controls="menuPanel" aria-label="${esc(t.ui.menuOpen)}" data-open="${esc(t.ui.menuOpen)}" data-close="${esc(t.ui.menuClose)}"><span class="bars" aria-hidden="true"><i></i><i></i></span><span class="menu-lbl">${esc(t.ui.menu)}</span></button>
 </div></div>
-<nav class="menu" id="menuPanel" aria-label="${esc(t.ui.index)}"><ol>${items}</ol><ul class="menu-legal"><li><a href="${t.paths.reg}">${esc(t.ui.rules)}</a></li><li><a href="${t.paths.aviso}">${esc(t.ui.legal)}</a></li><li><a href="${t.paths.priv}">${esc(t.ui.privacy)}</a></li></ul></nav>
+<nav class="menu" id="menuPanel" aria-label="${esc(t.ui.index)}"><ol>${items}</ol><ul class="menu-legal"><li><a href="${t.paths.reg}">${esc(t.ui.rules)}</a></li><li><a href="${VOL[t.lang].path}">${esc(VOL[t.lang].nav)}</a></li><li><a href="${t.paths.aviso}">${esc(t.ui.legal)}</a></li><li><a href="${t.paths.priv}">${esc(t.ui.privacy)}</a></li></ul></nav>
 </header>`;
 }
 
@@ -268,7 +269,7 @@ function footer(t, isHome = false) {
   const home = isHome ? '' : t.paths.home;
   return `<footer class="foot"><div class="wrap foot-in">
 <div class="foot-l"><p>© 2026 Ultra Trail Larre® · ultratraillarre.org</p>
-<nav class="foot-r" aria-label="Legal"><a href="${t.routePage.path}">${esc(t.routePage.eyebrow)}</a><a href="${t.paths.reg}">${esc(t.ui.rules)}</a>${TOPICS[t.lang] ? TOPIC_KEYS.map((k) => `<a href="${TOPICS[t.lang][k].path}">${esc(TOPICS[t.lang][k].eyebrow)}</a>`).join('') : ''}<a href="${home}#medios">${esc(t.media.h2)}</a><a href="${home}#canal">${esc(t.canal.h2)}</a><a href="${t.paths.aviso}">${esc(t.ui.legal)}</a><a href="${t.paths.priv}">${esc(t.ui.privacy)}</a></nav></div>
+<nav class="foot-r" aria-label="Legal"><a href="${t.routePage.path}">${esc(t.routePage.eyebrow)}</a><a href="${t.paths.reg}">${esc(t.ui.rules)}</a>${TOPICS[t.lang] ? TOPIC_KEYS.map((k) => `<a href="${TOPICS[t.lang][k].path}">${esc(TOPICS[t.lang][k].eyebrow)}</a>`).join('') : ''}<a href="${home}#medios">${esc(t.media.h2)}</a><a href="${home}#canal">${esc(t.canal.h2)}</a><a href="${VOL[t.lang].path}">${esc(VOL[t.lang].nav)}</a><a href="${t.paths.aviso}">${esc(t.ui.legal)}</a><a href="${t.paths.priv}">${esc(t.ui.privacy)}</a></nav></div>
 ${socials(t, 'icons-foot')}
 </div>
 <div class="float-cta"><a class="pill" href="${home}#preinscripcion">${esc(t.ui.ctaPre)}</a><a class="pill" href="https://wa.me/${c.whatsapp}?text=${encodeURIComponent(t.contact.waMsg)}" target="_blank" rel="noopener">${ICON.wa}<span>${esc(t.ui.ctaWa)}</span><span class="sr"> (${esc(t.ui.new)})</span></a><a class="pill" href="${home}#canal" aria-label="${esc(t.canal.h2)}">${ICON.canal}<span>${esc(t.canal.pill)}</span></a></div>
@@ -457,7 +458,7 @@ ${[['gpx', GPX, t.dl.items.gpx, false]].map(([k, f, [title, desc], isPdf]) => `<
 <li><span class="k">${ICON.wa}${esc(t.contact.labels.wa)}</span><a href="https://wa.me/${H.whatsapp}?text=${encodeURIComponent(t.contact.waMsg)}" target="_blank" rel="noopener">${esc(t.contact.waText)}<span class="sr"> (${esc(t.ui.new)})</span></a></li>
 <li><span class="k">${ICON.canal}${esc(t.canal.h2)}</span><a href="${H.canalWhatsapp}" target="_blank" rel="noopener">${esc(t.canal.cta)}<span class="sr"> (${esc(t.ui.new)})</span></a></li>
 <li><span class="k">${ICON.map}${esc(t.contact.labels.map)}</span><a href="${H.mapsSalida}" target="_blank" rel="noopener">${esc(t.contact.mapText)}<span class="sr"> (${esc(t.ui.new)})</span></a></li>
-</ul><p class="org">${t.contact.org}</p>`);
+</ul><p class="vol-link"><a class="link-arrow" href="${VOL[lang].path}">${esc(VOL[lang].contactLink)} ${ICON.arrow}</a></p><p class="org">${t.contact.org}</p>`);
 
   const media = sec('medios', 8, t.media.h2, `<ul class="press">${MEDIOS.map((m) => {
     const when = m.tipo === 'PodcastEpisode' ? `${fill(t.media.podcast, { medio: m.medio, n: m.episodio })} · ${longDate(m.fecha, lang)}` : longDate(m.fecha, lang);
@@ -631,6 +632,75 @@ ${more}
   );
 }
 
+// ───────────── voluntariado (18 dic 2026) ─────────────
+const VOL_ALTS = Object.fromEntries(ORDER.map((l) => [l, VOL[l].path]));
+function volForm(t) {
+  const V = VOL[t.lang], f = V.form;
+  const req = `<span class="req" aria-hidden="true">*</span>`;
+  const opt = (list) => list.map(([v, l]) => `<option value="${v}">${esc(l)}</option>`).join('');
+  const sel = (id, name, label, ph, list, required = true, wide = false) => `<div class="f${wide ? ' f-wide' : ''}"><label for="${id}">${esc(label)}${required ? ' ' + req : ''}</label><select id="${id}" name="${name}"${required ? ' required' : ''}><option value="">${esc(ph)}</option>${opt(list)}</select></div>`;
+  const inp = (id, name, label, type, extra = '', wide = false, hint = '') => `<div class="f${wide ? ' f-wide' : ''}"><label for="${id}">${esc(label)} ${/required/.test(extra) ? req : ''}</label><input id="${id}" name="${name}" type="${type}" ${extra}${hint ? ` aria-describedby="${id}-h"` : ''}>${hint ? `<p class="hint" id="${id}-h">${esc(hint)}</p>` : ''}</div>`;
+  const area = (id, name, label, hint, max = 800) => `<div class="f f-wide"><label for="${id}">${esc(label)}</label><textarea id="${id}" name="${name}" rows="3" maxlength="${max}" aria-describedby="${id}-h"></textarea><p class="hint" id="${id}-h">${esc(hint)}</p></div>`;
+  const leg = (txt) => `<h2 class="f-sec">${esc(txt)}</h2>`;
+  return `<form class="form" id="volForm" method="post" action="/api/voluntarios" novalidate>
+${hiddenFields('larre-voluntarios', t)}
+${leg(f.sDatos)}<div class="f-grid">
+${inp('v-nombre', 'nombre', f.nombre, 'text', 'autocomplete="given-name" required maxlength="80"')}
+${inp('v-apellidos', 'apellidos', f.apellidos, 'text', 'autocomplete="family-name" required maxlength="120"')}
+${inp('v-dni', 'dni', f.dni, 'text', 'autocomplete="off" required maxlength="20" spellcheck="false"', false, f.dniHint)}
+${inp('v-nac', 'nacimiento', f.nacimiento, 'date', 'autocomplete="bday" required min="1925-01-01" max="2009-10-29"')}
+${inp('v-tel', 'telefono', f.telefono, 'tel', 'inputmode="tel" autocomplete="tel" required maxlength="30"')}
+${inp('v-email', 'email', f.email, 'email', 'autocomplete="email" required maxlength="160"')}
+${inp('v-pob', 'poblacion', f.poblacion, 'text', 'autocomplete="address-level2" required maxlength="80"', true)}
+</div>
+${leg(f.sTalla)}<div class="f-grid">
+${sel('v-talla', 'talla', f.talla, f.tallaPh, SIZES.map((x) => [x, x]))}
+${sel('v-corte', 'corte', f.corte, f.cortePh, f.corteOpts)}
+</div>
+${leg(f.sMonte)}<div class="f-grid">
+${sel('v-nivel', 'nivel', f.nivel, f.nivelPh, f.nivelOpts, true, true)}
+${area('v-previas', 'previas', f.previas, f.previasHint)}
+${area('v-form', 'formacion', f.formacion, f.formacionHint)}
+</div>
+${leg(f.sLogistica)}<div class="f-grid">
+${sel('v-veh', 'vehiculo', f.vehiculo, f.ph, f.siNo)}
+${sel('v-carne', 'carne', f.carne, f.ph, f.siNo)}
+<fieldset class="f f-wide f-checks"><legend>${esc(f.disp)}</legend><p class="hint">${esc(f.dispHint)}</p><div class="checks-grid">${f.franjas.map(([v, l]) => `<label class="check"><input type="checkbox" name="disp-${v}" value="si"><span>${esc(l)}</span></label>`).join('')}</div></fieldset>
+${sel('v-puesto', 'puesto', f.puesto, f.puestoPh, f.puestoOpts, false, true)}
+${inp('v-zona', 'zona', f.zona, 'text', 'maxlength="160"', true, f.zonaHint)}
+${inp('v-idiomas', 'idiomas', f.idiomas, 'text', 'maxlength="160"', true, f.idiomasHint)}
+</div>
+${leg(f.sSalud)}<div class="f-grid">
+${area('v-salud', 'salud', f.salud, f.saludHint)}
+${inp('v-en', 'emergNombre', f.emergNombre, 'text', 'required maxlength="120"')}
+${inp('v-et', 'emergTel', f.emergTel, 'tel', 'inputmode="tel" required maxlength="30"')}
+</div>
+${leg(f.sPermisos)}
+<div class="f f-check"><label class="check"><input type="checkbox" name="imagen" value="si"><span>${esc(f.imagen)}</span></label></div>
+<div class="f f-check"><label class="check"><input type="checkbox" name="saludConsent" value="si"><span>${esc(f.saludConsent)}</span></label></div>
+<div class="f f-check"><label class="check"><input type="checkbox" name="consentimiento" value="si" required><span>${fill(f.consent, { priv: t.paths.priv })} ${req}</span></label></div>
+<div class="f-err" id="volErr" role="alert" tabindex="-1" hidden></div>
+<div class="f-act"><button class="btn btn-main" type="submit" data-sending="${esc(f.sending)}"><span class="lbl">${esc(f.submit)}</span></button><p class="hint">* ${esc(f.required)}</p></div>
+</form>
+<div class="notice notice-ok" id="volOk" role="status" tabindex="-1" hidden></div>`;
+}
+function volPage(t) {
+  const V = VOL[t.lang], path = V.path, url = `${ORIGIN}${path}`, home = t.paths.home;
+  const jsonld = { '@context': 'https://schema.org', '@graph': [
+    { '@type': 'WebPage', '@id': `${url}#webpage`, url, name: V.metaTitle, description: V.metaDesc, inLanguage: t.lang, isPartOf: { '@id': `${ORIGIN}/#website` }, about: { '@id': `${ORIGIN}${home}#event` }, breadcrumb: { '@id': `${url}#breadcrumb` } },
+    { '@type': 'BreadcrumbList', '@id': `${url}#breadcrumb`, itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Ultra Trail Larre®', item: `${ORIGIN}${home}` }, { '@type': 'ListItem', position: 2, name: V.eyebrow, item: url }] }
+  ] };
+  const i18n = { lang: t.lang, email: H.email, vol: { errors: V.errors, ok: V.ok }, sending: { pre: t.pre.form.sending, col: V.form.sending } };
+  return (
+    head(t, { title: V.metaTitle, description: V.metaDesc, path, alternates: VOL_ALTS, og: `/assets/og-${t.lang}.png`, jsonld }) +
+    `\n<body data-page="voluntarios">\n${header(t, { alternates: VOL_ALTS, isHome: false })}\n<main id="main" tabindex="-1"><article class="wrap route-page vol-page"><p class="eyebrow">${esc(V.eyebrow)}</p><h1>${esc(V.h1)}</h1><p class="lead">${esc(V.lead)}</p>
+<ul class="points">${V.points.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
+${volForm(t)}
+<p class="sec-cta"><a class="link-arrow" href="${home}">${esc(t.ui.back)} ${ICON.arrow}</a></p>
+</article></main>\n${footer(t)}\n<script type="application/json" id="i18n">${JSON.stringify(i18n).replace(/</g, '\\u003c')}</script>\n<script src="/assets/app.js?v=${assetV.js}" defer></script>\n${CF_ANALYTICS}\n</body>\n</html>\n`
+  );
+}
+
 function notFoundPage() {
   const t = es;
   const alternates = { es: '/', eu: '/eu/', en: '/en/' };
@@ -650,6 +720,7 @@ function sitemap() {
     { key: 'aviso', prio: '0.2', freq: 'yearly', alts: { es: es.paths.aviso, eu: eu.paths.aviso, en: en.paths.aviso } },
     { key: 'priv', prio: '0.2', freq: 'yearly', alts: { es: es.paths.priv, eu: eu.paths.priv, en: en.paths.priv } },
     { key: 'reg', prio: '0.6', freq: 'monthly', alts: { es: es.paths.reg, eu: eu.paths.reg, en: en.paths.reg } },
+    { key: 'vol', prio: '0.5', freq: 'monthly', alts: VOL_ALTS },
     ...TOPIC_KEYS.map((k) => ({ key: k, prio: '0.8', freq: 'monthly', alts: Object.fromEntries(ORDER.filter((l) => TOPICS[l]).map((l) => [l, TOPICS[l][k].path])) }))
   ];
   /* lastmod real por URL: la fecha del último cambio de su HTML (hoy si este
@@ -730,6 +801,7 @@ for (const l of ORDER) {
   for (const k of ['aviso', 'priv', 'reg']) write(`${t.paths[k].slice(1)}index.html`, legalPage(t, k));
 }
 for (const l of Object.keys(TOPICS)) for (const k of TOPIC_KEYS) write(`${TOPICS[l][k].path.slice(1)}index.html`, topicPage(LANGS[l], k));
+for (const l of ORDER) write(`${VOL[l].path.slice(1)}index.html`, volPage(LANGS[l]));
 write('404.html', notFoundPage());
 write('sitemap.xml', sitemap());
 write('robots.txt', robots());

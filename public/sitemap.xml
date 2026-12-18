@@ -151,6 +151,36 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://ultratraillarre.org/en/rules/"/>
   </url>
   <url>
+    <loc>https://ultratraillarre.org/voluntarios/</loc>
+    <lastmod>2026-12-18</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+    <xhtml:link rel="alternate" hreflang="es" href="https://ultratraillarre.org/voluntarios/"/>
+    <xhtml:link rel="alternate" hreflang="eu" href="https://ultratraillarre.org/eu/boluntarioak/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ultratraillarre.org/en/volunteers/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ultratraillarre.org/en/volunteers/"/>
+  </url>
+  <url>
+    <loc>https://ultratraillarre.org/eu/boluntarioak/</loc>
+    <lastmod>2026-12-18</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+    <xhtml:link rel="alternate" hreflang="es" href="https://ultratraillarre.org/voluntarios/"/>
+    <xhtml:link rel="alternate" hreflang="eu" href="https://ultratraillarre.org/eu/boluntarioak/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ultratraillarre.org/en/volunteers/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ultratraillarre.org/en/volunteers/"/>
+  </url>
+  <url>
+    <loc>https://ultratraillarre.org/en/volunteers/</loc>
+    <lastmod>2026-12-18</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+    <xhtml:link rel="alternate" hreflang="es" href="https://ultratraillarre.org/voluntarios/"/>
+    <xhtml:link rel="alternate" hreflang="eu" href="https://ultratraillarre.org/eu/boluntarioak/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ultratraillarre.org/en/volunteers/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ultratraillarre.org/en/volunteers/"/>
+  </url>
+  <url>
     <loc>https://ultratraillarre.org/autosuficiencia/</loc>
     <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>

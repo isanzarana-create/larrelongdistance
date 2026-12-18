@@ -580,3 +580,13 @@ html[data-theme=light] .theme-btn .i-moon{display:block}
 .no-js .theme-btn{display:none}
 /* modo claro: los vídeos e imágenes de la infografía de asistencia son oscuros; se enmarcan para que no floten */
 html[data-theme=light] .topic-media video,html[data-theme=light] .topic-media img{border-radius:var(--r);box-shadow:0 0 0 1px var(--line)}
+
+/* ───────── formulario de voluntariado ───────── */
+.vol-page .form{margin-top:2rem;max-width:52rem}
+.vol-page .f-sec{font-size:1rem;margin:1.6rem 0 0;padding-top:1rem;border-top:1px solid var(--line)}
+.vol-page .f-sec:first-of-type{border-top:0;padding-top:0}
+.f-checks{border:0;margin:0;padding:0}
+.f-checks legend{padding:0;margin-bottom:.3rem}
+.checks-grid{display:grid;gap:.4rem 1.2rem;grid-template-columns:1fr}
+@media (min-width:640px){.checks-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.vol-link{margin-top:1.2rem}

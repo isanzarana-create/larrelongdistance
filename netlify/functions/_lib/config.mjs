@@ -8,7 +8,10 @@ export const cfg = () => ({
   origin: process.env.SITE_ORIGIN || 'https://ultratraillarre.org',
   siteUrl: process.env.URL || '',
   sheetsUrl: process.env.SHEETS_WEBHOOK_URL || '',
-  sheetsToken: process.env.SHEETS_WEBHOOK_TOKEN || ''
+  sheetsToken: process.env.SHEETS_WEBHOOK_TOKEN || '',
+  // Hoja aparte de voluntarios (Drive de ignacio@musubigara.org), con su propio Apps Script y su propia clave.
+  volSheetsUrl: process.env.VOLUNTARIOS_SHEETS_URL || '',
+  volSheetsToken: process.env.VOLUNTARIOS_SHEETS_TOKEN || ''
 });
 export const LANGS = ['es', 'eu', 'en'];
 export const json = (status, body, extra = {}) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', ...extra } });

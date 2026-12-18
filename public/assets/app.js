@@ -317,6 +317,18 @@ ${I.canal ? `<div class="ok-canal"><p>${esc(I.canal.text)}</p><a class="btn btn-
     });
   }
 
+  /* voluntariado */
+  const volForm = $('#volForm'), volOk = $('#volOk');
+  if (volForm) {
+    wire(volForm, 'vol', (j, d) => {
+      const O = I.vol.ok;
+      const txt = j.already ? esc(fill(O.already, { email: I.email })) : (j.mailSent === false ? esc(O.mailFailed) : fill(esc(O.lead), { nombre: esc(d.nombre), email: esc(d.email) }).replace(/&lt;(\/?)strong&gt;/g, '<$1strong>'));
+      volOk.innerHTML = `<h3>${esc(O.title)}</h3><p>${txt}</p>`;
+      volForm.hidden = true; volOk.hidden = false; volOk.focus();
+      volOk.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' });
+    });
+  }
+
   /* ── recorrido interactivo: mapa y perfil enlazados, con trazado animado ── */
   const live = $('[data-route]');
   if (live) {
