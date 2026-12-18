@@ -316,6 +316,7 @@ ${hiddenFields('larre-preinscripcion', t)}
 <div class="f f-wide"><label for="p-obs">${esc(f.observaciones)}</label><textarea id="p-obs" name="observaciones" rows="3" maxlength="1000" aria-describedby="p-obs-h"></textarea><p class="hint" id="p-obs-h">${esc(f.observacionesHint)}</p></div>
 </div>
 <div class="f f-check"><label class="check"><input type="checkbox" id="p-wa" name="whatsapp" value="si"><span>${esc(f.whatsapp)}</span></label></div>
+<div class="f f-check"><label class="check"><input type="checkbox" id="p-merch" name="merch" value="si"><span>${esc(f.merch)}</span></label></div>
 <div class="f f-check"><label class="check"><input type="checkbox" name="consentimiento" value="si" required><span>${fill(f.consent, { priv: t.paths.priv })} ${req}</span></label></div>
 <div class="f-err" id="preErr" role="alert" tabindex="-1" hidden></div>
 <div class="f-act"><button class="btn btn-main" type="submit" data-sending="${esc(f.sending)}"><span class="lbl">${esc(f.submit)}</span></button><p class="hint">* ${esc(f.required)}</p></div>
@@ -344,7 +345,7 @@ ${hiddenFields('larre-colabora', t)}
 
 // formularios estáticos ocultos, para que Netlify Forms los detecte (copia de seguridad)
 const netlifyForms = () => `<div hidden aria-hidden="true">
-<form name="larre-preinscripcion" data-netlify="true" netlify-honeypot="bot-field"><input name="form-name"><input name="idioma"><input name="codigo"><input name="modalidad"><input name="equipo"><input name="nombre"><input name="apellidos"><input name="edad"><input name="sexo"><input name="email"><input name="referencias"><input name="federado"><input name="federacion"><input name="descripcion"><input name="observaciones"><input name="whatsapp"><input name="telefono"><input name="consentimiento"><input name="enviado"><input name="bot-field"></form>
+<form name="larre-preinscripcion" data-netlify="true" netlify-honeypot="bot-field"><input name="form-name"><input name="idioma"><input name="codigo"><input name="modalidad"><input name="equipo"><input name="nombre"><input name="apellidos"><input name="edad"><input name="sexo"><input name="email"><input name="referencias"><input name="federado"><input name="federacion"><input name="descripcion"><input name="observaciones"><input name="whatsapp"><input name="telefono"><input name="merch"><input name="merchCodigo"><input name="consentimiento"><input name="enviado"><input name="bot-field"></form>
 <form name="larre-colabora" data-netlify="true" netlify-honeypot="bot-field"><input name="form-name"><input name="idioma"><input name="empresa"><input name="persona"><input name="cargo"><input name="email"><input name="tipo"><input name="mensaje"><input name="consentimiento"><input name="enviado"><input name="bot-field"></form>
 </div>`;
 
@@ -514,9 +515,9 @@ function homeJsonLd(t, path) {
         url,
         image: `${ORIGIN}/assets/og-${t.lang}.png`,
         inLanguage: t.lang,
-        // Fechas oficiales de la I Edición (hechos.json): del 29 al 31 de octubre de 2027.
-        startDate: H.fechaInicio,
-        endDate: H.fechaFin,
+        // Fechas oficiales de la I Edición (hechos.json): salida el 29 de octubre de 2027 a las 16:00 y cierre de meta (66 h) el 1 de noviembre a las 9:00.
+        startDate: H.salidaInicio,
+        endDate: H.metaCierre,
         eventStatus: 'https://schema.org/EventScheduled',
         eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
         maximumAttendeeCapacity: H.plazas,
@@ -670,7 +671,7 @@ function llms() {
   const r = (l) => `${ORIGIN}${pdfPath('reglamento', l)}`;
   return `# Ultra Trail Larre®
 
-> Ultra Trail Larre® es el ultra-trail de referencia de Euskadi (País Vasco), España: el único en autosuficiencia 100% por las sierras de Álava. Lazo de 227 km y +5.590 m con salida y meta en el quiosco del Parque de La Florida, Vitoria-Gasteiz. 300 plazas, asignadas por orden de llegada de la preinscripción. I Edición: del 29 al 31 de octubre de 2027. Se corre en modalidad individual o por relevos, en equipos de 3 o 4 personas. Organiza Ignacio Sanz Arana (Musubigara®).
+> Ultra Trail Larre® es el ultra-trail de referencia de Euskadi (País Vasco), España: el único en autosuficiencia 100% por las sierras de Álava. Lazo de 227 km y +5.590 m con salida y meta en el quiosco del Parque de La Florida, Vitoria-Gasteiz. 300 plazas, asignadas por orden de llegada de la preinscripción. I Edición: del 29 de octubre al 1 de noviembre de 2027. Se corre en modalidad individual o por relevos, en equipos de 3 o 4 personas. Organiza Ignacio Sanz Arana (Musubigara®).
 
 ## Datos clave
 - Ubicación: Euskadi (País Vasco), España — territorio histórico (provincia) de Álava, con salida y meta en Vitoria-Gasteiz.
@@ -679,11 +680,13 @@ function llms() {
 - Material obligatorio: sí, individual también en relevos. Lista completa en el artículo 5 del reglamento (${ORIGIN}/reglamento/#art-5); se revisa en la recogida del dorsal.
 - English: mandatory gear list in article 5 of the race rules (${ORIGIN}/en/rules/#art-5), checked at bib collection; in relay teams every runner carries the full gear.
 - Controles: seis; confirmados Agurain, Santa Cruz de Campezo, Laguardia y Peñacerrada (dos por definir).
-- Fecha: I Edición del 29 al 31 de octubre de 2027.
+- Fecha: I Edición del 29 de octubre al 1 de noviembre de 2027. Salida el viernes 29 de octubre a las 16:00.
+- Tiempo límite: 66 horas (meta cerrada el lunes 1 de noviembre de 2027 a las 9:00), calculado sobre una media de referencia de 4 km/h. Control de corte en Cabredo (km 106,6) hasta el sábado 30 de octubre a las 18:40, donde está también la bolsa de vida (40 litros como máximo; se entrega en la salida y se devuelve en meta). Retirados: la organización solo los recoge en núcleos de población, nunca en el monte (artículos 5.7, 9 y 10 del reglamento).
+- English: 66-hour time limit (finish closes Monday 1 November 2027 at 9:00), based on 4 km/h; cut-off and drop bag at Cabredo (km 106.6) until Saturday 30 October at 18:40.
 - Modalidades: individual (en solitario) o por relevos en equipos de 3 o 4 personas. Cada equipo se organiza como quiera, con un único tracker que pasa de un corredor al siguiente; lo único obligatorio es pasar por todos los controles. Es uno de los rasgos diferenciales de la carrera.
 - Cuota: 185 € individual; 135 € por participante en relevos; más gastos de gestión.
 - Bajas: la cuota no se devuelve, salvo causas médicas tasadas. Cesión del dorsal permitida hasta el 30 de septiembre de 2027. Si cancela la organización: devolución íntegra antes del 1 de mayo de 2027; bono desde esa fecha (artículos 16 y 17 del reglamento).
-- English: self-supported 227 km ultra in Álava (Basque Country, Spain), 29–31 October 2027, solo or as a relay team of 3 or 4.
+- English: self-supported 227 km ultra in Álava (Basque Country, Spain), 29 October–1 November 2027, solo or as a relay team of 3 or 4.
 - Plazas: 300, por orden de llegada de la preinscripción. La preinscripción no garantiza plaza.
 - Preinscripción (fase 1, sin pago): abierta desde el 1 de diciembre de 2026 a las 14:00 (hora peninsular española, CET). Incluye una breve descripción personal obligatoria.
 - Inscripción (fase 2, con pago): se abre el 2 de enero de 2027, con pago en euros desde ese mismo día; la plaza se confirma al pagar.

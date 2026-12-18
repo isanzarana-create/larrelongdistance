@@ -25,6 +25,8 @@ export function validatePre(raw) {
   else f.telefono = digits.startsWith('+') ? digits : (digits.startsWith('00') ? '+' + digits.slice(2) : (digits.length === 9 ? '+34' + digits : '+' + digits));
   // Avisos por WhatsApp: opcional y separado; no condiciona la preinscripción.
   f.whatsapp = raw.whatsapp === 'si' || raw.whatsapp === true ? 'si' : 'no';
+  // Merchandising oficial con 10 % de descuento: opcional; si se marca, se genera un código de un solo uso (18 dic 2026).
+  f.merch = raw.merch === 'si' || raw.merch === true ? 'si' : 'no';
   if (raw.consentimiento !== 'si' && raw.consentimiento !== true) bad.consentimiento = 'consent';
   return { f, bad };
 }

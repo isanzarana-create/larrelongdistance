@@ -164,7 +164,7 @@ test('hoja: rowsOfRecords ordena por fecha y omite registros sin código', async
     { key: '3', value: { ...base, when: '2026-12-03T00:00:00Z' } }
   ]);
   assert.deepEqual(rows.map((r) => r[1]), ['LARRE-1', 'LARRE-2']);
-  assert.equal(rows[0][12], 'es'); assert.equal(rows[1][13], 'Relevos'); assert.equal(rows[0].length, 17);
+  assert.equal(rows[0][12], 'es'); assert.equal(rows[1][13], 'Relevos'); assert.equal(rows[0].length, 20); // 17 + merchandising (marcado, código, canjeado)
 });
 
 test('hoja: syncRows envía action sync y lee added/total', async () => {
@@ -196,4 +196,18 @@ test('preinscripción: teléfono obligatorio y normalizado, con o sin avisos por
   assert.equal(r.f.telefono, '+33612345678');
   assert.equal(validatePre({ ...base, whatsapp: 'si', telefono: '' }).bad.telefono, 'required');
   assert.equal(validatePre({ ...base, whatsapp: 'si', telefono: '12ab' }).bad.telefono, 'phone');
+});
+test('merchandising 10 %: con casilla hay código MERCH único en correo, aviso y fila; sin casilla no', async () => {
+  sent.length = 0;
+  const { rowOf } = await import('../netlify/functions/_lib/sheets.mjs');
+  const r = await (await post(pre, base({ email: 'merch1@example.com', merch: 'si' }), '10.0.0.40')).json();
+  const runner = sent.find((m) => m.to[0] === 'merch1@example.com'); const org = sent.find((m) => m.to[0] === 'ignacio@musubigara.org');
+  const mc = (runner.text.match(/MERCH-[0-9A-HJKMNP-TV-Z]{4}-[0-9A-HJKMNP-TV-Z]{4}/) || [])[0];
+  assert.ok(r.ok && mc); assert.ok(runner.html.includes(mc)); assert.ok(org.text.includes(mc));
+  assert.match(runner.text, /un solo uso/); assert.match(runner.text, /recogida de dorsales/);
+  const row = rowOf(r.code, 'x', 'es', { ...base(), merch: 'si', merchCodigo: mc });
+  assert.deepEqual(row.slice(-3), ['Sí', mc, '']);
+  sent.length = 0;
+  await post(pre, base({ email: 'merch2@example.com' }), '10.0.0.41');
+  assert.ok(!sent.some((m) => /MERCH-/.test(m.text)));
 });

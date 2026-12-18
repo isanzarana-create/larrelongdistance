@@ -17,7 +17,7 @@ const H = JSON.parse(readFileSync(resolve(ROOT, 'tools/data/hechos.json'), 'utf8
 const LANGS = { es, eu, en };
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const fill = (s, map) => String(s).replace(/\{(\w+)\}/g, (_, k) => (k in map ? map[k] : `{${k}}`));
-const LBL = { es: { ed: 'I Edición · 29–31 de octubre de 2027', ver: 'Versión', pg: 'Página' }, eu: { ed: 'I. Edizioa · 2027ko urriaren 29–31', ver: 'Bertsioa', pg: 'Orria' }, en: { ed: '1st Edition · 29–31 October 2027', ver: 'Version', pg: 'Page' } };
+const LBL = { es: { ed: 'I Edición · 29 de octubre–1 de noviembre de 2027', ver: 'Versión', pg: 'Página' }, eu: { ed: 'I. Edizioa · 2027ko urriaren 29 – azaroaren 1', ver: 'Bertsioa', pg: 'Orria' }, en: { ed: '1st Edition · 29 October–1 November 2027', ver: 'Version', pg: 'Page' } };
 
 const CSS = `
 @font-face{font-family:F;src:url(file://${PUB}/fonts/inter-latin-400-normal.woff2);font-weight:400}
