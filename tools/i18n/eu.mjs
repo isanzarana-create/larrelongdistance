@@ -16,6 +16,7 @@ export default {
     home: 'Ultra Trail Larre®, hasiera',
     menu: 'Menua',
     menuOpen: 'Menua ireki',
+    themeLight: 'Modu argia aktibatu', themeDark: 'Modu iluna aktibatu',
     menuClose: 'Menua itxi',
     langNav: 'Hizkuntza',
     index: 'Ataleen aurkibidea',

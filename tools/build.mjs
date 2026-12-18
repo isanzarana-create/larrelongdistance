@@ -18,6 +18,7 @@ import topicsEs from './i18n/topics-es.mjs';
 // Cloudflare Web Analytics (sin cookies). Token del sitio ultratraillarre.org.
 const CF_ANALYTICS = `<!-- Cloudflare Web Analytics --><script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "1264da0932bf47f89a4b03578c430f77"}'></script><!-- End Cloudflare Web Analytics -->`;
 import topicsEn from './i18n/topics-en.mjs';
+import { BOOT } from './boot.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const PUB = resolve(ROOT, 'public');
@@ -94,6 +95,8 @@ const ICON = {
   map: '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10.4c0 5.4-8 12.1-8 12.1s-8-6.7-8-12.1a8 8 0 0 1 16 0z"/><circle cx="12" cy="10.2" r="2.9"/></svg>',
   mail: '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3.5 7l8.5 6 8.5-6"/></svg>',
   dl: '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="M7 11l5 5 5-5"/><path d="M5 20h14"/></svg>',
+  sun: '<svg class="i-sun" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg>',
+  moon: '<svg class="i-moon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.2 14.6A8.4 8.4 0 0 1 9.4 3.8a8.4 8.4 0 1 0 10.8 10.8Z"/></svg>',
   arrow: '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg>'
 };
 
@@ -227,7 +230,7 @@ ${SITE.googleVerification ? `<meta name="google-site-verification" content="${es
 <link rel="preload" href="/fonts/inter-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/ibm-plex-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/larre.css?v=${assetV.css}">
-<script>document.documentElement.className='js'</script>
+<script>${BOOT}</script>
 ${o.jsonld ? `<script type="application/ld+json">${JSON.stringify(o.jsonld)}</script>` : ''}
 </head>`;
 }
@@ -253,6 +256,7 @@ function header(t, o) {
 <div class="top-r">
 ${socials(t, 'icons-top')}
 <nav class="lang" aria-label="${esc(t.ui.langNav)}">${langs}</nav>
+<button class="theme-btn" id="themeBtn" type="button" aria-pressed="false" aria-label="${esc(t.ui.themeLight)}" title="${esc(t.ui.themeLight)}" data-light="${esc(t.ui.themeLight)}" data-dark="${esc(t.ui.themeDark)}">${ICON.sun}${ICON.moon}</button>
 <button class="menu-btn" id="menuBtn" type="button" aria-expanded="false" aria-controls="menuPanel" aria-label="${esc(t.ui.menuOpen)}" data-open="${esc(t.ui.menuOpen)}" data-close="${esc(t.ui.menuClose)}"><span class="bars" aria-hidden="true"><i></i><i></i></span><span class="menu-lbl">${esc(t.ui.menu)}</span></button>
 </div></div>
 <nav class="menu" id="menuPanel" aria-label="${esc(t.ui.index)}"><ol>${items}</ol><ul class="menu-legal"><li><a href="${t.paths.reg}">${esc(t.ui.rules)}</a></li><li><a href="${t.paths.aviso}">${esc(t.ui.legal)}</a></li><li><a href="${t.paths.priv}">${esc(t.ui.privacy)}</a></li></ul></nav>

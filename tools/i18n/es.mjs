@@ -15,6 +15,7 @@ export default {
     home: 'Ultra Trail Larre®, inicio',
     menu: 'Menú',
     menuOpen: 'Abrir menú',
+    themeLight: 'Activar el modo claro', themeDark: 'Activar el modo oscuro',
     menuClose: 'Cerrar menú',
     langNav: 'Idioma',
     index: 'Índice de secciones',
