@@ -25,8 +25,8 @@ const post = (fn, data, ip = '10.0.0.1') => fn(new Request('http://x/api', { met
 const base = (o = {}) => ({ idioma: 'es', t: 9000, modalidad: 'individual', nombre: 'Ane', apellidos: 'Etxeberria Ruiz', edad: 37, sexo: 'mujer', email: 'ane@example.com', telefono: '+34 600 000 000', referencias: 'UTMB 100K', federado: 'si', federacion: 'FEDME', descripcion: 'Corro por montaña desde hace diez años y me gustan las distancias largas.', observaciones: '', consentimiento: 'si', 'bot-field': '', ...o });
 
 test('GET estado: abierta', async () => {
+  const r = await pre(new Request('http://x/api/preinscripcion'), {});
   assert.deepEqual(await r.json(), { open: true, opens: '2020-01-01T00:00:00+01:00', cifrado: false });
-  assert.deepEqual(await r.json(), { open: true, opens: '2020-01-01T00:00:00+01:00' });
 });
 test('preinscripción válida: código, 2 correos, idioma y datos', async () => {
   sent.length = 0;
