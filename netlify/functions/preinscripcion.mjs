@@ -6,6 +6,7 @@ import { merchCodeFor } from './_lib/merch.mjs';
 import { sendMail } from './_lib/mail.mjs';
 import { runnerEmail, internalPre } from './_lib/emails.mjs';
 import { appendRow, rowOf } from './_lib/sheets.mjs';
+import { sellar, abrir, CAMPOS_PREINSCRIPCION } from './_lib/campos.mjs';
 
 export const config = { path: '/api/preinscripcion' };
 const isOpen = () => Date.now() >= new Date(cfg().opens).getTime();
@@ -39,10 +40,10 @@ export default async (req, ctx) => {
     const now = Date.now();
     let resent = false;
     if (!prev.lastResend || now - prev.lastResend > 30 * 60 * 1000) {
-      const pf = { ...prev };
+      const pf = abrir(prev, CAMPOS_PREINSCRIPCION, `preinscripciones/${key}`);
       const r = await sendMail({ to: prev.email, ...runnerEmail(prev.lang || lang, pf, prev.code), tags: [{ name: 'tipo', value: 'preinscripcion-reenvio' }] });
       resent = r.ok;
-      await set('preinscripciones', key, { ...prev, lastResend: now });
+      await set('preinscripciones', key, sellar({ ...prev, lastResend: now }, CAMPOS_PREINSCRIPCION, `preinscripciones/${key}`));
     }
     log('duplicado', prev.code, { resent });
     return json(200, { ok: true, already: true, mailSent: true });
@@ -53,7 +54,8 @@ export default async (req, ctx) => {
   // Código de merchandising (10 %): personal, de un solo uso; se marca como canjeado en la recogida de dorsales.
   if (f.merch === 'si') f.merchCodigo = await merchCodeFor(f.email, code, 'preinscripcion');
   const record = { code, when, lang, ...f };
-  const persisted = await set('preinscripciones', key, record);
+  // El teléfono se guarda cifrado (sin DATOS_CLAVE, no se guarda en el almacén).
+  const persisted = await set('preinscripciones', key, sellar(record, CAMPOS_PREINSCRIPCION, `preinscripciones/${key}`));
   await set('preinscripciones-codigo', code, { key, when });
 
   // Copia de seguridad en Netlify Forms (mejor esfuerzo).
