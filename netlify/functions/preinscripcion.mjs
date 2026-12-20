@@ -7,6 +7,7 @@ import { sendMail } from './_lib/mail.mjs';
 import { runnerEmail, internalPre } from './_lib/emails.mjs';
 import { appendRow, rowOf } from './_lib/sheets.mjs';
 import { sellar, abrir, CAMPOS_PREINSCRIPCION } from './_lib/campos.mjs';
+import { hayClave } from './_lib/cifrado.mjs';
 
 export const config = { path: '/api/preinscripcion' };
 const isOpen = () => Date.now() >= new Date(cfg().opens).getTime();
@@ -14,7 +15,8 @@ const log = (...a) => console.log('[preinscripcion]', ...a);
 
 export default async (req, ctx) => {
   const c = cfg();
-  if (req.method === 'GET') return json(200, { open: isOpen(), opens: c.opens });
+  // «cifrado» solo dice si DATOS_CLAVE está bien puesta (sí/no); lo vigila la Action «Seguridad webs» de musubigara.
+  if (req.method === 'GET') return json(200, { open: isOpen(), opens: c.opens, cifrado: hayClave() });
   if (req.method !== 'POST') return json(405, { ok: false, error: 'server' }, { Allow: 'GET, POST' });
 
   let body;
