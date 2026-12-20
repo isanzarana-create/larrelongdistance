@@ -9,6 +9,11 @@
        creator, creditText, copyrightNotice, license y acquireLicensePage.
        (Origen: avisos de GSC del 10 nov 2026 por falta de creator y
        copyrightNotice.)
+    4. Que las horas y cifras de la carrera que aparecen en los textos coinciden
+       con tools/data/hechos.json (hora de salida, cierre de meta, corte y
+       tiempo límite) y que el evento de schema.org usa esas mismas fechas.
+       (Origen: el cambio de 66 h a 60 h del 18 dic 2026 hubo que hacerlo a
+       mano; un dato antiguo debe hacer fallar el control.)
     3. Que cada URL del sitemap.xml tiene un <lastmod> igual o posterior a la
        fecha del último cambio real de su página. Si el sitemap dice que una
        página no ha cambiado, Google no tiene motivo para reprocesarla y
@@ -24,6 +29,7 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 
 const args = process.argv.slice(2);
 const FIX = args.includes('--fix-sitemap');
@@ -123,6 +129,45 @@ if (sitemap) {
   for (const f of await walk(ROOT)) {
     if (!/\.(html|js|css|txt|xml|json|webmanifest|svg|gpx)$/.test(f)) continue;
     if (/larrelongdistance\.com/i.test(await fs.readFile(f, 'utf8'))) fail(`${path.relative(ROOT, f)}: contiene el dominio larrelongdistance.com`);
+  }
+}
+
+/* 4: horas y cifras de la carrera iguales a hechos.json */
+{
+  const H = JSON.parse(await fs.readFile(path.join(path.dirname(fileURLToPath(import.meta.url)), 'data', 'hechos.json'), 'utf8'));
+  const hm = (iso) => new Intl.DateTimeFormat('es-ES', { timeZone: 'Europe/Madrid', hour: 'numeric', minute: '2-digit', hour12: false }).format(new Date(iso)).replace(/^0(?=\d)/, '');
+  const okTimes = new Set([hm(H.salidaInicio), hm(H.metaCierre), hm(H.corte.limite)]);
+  const LIMIT = H.tiempoLimiteHoras;
+  const raceDate = /\b(29|30) (de )?(octubre|October)|October (29|30)|\b1 (de )?noviembre|\b1 November|urriaren (29|30)|azaroaren 1|\b(viernes|sábado|lunes|Friday|Saturday|Monday|ostiral|larunbat|astelehen)/i;
+  const limitWord = /l[ií]mite|limit|muga|m[aá]xim|gehieneko|tiempo|time|denbora/i;
+  const textOf = (html) => html.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/gi, ' ').replace(/<[^>]+>/g, ' ').replace(/&nbsp;|\u00a0/g, ' ').replace(/&[a-z#0-9]+;/gi, ' ');
+  const sources = [...files.map((f) => [f, 'html']), [path.join(ROOT, 'llms.txt'), 'txt']];
+  for (const [f, kind] of sources) {
+    let raw; try { raw = await fs.readFile(f, 'utf8'); } catch { continue; }
+    const rel = path.relative(ROOT, f);
+    const text = kind === 'html' ? textOf(raw) : raw;
+    for (const sent of text.split(/(?<=[.;!?])\s+|\n+/)) {
+      if (raceDate.test(sent)) {
+        for (const [, h, m] of sent.matchAll(/\b(\d{1,2}):(\d{2})\b/g)) {
+          const t = `${+h}:${m}`;
+          if (!okTimes.has(t)) fail(`${rel}: hora «${t}» junto a una fecha de la carrera no coincide con hechos.json (${[...okTimes].join(', ')}): «${sent.trim().slice(0, 120)}»`);
+        }
+      }
+      if (limitWord.test(sent)) {
+        for (const [, n] of sent.matchAll(/\b(\d{2})(?:[ -]?(?:h\b|horas\b|hours?\b|ordu))/g)) {
+          if (+n >= 30 && +n !== LIMIT) fail(`${rel}: tiempo límite «${n} h» no coincide con hechos.json (${LIMIT} h): «${sent.trim().slice(0, 120)}»`);
+        }
+      }
+    }
+    if (kind === 'html') {
+      for (const [, body] of raw.matchAll(/<script[^>]*type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi)) {
+        let d; try { d = JSON.parse(body); } catch { continue; }
+        for (const n of [].concat(d['@graph'] || d)) {
+          if (!/Event/.test([].concat(n['@type'] || []).join(' '))) continue;
+          if (n.startDate !== H.salidaInicio || n.endDate !== H.metaCierre) fail(`${rel}: el evento de schema.org tiene ${n.startDate} → ${n.endDate} y hechos.json dice ${H.salidaInicio} → ${H.metaCierre}`);
+        }
+      }
+    }
   }
 }
 

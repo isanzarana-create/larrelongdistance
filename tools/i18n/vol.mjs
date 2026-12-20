@@ -1,0 +1,162 @@
+// Página y formulario de voluntariado de Ultra Trail Larre® (18 dic 2026). EU: primera pasada técnica, pendiente de revisión de Ignacio.
+const SIZES = ['XS', 'S', 'M', 'L', 'XL', 'XXL'];
+
+export default {
+  es: {
+    path: '/voluntarios/',
+    metaTitle: 'Voluntariado en Ultra Trail Larre® 2027 | Apúntate',
+    metaDesc: 'Hazte voluntario o voluntaria de Ultra Trail Larre®, el ultra-trail de 227 km en autosuficiencia por Álava, del 29 de octubre al 1 de noviembre de 2027.',
+    eyebrow: 'Voluntariado',
+    h1: 'Voluntariado: ayúdanos a hacer posible Ultra Trail Larre®',
+    lead: 'Del viernes 29 de octubre al lunes 1 de noviembre de 2027, Ultra Trail Larre® recorre 227 km de las sierras de Álava. En la salida y la meta, en los controles, en Cabredo con las bolsas de vida o al otro lado del seguimiento, hace falta gente que conozca el monte y quiera cuidarlo. Si tienes 18 años o más, cuéntanos cómo te gustaría ayudar.',
+    points: ['Edad mínima: 18 años cumplidos en la fecha de la prueba.', 'Te escribiremos para confirmar el puesto y la franja antes de la prueba.', 'Tus datos se usan solo para organizar el voluntariado, nunca con fines comerciales.'],
+    nav: 'Voluntariado',
+    contactLink: '¿Quieres ser voluntario o voluntaria? Apúntate aquí',
+    form: {
+      sDatos: 'Tus datos', sTalla: 'Camiseta', sMonte: 'Experiencia en montaña', sLogistica: 'Logística y disponibilidad', sSalud: 'Salud y seguridad', sPermisos: 'Permisos',
+      nombre: 'Nombre', apellidos: 'Apellidos', dni: 'DNI o NIE', dniHint: 'Lo necesitamos para el seguro de los voluntarios. Si no tienes DNI ni NIE, indica tu pasaporte.', nacimiento: 'Fecha de nacimiento', telefono: 'Teléfono móvil', email: 'Correo electrónico', poblacion: 'Población',
+      talla: 'Talla', tallaPh: 'Elige talla', corte: 'Corte', cortePh: 'Elige corte', corteOpts: [['hombre', 'Hombre'], ['mujer', 'Mujer']],
+      nivel: 'Experiencia en montaña', nivelPh: 'Elige un nivel', nivelOpts: [['basica', 'Básica: salgo al monte de vez en cuando'], ['media', 'Media: hago rutas o carreras con regularidad'], ['alta', 'Alta: me muevo con soltura de día y de noche'], ['tecnica', 'Técnica: guía, técnico deportivo o similar']],
+      previas: 'Carreras o voluntariados previos', previasHint: 'Opcional. Por ejemplo: «voluntario en Zegama 2025, control de paso».',
+      formacion: 'Formación en primeros auxilios o rescate', formacionHint: 'Opcional. Cursos, titulaciones o experiencia (socorrismo, primeros auxilios, rescate en montaña…).',
+      vehiculo: '¿Tienes vehículo propio?', carne: '¿Tienes carné de conducir?', siNo: [['si', 'Sí'], ['no', 'No']], ph: 'Elige',
+      disp: 'Disponibilidad', dispHint: 'Marca todas las franjas en las que podrías ayudar.',
+      franjas: [['vie-tarde', 'Viernes 29 · tarde (salida)'], ['vie-noche', 'Viernes 29 · noche'], ['sab-manana', 'Sábado 30 · mañana'], ['sab-tarde', 'Sábado 30 · tarde'], ['sab-noche', 'Sábado 30 · noche'], ['dom-manana', 'Domingo 31 · mañana'], ['dom-tarde', 'Domingo 31 · tarde'], ['dom-noche', 'Domingo 31 · noche'], ['lun-manana', 'Lunes 1 · mañana (meta)']],
+      puesto: 'Zona o puesto preferido', puestoPh: 'Sin preferencia', puestoOpts: [['salida-meta', 'Salida y meta (Vitoria-Gasteiz)'], ['controles', 'Controles de paso'], ['cabredo', 'Control de corte y bolsas de vida (Cabredo)'], ['seguimiento', 'Seguimiento y coordinación'], ['logistica', 'Logística y traslados']],
+      zona: 'Zona que conoces bien o en la que te viene mejor ayudar', zonaHint: 'Opcional. Por ejemplo: «Montaña Alavesa» o «cerca de Agurain».',
+      idiomas: 'Idiomas', idiomasHint: 'Opcional. Por ejemplo: «castellano, euskera e inglés».',
+      salud: 'Alergias o información médica relevante', saludHint: 'Opcional. Solo lo que debamos saber para tu seguridad durante el voluntariado.',
+      emergNombre: 'Contacto de emergencia: nombre', emergTel: 'Contacto de emergencia: teléfono',
+      imagen: 'Autorizo a la organización a usar fotografías y vídeos en los que aparezca durante el voluntariado para comunicar Ultra Trail Larre® (opcional).',
+      saludConsent: 'Si he indicado información de salud, consiento expresamente que la organización la trate solo para atender mi seguridad durante el voluntariado.',
+      consent: 'He leído la <a href="{priv}">política de privacidad</a> y autorizo el uso de mis datos solo con fines organizativos del voluntariado, nunca comerciales.',
+      submit: 'Enviar mi solicitud', sending: 'Enviando…', required: 'Campo obligatorio'
+    },
+    errors: {
+      title: 'Revisa estos campos:',
+      required: 'Este campo es obligatorio.',
+      email: 'Escribe un correo electrónico válido.',
+      phone: 'Escribe un número de teléfono válido.',
+      dni: 'Escribe un DNI, NIE o pasaporte válido.',
+      date: 'Escribe una fecha de nacimiento válida.',
+      age: 'Para ser voluntario o voluntaria hay que tener 18 años cumplidos el 29 de octubre de 2027.',
+      consent: 'Necesitamos tu consentimiento para poder continuar.',
+      health: 'Si nos facilitas información de salud, marca la casilla de consentimiento expreso.',
+      network: 'No hemos podido enviar el formulario. Comprueba tu conexión e inténtalo de nuevo, o escríbenos a {email}.',
+      server: 'Algo ha fallado de nuestro lado. Inténtalo de nuevo en unos minutos o escríbenos a {email}.',
+      rate: 'Has enviado varios formularios seguidos. Espera unos minutos e inténtalo de nuevo.',
+      spam: 'No hemos podido validar el envío. Recarga la página e inténtalo de nuevo.'
+    },
+    ok: {
+      title: 'Solicitud recibida',
+      lead: 'Gracias, {nombre}. Te hemos enviado un correo de confirmación a <strong>{email}</strong>. Nos pondremos en contacto contigo para confirmar el puesto y la franja.',
+      already: 'Ya teníamos una solicitud de voluntariado con este correo. Si quieres cambiar algún dato, escríbenos a {email}.',
+      mailFailed: 'Tu solicitud se ha guardado, pero no hemos podido enviarte la confirmación. Te escribiremos igualmente.'
+    }
+  },
+  eu: {
+    path: '/eu/boluntarioak/',
+    metaTitle: 'Boluntariotza Ultra Trail Larre® 2027an | Eman izena',
+    metaDesc: 'Egin zaitez Ultra Trail Larre®-ko boluntario: 227 km-ko autohornikuntzako ultra-trail-a Araban, 2027ko urriaren 29tik azaroaren 1era.',
+    eyebrow: 'Boluntariotza',
+    h1: 'Boluntariotza: lagun iezaguzu Ultra Trail Larre® posible egiten',
+    lead: '2027ko urriaren 29tik, ostiralatik, azaroaren 1era, astelehenera, Ultra Trail Larre®-k Arabako mendilerroetako 227 km egiten ditu. Irteeran eta helmugan, kontrolguneetan, Kabredon bizi-poltsekin edo jarraipenaren beste aldean, mendia ezagutu eta zaindu nahi duen jendea behar da. 18 urte edo gehiago badituzu, kontaiguzu nola lagundu nahiko zenukeen.',
+    points: ['Gutxieneko adina: 18 urte beteta probaren egunean.', 'Proba baino lehen idatziko dizugu postua eta txanda berresteko.', 'Zure datuak boluntariotza antolatzeko soilik erabiltzen dira, inoiz ez merkataritza-helburuetarako.'],
+    nav: 'Boluntariotza',
+    contactLink: 'Boluntario izan nahi duzu? Eman izena hemen',
+    form: {
+      sDatos: 'Zure datuak', sTalla: 'Kamiseta', sMonte: 'Mendiko esperientzia', sLogistica: 'Logistika eta erabilgarritasuna', sSalud: 'Osasuna eta segurtasuna', sPermisos: 'Baimenak',
+      nombre: 'Izena', apellidos: 'Abizenak', dni: 'NAN edo AIZ', dniHint: 'Boluntarioen aseguruarentzat behar dugu. NANik edo AIZik ez baduzu, adierazi pasaportea.', nacimiento: 'Jaiotze-data', telefono: 'Telefono mugikorra', email: 'Posta elektronikoa', poblacion: 'Herria',
+      talla: 'Neurria', tallaPh: 'Aukeratu neurria', corte: 'Ebakera', cortePh: 'Aukeratu ebakera', corteOpts: [['hombre', 'Gizona'], ['mujer', 'Emakumea']],
+      nivel: 'Mendiko esperientzia', nivelPh: 'Aukeratu maila', nivelOpts: [['basica', 'Oinarrizkoa: noizean behin joaten naiz mendira'], ['media', 'Ertaina: ibilbideak edo lasterketak egiten ditut maiz'], ['alta', 'Handia: erraz moldatzen naiz egunez eta gauez'], ['tecnica', 'Teknikoa: gida, kirol-teknikaria edo antzekoa']],
+      previas: 'Aurreko lasterketak edo boluntariotzak', previasHint: 'Aukerakoa. Adibidez: «boluntarioa Zegaman 2025ean, kontrolgunean».',
+      formacion: 'Lehen sorospenetako edo erreskateko prestakuntza', formacionHint: 'Aukerakoa. Ikastaroak, tituluak edo esperientzia (sorospena, lehen sorospenak, mendiko erreskatea…).',
+      vehiculo: 'Ibilgailu propioa duzu?', carne: 'Gidabaimena duzu?', siNo: [['si', 'Bai'], ['no', 'Ez']], ph: 'Aukeratu',
+      disp: 'Erabilgarritasuna', dispHint: 'Markatu lagun zenezakeen txanda guztiak.',
+      franjas: [['vie-tarde', 'Ostirala, 29 · arratsaldea (irteera)'], ['vie-noche', 'Ostirala, 29 · gaua'], ['sab-manana', 'Larunbata, 30 · goiza'], ['sab-tarde', 'Larunbata, 30 · arratsaldea'], ['sab-noche', 'Larunbata, 30 · gaua'], ['dom-manana', 'Igandea, 31 · goiza'], ['dom-tarde', 'Igandea, 31 · arratsaldea'], ['dom-noche', 'Igandea, 31 · gaua'], ['lun-manana', 'Astelehena, 1 · goiza (helmuga)']],
+      puesto: 'Gune edo postu hobetsia', puestoPh: 'Lehentasunik gabe', puestoOpts: [['salida-meta', 'Irteera eta helmuga (Gasteiz)'], ['controles', 'Kontrolguneak'], ['cabredo', 'Mozketa-kontrola eta bizi-poltsak (Kabredo)'], ['seguimiento', 'Jarraipena eta koordinazioa'], ['logistica', 'Logistika eta lekualdatzeak']],
+      zona: 'Ondo ezagutzen duzun edo laguntzeko hobeto datorkizun gunea', zonaHint: 'Aukerakoa. Adibidez: «Arabako Mendialdea» edo «Agurain inguruan».',
+      idiomas: 'Hizkuntzak', idiomasHint: 'Aukerakoa. Adibidez: «euskara, gaztelania eta ingelesa».',
+      salud: 'Alergiak edo informazio mediko garrantzitsua', saludHint: 'Aukerakoa. Boluntariotzan zure segurtasunerako jakin behar duguna bakarrik.',
+      emergNombre: 'Larrialdietarako kontaktua: izena', emergTel: 'Larrialdietarako kontaktua: telefonoa',
+      imagen: 'Baimena ematen diot antolakuntzari boluntariotzan ateratzen diren argazki eta bideoak Ultra Trail Larre® komunikatzeko erabiltzeko (aukerakoa).',
+      saludConsent: 'Osasun-informazioa eman badut, berariaz onartzen dut antolakuntzak boluntariotzan nire segurtasuna zaintzeko soilik tratatzea.',
+      consent: '<a href="{priv}">Pribatutasun-politika</a> irakurri dut, eta baimena ematen dut nire datuak boluntariotza antolatzeko soilik erabiltzeko, inoiz ez merkataritza-helburuetarako.',
+      submit: 'Bidali nire eskaera', sending: 'Bidaltzen…', required: 'Derrigorrezko eremua'
+    },
+    errors: {
+      title: 'Berrikusi eremu hauek:',
+      required: 'Eremu hau derrigorrezkoa da.',
+      email: 'Idatzi baliozko helbide elektroniko bat.',
+      phone: 'Idatzi baliozko telefono-zenbaki bat.',
+      dni: 'Idatzi baliozko NAN, AIZ edo pasaporte bat.',
+      date: 'Idatzi baliozko jaiotze-data bat.',
+      age: 'Boluntario izateko 18 urte bete behar dira 2027ko urriaren 29rako.',
+      consent: 'Zure baimena behar dugu jarraitzeko.',
+      health: 'Osasun-informazioa ematen badiguzu, markatu berariazko baimenaren laukia.',
+      network: 'Ezin izan dugu inprimakia bidali. Egiaztatu konexioa eta saiatu berriro, edo idatzi hona: {email}.',
+      server: 'Zerbaitek huts egin du gure aldetik. Saiatu berriro minutu batzuk barru edo idatzi hona: {email}.',
+      rate: 'Hainbat inprimaki bidali dituzu jarraian. Itxaron minutu batzuk eta saiatu berriro.',
+      spam: 'Ezin izan dugu bidalketa balioztatu. Kargatu berriro orria eta saiatu berriro.'
+    },
+    ok: {
+      title: 'Eskaera jasota',
+      lead: 'Eskerrik asko, {nombre}. Berrespen-mezu bat bidali dizugu <strong>{email}</strong> helbidera. Zurekin harremanetan jarriko gara postua eta txanda berresteko.',
+      already: 'Bazegoen boluntariotza-eskaera bat helbide honekin. Daturen bat aldatu nahi baduzu, idatzi hona: {email}.',
+      mailFailed: 'Zure eskaera gorde da, baina ezin izan dizugu berrespena bidali. Hala ere idatziko dizugu.'
+    }
+  },
+  en: {
+    path: '/en/volunteers/',
+    metaTitle: 'Volunteer at Ultra Trail Larre® 2027 | Sign up',
+    metaDesc: 'Volunteer at Ultra Trail Larre®, the self-supported 227 km ultra-trail across Álava, Basque Country, from 29 October to 1 November 2027.',
+    eyebrow: 'Volunteers',
+    h1: 'Volunteer: help us make Ultra Trail Larre® happen',
+    lead: 'From Friday 29 October to Monday 1 November 2027, Ultra Trail Larre® covers 227 km of the mountains of Álava. At the start and finish, at the controls, at Cabredo with the drop bags or behind the tracking screens, we need people who know the mountains and want to look after them. If you are 18 or over, tell us how you would like to help.',
+    points: ['Minimum age: 18 on the day of the race.', 'We will write to you to confirm your post and shift before the race.', 'Your data is used only to organise the volunteers, never for commercial purposes.'],
+    nav: 'Volunteers',
+    contactLink: 'Want to volunteer? Sign up here',
+    form: {
+      sDatos: 'Your details', sTalla: 'T-shirt', sMonte: 'Mountain experience', sLogistica: 'Logistics and availability', sSalud: 'Health and safety', sPermisos: 'Permissions',
+      nombre: 'First name', apellidos: 'Surname(s)', dni: 'ID card or passport number', dniHint: 'We need it for the volunteers’ insurance (Spanish DNI or NIE, or your passport).', nacimiento: 'Date of birth', telefono: 'Mobile phone', email: 'Email', poblacion: 'Town or city',
+      talla: 'Size', tallaPh: 'Choose a size', corte: 'Fit', cortePh: 'Choose a fit', corteOpts: [['hombre', 'Men’s'], ['mujer', 'Women’s']],
+      nivel: 'Mountain experience', nivelPh: 'Choose a level', nivelOpts: [['basica', 'Basic: I go to the mountains now and then'], ['media', 'Intermediate: I hike or race regularly'], ['alta', 'High: I move confidently by day and by night'], ['tecnica', 'Technical: mountain guide, sports instructor or similar']],
+      previas: 'Previous races or volunteering', previasHint: 'Optional. For example: “volunteer at Zegama 2025, checkpoint”.',
+      formacion: 'First aid or rescue training', formacionHint: 'Optional. Courses, qualifications or experience (lifeguard, first aid, mountain rescue…).',
+      vehiculo: 'Do you have your own vehicle?', carne: 'Do you have a driving licence?', siNo: [['si', 'Yes'], ['no', 'No']], ph: 'Choose',
+      disp: 'Availability', dispHint: 'Tick every shift you could help with.',
+      franjas: [['vie-tarde', 'Friday 29 · afternoon (start)'], ['vie-noche', 'Friday 29 · night'], ['sab-manana', 'Saturday 30 · morning'], ['sab-tarde', 'Saturday 30 · afternoon'], ['sab-noche', 'Saturday 30 · night'], ['dom-manana', 'Sunday 31 · morning'], ['dom-tarde', 'Sunday 31 · afternoon'], ['dom-noche', 'Sunday 31 · night'], ['lun-manana', 'Monday 1 · morning (finish)']],
+      puesto: 'Preferred area or post', puestoPh: 'No preference', puestoOpts: [['salida-meta', 'Start and finish (Vitoria-Gasteiz)'], ['controles', 'Controls'], ['cabredo', 'Cut-off control and drop bags (Cabredo)'], ['seguimiento', 'Tracking and coordination'], ['logistica', 'Logistics and transport']],
+      zona: 'An area you know well or where it suits you to help', zonaHint: 'Optional. For example: “Montaña Alavesa” or “near Agurain”.',
+      idiomas: 'Languages', idiomasHint: 'Optional. For example: “English, Spanish and Basque”.',
+      salud: 'Allergies or relevant medical information', saludHint: 'Optional. Only what we need to know for your safety while volunteering.',
+      emergNombre: 'Emergency contact: name', emergTel: 'Emergency contact: phone',
+      imagen: 'I authorise the organiser to use photos and videos of me taken while volunteering to promote Ultra Trail Larre® (optional).',
+      saludConsent: 'If I have given health information, I expressly consent to the organiser processing it only to look after my safety while volunteering.',
+      consent: 'I have read the <a href="{priv}">privacy policy</a> and authorise the use of my data only to organise the volunteers, never for commercial purposes.',
+      submit: 'Send my application', sending: 'Sending…', required: 'Required field'
+    },
+    errors: {
+      title: 'Please check these fields:',
+      required: 'This field is required.',
+      email: 'Please enter a valid email address.',
+      phone: 'Please enter a valid phone number.',
+      dni: 'Please enter a valid ID card or passport number.',
+      date: 'Please enter a valid date of birth.',
+      age: 'Volunteers must be 18 or over on 29 October 2027.',
+      consent: 'We need your consent to continue.',
+      health: 'If you give us health information, please tick the express consent box.',
+      network: 'We could not send the form. Check your connection and try again, or write to {email}.',
+      server: 'Something went wrong on our side. Please try again in a few minutes or write to {email}.',
+      rate: 'You have sent several forms in a row. Please wait a few minutes and try again.',
+      spam: 'We could not validate the submission. Reload the page and try again.'
+    },
+    ok: {
+      title: 'Application received',
+      lead: 'Thank you, {nombre}. We have sent a confirmation email to <strong>{email}</strong>. We will get in touch to confirm your post and shift.',
+      already: 'We already had a volunteer application with this email. If you want to change anything, write to {email}.',
+      mailFailed: 'Your application has been saved, but we could not send you the confirmation. We will write to you anyway.'
+    }
+  }
+};
+export { SIZES };

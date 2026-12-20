@@ -164,7 +164,7 @@ test('hoja: rowsOfRecords ordena por fecha y omite registros sin código', async
     { key: '3', value: { ...base, when: '2026-12-03T00:00:00Z' } }
   ]);
   assert.deepEqual(rows.map((r) => r[1]), ['LARRE-1', 'LARRE-2']);
-  assert.equal(rows[0][12], 'es'); assert.equal(rows[1][13], 'Relevos'); assert.equal(rows[0].length, 17);
+  assert.equal(rows[0][12], 'es'); assert.equal(rows[1][13], 'Relevos'); assert.equal(rows[0].length, 20); // 17 + merchandising (marcado, código, canjeado)
 });
 
 test('hoja: syncRows envía action sync y lee added/total', async () => {
@@ -196,4 +196,48 @@ test('preinscripción: teléfono obligatorio y normalizado, con o sin avisos por
   assert.equal(r.f.telefono, '+33612345678');
   assert.equal(validatePre({ ...base, whatsapp: 'si', telefono: '' }).bad.telefono, 'required');
   assert.equal(validatePre({ ...base, whatsapp: 'si', telefono: '12ab' }).bad.telefono, 'phone');
+});
+test('merchandising 10 %: con casilla hay código MERCH único en correo, aviso y fila; sin casilla no', async () => {
+  sent.length = 0;
+  const { rowOf } = await import('../netlify/functions/_lib/sheets.mjs');
+  const r = await (await post(pre, base({ email: 'merch1@example.com', merch: 'si' }), '10.0.0.40')).json();
+  const runner = sent.find((m) => m.to[0] === 'merch1@example.com'); const org = sent.find((m) => m.to[0] === 'ignacio@musubigara.org');
+  const mc = (runner.text.match(/MERCH-[0-9A-HJKMNP-TV-Z]{4}-[0-9A-HJKMNP-TV-Z]{4}/) || [])[0];
+  assert.ok(r.ok && mc); assert.ok(runner.html.includes(mc)); assert.ok(org.text.includes(mc));
+  assert.match(runner.text, /un solo uso/); assert.match(runner.text, /recogida de dorsales/);
+  const row = rowOf(r.code, 'x', 'es', { ...base(), merch: 'si', merchCodigo: mc });
+  assert.deepEqual(row.slice(-3), ['Sí', mc, '']);
+  sent.length = 0;
+  await post(pre, base({ email: 'merch2@example.com' }), '10.0.0.41');
+  assert.ok(!sent.some((m) => /MERCH-/.test(m.text)));
+});
+
+const vol = (await import('../netlify/functions/voluntarios.mjs')).default;
+const vbase = (o = {}) => ({ idioma: 'es', t: 9000, nombre: 'Miren', apellidos: 'Ortiz', dni: '12345678Z', nacimiento: '1990-05-04', telefono: '600 111 222', email: 'miren@example.com', poblacion: 'Agurain', talla: 'M', corte: 'mujer', nivel: 'alta', vehiculo: 'si', carne: 'si', 'disp-sab-noche': 'si', 'disp-lun-manana': 'si', puesto: 'cabredo', emergNombre: 'Jon', emergTel: '+34 611 222 333', consentimiento: 'si', 'bot-field': '', ...o });
+test('voluntarios: solicitud válida, correos sin DNI ni salud y duplicado', async () => {
+  sent.length = 0;
+  const r = await post(vol, vbase({ salud: 'Alergia a la penicilina', saludConsent: 'si' }), '10.0.1.1');
+  const j = await r.json();
+  assert.equal(r.status, 200); assert.equal(j.ok, true); assert.equal(sent.length, 2);
+  const v = sent.find((m) => m.to[0] === 'miren@example.com'); const org = sent.find((m) => m.to[0] === 'ignacio@musubigara.org');
+  assert.match(v.subject, /voluntariado/); assert.match(org.subject, /^Nuevo voluntario · VOL-/);
+  for (const m of [v, org]) { assert.ok(!m.text.includes('12345678Z')); assert.ok(!m.text.includes('penicilina')); assert.ok(!m.text.includes('1990-05-04')); }
+  assert.ok(v.text.includes('sáb. noche, lun. mañana'));
+  const d = await (await post(vol, vbase({ email: 'MIREN@example.com' }), '10.0.1.1')).json();
+  assert.equal(d.already, true);
+});
+test('voluntarios: menor de 18 el 29/10/2027, salud sin consentimiento y campos obligatorios', async () => {
+  const r = await post(vol, vbase({ email: 'joven@example.com', nacimiento: '2009-10-30', salud: 'asma', talla: 'XXXL', emergTel: '12', consentimiento: '' }), '10.0.1.2');
+  const j = await r.json();
+  assert.equal(r.status, 422);
+  assert.deepEqual(j.fields, { nacimiento: 'age', talla: 'required', emergTel: 'phone', saludConsent: 'health', consentimiento: 'consent' });
+  const ok = await post(vol, vbase({ email: 'justo@example.com', nacimiento: '2009-10-29' }), '10.0.1.3');
+  assert.equal(ok.status, 200);
+});
+test('voluntarios: fila de la hoja con las columnas de la cabecera', async () => {
+  const { volRowOf, VOL_HEADERS } = await import('../netlify/functions/_lib/sheets.mjs');
+  const { validateVol } = await import('../netlify/functions/_lib/validate.mjs');
+  const { f } = validateVol(vbase());
+  const row = volRowOf('VOL-1', 'w', 'es', f);
+  assert.equal(row.length, VOL_HEADERS.length); assert.equal(row[4], '12345678Z'); assert.equal(row[16], 'Sáb. noche, Lun. mañana'); assert.equal(row[6], '+34600111222');
 });

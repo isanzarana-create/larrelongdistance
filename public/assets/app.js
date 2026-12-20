@@ -11,15 +11,30 @@
   let I = {};
   try { I = JSON.parse(($('#i18n') || {}).textContent || '{}'); } catch (e) { I = {}; }
 
-  /* ── tema: negro por defecto; ?tema=claro muestra la variante arena ── */
+  /* ── modo claro u oscuro: oscuro por defecto; el botón de sol y luna lo cambia y se recuerda
+     en localStorage («larre-tema»). El script del <head> ya lo aplicó antes de pintar. ?tema=claro|oscuro también vale. ── */
+  const THEME_KEY = 'larre-tema';
+  const themeBtn = $('#themeBtn');
+  const applyTheme = (light) => {
+    const root = document.documentElement;
+    if (light) root.dataset.theme = 'light'; else delete root.dataset.theme;
+    const m = $('meta[name=theme-color]'); if (m) m.content = light ? '#EFE6D2' : '#0B0908';
+    if (themeBtn) {
+      const lbl = light ? themeBtn.dataset.dark : themeBtn.dataset.light;
+      themeBtn.setAttribute('aria-pressed', String(light));
+      themeBtn.setAttribute('aria-label', lbl); themeBtn.title = lbl;
+    }
+  };
   try {
     const q = new URLSearchParams(location.search).get('tema');
-    if (q === 'negro' || q === 'claro') sessionStorage.setItem('tema', q);
-    if (sessionStorage.getItem('tema') === 'claro') {
-      document.documentElement.dataset.theme = 'light';
-      const m = $('meta[name=theme-color]'); if (m) m.content = '#EFE6D2';
-    }
-  } catch (e) { /* sin almacenamiento: no pasa nada */ }
+    if (q === 'claro' || q === 'oscuro' || q === 'negro') localStorage.setItem(THEME_KEY, q === 'claro' ? 'claro' : 'oscuro');
+    applyTheme(localStorage.getItem(THEME_KEY) === 'claro');
+  } catch (e) { applyTheme(document.documentElement.dataset.theme === 'light'); }
+  if (themeBtn) themeBtn.addEventListener('click', () => {
+    const light = document.documentElement.dataset.theme !== 'light';
+    applyTheme(light);
+    try { localStorage.setItem(THEME_KEY, light ? 'claro' : 'oscuro'); } catch (e) { /* sin almacenamiento: dura hasta recargar */ }
+  });
 
   /* ── avisos de lanzamiento programados (solo portada): preinscripción e inscripción ── */
   const launch = $('#launchPopup');
@@ -308,6 +323,18 @@ ${I.canal ? `<div class="ok-canal"><p>${esc(I.canal.text)}</p><a class="btn btn-
     wire(colForm, 'col', (j, d) => {
       if (j.mailSent === false) { colOk.innerHTML = `<p>${esc(I.col.ok.mailFailed)}</p>`; colOk.hidden = false; }
       colForm.reset();
+    });
+  }
+
+  /* voluntariado */
+  const volForm = $('#volForm'), volOk = $('#volOk');
+  if (volForm) {
+    wire(volForm, 'vol', (j, d) => {
+      const O = I.vol.ok;
+      const txt = j.already ? esc(fill(O.already, { email: I.email })) : (j.mailSent === false ? esc(O.mailFailed) : fill(esc(O.lead), { nombre: esc(d.nombre), email: esc(d.email) }).replace(/&lt;(\/?)strong&gt;/g, '<$1strong>'));
+      volOk.innerHTML = `<h3>${esc(O.title)}</h3><p>${txt}</p>`;
+      volForm.hidden = true; volOk.hidden = false; volOk.focus();
+      volOk.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' });
     });
   }
 

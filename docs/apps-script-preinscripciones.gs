@@ -3,7 +3,7 @@
 //  · { token, row }                 → una preinscripción nueva (en directo).
 //  · { token, action:'sync', rows } → todas las guardadas; añade solo las que falten y ordena por fecha.
 // La clave TOKEN se guarda en Propiedades del script (no en el código): Configuración del proyecto → Propiedades.
-const HEADERS = ['Fecha', 'Código', 'Nombre', 'Apellidos', 'Edad', 'Sexo', 'Correo', 'Referencias', 'Federado', 'Federación', 'Descripción', 'Observaciones', 'Idioma', 'Modalidad', 'Equipo', 'WhatsApp', 'Teléfono'];
+const HEADERS = ['Fecha', 'Código', 'Nombre', 'Apellidos', 'Edad', 'Sexo', 'Correo', 'Referencias', 'Federado', 'Federación', 'Descripción', 'Observaciones', 'Idioma', 'Modalidad', 'Equipo', 'WhatsApp', 'Teléfono', 'Merchandising 10 %', 'Código merchandising', 'Canjeado'];
 const SHEET = 'Preinscripciones';
 
 function doPost(e) {

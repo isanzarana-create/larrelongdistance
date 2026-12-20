@@ -19,6 +19,9 @@ import topicsEs from './i18n/topics-es.mjs';
 const CF_ANALYTICS = `<!-- Cloudflare Web Analytics --><script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "1264da0932bf47f89a4b03578c430f77"}'></script><!-- End Cloudflare Web Analytics -->`;
 import topicsEn from './i18n/topics-en.mjs';
 import INSF from './i18n/inscripcion-form.mjs';
+import { BOOT } from './boot.mjs';
+import VOL, { SIZES } from './i18n/vol.mjs';
+import { makeRoadbook, ROADBOOK_PATH } from './make-roadbook.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const PUB = resolve(ROOT, 'public');
@@ -98,6 +101,8 @@ const ICON = {
   map: '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10.4c0 5.4-8 12.1-8 12.1s-8-6.7-8-12.1a8 8 0 0 1 16 0z"/><circle cx="12" cy="10.2" r="2.9"/></svg>',
   mail: '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3.5 7l8.5 6 8.5-6"/></svg>',
   dl: '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="M7 11l5 5 5-5"/><path d="M5 20h14"/></svg>',
+  sun: '<svg class="i-sun" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg>',
+  moon: '<svg class="i-moon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.2 14.6A8.4 8.4 0 0 1 9.4 3.8a8.4 8.4 0 1 0 10.8 10.8Z"/></svg>',
   arrow: '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg>'
 };
 
@@ -231,7 +236,7 @@ ${SITE.googleVerification ? `<meta name="google-site-verification" content="${es
 <link rel="preload" href="/fonts/inter-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/ibm-plex-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/larre.css?v=${assetV.css}">
-<script>document.documentElement.className='js'</script>
+<script>${BOOT}</script>
 ${o.jsonld ? `<script type="application/ld+json">${JSON.stringify(o.jsonld)}</script>` : ''}
 </head>`;
 }
@@ -257,9 +262,10 @@ function header(t, o) {
 <div class="top-r">
 ${socials(t, 'icons-top')}
 <nav class="lang" aria-label="${esc(t.ui.langNav)}">${langs}</nav>
+<button class="theme-btn" id="themeBtn" type="button" aria-pressed="false" aria-label="${esc(t.ui.themeLight)}" title="${esc(t.ui.themeLight)}" data-light="${esc(t.ui.themeLight)}" data-dark="${esc(t.ui.themeDark)}">${ICON.sun}${ICON.moon}</button>
 <button class="menu-btn" id="menuBtn" type="button" aria-expanded="false" aria-controls="menuPanel" aria-label="${esc(t.ui.menuOpen)}" data-open="${esc(t.ui.menuOpen)}" data-close="${esc(t.ui.menuClose)}"><span class="bars" aria-hidden="true"><i></i><i></i></span><span class="menu-lbl">${esc(t.ui.menu)}</span></button>
 </div></div>
-<nav class="menu" id="menuPanel" aria-label="${esc(t.ui.index)}"><ol>${items}</ol><ul class="menu-legal"><li><a href="${t.paths.reg}">${esc(t.ui.rules)}</a></li><li><a href="${t.paths.aviso}">${esc(t.ui.legal)}</a></li><li><a href="${t.paths.priv}">${esc(t.ui.privacy)}</a></li></ul></nav>
+<nav class="menu" id="menuPanel" aria-label="${esc(t.ui.index)}"><ol>${items}</ol><ul class="menu-legal"><li><a href="${t.paths.reg}">${esc(t.ui.rules)}</a></li><li><a href="${VOL[t.lang].path}">${esc(VOL[t.lang].nav)}</a></li><li><a href="${t.paths.aviso}">${esc(t.ui.legal)}</a></li><li><a href="${t.paths.priv}">${esc(t.ui.privacy)}</a></li></ul></nav>
 </header>`;
 }
 
@@ -268,7 +274,7 @@ function footer(t, isHome = false) {
   const home = isHome ? '' : t.paths.home;
   return `<footer class="foot"><div class="wrap foot-in">
 <div class="foot-l"><p>© 2026 Ultra Trail Larre® · ultratraillarre.org</p>
-<nav class="foot-r" aria-label="Legal"><a href="${t.routePage.path}">${esc(t.routePage.eyebrow)}</a><a href="${t.paths.reg}">${esc(t.ui.rules)}</a>${TOPICS[t.lang] ? TOPIC_KEYS.map((k) => `<a href="${TOPICS[t.lang][k].path}">${esc(TOPICS[t.lang][k].eyebrow)}</a>`).join('') : ''}<a href="${home}#medios">${esc(t.media.h2)}</a><a href="${home}#canal">${esc(t.canal.h2)}</a><a href="${t.paths.aviso}">${esc(t.ui.legal)}</a><a href="${t.paths.priv}">${esc(t.ui.privacy)}</a></nav></div>
+<nav class="foot-r" aria-label="Legal"><a href="${t.routePage.path}">${esc(t.routePage.eyebrow)}</a><a href="${t.paths.reg}">${esc(t.ui.rules)}</a>${TOPICS[t.lang] ? TOPIC_KEYS.map((k) => `<a href="${TOPICS[t.lang][k].path}">${esc(TOPICS[t.lang][k].eyebrow)}</a>`).join('') : ''}<a href="${home}#medios">${esc(t.media.h2)}</a><a href="${home}#canal">${esc(t.canal.h2)}</a><a href="${VOL[t.lang].path}">${esc(VOL[t.lang].nav)}</a><a href="${t.paths.aviso}">${esc(t.ui.legal)}</a><a href="${t.paths.priv}">${esc(t.ui.privacy)}</a></nav></div>
 ${socials(t, 'icons-foot')}
 </div>
 <div class="float-cta"><a class="pill" href="${home}#preinscripcion">${esc(t.ui.ctaPre)}</a><a class="pill" href="https://wa.me/${c.whatsapp}?text=${encodeURIComponent(t.contact.waMsg)}" target="_blank" rel="noopener">${ICON.wa}<span>${esc(t.ui.ctaWa)}</span><span class="sr"> (${esc(t.ui.new)})</span></a><a class="pill" href="${home}#canal" aria-label="${esc(t.canal.h2)}">${ICON.canal}<span>${esc(t.canal.pill)}</span></a></div>
@@ -320,6 +326,7 @@ ${hiddenFields('larre-preinscripcion', t)}
 <div class="f f-wide"><label for="p-obs">${esc(f.observaciones)}</label><textarea id="p-obs" name="observaciones" rows="3" maxlength="1000" aria-describedby="p-obs-h"></textarea><p class="hint" id="p-obs-h">${esc(f.observacionesHint)}</p></div>
 </div>
 <div class="f f-check"><label class="check"><input type="checkbox" id="p-wa" name="whatsapp" value="si"><span>${esc(f.whatsapp)}</span></label></div>
+<div class="f f-check"><label class="check"><input type="checkbox" id="p-merch" name="merch" value="si"><span>${esc(f.merch)}</span></label></div>
 <div class="f f-check"><label class="check"><input type="checkbox" name="consentimiento" value="si" required><span>${fill(f.consent, { priv: t.paths.priv })} ${req}</span></label></div>
 <div class="f-err" id="preErr" role="alert" tabindex="-1" hidden></div>
 <div class="f-act"><button class="btn btn-main" type="submit" data-sending="${esc(f.sending)}"><span class="lbl">${esc(f.submit)}</span></button><p class="hint">* ${esc(f.required)}</p></div>
@@ -348,7 +355,7 @@ ${hiddenFields('larre-colabora', t)}
 
 // formularios estáticos ocultos, para que Netlify Forms los detecte (copia de seguridad)
 const netlifyForms = () => `<div hidden aria-hidden="true">
-<form name="larre-preinscripcion" data-netlify="true" netlify-honeypot="bot-field"><input name="form-name"><input name="idioma"><input name="codigo"><input name="modalidad"><input name="equipo"><input name="nombre"><input name="apellidos"><input name="edad"><input name="sexo"><input name="email"><input name="referencias"><input name="federado"><input name="federacion"><input name="descripcion"><input name="observaciones"><input name="whatsapp"><input name="telefono"><input name="consentimiento"><input name="enviado"><input name="bot-field"></form>
+<form name="larre-preinscripcion" data-netlify="true" netlify-honeypot="bot-field"><input name="form-name"><input name="idioma"><input name="codigo"><input name="modalidad"><input name="equipo"><input name="nombre"><input name="apellidos"><input name="edad"><input name="sexo"><input name="email"><input name="referencias"><input name="federado"><input name="federacion"><input name="descripcion"><input name="observaciones"><input name="whatsapp"><input name="telefono"><input name="merch"><input name="merchCodigo"><input name="consentimiento"><input name="enviado"><input name="bot-field"></form>
 <form name="larre-colabora" data-netlify="true" netlify-honeypot="bot-field"><input name="form-name"><input name="idioma"><input name="empresa"><input name="persona"><input name="cargo"><input name="email"><input name="tipo"><input name="mensaje"><input name="consentimiento"><input name="enviado"><input name="bot-field"></form>
 </div>`;
 
@@ -440,6 +447,7 @@ ${preForm(t)}
   const dl = sec('descargas', 3, t.dl.h2, `<p class="lead">${esc(t.dl.lead)}</p>
 <ul class="dl">
 ${[['gpx', GPX, t.dl.items.gpx, false]].map(([k, f, [title, desc], isPdf]) => `<li><a class="btn btn-main" href="${f.href}" download>${ICON.dl}<span>${esc(title)}</span></a><p>${esc(desc)}</p><p class="meta">${isPdf ? t.dl.pdf : 'GPX'} · ${f.size} · ${esc(t.dl.version)} ${esc(isPdf ? ver : verGpx)}</p></li>`).join('')}
+<li><a class="btn btn-line" href="${ROADBOOK_PATH}"${t.lang === 'es' ? '' : ' hreflang="es"'}>${ICON.arrow}<span>${esc(t.dl.items.roadbook[0])}</span></a><p>${esc(t.dl.items.roadbook[1])}</p><p class="meta">${esc(t.dl.items.roadbook[2])}</p></li>
 </ul>`);
 
   const faq = sec('faq', 6, t.faq.h2, `<p class="lead">${esc(t.faq.lead)}</p>
@@ -447,6 +455,7 @@ ${[['gpx', GPX, t.dl.items.gpx, false]].map(([k, f, [title, desc], isPdf]) => `<
 
   const partners = sec('colabora', 4, t.partners.h2, `<p class="lead">${esc(t.partners.lead)}</p>
 <div class="blocks blocks-4">${t.partners.types.map(([h, p]) => `<article class="block"><h3>${esc(h)}</h3><p>${esc(p)}</p></article>`).join('')}</div>
+<p class="sec-cta">${(t.lang === 'en' ? ['en', 'es'] : ['es', 'en']).map((l, i) => `<a class="btn ${i ? 'btn-line' : 'btn-main'}" href="/descargas/ultra-trail-larre-dossier-patrocinio-${l}.pdf" hreflang="${l}" download>${ICON.dl}<span>${esc(t.partners.dossier[i])}</span></a>`).join('')}</p>
 <div class="col-form">${partnerForm(t)}<div class="notice notice-ok" id="colOk" role="status" tabindex="-1" hidden></div></div>`);
 
   const contact = sec('contacto', 7, t.contact.h2, `<p class="lead">${esc(t.contact.lead)}</p>
@@ -456,7 +465,7 @@ ${[['gpx', GPX, t.dl.items.gpx, false]].map(([k, f, [title, desc], isPdf]) => `<
 <li><span class="k">${ICON.wa}${esc(t.contact.labels.wa)}</span><a href="https://wa.me/${H.whatsapp}?text=${encodeURIComponent(t.contact.waMsg)}" target="_blank" rel="noopener">${esc(t.contact.waText)}<span class="sr"> (${esc(t.ui.new)})</span></a></li>
 <li><span class="k">${ICON.canal}${esc(t.canal.h2)}</span><a href="${H.canalWhatsapp}" target="_blank" rel="noopener">${esc(t.canal.cta)}<span class="sr"> (${esc(t.ui.new)})</span></a></li>
 <li><span class="k">${ICON.map}${esc(t.contact.labels.map)}</span><a href="${H.mapsSalida}" target="_blank" rel="noopener">${esc(t.contact.mapText)}<span class="sr"> (${esc(t.ui.new)})</span></a></li>
-</ul><p class="org">${t.contact.org}</p>`);
+</ul><p class="vol-link"><a class="link-arrow" href="${VOL[lang].path}">${esc(VOL[lang].contactLink)} ${ICON.arrow}</a></p><p class="org">${t.contact.org}</p>`);
 
   const media = sec('medios', 8, t.media.h2, `<ul class="press">${MEDIOS.map((m) => {
     const when = m.tipo === 'PodcastEpisode' ? `${fill(t.media.podcast, { medio: m.medio, n: m.episodio })} · ${longDate(m.fecha, lang)}` : longDate(m.fecha, lang);
@@ -518,9 +527,9 @@ function homeJsonLd(t, path) {
         url,
         image: `${ORIGIN}/assets/og-${t.lang}.png`,
         inLanguage: t.lang,
-        // Fechas oficiales de la I Edición (hechos.json): del 29 al 31 de octubre de 2027.
-        startDate: H.fechaInicio,
-        endDate: H.fechaFin,
+        // Fechas oficiales de la I Edición (hechos.json): salida el 29 de octubre de 2027 a las 14:00 y cierre de meta (60 h) el 1 de noviembre a la 1:00 de la madrugada.
+        startDate: H.salidaInicio,
+        endDate: H.metaCierre,
         eventStatus: 'https://schema.org/EventScheduled',
         eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
         maximumAttendeeCapacity: H.plazas,
@@ -708,6 +717,75 @@ ${more}
   );
 }
 
+// ───────────── voluntariado (18 dic 2026) ─────────────
+const VOL_ALTS = Object.fromEntries(ORDER.map((l) => [l, VOL[l].path]));
+function volForm(t) {
+  const V = VOL[t.lang], f = V.form;
+  const req = `<span class="req" aria-hidden="true">*</span>`;
+  const opt = (list) => list.map(([v, l]) => `<option value="${v}">${esc(l)}</option>`).join('');
+  const sel = (id, name, label, ph, list, required = true, wide = false) => `<div class="f${wide ? ' f-wide' : ''}"><label for="${id}">${esc(label)}${required ? ' ' + req : ''}</label><select id="${id}" name="${name}"${required ? ' required' : ''}><option value="">${esc(ph)}</option>${opt(list)}</select></div>`;
+  const inp = (id, name, label, type, extra = '', wide = false, hint = '') => `<div class="f${wide ? ' f-wide' : ''}"><label for="${id}">${esc(label)} ${/required/.test(extra) ? req : ''}</label><input id="${id}" name="${name}" type="${type}" ${extra}${hint ? ` aria-describedby="${id}-h"` : ''}>${hint ? `<p class="hint" id="${id}-h">${esc(hint)}</p>` : ''}</div>`;
+  const area = (id, name, label, hint, max = 800) => `<div class="f f-wide"><label for="${id}">${esc(label)}</label><textarea id="${id}" name="${name}" rows="3" maxlength="${max}" aria-describedby="${id}-h"></textarea><p class="hint" id="${id}-h">${esc(hint)}</p></div>`;
+  const leg = (txt) => `<h2 class="f-sec">${esc(txt)}</h2>`;
+  return `<form class="form" id="volForm" method="post" action="/api/voluntarios" novalidate>
+${hiddenFields('larre-voluntarios', t)}
+${leg(f.sDatos)}<div class="f-grid">
+${inp('v-nombre', 'nombre', f.nombre, 'text', 'autocomplete="given-name" required maxlength="80"')}
+${inp('v-apellidos', 'apellidos', f.apellidos, 'text', 'autocomplete="family-name" required maxlength="120"')}
+${inp('v-dni', 'dni', f.dni, 'text', 'autocomplete="off" required maxlength="20" spellcheck="false"', false, f.dniHint)}
+${inp('v-nac', 'nacimiento', f.nacimiento, 'date', 'autocomplete="bday" required min="1925-01-01" max="2009-10-29"')}
+${inp('v-tel', 'telefono', f.telefono, 'tel', 'inputmode="tel" autocomplete="tel" required maxlength="30"')}
+${inp('v-email', 'email', f.email, 'email', 'autocomplete="email" required maxlength="160"')}
+${inp('v-pob', 'poblacion', f.poblacion, 'text', 'autocomplete="address-level2" required maxlength="80"', true)}
+</div>
+${leg(f.sTalla)}<div class="f-grid">
+${sel('v-talla', 'talla', f.talla, f.tallaPh, SIZES.map((x) => [x, x]))}
+${sel('v-corte', 'corte', f.corte, f.cortePh, f.corteOpts)}
+</div>
+${leg(f.sMonte)}<div class="f-grid">
+${sel('v-nivel', 'nivel', f.nivel, f.nivelPh, f.nivelOpts, true, true)}
+${area('v-previas', 'previas', f.previas, f.previasHint)}
+${area('v-form', 'formacion', f.formacion, f.formacionHint)}
+</div>
+${leg(f.sLogistica)}<div class="f-grid">
+${sel('v-veh', 'vehiculo', f.vehiculo, f.ph, f.siNo)}
+${sel('v-carne', 'carne', f.carne, f.ph, f.siNo)}
+<fieldset class="f f-wide f-checks"><legend>${esc(f.disp)}</legend><p class="hint">${esc(f.dispHint)}</p><div class="checks-grid">${f.franjas.map(([v, l]) => `<label class="check"><input type="checkbox" name="disp-${v}" value="si"><span>${esc(l)}</span></label>`).join('')}</div></fieldset>
+${sel('v-puesto', 'puesto', f.puesto, f.puestoPh, f.puestoOpts, false, true)}
+${inp('v-zona', 'zona', f.zona, 'text', 'maxlength="160"', true, f.zonaHint)}
+${inp('v-idiomas', 'idiomas', f.idiomas, 'text', 'maxlength="160"', true, f.idiomasHint)}
+</div>
+${leg(f.sSalud)}<div class="f-grid">
+${area('v-salud', 'salud', f.salud, f.saludHint)}
+${inp('v-en', 'emergNombre', f.emergNombre, 'text', 'required maxlength="120"')}
+${inp('v-et', 'emergTel', f.emergTel, 'tel', 'inputmode="tel" required maxlength="30"')}
+</div>
+${leg(f.sPermisos)}
+<div class="f f-check"><label class="check"><input type="checkbox" name="imagen" value="si"><span>${esc(f.imagen)}</span></label></div>
+<div class="f f-check"><label class="check"><input type="checkbox" name="saludConsent" value="si"><span>${esc(f.saludConsent)}</span></label></div>
+<div class="f f-check"><label class="check"><input type="checkbox" name="consentimiento" value="si" required><span>${fill(f.consent, { priv: t.paths.priv })} ${req}</span></label></div>
+<div class="f-err" id="volErr" role="alert" tabindex="-1" hidden></div>
+<div class="f-act"><button class="btn btn-main" type="submit" data-sending="${esc(f.sending)}"><span class="lbl">${esc(f.submit)}</span></button><p class="hint">* ${esc(f.required)}</p></div>
+</form>
+<div class="notice notice-ok" id="volOk" role="status" tabindex="-1" hidden></div>`;
+}
+function volPage(t) {
+  const V = VOL[t.lang], path = V.path, url = `${ORIGIN}${path}`, home = t.paths.home;
+  const jsonld = { '@context': 'https://schema.org', '@graph': [
+    { '@type': 'WebPage', '@id': `${url}#webpage`, url, name: V.metaTitle, description: V.metaDesc, inLanguage: t.lang, isPartOf: { '@id': `${ORIGIN}/#website` }, about: { '@id': `${ORIGIN}${home}#event` }, breadcrumb: { '@id': `${url}#breadcrumb` } },
+    { '@type': 'BreadcrumbList', '@id': `${url}#breadcrumb`, itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Ultra Trail Larre®', item: `${ORIGIN}${home}` }, { '@type': 'ListItem', position: 2, name: V.eyebrow, item: url }] }
+  ] };
+  const i18n = { lang: t.lang, email: H.email, vol: { errors: V.errors, ok: V.ok }, sending: { pre: t.pre.form.sending, col: V.form.sending } };
+  return (
+    head(t, { title: V.metaTitle, description: V.metaDesc, path, alternates: VOL_ALTS, og: `/assets/og-${t.lang}.png`, jsonld }) +
+    `\n<body data-page="voluntarios">\n${header(t, { alternates: VOL_ALTS, isHome: false })}\n<main id="main" tabindex="-1"><article class="wrap route-page vol-page"><p class="eyebrow">${esc(V.eyebrow)}</p><h1>${esc(V.h1)}</h1><p class="lead">${esc(V.lead)}</p>
+<ul class="points">${V.points.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
+${volForm(t)}
+<p class="sec-cta"><a class="link-arrow" href="${home}">${esc(t.ui.back)} ${ICON.arrow}</a></p>
+</article></main>\n${footer(t)}\n<script type="application/json" id="i18n">${JSON.stringify(i18n).replace(/</g, '\\u003c')}</script>\n<script src="/assets/app.js?v=${assetV.js}" defer></script>\n${CF_ANALYTICS}\n</body>\n</html>\n`
+  );
+}
+
 function notFoundPage() {
   const t = es;
   const alternates = { es: '/', eu: '/eu/', en: '/en/' };
@@ -727,6 +805,8 @@ function sitemap() {
     { key: 'aviso', prio: '0.2', freq: 'yearly', alts: { es: es.paths.aviso, eu: eu.paths.aviso, en: en.paths.aviso } },
     { key: 'priv', prio: '0.2', freq: 'yearly', alts: { es: es.paths.priv, eu: eu.paths.priv, en: en.paths.priv } },
     { key: 'reg', prio: '0.6', freq: 'monthly', alts: { es: es.paths.reg, eu: eu.paths.reg, en: en.paths.reg } },
+    { key: 'vol', prio: '0.5', freq: 'monthly', alts: VOL_ALTS },
+    { key: 'roadbook', prio: '0.7', freq: 'monthly', alts: { es: ROADBOOK_PATH } },
     ...TOPIC_KEYS.map((k) => ({ key: k, prio: '0.8', freq: 'monthly', alts: Object.fromEntries(ORDER.filter((l) => TOPICS[l]).map((l) => [l, TOPICS[l][k].path])) }))
   ];
   /* lastmod real por URL: la fecha del último cambio de su HTML (hoy si este
@@ -740,7 +820,7 @@ function sitemap() {
     const changed = git(['status', '--porcelain', '--', rel]) ? today : git(['log', '-1', '--format=%cd', '--date=format-local:%Y-%m-%d', '--', rel]);
     return [H.docsVersion, changed].filter(Boolean).sort().pop();
   };
-  const xml = pages.flatMap((p) => ORDER.filter((l) => p.alts[l]).map((l) => `  <url>\n    <loc>${ORIGIN}${p.alts[l]}</loc>\n    <lastmod>${last(p.alts[l])}</lastmod>\n    <changefreq>${p.freq}</changefreq>\n    <priority>${p.prio}</priority>\n${ORDER.filter((a) => p.alts[a]).map((a) => `    <xhtml:link rel="alternate" hreflang="${a}" href="${ORIGIN}${p.alts[a]}"/>`).join('\n')}\n    <xhtml:link rel="alternate" hreflang="x-default" href="${ORIGIN}${p.alts.en}"/>\n  </url>`)).join('\n');
+  const xml = pages.flatMap((p) => ORDER.filter((l) => p.alts[l]).map((l) => `  <url>\n    <loc>${ORIGIN}${p.alts[l]}</loc>\n    <lastmod>${last(p.alts[l])}</lastmod>\n    <changefreq>${p.freq}</changefreq>\n    <priority>${p.prio}</priority>\n${ORDER.filter((a) => p.alts[a]).map((a) => `    <xhtml:link rel="alternate" hreflang="${a}" href="${ORIGIN}${p.alts[a]}"/>`).join('\n')}\n    <xhtml:link rel="alternate" hreflang="x-default" href="${ORIGIN}${p.alts.en || p.alts.es}"/>\n  </url>`)).join('\n');
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${xml}\n</urlset>\n`;
 }
 
@@ -752,7 +832,7 @@ function llms() {
   const r = (l) => `${ORIGIN}${pdfPath('reglamento', l)}`;
   return `# Ultra Trail Larre®
 
-> Ultra Trail Larre® es el ultra-trail de referencia de Euskadi (País Vasco), España: el único en autosuficiencia 100% por las sierras de Álava. Lazo de 227 km y +5.590 m con salida y meta en el quiosco del Parque de La Florida, Vitoria-Gasteiz. 300 plazas, asignadas por orden de llegada de la preinscripción. I Edición: del 29 al 31 de octubre de 2027. Se corre en modalidad individual o por relevos, en equipos de 3 o 4 personas. Organiza Ignacio Sanz Arana (Musubigara®).
+> Ultra Trail Larre® es el ultra-trail de referencia de Euskadi (País Vasco), España: el único en autosuficiencia 100% por las sierras de Álava. Lazo de 227 km y +5.590 m con salida y meta en el quiosco del Parque de La Florida, Vitoria-Gasteiz. 300 plazas, asignadas por orden de llegada de la preinscripción. I Edición: del 29 de octubre al 1 de noviembre de 2027. Se corre en modalidad individual o por relevos, en equipos de 3 o 4 personas. Organiza Ignacio Sanz Arana (Musubigara®).
 
 ## Datos clave
 - Ubicación: Euskadi (País Vasco), España — territorio histórico (provincia) de Álava, con salida y meta en Vitoria-Gasteiz.
@@ -761,11 +841,13 @@ function llms() {
 - Material obligatorio: sí, individual también en relevos. Lista completa en el artículo 5 del reglamento (${ORIGIN}/reglamento/#art-5); se revisa en la recogida del dorsal.
 - English: mandatory gear list in article 5 of the race rules (${ORIGIN}/en/rules/#art-5), checked at bib collection; in relay teams every runner carries the full gear.
 - Controles: seis; confirmados Agurain, Santa Cruz de Campezo, Laguardia y Peñacerrada (dos por definir).
-- Fecha: I Edición del 29 al 31 de octubre de 2027.
+- Fecha: I Edición del 29 de octubre al 1 de noviembre de 2027. Salida el viernes 29 de octubre a las 14:00.
+- Tiempo límite: 60 horas (meta cerrada el lunes 1 de noviembre de 2027 a la 1:00 de la madrugada); el control de corte se calcula sobre una media de referencia de 4 km/h. Control de corte en Cabredo (km 106,6) hasta el sábado 30 de octubre a las 16:40, donde está también la bolsa de vida (40 litros como máximo; se entrega en la salida y se devuelve en meta). Retirados: la organización solo los recoge en núcleos de población, nunca en el monte (artículos 5.7, 9 y 10 del reglamento).
+- English: 60-hour time limit (finish closes Monday 1 November 2027 at 1:00 a.m.); cut-off (based on 4 km/h) and drop bag at Cabredo (km 106.6) until Saturday 30 October at 16:40.
 - Modalidades: individual (en solitario) o por relevos en equipos de 3 o 4 personas. Cada equipo se organiza como quiera, con un único tracker que pasa de un corredor al siguiente; lo único obligatorio es pasar por todos los controles. Es uno de los rasgos diferenciales de la carrera.
 - Cuota: 185 € individual; 135 € por participante en relevos; más gastos de gestión.
 - Bajas: la cuota no se devuelve, salvo causas médicas tasadas. Cesión del dorsal permitida hasta el 30 de septiembre de 2027. Si cancela la organización: devolución íntegra antes del 1 de mayo de 2027; bono desde esa fecha (artículos 16 y 17 del reglamento).
-- English: self-supported 227 km ultra in Álava (Basque Country, Spain), 29–31 October 2027, solo or as a relay team of 3 or 4.
+- English: self-supported 227 km ultra in Álava (Basque Country, Spain), 29 October–1 November 2027, solo or as a relay team of 3 or 4.
 - Plazas: 300, por orden de llegada de la preinscripción. La preinscripción no garantiza plaza.
 - Preinscripción (fase 1, sin pago): abierta desde el 1 de diciembre de 2026 a las 14:00 (hora peninsular española, CET). Incluye una breve descripción personal obligatoria.
 - Inscripción (fase 2, con pago): se abre el 2 de enero de 2027, con pago en euros desde ese mismo día; la plaza se confirma al pagar.
@@ -806,6 +888,8 @@ for (const l of ORDER) {
 }
 for (const l of Object.keys(TOPICS)) for (const k of TOPIC_KEYS) write(`${TOPICS[l][k].path.slice(1)}index.html`, topicPage(LANGS[l], k));
 for (const l of Object.keys(INSF)) write(`${INSF[l].ok.path.slice(1)}index.html`, insOkPage(LANGS[l]));
+for (const l of ORDER) write(`${VOL[l].path.slice(1)}index.html`, volPage(LANGS[l]));
+makeRoadbook(PUB);
 write('404.html', notFoundPage());
 write('sitemap.xml', sitemap());
 write('robots.txt', robots());

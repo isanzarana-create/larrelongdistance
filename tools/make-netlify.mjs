@@ -7,6 +7,7 @@ import { writeFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { BOOT } from './boot.mjs';
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const NEW = 'https://ultratraillarre.org';
 const OLD_HOSTS = ['larrelongdistance.org', 'www.larrelongdistance.org'];
@@ -27,7 +28,7 @@ for (const h of OLD_HOSTS) redirects += R(`https://${h}/*`, `${NEW}/:splat`) + '
 for (const d of ['', '/eu', '/en']) redirects += R(`${NEW}${d}/index.html`, `${NEW}${d}/`) + '\n';
 redirects += R('https://www.ultratraillarre.org/*', `${NEW}/:splat`) + '\n' + R('http://www.ultratraillarre.org/*', `${NEW}/:splat`) + '\n';
 
-const bootHash = createHash('sha256').update("document.documentElement.className='js'").digest('base64');
+const bootHash = createHash('sha256').update(BOOT).digest('base64');
 const CSP = [
   "default-src 'self'", `script-src 'self' 'sha256-${bootHash}' https://static.cloudflareinsights.com`, "style-src 'self'", "img-src 'self' data:", "font-src 'self'",
   "connect-src 'self' https://cloudflareinsights.com", "form-action 'self'", "frame-ancestors 'none'", "base-uri 'self'", "object-src 'none'", 'upgrade-insecure-requests'

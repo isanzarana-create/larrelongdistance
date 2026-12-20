@@ -30,7 +30,7 @@ execFileSync('rm', ['-f', resolve(PUB, 'fav16.png'), resolve(PUB, 'fav48.png')])
 
 // Open Graph 1200×630
 const { chromium } = createRequire(import.meta.url)('playwright');
-const b = await chromium.launch();
+const b = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {});
 const p = await b.newPage({ viewport: { width: 1200, height: 630 } });
 for (const t of [es, eu, en]) {
   const facts = t.hero.facts.slice(0, 4).map(([v, l]) => `<li><b>${v}</b><span>${l}</span></li>`).join('');
