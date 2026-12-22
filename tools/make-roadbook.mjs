@@ -12,7 +12,7 @@ const ORIGIN = 'https://ultratraillarre.org';
 export const ROADBOOK_PATH = '/roadbook/';
 export const ROADBOOK = {
   title: 'Roadbook de Ultra Trail Larre® 2027: kilómetro a kilómetro',
-  description: 'Roadbook interactivo de Ultra Trail Larre®: 227 km en relieve, agua, comida abierta a tu paso, giros, refugios, corte y bolsa de vida en Cabredo, y horarios para quien te acompaña.'
+  description: 'Roadbook interactivo de Ultra Trail Larre®: 227 km en relieve, agua, comida, refugios, giros, corte y bolsa de vida en Cabredo, y horarios de paso.'
 };
 
 export function makeRoadbook(PUB) {

@@ -26,7 +26,7 @@ const base = (o = {}) => ({ idioma: 'es', t: 9000, modalidad: 'individual', nomb
 
 test('GET estado: abierta', async () => {
   const r = await pre(new Request('http://x/api/preinscripcion'), {});
-  assert.deepEqual(await r.json(), { open: true, opens: '2020-01-01T00:00:00+01:00' });
+  assert.deepEqual(await r.json(), { open: true, opens: '2020-01-01T00:00:00+01:00', cifrado: false });
 });
 test('preinscripción válida: código, 2 correos, idioma y datos', async () => {
   sent.length = 0;
@@ -240,4 +240,64 @@ test('voluntarios: fila de la hoja con las columnas de la cabecera', async () =>
   const { f } = validateVol(vbase());
   const row = volRowOf('VOL-1', 'w', 'es', f);
   assert.equal(row.length, VOL_HEADERS.length); assert.equal(row[4], '12345678Z'); assert.equal(row[16], 'Sáb. noche, Lun. mañana'); assert.equal(row[6], '+34600111222');
+});
+
+// ── Cifrado de los datos sensibles en el almacén (20/12/2026) ──
+const CLAVE_PRUEBA = Buffer.alloc(32, 7).toString('base64');
+test('voluntarios: con DATOS_CLAVE, DNI, nacimiento, teléfonos, salud y emergencia quedan cifrados en el almacén', async () => {
+  process.env.DATOS_CLAVE = CLAVE_PRUEBA;
+  const { get, sha } = await import('../netlify/functions/_lib/store.mjs');
+  const { abrir, CAMPOS_VOLUNTARIO } = await import('../netlify/functions/_lib/campos.mjs');
+  const r = await post(vol, vbase({ email: 'cifra@example.com', salud: 'Diabetes tipo 1', saludConsent: 'si' }), '10.0.1.10');
+  assert.equal(r.status, 200);
+  const key = sha('cifra@example.com');
+  const raw = await get('voluntarios', key);
+  const texto = JSON.stringify(raw);
+  for (const dato of ['12345678Z', '1990-05-04', '600111222', 'Diabetes', 'Jon', '611222333']) assert.ok(!texto.includes(dato), `«${dato}» no debe verse en el almacén`);
+  assert.equal(raw.email, 'cifra@example.com'); assert.ok(raw.id);
+  const a = abrir(raw, CAMPOS_VOLUNTARIO, `voluntarios/${key}`);
+  assert.equal(a.dni, '12345678Z'); assert.equal(a.salud, 'Diabetes tipo 1'); assert.equal(a.emergNombre, 'Jon');
+  // Copiado al sitio de otro registro, no se abre: el campo queda vacío.
+  assert.equal(abrir(raw, CAMPOS_VOLUNTARIO, 'voluntarios/otro').dni, '');
+  delete process.env.DATOS_CLAVE;
+});
+test('voluntarios: sin DATOS_CLAVE el formulario funciona, pero los datos sensibles no se guardan en el almacén', async () => {
+  delete process.env.DATOS_CLAVE;
+  const { get, sha } = await import('../netlify/functions/_lib/store.mjs');
+  sent.length = 0;
+  const r = await post(vol, vbase({ email: 'sinclave@example.com', salud: 'asma', saludConsent: 'si' }), '10.0.1.11');
+  assert.equal(r.status, 200); assert.equal(sent.length, 2);
+  const raw = await get('voluntarios', sha('sinclave@example.com'));
+  for (const k of ['dni', 'nacimiento', 'telefono', 'salud', 'emergNombre', 'emergTel']) assert.equal(raw[k], undefined, k);
+  assert.ok(raw.id);
+});
+test('preinscripción: el teléfono se guarda cifrado y la hoja lo recibe legible', async () => {
+  process.env.DATOS_CLAVE = CLAVE_PRUEBA;
+  const { get, sha } = await import('../netlify/functions/_lib/store.mjs');
+  const { abrir, CAMPOS_PREINSCRIPCION } = await import('../netlify/functions/_lib/campos.mjs');
+  const { rowOf } = await import('../netlify/functions/_lib/sheets.mjs');
+  const r = await post(pre, base({ email: 'tel-cifrado@example.com', whatsapp: 'si', telefono: '+34 699 123 456' }), '10.0.0.60');
+  assert.equal(r.status, 200);
+  const key = sha('tel-cifrado@example.com');
+  const raw = await get('preinscripciones', key);
+  assert.ok(!JSON.stringify(raw).includes('699123456') && !JSON.stringify(raw).includes('699 123 456'));
+  const fila = rowOf(raw.code, raw.when, 'es', abrir(raw, CAMPOS_PREINSCRIPCION, `preinscripciones/${key}`));
+  assert.match(String(fila[16]), /699/);
+  delete process.env.DATOS_CLAVE;
+});
+test('fichas antiguas: se cifran solas al sincronizar, y sin clave no se tocan', async () => {
+  const { get, set, sha } = await import('../netlify/functions/_lib/store.mjs');
+  const { cifrarAntiguos } = await import('../netlify/functions/_lib/sync.mjs');
+  const key = sha('antiguo@example.com');
+  await set('voluntarios', key, { id: 'VOL-OLD', when: '2026-12-18T10:00:00Z', email: 'antiguo@example.com', dni: '87654321X', salud: 'epilepsia', telefono: '+34600999888' });
+  delete process.env.DATOS_CLAVE;
+  assert.equal((await cifrarAntiguos()).sinClave, true);
+  assert.equal((await get('voluntarios', key)).dni, '87654321X');
+  process.env.DATOS_CLAVE = CLAVE_PRUEBA;
+  const c = await cifrarAntiguos();
+  assert.ok(c.cifradas >= 1);
+  const raw = await get('voluntarios', key);
+  assert.ok(!JSON.stringify(raw).includes('87654321X') && !JSON.stringify(raw).includes('epilepsia'));
+  assert.equal((await cifrarAntiguos()).cifradas, 0, 'lo ya cifrado no se repite');
+  delete process.env.DATOS_CLAVE;
 });

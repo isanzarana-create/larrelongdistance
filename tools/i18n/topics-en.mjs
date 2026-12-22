@@ -76,7 +76,7 @@ export default {
   inscripcion: {
     path: '/en/registration/',
     metaTitle: 'Ultra Trail Larre® 2027 registration: dates, fees, places',
-    metaDesc: 'How to enter Ultra Trail Larre® 2027, a self-supported ultra in the Basque Country: free pre-registration, paid entry from 2 January, €185 or €135 plus fee.',
+    metaDesc: 'How to enter Ultra Trail Larre® 2027, a self-supported ultra in the Basque Country: free pre-registration, paid entry from 2 January, €185 or €135 + fee.',
     eyebrow: 'Registration',
     h1: 'Ultra Trail Larre® 2027 registration: pre-registration, payment and places',
     lead: 'Getting a place at Ultra Trail Larre®, the self-supported 227 km ultra-trail with 5,590 m of climbing across the mountains of Álava (Basque Country, Spain), takes two steps: free pre-registration, open since 1 December 2026, and paid registration, which opens on 2 January 2027. Your place is confirmed when you pay. There are 300 places for the first edition, 29 October to 1 November 2027.',
@@ -132,7 +132,7 @@ export default {
   material: {
     path: '/en/mandatory-gear/',
     metaTitle: 'Ultra trail mandatory gear list 2027, Spain | Larre®',
-    metaDesc: 'Mandatory gear for Ultra Trail Larre® 2027: the full list for a 227 km self-supported ultra in Spain, with minimums, gear checks, penalties and relay rules.',
+    metaDesc: 'Mandatory gear for Ultra Trail Larre® 2027: the full list for a 227 km self-supported ultra in Spain, with minimums, checks, penalties and relay rules.',
     eyebrow: 'Gear',
     h1: 'Mandatory gear for a 227 km self-supported ultra trail',
     lead: 'Every Ultra Trail Larre® runner, solo or relay, carries the mandatory gear from start to finish. There are 20 items, set out in article 5 of the race rules and checked at bib collection. This page groups them by use. If anything differs, the race rules prevail.',

@@ -195,7 +195,7 @@ export default {
   asistencia: {
     path: '/asistencia-externa/',
     metaTitle: 'Asistencia externa: puntos habilitados | Larre®',
-    metaDesc: 'Dónde se puede asistir a un corredor en Ultra Trail Larre® 2027: Peñacerrada, Laguardia, Santa Cruz de Campezo y Agurain. Mapa animado, kilómetros y reglas.',
+    metaDesc: 'Dónde asistir a un corredor en Ultra Trail Larre® 2027: Peñacerrada, Laguardia, Santa Cruz de Campezo y Agurain. Mapa animado, kilómetros y reglas.',
     eyebrow: 'Asistencia',
     h1: 'Asistencia externa: puntos habilitados',
     lead: 'Familiares y acompañantes solo pueden asistir a un corredor de Ultra Trail Larre® en cuatro puntos: Peñacerrada, Laguardia, Santa Cruz de Campezo y Agurain. Fuera de ellos no se puede prestar ni recibir asistencia externa.',
