@@ -31,15 +31,15 @@ KM = H['km']; DPLUS = H['desnivelPositivo']
 def thousands(n, lang): return f'{n:,}'.replace(',', ',' if lang == 'en' else '.')
 
 TXT = {
-    'es': {'hero': ['ESTÁS', 'DENTRO.'], 'tag': '[ PLAZA CONFIRMADA ]', 'ed': 'I EDICIÓN · 2027', 'date': '29—31 OCT 2027',
+    'es': {'hero': ['ESTÁS', 'DENTRO.'], 'tag': '[ PLAZA CONFIRMADA ]', 'ed': 'I EDICIÓN · 2027', 'date': '29 OCT—1 NOV 2027',
            'coord': '42.8439° N · 2.6766° O', 'gain': 'DESNIVEL', 'dist': 'DISTANCIA',
-           'story': ['ESTOY', 'DENTRO.'], 'storySub': 'I Edición · 29—31 de octubre de 2027'},
-    'eu': {'hero': ['BARRUAN', 'ZAUDE.'], 'tag': '[ PLAZA BERRETSITA ]', 'ed': 'I. EDIZIOA · 2027', 'date': '2027 URR 29—31',
+           'story': ['ESTOY', 'DENTRO.'], 'storySub': 'I Edición · 29 de octubre—1 de noviembre de 2027'},
+    'eu': {'hero': ['BARRUAN', 'ZAUDE.'], 'tag': '[ PLAZA BERRETSITA ]', 'ed': 'I. EDIZIOA · 2027', 'date': '2027 URR 29—AZA 1',
            'coord': '42.8439° N · 2.6766° M', 'gain': 'DESNIBELA', 'dist': 'DISTANTZIA',
-           'story': ['BARRUAN', 'NAGO.'], 'storySub': 'I. Edizioa · 2027ko urriaren 29tik 31ra'},
-    'en': {'hero': ["YOU'RE", 'IN.'], 'tag': '[ PLACE CONFIRMED ]', 'ed': '1ST EDITION · 2027', 'date': '29—31 OCT 2027',
+           'story': ['BARRUAN', 'NAGO.'], 'storySub': 'I. Edizioa · 2027ko urriaren 29tik azaroaren 1era'},
+    'en': {'hero': ["YOU'RE", 'IN.'], 'tag': '[ PLACE CONFIRMED ]', 'ed': '1ST EDITION · 2027', 'date': '29 OCT—1 NOV 2027',
            'coord': '42.8439° N · 2.6766° W', 'gain': 'ELEVATION', 'dist': 'DISTANCE',
-           'story': ["I'M", 'IN.'], 'storySub': '1st Edition · 29—31 October 2027'},
+           'story': ["I'M", 'IN.'], 'storySub': '1st Edition · 29 October—1 November 2027'},
 }
 CONTROLS = [('penacerrada', 'PEÑACERRADA'), ('laguardia', 'LAGUARDIA'), ('campezo', 'CAMPEZO'), ('agurain', 'AGURAIN')]
 

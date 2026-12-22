@@ -114,7 +114,7 @@ test('webhook: pago completado → pagada, correos y código marcado; evento rep
   assert.equal(runner.attachments[0].filename, 'ultra-trail-larre-2027.ics');
   assert.ok(runner.html.includes('/correo/hero-es.gif') && runner.html.includes('/correo/stories-es.png') && runner.html.includes('/correo/perfil.png'), 'pieza visual: cabecera animada, perfil y stories');
   assert.match(runner.html, />00\d</, 'dorsal con el nº de inscripción en tres cifras'); assert.ok(runner.text.includes('de 3 plazas') || runner.text.includes('de 300 plazas'));
-  assert.ok(Buffer.from(runner.attachments[0].content, 'base64').toString().includes('DTEND;VALUE=DATE:20271101'));
+  assert.ok(Buffer.from(runner.attachments[0].content, 'base64').toString().includes('DTEND;VALUE=DATE:20271102'));
   const org = sent.find((m) => m.to[0] === 'ignacio@musubigara.org'); assert.ok(org.text.includes('bizum')); assert.ok(org.text.includes('LARRE-2222-3333')); assert.ok(org.text.includes('Cómo nos conoció: Instagram'));
   const r2 = await send('checkout.session.completed', { ...s, status: 'complete', payment_status: 'paid' }, ev);
   assert.equal((await r2.json()).duplicate, true); assert.equal(sent.length, 2);
@@ -391,4 +391,27 @@ test('inscripción: el teléfono es obligatorio', async () => {
   const { validateIns } = await import('../netlify/functions/_lib/inscripcion.mjs');
   assert.equal(validateIns(base({ telefono: '' })).bad.telefono, 'phone');
   assert.equal(validateIns(base({ telefono: '+34 600 000 000' })).bad.telefono, undefined);
+});
+
+test('fechas de la prueba: correo, calendario y página de pago dicen lo mismo que hechos.json', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const { insRunnerEmail } = await import('../netlify/functions/_lib/emails-inscripcion.mjs');
+  const H = JSON.parse(await readFile(new URL('../tools/data/hechos.json', import.meta.url), 'utf8'));
+  assert.equal(H.fechaFin, '2027-11-01');
+  const fin = { es: /1 de noviembre de 2027/, eu: /azaroaren 1era/, en: /1 November 2027/ };
+  const pago = { es: /29 oct–1 nov 2027/, eu: /urr\. 29 – aza\. 1/, en: /29 Oct–1 Nov 2027/ };
+  const r = { ref: 'UTL-AAAA-BBBB', nombre: 'Ane', apellidos: 'E', modalidad: 'individual', importe: 18500, importeCuota: 18500, talla: 'S', corte: 'mujer', seguro: 'licencia', documento: '12345678Z', numero: 5 };
+  process.env.INSCRIPCION_PLAZAS = '999';
+  try {
+    for (const [i, lang] of ['es', 'eu', 'en'].entries()) {
+      const m = insRunnerEmail(lang, r);
+      assert.match(m.text, fin[lang]); assert.match(m.html, fin[lang]);
+      assert.ok(!/29\s?[–—-]\s?31|29 al 31|29tik 31/.test(m.html + m.text), `${lang}: sin la fecha antigua`);
+      const ics = Buffer.from(m.attachments[0].content, 'base64').toString('utf8');
+      assert.match(ics, /DTSTART;VALUE=DATE:20271029/); assert.match(ics, /DTEND;VALUE=DATE:20271102/, 'el fin es exclusivo: incluye el 1 de noviembre');
+      const n = 62000001 + i;
+      assert.equal((await post(base({ idioma: lang, email: `fecha${i}@example.com`, documento: n + 'TRWAGMYFPDXBNJZSQVHLCKE'[n % 23] }))).status, 200);
+      assert.match(createdArgs.at(-1).line_items[0].price_data.product_data.description, pago[lang]);
+    }
+  } finally { process.env.INSCRIPCION_PLAZAS = '3'; }
 });

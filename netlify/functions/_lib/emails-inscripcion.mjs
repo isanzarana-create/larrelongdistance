@@ -18,9 +18,10 @@ const MONO = "'IBM Plex Mono','SFMono-Regular',Menlo,Consolas,'Courier New',mono
 const DISPLAY = "Inter,'Helvetica Neue',Helvetica,Arial,sans-serif"; // el rótulo gigante de la portada (Inter 800)
 const SITE = 'https://ultratraillarre.org';
 // Recursos gráficos del correo (public/correo/, generados con tools/make-mail-assets.py). Subir ASSETS_V al regenerarlos.
-const ASSETS = `${SITE}/correo`; const ASSETS_V = '1';
-const asset = (f) => `${ASSETS}/${f}?v=${ASSETS_V}`;
-const RACE = { start: '2027-10-29', end: '2027-10-31', km: 227, d: 5590, plazas: 300, place: 'Quiosco del Parque de La Florida, Vitoria-Gasteiz', mail: 'ignacio@musubigara.org', ig: 'https://www.instagram.com/ultratraillarre/' };
+const ASSETS = `${SITE}/correo`; const ASSETS_V = '2';
+// En el ensayo (claves de prueba) la dirección es otra: así Gmail no guarda en caché, con la dirección definitiva, una imagen anterior a la publicación.
+const asset = (f) => `${ASSETS}/${f}?v=${ASSETS_V}${/^[sr]k_test_/.test(process.env.STRIPE_SECRET_KEY || '') ? '-ensayo' : ''}`;
+const RACE = { start: '2027-10-29', end: '2027-11-01', km: 227, d: 5590, plazas: 300, place: 'Quiosco del Parque de La Florida, Vitoria-Gasteiz', mail: 'ignacio@musubigara.org', ig: 'https://www.instagram.com/ultratraillarre/' };
 
 const I = {
   es: {
@@ -29,9 +30,9 @@ const I = {
     intro: 'Hemos recibido tu pago y tu plaza en la I Edición de Ultra Trail Larre® está confirmada. 227 kilómetros en autosuficiencia por las sierras de Álava te esperan.',
     bib: 'Nº de inscripción', mode: 'Modalidad', solo: 'Individual', relay: 'Relevos', team: 'Equipo', shirt: 'Camiseta', fit: { hombre: 'hombre', mujer: 'mujer' }, start: 'Salida', startV: '29 OCT 2027',
     countdown: (n) => (n > 1 ? `Faltan ${n} días para la salida` : n === 1 ? 'Falta 1 día para la salida' : 'La salida es hoy'),
-    facts: [['227 km', 'en autosuficiencia'], ['+5.590 m', 'de desnivel positivo'], ['29–31 OCT', 'La Florida · Vitoria-Gasteiz']],
+    facts: [['227 km', 'en autosuficiencia'], ['+5.590 m', 'de desnivel positivo'], ['29 OCT–1 NOV', 'La Florida · Vitoria-Gasteiz']],
     nextTitle: 'Tus próximos pasos',
-    next: [['Acredita tu responsabilidad civil', 'Hasta el 15 de octubre de 2027, responde a este correo con tu licencia federativa 2027 o el certificado de tu póliza. Sin seguros no hay dorsal (art. 11).'], ['Lee el reglamento', 'Al inscribirte has aceptado el reglamento y el Código Cero. Repásalo con calma: la navegación forma parte de la prueba.'], ['Guarda la fecha', 'Del 29 al 31 de octubre de 2027, salida y meta en el quiosco del Parque de La Florida (Vitoria-Gasteiz).'], ['Síguenos', 'Contamos todas las novedades de la carrera en Instagram, @ultratraillarre.']],
+    next: [['Acredita tu responsabilidad civil', 'Hasta el 15 de octubre de 2027, responde a este correo con tu licencia federativa 2027 o el certificado de tu póliza. Sin seguros no hay dorsal (art. 11).'], ['Lee el reglamento', 'Al inscribirte has aceptado el reglamento y el Código Cero. Repásalo con calma: la navegación forma parte de la prueba.'], ['Guarda la fecha', 'Del 29 de octubre al 1 de noviembre de 2027, salida y meta en el quiosco del Parque de La Florida (Vitoria-Gasteiz).'], ['Síguenos', 'Contamos todas las novedades de la carrera en Instagram, @ultratraillarre.']],
     btnCal: 'Añadir al calendario', btnIns: 'Acreditar mi seguro', btnRules: 'Leer el reglamento', insSubject: (r) => `Seguro · ${r}`,
     payTitle: 'Resumen del pago', fee: { individual: 'Inscripción individual', relevos: 'Inscripción en relevos' }, mgmt: 'Gastos de gestión', base: 'Base imponible', vat: `IVA (${IVA} %)`, ins: 'Seguro individual de accidentes (Belsue)', insCan: 'Seguro de cancelación (Belsue)', insPend: 'Falta el seguro individual de accidentes (Belsue), obligatorio: aún no tiene precio. Te lo comunicaremos por correo y se paga aparte. Sin ese seguro no hay dorsal (art. 11).', total: 'Total pagado', method: 'Método de pago',
     given: 'Tus datos', name: 'Nombre y apellidos', doc: 'Documento', insDecl: 'Responsabilidad civil declarada', insT: { licencia: 'Licencia federativa', poliza: 'Póliza privada' }, img: 'Uso de imagen', news: 'Novedades por correo', yes: 'Sí', no: 'No',
@@ -46,9 +47,9 @@ const I = {
     intro: 'Zure ordainketa jaso dugu eta Ultra Trail Larre®-ren I. Edizioko zure plaza berretsita dago. Arabako mendilerroetan zehar 227 kilometro autonomian zain dituzu.',
     bib: 'Izen-emate zenbakia', mode: 'Modalitatea', solo: 'Bakarka', relay: 'Erreleboka', team: 'Taldea', shirt: 'Kamiseta', fit: { hombre: 'gizonezkoa', mujer: 'emakumezkoa' }, start: 'Irteera', startV: '2027 URR 29',
     countdown: (n) => (n > 1 ? `${n} egun falta dira irteerarako` : n === 1 ? 'Egun 1 falta da irteerarako' : 'Gaur da irteera'),
-    facts: [['227 km', 'autonomian'], ['+5.590 m', 'desnibel positibo'], ['URR 29–31', 'La Florida · Vitoria-Gasteiz']],
+    facts: [['227 km', 'autonomian'], ['+5.590 m', 'desnibel positibo'], ['URR 29–AZA 1', 'La Florida · Vitoria-Gasteiz']],
     nextTitle: 'Zure hurrengo urratsak',
-    next: [['Egiaztatu zure erantzukizun zibila', '2027ko urriaren 15era arte (egun hori barne), erantzun mezu honi zure 2027ko federazio-lizentzia edo polizaren ziurtagiria erantsiz. Asegururik gabe ez dago dortsalik (11. art.).'], ['Irakurri araudia', 'Izena ematean araudia eta Zero Kodea onartu dituzu. Berrikusi lasai: nabigazioa probaren parte da.'], ['Gorde data', '2027ko urriaren 29tik 31ra; irteera eta helmuga La Florida parkeko kioskoan (Vitoria-Gasteiz).'], ['Jarraitu gaitzazu', 'Lasterketaren berri guztiak Instagramen ematen ditugu, @ultratraillarre.']],
+    next: [['Egiaztatu zure erantzukizun zibila', '2027ko urriaren 15era arte (egun hori barne), erantzun mezu honi zure 2027ko federazio-lizentzia edo polizaren ziurtagiria erantsiz. Asegururik gabe ez dago dortsalik (11. art.).'], ['Irakurri araudia', 'Izena ematean araudia eta Zero Kodea onartu dituzu. Berrikusi lasai: nabigazioa probaren parte da.'], ['Gorde data', '2027ko urriaren 29tik azaroaren 1era; irteera eta helmuga La Florida parkeko kioskoan (Vitoria-Gasteiz).'], ['Jarraitu gaitzazu', 'Lasterketaren berri guztiak Instagramen ematen ditugu, @ultratraillarre.']],
     btnCal: 'Egutegira gehitu', btnIns: 'Nire asegurua egiaztatu', btnRules: 'Araudia irakurri', insSubject: (r) => `Asegurua · ${r}`,
     payTitle: 'Ordainketaren laburpena', fee: { individual: 'Izen-ematea bakarka', relevos: 'Izen-ematea erreleboka' }, mgmt: 'Kudeaketa-gastuak', base: 'Zerga-oinarria', vat: `BEZa (% ${IVA})`, ins: 'Banakako istripu-asegurua (Belsue)', insCan: 'Ezeztapen-asegurua (Belsue)', insPend: 'Banakako istripu-asegurua (Belsue) falta da, nahitaezkoa: oraindik ez du preziorik. Posta elektronikoz jakinaraziko dizugu eta aparte ordaintzen da. Aseguru hori gabe ez dago dortsalik (11. art.).', total: 'Ordaindutakoa guztira', method: 'Ordainketa-modua',
     given: 'Zure datuak', name: 'Izen-abizenak', doc: 'Agiria', insDecl: 'Adierazitako erantzukizun zibila', insT: { licencia: 'Federazio-lizentzia', poliza: 'Poliza pribatua' }, img: 'Irudiaren erabilera', news: 'Berriak posta bidez', yes: 'Bai', no: 'Ez',
@@ -63,9 +64,9 @@ const I = {
     intro: 'We have received your payment and your place in the 1st Edition of Ultra Trail Larre® is confirmed. 227 self-supported kilometres across the mountains of Álava are waiting for you.',
     bib: 'Registration no.', mode: 'Category', solo: 'Solo', relay: 'Relay', team: 'Team', shirt: 'T-shirt', fit: { hombre: 'men', mujer: 'women' }, start: 'Start', startV: '29 OCT 2027',
     countdown: (n) => (n > 1 ? `${n} days to the start` : n === 1 ? '1 day to the start' : 'Race day is today'),
-    facts: [['227 km', 'self-supported'], ['+5,590 m', 'elevation gain'], ['29–31 OCT', 'La Florida · Vitoria-Gasteiz']],
+    facts: [['227 km', 'self-supported'], ['+5,590 m', 'elevation gain'], ['29 OCT–1 NOV', 'La Florida · Vitoria-Gasteiz']],
     nextTitle: 'Your next steps',
-    next: [['Prove your liability insurance', 'By 15 October 2027, reply to this email with your 2027 federation licence or your policy certificate. No insurance, no bib (art. 11).'], ['Read the rules', 'You accepted the rules and the Zero Code when registering. Read them calmly: navigation is part of the race.'], ['Save the date', '29–31 October 2027, start and finish at the kiosk in La Florida Park (Vitoria-Gasteiz).'], ['Follow us', 'We share all race news on Instagram, @ultratraillarre.']],
+    next: [['Prove your liability insurance', 'By 15 October 2027, reply to this email with your 2027 federation licence or your policy certificate. No insurance, no bib (art. 11).'], ['Read the rules', 'You accepted the rules and the Zero Code when registering. Read them calmly: navigation is part of the race.'], ['Save the date', '29 October–1 November 2027, start and finish at the kiosk in La Florida Park (Vitoria-Gasteiz).'], ['Follow us', 'We share all race news on Instagram, @ultratraillarre.']],
     btnCal: 'Add to calendar', btnIns: 'Prove my insurance', btnRules: 'Read the rules', insSubject: (r) => `Insurance · ${r}`,
     payTitle: 'Payment summary', fee: { individual: 'Solo registration', relevos: 'Relay registration' }, mgmt: 'Handling fee', base: 'Taxable base', vat: `VAT (${IVA}%)`, ins: 'Individual accident insurance (Belsue)', insCan: 'Cancellation insurance (Belsue)', insPend: 'Still to pay: the mandatory individual accident insurance (Belsue), which has no price yet. We will email you the price and it is paid separately. Without it there is no bib (art. 11).', total: 'Total paid', method: 'Payment method',
     given: 'Your details', name: 'Full name', doc: 'ID document', insDecl: 'Liability insurance declared', insT: { licencia: 'Federation licence', poliza: 'Private policy' }, img: 'Image use', news: 'News by email', yes: 'Yes', no: 'No',
@@ -81,7 +82,7 @@ const I = {
 // Textos de la pieza visual (cabecera, dorsal, cuenta atrás, ruta, stories).
 const X = {
   es: {
-    heroAlt: 'Estás dentro. Ultra Trail Larre®, I Edición: 227 km y +5.590 m de desnivel, del 29 al 31 de octubre de 2027.',
+    heroAlt: 'Estás dentro. Ultra Trail Larre®, I Edición: 227 km y +5.590 m de desnivel, del 29 de octubre al 1 de noviembre de 2027.',
     lead: (n) => `${n}, ya es oficial.`,
     intro: 'Hemos recibido tu pago y tu plaza en la I Edición de Ultra Trail Larre® está confirmada. Solo tú, un tracker y tu brevet: 227 kilómetros en autosuficiencia por las sierras de Álava.',
     bibBand: 'Ultra Trail Larre® · I Edición', bibNo: 'Inscripción nº', of: (n) => `de ${n} plazas`, ref: 'Referencia',
@@ -94,7 +95,7 @@ const X = {
     seeYou: 'Nos vemos en la salida.'
   },
   eu: {
-    heroAlt: 'Barruan zaude. Ultra Trail Larre®, I. Edizioa: 227 km eta +5.590 m desnibel, 2027ko urriaren 29tik 31ra.',
+    heroAlt: 'Barruan zaude. Ultra Trail Larre®, I. Edizioa: 227 km eta +5.590 m desnibel, 2027ko urriaren 29tik azaroaren 1era.',
     lead: (n) => `${n}, ofiziala da jada.`,
     intro: 'Zure ordainketa jaso dugu eta Ultra Trail Larre®-ren I. Edizioko zure plaza berretsita dago. Zu, tracker bat eta zure brevet-a besterik ez: 227 kilometro autonomian Arabako mendilerroetan zehar.',
     bibBand: 'Ultra Trail Larre® · I. Edizioa', bibNo: 'Izen-emate zk.', of: (n) => `${n} plazatik`, ref: 'Erreferentzia',
@@ -107,7 +108,7 @@ const X = {
     seeYou: 'Irteeran ikusiko dugu elkar.'
   },
   en: {
-    heroAlt: "You're in. Ultra Trail Larre®, 1st Edition: 227 km and +5,590 m of elevation gain, 29–31 October 2027.",
+    heroAlt: "You're in. Ultra Trail Larre®, 1st Edition: 227 km and +5,590 m of elevation gain, 29 October–1 November 2027.",
     lead: (n) => `${n}, it's official.`,
     intro: 'We have received your payment and your place in the 1st Edition of Ultra Trail Larre® is confirmed. Just you, a tracker and your brevet: 227 self-supported kilometres across the mountains of Álava.',
     bibBand: 'Ultra Trail Larre® · 1st Edition', bibNo: 'Registration no.', of: (n) => `of ${n} places`, ref: 'Reference',
