@@ -516,18 +516,22 @@ ${I.canal ? `<div class="ok-canal"><p>${esc(I.canal.text)}</p><a class="btn btn-
       const relay = $('input[name=modalidad]:checked', insForm).value === 'relevos';
       team.hidden = !relay; teamIn.required = relay; if (!relay) teamIn.value = '';
     }));
-    $$('input[name=seguro]', insForm).forEach((r) => r.addEventListener('change', () => {
-      const own = $('input[name=seguro]:checked', insForm).value !== 'dia';
-      $$('[data-seguro]', insForm).forEach((w) => { w.hidden = !own; const i = $('input', w); i.required = own; if (!own) i.value = ''; });
-    }));
     /* resumen con el total (IVA incluido) y borrador guardado en esta pestaña */
-    let fees = { individual: 185, relevos: 135, gestion: null, seguroDia: null };
+    let fees = { individual: 185, relevos: 135, gestion: null, seguroAccidentes: null, seguroCancelacion: null };
+    const can = insForm.elements.seguroCancelacion;
+    /* seguros de Belsue: lo que aún no tiene precio no se ofrece; el de accidentes, obligatorio, avisa de que se pagará aparte */
+    const insurance = () => {
+      const a = fees.seguroAccidentes, c = fees.seguroCancelacion;
+      $('#insAcc').hidden = !a; $('#insAccPend').hidden = Boolean(a); $('#insCan').hidden = !c;
+      $('[data-precio-accidentes]', insForm).textContent = a ? `· ${eur(a)}` : '';
+      $('[data-precio-cancelacion]', insForm).textContent = c ? `· ${eur(c)}` : '';
+      if (!c) can.checked = false;
+    };
     const sumRows = $('#insSumRows');
     const eur = (n) => new Intl.NumberFormat(document.documentElement.lang === 'en' ? 'en-IE' : 'es-ES', { style: 'currency', currency: 'EUR', minimumFractionDigits: Number.isInteger(n) ? 0 : 2 }).format(n);
     const row = (k, v, cls) => { const d = document.createElement('div'); if (cls) d.className = cls; const dt = document.createElement('dt'); dt.textContent = k; const dd = document.createElement('dd'); if (v && v.nodeType) dd.appendChild(v); else { dd.textContent = v; if (/^\d[\d.,\s\u00a0\u202f]*€$|^€/.test(v)) dd.className = 'num'; } d.append(dt, dd); return d; };
     const summary = () => {
-      const m = $('input[name=modalidad]:checked', insForm), sg = $('input[name=seguro]:checked', insForm);
-      $$('[data-seguro-precio]', insForm).forEach((x) => { x.textContent = fees.seguroDia ? `· ${eur(fees.seguroDia)}` : `· ${F.resSeguroPend}`; });
+      const m = $('input[name=modalidad]:checked', insForm);
       if (!sumRows) return;
       sumRows.textContent = '';
       if (!m) { sumRows.appendChild(row(F.resElige, '')); lbl.textContent = orig; return; }
@@ -535,7 +539,8 @@ ${I.canal ? `<div class="ok-canal"><p>${esc(I.canal.text)}</p><a class="btn btn-
       sumRows.appendChild(row(F.resCuota[m.value], eur(fees[m.value] || 0)));
       const g = (fees.gestion && fees.gestion[m.value]) || 0;
       if (g) { sumRows.appendChild(row(F.resGestion, eur(g))); total += g; }
-      if (sg && sg.value === 'dia') { sumRows.appendChild(row(F.resSeguro, fees.seguroDia ? eur(fees.seguroDia) : F.resSeguroPend)); total += fees.seguroDia || 0; }
+      sumRows.appendChild(row(F.resSeguro, fees.seguroAccidentes ? eur(fees.seguroAccidentes) : F.resSeguroPend)); total += fees.seguroAccidentes || 0;
+      if (can.checked && fees.seguroCancelacion) { sumRows.appendChild(row(F.resCancelacion, eur(fees.seguroCancelacion))); total += fees.seguroCancelacion; }
       const tv = document.createElement('span'); tv.textContent = eur(total); const sm = document.createElement('small'); sm.textContent = F.resIva; tv.appendChild(sm);
       sumRows.appendChild(row(F.resTotal, tv, 'tot'));
       if (!submit.disabled) lbl.textContent = fill(F.submitTotal, { total: eur(total) });
@@ -546,7 +551,7 @@ ${I.canal ? `<div class="ok-canal"><p>${esc(I.canal.text)}</p><a class="btn btn-
       let d = null; try { d = JSON.parse(sessionStorage.getItem(DKEY) || 'null'); } catch (x) { d = null; }
       if (!d) return false;
       Object.keys(d).forEach((k) => { const el = insForm.elements[k]; if (!el) return; if (el.length && el[0] && (el[0].type === 'radio')) { $$(`input[name="${k}"]`, insForm).forEach((r) => { r.checked = r.value === d[k]; }); } else if (el.type === 'checkbox') el.checked = d[k] === el.value; else el.value = d[k]; });
-      $$('input[name=modalidad],input[name=seguro]', insForm).forEach((r) => { if (r.checked) r.dispatchEvent(new Event('change')); });
+      $$('input[name=modalidad]', insForm).forEach((r) => { if (r.checked) r.dispatchEvent(new Event('change')); });
       return true;
     };
     insForm.addEventListener('change', () => { summary(); save(); });
@@ -594,7 +599,7 @@ ${I.canal ? `<div class="ok-canal"><p>${esc(I.canal.text)}</p><a class="btn btn-
       .then((r) => (r.ok ? r.json() : Promise.reject(new Error('status'))))
       .then((s) => {
         if (s.fees) fees = Object.assign(fees, s.fees);
-        summary();
+        insurance(); summary();
         if (s.open) { insForm.hidden = false; if (loads > 1) state.hidden = true; if (s.remaining <= 50) say(fill(F.remaining, { n: s.remaining })); }
         else if (s.full) say(F.full);
         else if (Date.now() < Date.parse(s.opens)) {

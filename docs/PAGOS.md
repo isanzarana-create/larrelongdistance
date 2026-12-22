@@ -31,11 +31,14 @@ El código no fija los métodos de pago, salvo Klarna, que está excluida (decis
 | `INSCRIPCION_CIERRA` | opcional; por defecto `2027-10-15T23:59:59+02:00` |
 | `INSCRIPCION_PLAZAS` | opcional; por defecto `300` (cuenta por corredor, también en relevos) |
 | `GASTOS_GESTION_PCT` | porcentaje de gastos de gestión sobre la cuota. Vacío = no se cobran |
-| `SEGURO_DIA_COSTE` | lo que cobra la aseguradora por participante, en euros. Vacío = seguro sin precio: no se cobra en la inscripción |
-| `SEGURO_DIA_SUPLEMENTO` | euros que se suman al coste del seguro |
+| `BELSUE_ACCIDENTES` | cotización de Belsue del seguro individual de accidentes, por corredor, en euros (sin margen). `0` o vacío = sin precio |
+| `BELSUE_CANCELACION` | cotización de Belsue del seguro de cancelación, por corredor, en euros (sin margen). `0` o vacío = opción oculta |
+| `BELSUE_MARGEN_PCT` | porcentaje interno que se suma a las dos cotizaciones. Si falta, no se ofrece ningún seguro (para no cobrar de menos) |
 | `SHEETS_INSCRIPCIONES_URL` | opcional; app web de Apps Script para una hoja «Inscripciones» (columnas en `_lib/sheets.mjs`, `INS_HEADERS`) |
 
-Los gastos de gestión y el seguro son datos internos: sus valores van solo en Netlify, porque este repositorio es público. El corredor ve los importes en euros antes de pagar. Cambiar una variable exige un nuevo despliegue.
+**Seguros.** El de accidentes es obligatorio para todos, también con licencia, y se suma solo. Mientras no tenga precio, la inscripción se abre igual: el formulario avisa de que se pagará aparte y la ficha queda «pendiente de cobro» (aviso interno y hoja). El de cancelación es una casilla opcional. La licencia o la póliza acreditan solo la responsabilidad civil.
+
+Los gastos de gestión y los seguros son datos internos: sus valores van solo en Netlify, porque este repositorio es público. El corredor ve los importes en euros antes de pagar. Cambiar una variable exige un nuevo despliegue.
 
 Las claves las pegas tú en Netlify. Nunca van en el repositorio ni en un chat.
 
@@ -47,7 +50,7 @@ Las claves las pegas tú en Netlify. Nunca van en el repositorio ni en un chat.
 
 ### D. Paso a real (antes del 2 ene 2027)
 1. Cambia `STRIPE_SECRET_KEY` a `sk_live_…`. Crea el webhook en modo real y pon su `whsec_…`.
-2. **Antes de fusionar:** el reglamento ya lleva los arts. 7, 9, 15, 16, 17 y 19 nuevos (ES, EU, EN). La lista de causas médicas del art. 17.2 está publicada. `GASTOS_GESTION_PCT` debe dar los totales del art. 7 (194,25 € y 141,75 €). Después, fusiona la rama en `main`.
+2. **Antes de fusionar:** el reglamento ya lleva los arts. 7, 9, 15, 16, 17 y 19 nuevos (ES, EU, EN). La lista de causas médicas del art. 17.2 está publicada. `GASTOS_GESTION_PCT` debe dar los totales del art. 7 (188,70 € y 137,70 €). Después, fusiona la rama en `main`.
 3. Haz un pago real pequeño de prueba si quieres y devuélvelo desde el panel.
 
 ## Seguridad de los datos

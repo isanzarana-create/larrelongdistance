@@ -49,6 +49,14 @@ const envNum = (name) => {
   return 0;
 };
 
+/** Cotización de Belsue + margen interno, en céntimos. Sin cotización o sin margen devuelve 0: antes oculto que cobrado de menos. */
+const precioBelsue = (name) => {
+  const coste = cents(envNum(name));
+  if (!coste) return { coste: 0, precio: 0 };
+  if (!String(process.env.BELSUE_MARGEN_PCT || '').trim()) { console.log(`[inscripcion] ATENCIÓN: hay ${name} pero falta BELSUE_MARGEN_PCT; el seguro no se ofrece`); return { coste: 0, precio: 0 }; }
+  return { coste, precio: Math.round((coste * (100 + envNum('BELSUE_MARGEN_PCT'))) / 100) };
+};
+
 export const insCfg = () => ({
   stripeKey: process.env.STRIPE_SECRET_KEY || '',
   webhookSecret: process.env.STRIPE_WEBHOOK_SECRET || '',
@@ -60,9 +68,9 @@ export const insCfg = () => ({
   // Datos internos: solo en variables de Netlify. Este repositorio es público: no escribas aquí sus valores.
   // Gastos de gestión: porcentaje sobre la cuota (vacío = no se cobran).
   gestionPct: envNum('GASTOS_GESTION_PCT'),
-  // Seguro de día = coste de la aseguradora + suplemento por participante. Sin coste, aún no hay precio y no se cobra.
-  seguroCoste: envNum('SEGURO_DIA_COSTE'),
-  seguroDia: envNum('SEGURO_DIA_COSTE') > 0 ? (cents(envNum('SEGURO_DIA_COSTE')) + cents(envNum('SEGURO_DIA_SUPLEMENTO'))) / 100 : 0,
+  // Seguros de Belsue: cotización por corredor (euros). Sin cotización (vacío o 0) no hay precio y la opción queda oculta.
+  accidentes: precioBelsue('BELSUE_ACCIDENTES'), // obligatorio para todos, también con licencia federativa
+  cancelacion: precioBelsue('BELSUE_CANCELACION'), // opcional
   iva: 21, // las cuotas llevan el IVA incluido (decisión de Ignacio, 14 dic 2026)
   taxRateId: process.env.STRIPE_TAX_RATE_ID || '',
   facturas: process.env.STRIPE_FACTURAS === 'si',
@@ -152,10 +160,10 @@ export function validateIns(raw) {
   f.emergenciaNombre = oneLine(raw.emergenciaNombre, 120); if (!f.emergenciaNombre) bad.emergenciaNombre = 'required';
   f.emergenciaTelefono = oneLine(raw.emergenciaTelefono, 30).replace(/[^\d+ ]/g, ''); if (f.emergenciaTelefono.replace(/\D/g, '').length < 9) bad.emergenciaTelefono = 'phone';
   f.club = oneLine(raw.club, 120);
-  f.seguro = String(raw.seguro || ''); if (!['licencia', 'poliza', 'dia'].includes(f.seguro)) bad.seguro = 'required';
-  f.seguroEntidad = f.seguro === 'dia' ? '' : oneLine(raw.seguroEntidad, 120);
-  f.seguroNumero = f.seguro === 'dia' ? '' : oneLine(raw.seguroNumero, 60);
-  if (f.seguro && f.seguro !== 'dia') { if (!f.seguroEntidad) bad.seguroEntidad = 'required'; if (!f.seguroNumero) bad.seguroNumero = 'required'; }
+  // Responsabilidad civil personal (el de accidentes es el de Belsue, obligatorio para todos).
+  f.seguro = String(raw.seguro || ''); if (!['licencia', 'poliza'].includes(f.seguro)) bad.seguro = 'required';
+  f.seguroEntidad = oneLine(raw.seguroEntidad, 120); if (!f.seguroEntidad) bad.seguroEntidad = 'required';
+  f.seguroNumero = oneLine(raw.seguroNumero, 60); if (!f.seguroNumero) bad.seguroNumero = 'required';
   f.talla = String(raw.talla || '').toUpperCase(); if (!TALLAS.includes(f.talla)) bad.talla = 'required';
   f.corte = String(raw.corte || ''); if (!['hombre', 'mujer'].includes(f.corte)) bad.corte = 'required';
   f.conocio = String(raw.conocio || ''); if (!CONOCIO.includes(f.conocio)) bad.conocio = 'required';
@@ -166,6 +174,8 @@ export function validateIns(raw) {
   if (!yes(raw.aceptaSeguro)) bad.aceptaSeguro = 'consent';
   if (!yes(raw.aceptaNoReembolso)) bad.aceptaNoReembolso = 'consent';
   if (!yes(raw.consentimiento)) bad.consentimiento = 'consent';
+  // Seguro de cancelación, opcional. Si ya no hay precio, se avisa: nadie debe creer que lo ha contratado.
+  f.seguroCancelacion = yes(raw.seguroCancelacion); if (f.seguroCancelacion && !insCfg().cancelacion.precio) bad.seguroCancelacion = 'unavailable';
   // Permiso de imagen: obligatorio (decisión de Ignacio, 16 dic 2026; art. 15 del reglamento).
   f.permisoImagen = yes(raw.permisoImagen); if (!f.permisoImagen) bad.permisoImagen = 'consent';
   // Opcional y separado (no condiciona la inscripción).

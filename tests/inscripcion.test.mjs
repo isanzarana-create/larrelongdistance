@@ -69,7 +69,7 @@ test('crea la página de pago con métodos dinámicos, importe y caducidad', asy
   assert.equal(a.customer_email, 'ane@example.com');
   assert.deepEqual(a.line_items[0].tax_rates, ['txr_1'], 'IVA 21 % incluido desglosado en Stripe');
   assert.equal(taxRates[0].inclusive, true); assert.equal(taxRates[0].percentage, 21);
-  assert.equal(a.line_items.length, 1, 'sin seguro de día no hay segunda línea');
+  assert.equal(a.line_items.length, 1, 'sin precio de seguros no hay segunda línea');
   assert.equal(a.metadata.talla, 'M mujer');
   assert.equal(lib.ivaDesglose(18500).base, 15289); assert.equal(lib.ivaDesglose(18500).iva, 3211);
   assert.ok(a.expires_at - Date.now() / 1000 >= 30 * 60);
@@ -152,46 +152,84 @@ test('relevos: máximo 4 por equipo', async () => {
   assert.equal(fifth.status, 409); assert.equal((await fifth.json()).error, 'teamfull');
 });
 
-test('seguro de día: sin precio queda pendiente; con precio va en una segunda línea sin IVA', async () => {
-  let r = await post(base({ email: 'dia1@example.com', documento: '12121212M', seguro: 'dia', seguroEntidad: '', seguroNumero: '' }));
-  assert.equal(r.status, 200);
-  let a = createdArgs.at(-1);
-  assert.equal(a.line_items.length, 1); assert.equal(a.metadata.seguroDia, 'pendiente de precio');
-  process.env.SEGURO_DIA_COSTE = '10,50'; process.env.SEGURO_DIA_SUPLEMENTO = '2';
-  const g = await (await ins(new Request('http://x/api/inscripcion'), {})).json();
-  assert.equal(g.fees.seguroDia, 12.5);
-  r = await post(base({ email: 'dia2@example.com', documento: '13131313S', seguro: 'dia', seguroEntidad: '', seguroNumero: '' }));
-  assert.equal(r.status, 200);
-  a = createdArgs.at(-1);
-  assert.equal(a.line_items.length, 2); assert.equal(a.line_items[1].price_data.unit_amount, 1250); assert.equal(a.line_items[1].tax_rates, undefined);
-  assert.equal([...sessions.values()].at(-1).amount_total, 18500 + 1250);
-  delete process.env.SEGURO_DIA_COSTE; delete process.env.SEGURO_DIA_SUPLEMENTO;
+const BELSUE = { BELSUE_ACCIDENTES: '10,50', BELSUE_CANCELACION: '7', BELSUE_MARGEN_PCT: '4' };
+const conPrecios = async (vars, fn) => { Object.assign(process.env, vars); try { await fn(); } finally { Object.keys(BELSUE).forEach((k) => delete process.env[k]); } };
+const tarifas = async () => (await (await ins(new Request('http://x/api/inscripcion'), {})).json()).fees;
+
+test('seguro de accidentes: obligatorio también con licencia; sin precio queda pendiente', async () => {
+  assert.equal((await post(base({ email: 'dia1@example.com', documento: '61000001E' }))).status, 200);
+  const a = createdArgs.at(-1);
+  assert.equal(a.line_items.length, 1); assert.equal(a.metadata.seguroAccidentes, 'pendiente de precio');
+  const rec = await lib.get('inscripciones', lib.keyOf('dia1@example.com'));
+  assert.equal(rec.seguroPendiente, true);
+});
+
+test('seguro de accidentes: con precio se suma siempre, en línea aparte y sin IVA', async () => conPrecios(BELSUE, async () => {
+  assert.equal((await tarifas()).seguroAccidentes, 10.92);
+  for (const [i, seguro] of ['licencia', 'poliza'].entries()) {
+    assert.equal((await post(base({ email: `acc${i}@example.com`, documento: ['61000002T', '61000003R'][i], seguro }))).status, 200);
+    const a = createdArgs.at(-1);
+    assert.deepEqual(a.line_items.map((l) => l.price_data.unit_amount), [18500, 1092]);
+    assert.equal(a.line_items[1].tax_rates, undefined); assert.equal(a.metadata.seguroAccidentes, 'cobrado');
+  }
+}));
+
+test('RC personal: la opción antigua «seguro de día» ya no se admite', () => {
+  assert.equal(lib.validateIns(base({ seguro: 'dia' })).bad.seguro, 'required');
+  assert.equal(lib.validateIns(base({ seguroNumero: '' })).bad.seguroNumero, 'required');
+});
+
+test('seguro de cancelación: opcional, con precio propio y compatible con licencia o póliza', async () => conPrecios(BELSUE, async () => {
+  assert.equal((await tarifas()).seguroCancelacion, 7.28);
+  for (const [i, seguro] of ['licencia', 'poliza'].entries()) {
+    assert.equal((await post(base({ email: `can${i}@example.com`, documento: ['61000004W', '61000005A'][i], seguro, seguroCancelacion: 'si' }))).status, 200);
+    const a = createdArgs.at(-1);
+    assert.deepEqual(a.line_items.map((l) => l.price_data.unit_amount), [18500, 1092, 728]);
+    assert.equal(a.line_items[2].tax_rates, undefined); assert.equal(a.metadata.seguroCancelacion, 'cobrado');
+  }
+}));
+
+test('seguro de cancelación: sin precio no se ofrece y no se acepta en silencio', async () => {
+  assert.equal((await tarifas()).seguroCancelacion, null);
+  const r = await post(base({ email: 'sincan@example.com', documento: '61000006G', seguroCancelacion: 'si' }));
+  assert.equal(r.status, 422); assert.equal((await r.json()).fields.seguroCancelacion, 'unavailable');
+});
+
+test('precios de Belsue: cada uno va por su cuenta, y sin margen configurado no se ofrece ninguno', async () => {
+  await conPrecios({ BELSUE_CANCELACION: '7', BELSUE_MARGEN_PCT: '4' }, async () => { const f = await tarifas(); assert.equal(f.seguroAccidentes, null); assert.equal(f.seguroCancelacion, 7.28); });
+  await conPrecios({ BELSUE_ACCIDENTES: '10,50', BELSUE_CANCELACION: '0' }, async () => { const f = await tarifas(); assert.equal(f.seguroAccidentes, null); assert.equal(f.seguroCancelacion, null); });
+});
+
+test('si llega el precio con una página de pago abierta, no se reutiliza la antigua sin seguro', async () => {
+  const d = base({ email: 'llega@example.com', documento: '61000007M' });
+  const u1 = (await (await post(d)).json()).url;
+  await conPrecios(BELSUE, async () => { const j = await (await post(d)).json(); assert.notEqual(j.url, u1); assert.equal(createdArgs.at(-1).line_items.length, 2); });
 });
 
 test('gastos de gestión: solo sobre la cuota, redondeo al céntimo, mismo importe en formulario, cobro, correos y hoja', async () => {
   const { insRunnerEmail, insInternal } = await import('../netlify/functions/_lib/emails-inscripcion.mjs');
   const { insRowOf, INS_HEADERS } = await import('../netlify/functions/_lib/sheets.mjs');
   const { gestionDe } = await import('../netlify/functions/_lib/inscripcion.mjs');
-  process.env.GASTOS_GESTION_PCT = '7,3 %'; process.env.SEGURO_DIA_COSTE = '10,50'; process.env.SEGURO_DIA_SUPLEMENTO = '2';
+  process.env.GASTOS_GESTION_PCT = '7,3 %'; Object.assign(process.env, BELSUE);
   try {
     const g = await (await ins(new Request('http://x/api/inscripcion'), {})).json();
     assert.deepEqual(g.fees.gestion, { individual: 13.51, relevos: 9.86 }); // 13,505 y 9,855 €
     assert.ok(!JSON.stringify(g).includes('7.3') && !JSON.stringify(g).includes('10.5'), 'ni el porcentaje ni el coste del seguro son públicos');
-    const r = await post(base({ email: 'gestion@example.com', documento: '15243687T', seguro: 'dia', seguroEntidad: '', seguroNumero: '' }));
+    const r = await post(base({ email: 'gestion@example.com', documento: '15243687T', seguroCancelacion: 'si' }));
     assert.equal(r.status, 200);
     const a = createdArgs.at(-1);
-    assert.deepEqual(a.line_items.map((l) => l.price_data.unit_amount), [18500, 1351, 1250]);
+    assert.deepEqual(a.line_items.map((l) => l.price_data.unit_amount), [18500, 1351, 1092, 728]);
     assert.deepEqual(a.line_items[1].tax_rates, a.line_items[0].tax_rates);
     assert.ok(!/7[.,]3|10[.,]5/.test(JSON.stringify(a)), 'Stripe no enseña los datos internos');
-    const rec = { ref: 'UTL-AAAA-BBBB', nombre: 'Ane', apellidos: 'E', modalidad: 'individual', importe: 21101, importeCuota: 18500, importeGestion: 1351, importeSeguro: 1250, costeSeguro: 1050, talla: 'S', corte: 'mujer', seguro: 'dia', documento: '15243687T', numero: 5 };
-    for (const lang of ['es', 'eu', 'en']) assert.match(insRunnerEmail(lang, rec).text, /13[.,]51/);
+    const rec = { ref: 'UTL-AAAA-BBBB', nombre: 'Ane', apellidos: 'E', modalidad: 'individual', importe: 21671, importeCuota: 18500, importeGestion: 1351, importeSeguro: 1092, costeSeguro: 1050, importeCancelacion: 728, costeCancelacion: 700, talla: 'S', corte: 'mujer', seguro: 'licencia', documento: '15243687T', numero: 5 };
+    for (const lang of ['es', 'eu', 'en']) { const m = insRunnerEmail(lang, rec).text; assert.match(m, /13[.,]51/); assert.match(m, /10[.,]92/); assert.match(m, /7[.,]28/); }
     assert.ok(!/10[.,]50/.test(insRunnerEmail('es', rec).text), 'el corredor no ve el coste interno');
-    assert.match(insInternal(rec).text, /aseguradora 10,50/);
-    assert.equal(insRowOf(rec).length, INS_HEADERS.length); assert.deepEqual(insRowOf(rec).slice(-2), [13.51, 10.5]);
+    assert.match(insInternal(rec).text, /Belsue 10,50/); assert.match(insInternal(rec).text, /Belsue 7,00/);
+    assert.equal(insRowOf(rec).length, INS_HEADERS.length); assert.deepEqual(insRowOf(rec).slice(-4), [13.51, 10.5, 7.28, 7]);
     assert.equal(gestionDe(18500, 0), 0);
     process.env.GASTOS_GESTION_PCT = 'cinco';
     assert.equal((await (await ins(new Request('http://x/api/inscripcion'), {})).json()).fees.gestion.individual, 0);
-  } finally { delete process.env.GASTOS_GESTION_PCT; delete process.env.SEGURO_DIA_COSTE; delete process.env.SEGURO_DIA_SUPLEMENTO; }
+  } finally { delete process.env.GASTOS_GESTION_PCT; Object.keys(BELSUE).forEach((k) => delete process.env[k]); }
 });
 
 test('cerrada antes de la apertura', async () => {

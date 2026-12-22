@@ -17,9 +17,9 @@ const PAGES = {
   en: { form: '/en/registration/', ok: '/en/registration/confirmation/' }
 };
 const PRODUCT = {
-  es: { individual: 'Inscripción individual', relevos: 'Inscripción en relevos (1 participante)', gestion: 'Gastos de gestión', seguro: 'Seguro de día de la organización', seguroDesc: 'Seguro de accidentes y RC para el día de la prueba', desc: 'I Edición · 29–31 oct 2027 · 227 km · Vitoria-Gasteiz · IVA incluido', note: 'La cuota no se devuelve, salvo por las causas médicas del art. 17 del reglamento. Tu plaza se confirma al completarse el pago.' },
-  eu: { individual: 'Izen-ematea bakarka', relevos: 'Izen-ematea erreleboka (parte-hartzaile 1)', gestion: 'Kudeaketa-gastuak', seguro: 'Antolakuntzaren eguneko asegurua', seguroDesc: 'Proba egunerako istripu- eta EZ-asegurua', desc: 'I. Edizioa · 2027ko urr. 29–31 · 227 km · Vitoria-Gasteiz · BEZa barne', note: 'Kuota ez da itzultzen, araudiaren 17. artikuluko arrazoi medikoengatik izan ezik. Zure plaza ordainketa amaitzean berresten da.' },
-  en: { individual: 'Solo registration', relevos: 'Relay registration (1 runner)', gestion: 'Handling fee', seguro: 'Organisation day insurance', seguroDesc: 'Accident and liability insurance for race day', desc: '1st Edition · 29–31 Oct 2027 · 227 km · Vitoria-Gasteiz · VAT included', note: 'The fee is not refundable, except for the medical reasons in art. 17 of the rules. Your place is confirmed once payment is complete.' }
+  es: { individual: 'Inscripción individual', relevos: 'Inscripción en relevos (1 participante)', gestion: 'Gastos de gestión', seguro: 'Seguro individual de accidentes (Belsue)', seguroDesc: 'Obligatorio para todos los participantes', cancelacion: 'Seguro de cancelación (Belsue)', cancelacionDesc: 'Opcional · se rige por las condiciones de Belsue', desc: 'I Edición · 29–31 oct 2027 · 227 km · Vitoria-Gasteiz · IVA incluido', note: 'La cuota no se devuelve, salvo por las causas médicas del art. 17 del reglamento. Tu plaza se confirma al completarse el pago.' },
+  eu: { individual: 'Izen-ematea bakarka', relevos: 'Izen-ematea erreleboka (parte-hartzaile 1)', gestion: 'Kudeaketa-gastuak', seguro: 'Banakako istripu-asegurua (Belsue)', seguroDesc: 'Nahitaezkoa parte-hartzaile guztientzat', cancelacion: 'Ezeztapen-asegurua (Belsue)', cancelacionDesc: 'Aukerakoa · Belsueren baldintzek arautzen dute', desc: 'I. Edizioa · 2027ko urr. 29–31 · 227 km · Vitoria-Gasteiz · BEZa barne', note: 'Kuota ez da itzultzen, araudiaren 17. artikuluko arrazoi medikoengatik izan ezik. Zure plaza ordainketa amaitzean berresten da.' },
+  en: { individual: 'Solo registration', relevos: 'Relay registration (1 runner)', gestion: 'Handling fee', seguro: 'Individual accident insurance (Belsue)', seguroDesc: 'Mandatory for all participants', cancelacion: 'Cancellation insurance (Belsue)', cancelacionDesc: 'Optional · governed by Belsue’s terms and conditions', desc: '1st Edition · 29–31 Oct 2027 · 227 km · Vitoria-Gasteiz · VAT included', note: 'The fee is not refundable, except for the medical reasons in art. 17 of the rules. Your place is confirmed once payment is complete.' }
 };
 
 const window_ = () => { const c = insCfg(); const now = Date.now(); return { open: now >= Date.parse(c.opens) && now <= Date.parse(c.closes), before: now < Date.parse(c.opens) }; };
@@ -41,7 +41,7 @@ export default async (req, ctx) => {
     const left = [c.opens, c.closes].map((d) => Math.floor((Date.parse(d) - Date.now()) / 1000)).filter((x) => x >= 0);
     const ttl = Math.min(15, ...left);
     const ready = Boolean(stripe()) && hayClave() && !testOnPublic(url);
-    return json(200, { open: ready && w.open && taken < c.capacity, opens: c.opens, closes: c.closes, remaining: Math.max(0, c.capacity - taken), full: taken >= c.capacity, fees: { individual: c.feeSolo, relevos: c.feeRelay, gestion: { individual: gestionDe(cents(c.feeSolo)) / 100, relevos: gestionDe(cents(c.feeRelay)) / 100 }, seguroDia: c.seguroDia || null, iva: c.iva }, ready }, ttl > 0 ? { 'netlify-cdn-cache-control': `public, max-age=${ttl}` } : {});
+    return json(200, { open: ready && w.open && taken < c.capacity, opens: c.opens, closes: c.closes, remaining: Math.max(0, c.capacity - taken), full: taken >= c.capacity, fees: { individual: c.feeSolo, relevos: c.feeRelay, gestion: { individual: gestionDe(cents(c.feeSolo)) / 100, relevos: gestionDe(cents(c.feeRelay)) / 100 }, seguroAccidentes: c.accidentes.precio / 100 || null, seguroCancelacion: c.cancelacion.precio / 100 || null, iva: c.iva }, ready }, ttl > 0 ? { 'netlify-cdn-cache-control': `public, max-age=${ttl}` } : {});
   }
   if (req.method !== 'POST') return json(405, { ok: false, error: 'server' }, { Allow: 'GET, POST' });
 
@@ -78,7 +78,9 @@ export default async (req, ctx) => {
   if (prev && prev.estado === 'procesando' && holds(prev, now)) return json(409, { ok: false, error: 'processing' });
   // Página de pago aún abierta para este correo: si los datos son los mismos, se reutiliza (no se reserva una segunda plaza).
   // Si ha cambiado algo (modalidad, equipo, talla…), se cierra la anterior y se crea otra con los datos e importe nuevos.
-  const huella = dataPrint({ ...f, lang });
+  // También si cambia el precio de un seguro: la página antigua cobraría otro importe.
+  const seguro = c.accidentes.precio, cancelacion = f.seguroCancelacion ? c.cancelacion.precio : 0;
+  const huella = dataPrint({ ...f, lang, seguros: [seguro, cancelacion] });
   const open = prev && holds(prev, now) && prev.url;
   if (open && prev.huella === huella) return json(200, { ok: true, url: prev.url, reused: true });
 
@@ -120,20 +122,20 @@ export default async (req, ctx) => {
   // Se conserva el número solo si es la misma persona (mismo correo y mismo documento).
   const ref = prev && prev.ref && prev.documento === f.documento ? prev.ref : newCode('UTL');
   const cuota = cents(f.modalidad === 'relevos' ? c.feeRelay : c.feeSolo);
-  // Seguro de día: se cobra en el mismo pago solo si ya tiene precio (SEGURO_DIA_COSTE); si no, queda pendiente.
-  const seguro = f.seguro === 'dia' && c.seguroDia > 0 ? cents(c.seguroDia) : 0;
+  // Seguro de accidentes: obligatorio para todos. Se cobra aquí si ya tiene precio; si no, queda pendiente y se cobra aparte.
   const gestion = gestionDe(cuota);
-  const amount = cuota + gestion + seguro;
+  const amount = cuota + gestion + seguro + cancelacion;
   const P = PRODUCT[lang];
   // Se vuelve a la misma web desde la que se envió el formulario. process.env.URL no sirve: en las previsualizaciones también es la web pública.
   const origin = /^https:\/\/[a-z0-9-]+--larrelongdistance\.netlify\.app$/.test(url.origin) ? url.origin : base.origin;
   const pages = PAGES[lang];
-  const meta = { ref, key, modalidad: f.modalidad, equipo: f.equipo.slice(0, 80), codigo: f.codigo, lang, talla: `${f.talla} ${f.corte}`, seguroDia: f.seguro === 'dia' ? (seguro ? 'cobrado' : 'pendiente de precio') : 'no' };
+  const meta = { ref, key, modalidad: f.modalidad, equipo: f.equipo.slice(0, 80), codigo: f.codigo, lang, talla: `${f.talla} ${f.corte}`, seguroAccidentes: seguro ? 'cobrado' : 'pendiente de precio', seguroCancelacion: cancelacion ? 'cobrado' : 'no' };
   const iva = await ivaRateId(s);
-  // El seguro es una prima de seguro: va sin IVA (art. 20.Uno.16 LIVA); a confirmar con el asesor de Ignacio.
+  // Los seguros son primas de seguro: van sin IVA (art. 20.Uno.16 LIVA); a confirmar con el asesor de Ignacio.
   const line_items = [{ quantity: 1, price_data: { currency: 'eur', unit_amount: cuota, product_data: { name: `Ultra Trail Larre® 2027 · ${P[f.modalidad]}`, description: P.desc } }, ...(iva ? { tax_rates: [iva] } : {}) }];
   if (gestion) line_items.push({ quantity: 1, price_data: { currency: 'eur', unit_amount: gestion, product_data: { name: P.gestion } }, ...(iva ? { tax_rates: [iva] } : {}) });
   if (seguro) line_items.push({ quantity: 1, price_data: { currency: 'eur', unit_amount: seguro, product_data: { name: P.seguro, description: P.seguroDesc } } });
+  if (cancelacion) line_items.push({ quantity: 1, price_data: { currency: 'eur', unit_amount: cancelacion, product_data: { name: P.cancelacion, description: P.cancelacionDesc } } });
 
   let session;
   try {
@@ -157,7 +159,7 @@ export default async (req, ctx) => {
     return falla(502, 'server');
   }
 
-  const record = { ...f, ref, lang, huella, estado: 'pendiente', importe: amount, importeCuota: cuota, importeGestion: gestion, importeSeguro: seguro, costeSeguro: seguro ? cents(c.seguroCoste) : 0, seguroPendiente: f.seguro === 'dia' && !seguro, sesion: session.id, huecos, url: session.url, caduca: new Date(expires * 1000).toISOString(), creada: prev?.creada || new Date(now).toISOString(), actualizada: new Date(now).toISOString() };
+  const record = { ...f, ref, lang, huella, estado: 'pendiente', importe: amount, importeCuota: cuota, importeGestion: gestion, importeSeguro: seguro, costeSeguro: c.accidentes.coste, seguroPendiente: !seguro, importeCancelacion: cancelacion, costeCancelacion: cancelacion ? c.cancelacion.coste : 0, sesion: session.id, huecos, url: session.url, caduca: new Date(expires * 1000).toISOString(), creada: prev?.creada || new Date(now).toISOString(), actualizada: new Date(now).toISOString() };
   try {
     await setStrict('inscripciones', key, record);
     await setStrict('inscripciones-documento', docKey(f.documento), { key });

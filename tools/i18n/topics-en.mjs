@@ -23,7 +23,7 @@ export default {
         '<strong>Six checkpoints</strong>: four confirmed (Peñacerrada, Laguardia, Santa Cruz de Campezo and Agurain) and two still to be set.',
         '<strong>60-hour time limit</strong> from the start (Friday 29 October, 14:00): the finish closes on Monday 1 November at 1:00 a.m. The cut-off is based on a reference average of 4 km/h and the 60-hour limit leaves a margin over that average (<a href="/en/rules/#art-9">article 9</a>).',
         '<strong>Cut-off control at Cabredo</strong> (km 106.6): you must pass before 16:40 on Saturday 30. Your <strong>drop bag</strong> is there too: up to 40 litres, handed in at the start and returned at the finish.',
-        '<strong>300 places</strong>. Entry: <strong>€185</strong> solo and <strong>€135</strong> per runner in relay teams, plus a handling fee.'
+        '<strong>300 places</strong>. Entry: <strong>€185</strong> solo and <strong>€135</strong> per runner in relay teams, plus a handling fee and the mandatory individual accident insurance.'
       ]],
       ['Zero Waste Code', [
         'What goes into the mountains with you comes out with you. When you are self-supported, that includes every wrapper: whoever carries their food carries their rubbish too. Leaving any waste on the course is penalised.'
@@ -60,14 +60,14 @@ export default {
       ]],
       ['How a team registers', [
         'Each member pre-registers separately, choosing the relay option and the same team name. Each one must meet the entry requirements individually: 18 or over, with previous long-distance mountain racing experience.',
-        'Entry is <strong>€135 per runner</strong> (€405 for a team of 3; €540 for a team of 4), plus a handling fee. Pre-registration (no payment) has been open since 1 December 2026 and does not guarantee a place; registration with payment opens on 2 January 2027, and your place is confirmed once you pay.',
+        'Entry is <strong>€135 per runner</strong> (€405 for a team of 3; €540 for a team of 4), plus a handling fee and the mandatory individual accident insurance. Pre-registration (no payment) has been open since 1 December 2026 and does not guarantee a place; registration with payment opens on 2 January 2027, and your place is confirmed once you pay.',
         'Whoever handles the team’s registration is the contact person with the organisation. Every member is individually bound by the rules, and a serious breach by one member can affect the whole team.'
       ]]
     ],
     faq: [
       ['How many people are in a relay team?', '3 or 4, with one bib and one tracker per team.'],
       ['How do we split the 227 km?', 'However you like. The only requirement is that, together, the team passes every checkpoint in the order of the official course.'],
-      ['How much does the relay cost?', '€135 per runner: €405 for a team of 3 and €540 for a team of 4, plus a handling fee.'],
+      ['How much does the relay cost?', '€135 per runner: €405 for a team of 3 and €540 for a team of 4, plus a handling fee and the mandatory individual accident insurance.'],
       ['Are there aid stations for relay teams?', 'No. The relay is also self-supported: no aid stations from the organisation, and outside assistance only at the <a href="/en/outside-assistance/">permitted points</a>.'],
       ['Can a relay team share the mandatory gear?', 'No. The requirement is individual: each runner carries the full <a href="/en/rules/#art-5">mandatory gear</a> for the whole leg they run (article 5 of the race rules).']
     ],
@@ -88,43 +88,45 @@ export default {
       ['Step 2 · Paid registration (from 2 January 2027)', [
         'Paid registration opens on <strong>2 January 2027</strong>. Your place is confirmed on payment, and by completing registration you expressly accept the <a href="/en/rules/">race rules</a> and the Zero Waste Code (article 7).',
         'If you pre-registered, you pay by entering the <strong>reference code</strong> you received by email. If you did not, you can register and pay directly from 2 January, while places last. Pre-registered runners have no separate payment window: they pay like everyone else, until entries sell out.',
-        'When your place is confirmed we ask for your ID document, and you declare your <a href="#mandatory-insurance">mandatory personal insurance</a> (article 11).'
+        'When your place is confirmed we ask for your ID document, you take out the individual accident insurance and you declare your civil liability insurance: these are the <a href="#mandatory-insurance">two mandatory insurances</a> (article 11).'
       ]],
-      ['Mandatory insurance: no proof of insurance, no bib', [
-        'To run Ultra Trail Larre® you need <strong>sports accident and civil liability insurance</strong> valid from 29 October to 1 November 2027 that expressly covers long-distance mountain racing competitions, including at night and self-supported. It is required by the <a href="/en/rules/">race rules</a> (article 11) and there are no exceptions.',
-        '<strong>Which insurance is accepted.</strong> One of these three options: (1) a <strong>2027 mountain federation licence</strong> of a type that covers competitions (many basic licences only cover recreational activity: check with your federation); (2) a <strong>private policy</strong> with equivalent cover; or (3) the optional <strong>one-off race insurance</strong> offered by the organiser, bought during registration, covering accidents and civil liability for the whole race. Its price will be published on this page before registration opens on 2 January 2027.',
-        '<strong>How to prove it, in three steps.</strong> (1) <strong>When you register</strong>, you declare which insurance you hold: federation and licence number, insurer and policy number, or the one-off race insurance. (2) <strong>By 15 October 2027</strong> inclusive, you upload your federation card or your insurer’s certificate through the link we will email you. (3) <strong>At bib collection</strong> we check it against your ID document.',
-        '<strong>If you do not prove it on time, you will not receive a bib or be allowed to start</strong>, and the entry fee is not refunded (articles 6 and 11).',
-        'If you live outside Spain, you need a licence from your own country or a policy that expressly covers Spain and trail racing competitions; the European Health Insurance Card does not replace this insurance. In relay teams, <strong>each runner provides proof of their own insurance</strong>.',
-        'The entry fee also includes the organiser’s accident insurance during the race. It is complementary: it does not replace your personal insurance.'
+      ['Mandatory insurance: without it, no bib', [
+        'To run Ultra Trail Larre® you need <strong>two insurances</strong>. The <a href="/en/rules/">race rules</a> require them (article 11), with no exceptions.',
+        '<strong>1. Belsue’s individual accident insurance.</strong> It is mandatory for every runner, <strong>even if you hold a federation licence</strong> or your own policy. You take it out when you register, it is added to the entry fee and it is governed by Belsue’s terms and conditions. If it has no price yet when you register, we will email you the price and you will pay it separately.',
+        '<strong>2. Civil liability insurance.</strong> Valid from 29 October to 1 November 2027 and expressly covering long-distance mountain racing competitions, including at night and self-supported. We accept a <strong>2027 mountain federation licence</strong> of a type that covers competitions (many basic licences only cover recreational activity: check with your federation) or a <strong>private policy</strong> with equivalent cover.',
+        '<strong>How to prove civil liability cover, in three steps.</strong> (1) <strong>When you register</strong>, you declare which insurance you hold: federation and licence number, or insurer and policy number. (2) <strong>By 15 October 2027</strong> inclusive, you send us your federation card or your insurer’s certificate through the channel we will indicate by email. (3) <strong>At bib collection</strong> we check it against your ID document.',
+        '<strong>If either one is missing by that date, you will not receive a bib or be allowed to start</strong>, and the entry fee is not refunded (articles 6 and 11).',
+        'If you live outside Spain, prove civil liability cover with a licence from your own country or a policy that expressly covers Spain and trail racing competitions; the European Health Insurance Card does not replace either of these insurances. In relay teams, <strong>each runner takes out and proves their own insurance</strong>.',
+        'The only insurance included in the entry fee is the accident insurance taken out by the organiser. It is complementary: it does not replace the other two.'
       ], 'mandatory-insurance'],
       ['Entry fees and what they include', [
-        '<strong>€185</strong> solo, plus a handling fee (VAT included).',
-        '<strong>€135 per runner</strong> in a relay team: €405 for a team of 3 and €540 for a team of 4, plus a handling fee (VAT included). The form shows the exact total before you pay.',
-        'The fee includes the <strong>organiser’s accident insurance</strong> during the race. It is complementary: your personal insurance is still mandatory.',
+        '<strong>€185</strong> solo, plus a handling fee and the mandatory individual accident insurance (VAT included).',
+        '<strong>€135 per runner</strong> in a relay team: €405 for a team of 3 and €540 for a team of 4, plus a handling fee and the mandatory individual accident insurance (VAT included). The form shows the amount before you pay and tells you if the accident insurance has no price yet.',
+        'The <strong>only insurance included in the fee is the accident insurance taken out by the organiser</strong>. Belsue’s individual accident insurance, mandatory, and cancellation insurance, optional, are added on top.',
         'The race is <a href="/en/self-supported/">self-supported</a>: there are no aid stations, for solo runners or for teams.'
       ]],
       ['Places', [
         'There are <strong>300 places</strong>, allocated in order of pre-registration. No bib reservations and no motivation letter.'
       ]],
       ['Who can enter', [
-        'You must be <strong>18 or over</strong> on race day, have previous long-distance mountain racing experience (this is not an entry-level race), accept the race rules and the Zero Waste Code, and <a href="#mandatory-insurance">prove your personal insurance</a> by 15 October 2027. In a relay team, each runner meets these requirements individually (articles 6 and 8 of the <a href="/en/rules/">race rules</a>).'
+        'You must be <strong>18 or over</strong> on race day, have previous long-distance mountain racing experience (this is not an entry-level race), accept the race rules and the Zero Waste Code, and <a href="#mandatory-insurance">have both mandatory insurances in order</a> by 15 October 2027 inclusive. In a relay team, each runner meets these requirements individually (articles 6 and 8 of the <a href="/en/rules/">race rules</a>).'
       ]],
       ['Withdrawals, cancellation and bib transfers', [
         'Entry fees are not refundable, except for the medical reasons in the rules: 50% for injury, surgery, hospitalisation or serious illness, until 15 October 2027, and 100% for pregnancy, until the start. The handling fee is not refunded in these cases. You can transfer your bib to another person until 30 September 2027, through the official procedure (article 17).',
+        'When the form offers it, you can add Belsue <strong>cancellation insurance</strong>, which is optional. If you take it out, it is governed by Belsue’s terms and conditions (article 17.4).',
         'If the organiser cancels the race before 1 May 2027, you get a full refund. From that date, every registered runner receives a voucher for the full amount, valid for the next edition (article 16).'
       ]]
     ],
     faq: [
       ['When does registration for Ultra Trail Larre® 2027 open?', 'Free pre-registration has been open since 1 December 2026. Paid registration opens on 2 January 2027, and your place is confirmed when you pay.'],
-      ['How much is the entry fee?', '€185 solo and €135 per runner in a relay team of 3 or 4, VAT included, plus a handling fee. The form shows the exact total before you pay. The fee includes the organiser’s accident insurance, which complements the personal insurance every runner must have.'],
+      ['How much is the entry fee?', '€185 solo and €135 per runner in a relay team of 3 or 4, VAT included, plus a handling fee and the mandatory individual accident insurance. The form shows the amount before you pay. The only insurance included in the fee is the accident insurance taken out by the organiser.'],
       ['Does pre-registration guarantee a place?', 'No. Your place is confirmed when you pay, from 2 January 2027. The 300 places are allocated in order of pre-registration.'],
       ['Can I register without pre-registering?', 'Yes. From 2 January 2027 you can register and pay directly, while places last.'],
       ['I pre-registered: how do I pay?', 'From 2 January 2027, by entering the reference code you received by email when you pre-registered. There is no separate payment window for pre-registered runners: you pay like everyone else, until entries sell out.'],
       ['Can I get a refund if I cannot run?', 'Only for the medical reasons in <a href="/en/rules/#art-17">article 17 of the rules</a>, with a certificate: 50% of the entry fee for a fracture or tear, surgery, hospitalisation or serious illness, until 15 October 2027, and 100% for pregnancy, until the start. The handling fee is not refunded. Otherwise, you can transfer your bib to another person until 30 September 2027. If the organiser cancels the race before 1 May 2027, you get a full refund; after that, you receive a voucher for the next edition.'],
-      ['Do I need a federation licence?', 'No, but you do need sports accident and civil liability insurance that covers long-distance mountain racing competitions. A 2027 mountain federation licence with competition cover, an equivalent private policy or the one-off race insurance offered during registration are all accepted.'],
-      ['What happens if I do not prove my insurance?', 'You must upload your licence or your insurer’s certificate by 15 October 2027. If you do not, you will not receive a bib or be allowed to start, and the entry fee is not refunded.'],
-      ['Is the insurance included in the entry fee enough?', 'No. The organiser’s accident insurance is complementary. The race rules also require your own sports accident and civil liability insurance (article 11).'],
+      ['Do I need a federation licence?', 'No, but you do need civil liability insurance that covers long-distance mountain racing competitions: a 2027 mountain federation licence with competition cover or an equivalent private policy. Belsue’s individual accident insurance is mandatory for licence holders too.'],
+      ['What happens if my insurance is not in order?', 'By 15 October 2027 you must have paid for the individual accident insurance and sent your licence or your insurer’s certificate. If not, you will not receive a bib or be allowed to start, and the entry fee is not refunded.'],
+      ['Is the insurance included in the entry fee enough?', 'No. The organiser’s accident insurance is complementary. The race rules also require Belsue’s individual accident insurance and your own civil liability insurance (article 11).'],
       ['How does a relay team register?', 'Each runner registers separately, choosing the relay category and the same team name. See the <a href="/en/relay/">relay page</a> for details.']
     ],
     links: [['Self-supported', '/en/self-supported/'], ['Relay', '/en/relay/'], ['Route and elevation', '/en/route/'], ['Race rules', '/en/rules/']]

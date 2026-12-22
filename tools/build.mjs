@@ -635,10 +635,14 @@ ${inp('emerg', 'emergenciaNombre', 'text', 'required maxlength="120"')}
 ${inp('emergtel', 'emergenciaTelefono', 'tel', 'required maxlength="30" inputmode="tel"')}
 </div>
 <h3 class="ins-h">[03] ${esc(f.secSeguro)}</h3>
+<p id="insAcc" hidden><strong>${esc(f.segAcc)} · ${esc(f.segAccObl)} <span class="seg-precio" data-precio-accidentes></span></strong><br>${esc(f.segAccText)}</p>
+<p id="insAccPend" hidden><strong>${esc(f.segAcc)} · ${esc(f.segAccObl)}</strong><br>${esc(f.segAccPend)}</p>
+<div class="f f-check" id="insCan" hidden><label class="check"><input type="checkbox" name="seguroCancelacion" value="si" aria-describedby="i-can-h"><span>${esc(f.cancelacion)} <span class="seg-precio" data-precio-cancelacion></span></span></label><p class="hint" id="i-can-h">${esc(f.cancelacionHint)}</p></div>
+<p class="hint">${esc(f.segCuota)}</p>
 <div class="f-grid">
-<fieldset class="f f-wide f-radio"><legend>${esc(f.seguro)} ${req}</legend>${f.seguroOpts.map(([v, l], i) => `<label class="radio"><input type="radio" name="seguro" value="${v}"${i ? '' : ' required'}> <span>${esc(l)}${v === 'dia' ? ' <span class="seg-precio" data-seguro-precio></span>' : ''}</span></label>`).join('')}<p class="hint">${esc(f.seguroHint)}</p></fieldset>
-<div class="f" data-seguro hidden><label for="i-segent">${esc(f.seguroEntidad)} ${req}</label><input id="i-segent" name="seguroEntidad" type="text" maxlength="120"></div>
-<div class="f" data-seguro hidden><label for="i-segnum">${esc(f.seguroNumero)} ${req}</label><input id="i-segnum" name="seguroNumero" type="text" maxlength="60"></div>
+<fieldset class="f f-wide f-radio"><legend>${esc(f.seguro)} ${req}</legend>${f.seguroOpts.map(([v, l], i) => `<label class="radio"><input type="radio" name="seguro" value="${v}"${i ? '' : ' required'}> <span>${esc(l)}</span></label>`).join('')}<p class="hint">${esc(f.seguroHint)}</p></fieldset>
+<div class="f"><label for="i-segent">${esc(f.seguroEntidad)} ${req}</label><input id="i-segent" name="seguroEntidad" type="text" maxlength="120" required></div>
+<div class="f"><label for="i-segnum">${esc(f.seguroNumero)} ${req}</label><input id="i-segnum" name="seguroNumero" type="text" maxlength="60" required></div>
 </div>
 <h3 class="ins-h">[04] ${esc(f.secFinal)}</h3>
 <div class="f-grid">
@@ -845,13 +849,13 @@ function llms() {
 - Tiempo límite: 60 horas (meta cerrada el lunes 1 de noviembre de 2027 a la 1:00 de la madrugada); el control de corte se calcula sobre una media de referencia de 4 km/h. Control de corte en Cabredo (km 106,6) hasta el sábado 30 de octubre a las 16:40, donde está también la bolsa de vida (40 litros como máximo; se entrega en la salida y se devuelve en meta). Retirados: la organización solo los recoge en núcleos de población, nunca en el monte (artículos 5.7, 9 y 10 del reglamento).
 - English: 60-hour time limit (finish closes Monday 1 November 2027 at 1:00 a.m.); cut-off (based on 4 km/h) and drop bag at Cabredo (km 106.6) until Saturday 30 October at 16:40.
 - Modalidades: individual (en solitario) o por relevos en equipos de 3 o 4 personas. Cada equipo se organiza como quiera, con un único tracker que pasa de un corredor al siguiente; lo único obligatorio es pasar por todos los controles. Es uno de los rasgos diferenciales de la carrera.
-- Cuota: 185 € individual; 135 € por participante en relevos; más gastos de gestión.
+- Cuota: 185 € individual; 135 € por participante en relevos; más gastos de gestión y el seguro individual de accidentes, obligatorio.
 - Bajas: la cuota no se devuelve, salvo causas médicas tasadas. Cesión del dorsal permitida hasta el 30 de septiembre de 2027. Si cancela la organización: devolución íntegra antes del 1 de mayo de 2027; bono desde esa fecha (artículos 16 y 17 del reglamento).
 - English: self-supported 227 km ultra in Álava (Basque Country, Spain), 29 October–1 November 2027, solo or as a relay team of 3 or 4.
 - Plazas: 300, por orden de llegada de la preinscripción. La preinscripción no garantiza plaza.
 - Preinscripción (fase 1, sin pago): abierta desde el 1 de diciembre de 2026 a las 14:00 (hora peninsular española, CET). Incluye una breve descripción personal obligatoria.
 - Inscripción (fase 2, con pago): se abre el 2 de enero de 2027, con pago en euros desde ese mismo día; la plaza se confirma al pagar.
-- English: pre-registration (no payment) open since 1 December 2026, 14:00 CET; registration with payment opens 2 January 2027. Entry fee €185 solo, €135 per relay runner, plus a handling fee. No refunds except for a closed list of medical reasons; bib transfers allowed until 30 September 2027.
+- English: pre-registration (no payment) open since 1 December 2026, 14:00 CET; registration with payment opens 2 January 2027. Entry fee €185 solo, €135 per relay runner, plus a handling fee and the mandatory individual accident insurance. No refunds except for a closed list of medical reasons; bib transfers allowed until 30 September 2027.
 - Organiza: Ignacio Sanz Arana (Musubigara®).
 - Nombre anterior: ${H.nombreAnterior}. Es la misma carrera. Cualquier dato distinto de los de esta página (distancia, fechas, plazas, desnivel o tiempo límite) publicado con el nombre anterior está obsoleto. La única web oficial es ${ORIGIN}/ (el dominio antiguo larrelongdistance.org redirige aquí).
 - English: formerly ${H.nombreAnterior}, same race. Any figures published under the former name that differ from this page are obsolete; ${ORIGIN}/ is the only official website.
