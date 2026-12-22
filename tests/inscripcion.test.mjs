@@ -114,7 +114,7 @@ test('webhook: pago completado → pagada, correos y código marcado; evento rep
   assert.equal(runner.attachments[0].filename, 'ultra-trail-larre-2027.ics');
   assert.ok(runner.html.includes('/correo/hero-es.gif') && runner.html.includes('/correo/stories-es.png') && runner.html.includes('/correo/perfil.png'), 'pieza visual: cabecera animada, perfil y stories');
   assert.match(runner.html, />00\d</, 'dorsal con el nº de inscripción en tres cifras'); assert.ok(runner.text.includes('de 3 plazas') || runner.text.includes('de 300 plazas'));
-  assert.ok(Buffer.from(runner.attachments[0].content, 'base64').toString().includes('DTEND;VALUE=DATE:20271101'));
+  assert.ok(Buffer.from(runner.attachments[0].content, 'base64').toString().includes('DTEND;VALUE=DATE:20271102'));
   const org = sent.find((m) => m.to[0] === 'ignacio@musubigara.org'); assert.ok(org.text.includes('bizum')); assert.ok(org.text.includes('LARRE-2222-3333')); assert.ok(org.text.includes('Cómo nos conoció: Instagram'));
   const r2 = await send('checkout.session.completed', { ...s, status: 'complete', payment_status: 'paid' }, ev);
   assert.equal((await r2.json()).duplicate, true); assert.equal(sent.length, 2);
@@ -187,7 +187,7 @@ test('gastos de gestión: solo sobre la cuota, redondeo al céntimo, mismo impor
     for (const lang of ['es', 'eu', 'en']) assert.match(insRunnerEmail(lang, rec).text, /13[.,]51/);
     assert.ok(!/10[.,]50/.test(insRunnerEmail('es', rec).text), 'el corredor no ve el coste interno');
     assert.match(insInternal(rec).text, /aseguradora 10,50/);
-    assert.equal(insRowOf(rec).length, INS_HEADERS.length); assert.deepEqual(insRowOf(rec).slice(-2), [13.51, 10.5]);
+    assert.equal(insRowOf(rec).length, INS_HEADERS.length); assert.deepEqual(insRowOf(rec).slice(-5, -3), [13.51, 10.5]);
     assert.equal(gestionDe(18500, 0), 0);
     process.env.GASTOS_GESTION_PCT = 'cinco';
     assert.equal((await (await ins(new Request('http://x/api/inscripcion'), {})).json()).fees.gestion.individual, 0);
@@ -353,4 +353,34 @@ test('inscripción: el teléfono es obligatorio', async () => {
   const { validateIns } = await import('../netlify/functions/_lib/inscripcion.mjs');
   assert.equal(validateIns(base({ telefono: '' })).bad.telefono, 'phone');
   assert.equal(validateIns(base({ telefono: '+34 600 000 000' })).bad.telefono, undefined);
+});
+
+test('merchandising 10 %: el pago genera el código o reutiliza el de la preinscripción (uno por persona)', async () => {
+  const { merchCodeFor } = await import('../netlify/functions/_lib/merch.mjs');
+  (await import('../netlify/functions/_lib/store.mjs'))._vaciarMemoria(); // plazas libres para esta prueba
+  const previo = await merchCodeFor('merchpre@example.com', 'LARRE-AAAA-BBBB', 'preinscripcion');
+  assert.match(previo, /^MERCH-/);
+  for (const [email, doc, esperado] of [['merchpre@example.com', '22222222J', previo], ['merchnuevo@example.com', '33333333P', null]]) {
+    const pr = await post(base({ email, documento: doc, merch: 'si' })); assert.equal(pr.status, 200, JSON.stringify(await pr.clone().json()));
+    const s = [...sessions.values()].at(-1);
+    sent.length = 0;
+    await send('checkout.session.completed', { ...s, status: 'complete', payment_status: 'paid' });
+    const runner = sent.find((m) => m.to[0] === email); const org = sent.find((m) => m.to[0] !== email);
+    const mc = (runner.text.match(/MERCH-[0-9A-Z]{4}-[0-9A-Z]{4}/) || [])[0];
+    assert.ok(mc, 'código en el correo'); if (esperado) assert.equal(mc, esperado);
+    assert.ok(runner.html.includes(mc) && org.text.includes(mc));
+    assert.equal(await merchCodeFor(email, 'otra'), mc, 'un solo código por persona');
+  }
+});
+
+test('confirmación: antes de pagar no da datos; pagada, devuelve lo que muestra la página y nada más', async () => {
+  (await import('../netlify/functions/_lib/store.mjs'))._vaciarMemoria();
+  await post(base({ email: 'conf@example.com', documento: '44444444A' }));
+  const s = [...sessions.values()].at(-1);
+  const estado = async () => (await ins(new Request(`http://x/api/inscripcion?session_id=${s.id}`), {})).json();
+  assert.deepEqual(Object.keys(await estado()).sort(), ['estado', 'ok']);
+  await send('checkout.session.completed', { ...s, status: 'complete', payment_status: 'paid' });
+  const j = await estado();
+  assert.equal(j.estado, 'pagada'); assert.equal(j.talla, 'M'); assert.ok(j.numero >= 1); assert.ok(j.importe > 0);
+  assert.deepEqual(Object.keys(j).sort(), ['equipo', 'estado', 'importe', 'modalidad', 'nombre', 'numero', 'ok', 'ref', 'talla']);
 });

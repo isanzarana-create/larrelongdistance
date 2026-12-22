@@ -17,9 +17,9 @@ const PAGES = {
   en: { form: '/en/registration/', ok: '/en/registration/confirmation/' }
 };
 const PRODUCT = {
-  es: { individual: 'Inscripción individual', relevos: 'Inscripción en relevos (1 participante)', gestion: 'Gastos de gestión', seguro: 'Seguro de día de la organización', seguroDesc: 'Seguro de accidentes y RC para el día de la prueba', desc: 'I Edición · 29–31 oct 2027 · 227 km · Vitoria-Gasteiz · IVA incluido', note: 'La cuota no se devuelve, salvo por las causas médicas del art. 17 del reglamento. Tu plaza se confirma al completarse el pago.' },
-  eu: { individual: 'Izen-ematea bakarka', relevos: 'Izen-ematea erreleboka (parte-hartzaile 1)', gestion: 'Kudeaketa-gastuak', seguro: 'Antolakuntzaren eguneko asegurua', seguroDesc: 'Proba egunerako istripu- eta EZ-asegurua', desc: 'I. Edizioa · 2027ko urr. 29–31 · 227 km · Vitoria-Gasteiz · BEZa barne', note: 'Kuota ez da itzultzen, araudiaren 17. artikuluko arrazoi medikoengatik izan ezik. Zure plaza ordainketa amaitzean berresten da.' },
-  en: { individual: 'Solo registration', relevos: 'Relay registration (1 runner)', gestion: 'Handling fee', seguro: 'Organisation day insurance', seguroDesc: 'Accident and liability insurance for race day', desc: '1st Edition · 29–31 Oct 2027 · 227 km · Vitoria-Gasteiz · VAT included', note: 'The fee is not refundable, except for the medical reasons in art. 17 of the rules. Your place is confirmed once payment is complete.' }
+  es: { individual: 'Inscripción individual', relevos: 'Inscripción en relevos (1 participante)', gestion: 'Gastos de gestión', seguro: 'Seguro de día de la organización', seguroDesc: 'Seguro de accidentes y RC para el día de la prueba', desc: 'I Edición · 29 oct–1 nov 2027 · 227 km · Vitoria-Gasteiz · IVA incluido', note: 'La cuota no se devuelve, salvo por las causas médicas del art. 17 del reglamento. Tu plaza se confirma al completarse el pago.' },
+  eu: { individual: 'Izen-ematea bakarka', relevos: 'Izen-ematea erreleboka (parte-hartzaile 1)', gestion: 'Kudeaketa-gastuak', seguro: 'Antolakuntzaren eguneko asegurua', seguroDesc: 'Proba egunerako istripu- eta EZ-asegurua', desc: 'I. Edizioa · 2027ko urr. 29–aza. 1 · 227 km · Vitoria-Gasteiz · BEZa barne', note: 'Kuota ez da itzultzen, araudiaren 17. artikuluko arrazoi medikoengatik izan ezik. Zure plaza ordainketa amaitzean berresten da.' },
+  en: { individual: 'Solo registration', relevos: 'Relay registration (1 runner)', gestion: 'Handling fee', seguro: 'Organisation day insurance', seguroDesc: 'Accident and liability insurance for race day', desc: '1st Edition · 29 Oct–1 Nov 2027 · 227 km · Vitoria-Gasteiz · VAT included', note: 'The fee is not refundable, except for the medical reasons in art. 17 of the rules. Your place is confirmed once payment is complete.' }
 };
 
 const window_ = () => { const c = insCfg(); const now = Date.now(); return { open: now >= Date.parse(c.opens) && now <= Date.parse(c.closes), before: now < Date.parse(c.opens) }; };
@@ -186,5 +186,5 @@ async function sessionStatus(sid) {
   if (!pagado && (!suya || estado === 'pendiente') && stripe()) {
     try { const ses = await stripe().checkout.sessions.retrieve(sid); if (ses.status === 'complete') { pagado = suya; estado = ses.payment_status === 'paid' ? 'procesando' : 'procesando-banco'; } } catch { /* se queda en pendiente */ }
   }
-  return json(200, { ok: true, estado, ...(pagado ? { ref: r.ref, nombre: r.nombre } : {}) });
+  return json(200, { ok: true, estado, ...(pagado ? { ref: r.ref, nombre: r.nombre, modalidad: r.modalidad, equipo: r.equipo || '', talla: r.talla, importe: r.importe, numero: r.estado === 'pagada' && !r.exceso ? r.numero : undefined } : {}) });
 }

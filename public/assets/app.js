@@ -191,7 +191,7 @@
       if (el.type === 'number' && v) { const n = Number(v); if (!Number.isInteger(n) || n < +el.min || n > +el.max) return bad(el, E.age); }
       if (el.minLength > 0 && v && v.length < el.minLength) bad(el, fill(E.min, { min: el.minLength }));
     });
-    ['modalidad', 'federado', 'seguro', 'corte'].forEach((n) => {
+    ['modalidad', 'federado', 'seguro', 'talla', 'corte'].forEach((n) => {
       const g = $$(`input[name=${n}]`, form);
       if (g.length && !g.some((r) => r.checked)) { g[0].setAttribute('aria-invalid', 'true'); errs.push({ el: g[0], msg: E.required, label: $('legend', g[0].closest('fieldset')).textContent.replace(/\*/g, '').trim() }); }
     });
@@ -509,7 +509,7 @@ ${I.canal ? `<div class="ok-canal"><p>${esc(I.canal.text)}</p><a class="btn btn-
     try { F = JSON.parse($('#insI18n').textContent); } catch (e) { F = {}; }
     const E = Object.assign({ title: F.errTop.validation }, F.err);
     const state = $('#insState'), err = $('#insErr');
-    const submit = $('button[type=submit]', insForm), lbl = $('.lbl', submit), orig = lbl.textContent;
+    const submit = $('button[type=submit]', insForm), lbl = $('.lbl', submit);
     const say = (text) => { state.textContent = text; state.hidden = false; };
     const team = $('#i-team-wrap'), teamIn = $('#i-team');
     $$('input[name=modalidad]', insForm).forEach((r) => r.addEventListener('change', () => {
@@ -520,6 +520,41 @@ ${I.canal ? `<div class="ok-canal"><p>${esc(I.canal.text)}</p><a class="btn btn-
       const own = $('input[name=seguro]:checked', insForm).value !== 'dia';
       $$('[data-seguro]', insForm).forEach((w) => { w.hidden = !own; const i = $('input', w); i.required = own; if (!own) i.value = ''; });
     }));
+    /* tres pasos: cada uno se valida al avanzar; el botón «atrás» del navegador vuelve al paso anterior */
+    const steps = $$('.ins-step', insForm), tabs = $$('[data-go]', insForm), prev = $('#insPrev');
+    let cur = 0, reached = 0;
+    const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const go = (n, how) => {
+      cur = Math.max(0, Math.min(steps.length - 1, n)); reached = Math.max(reached, cur);
+      steps.forEach((x, i) => x.classList.toggle('is-off', i !== cur));
+      tabs.forEach((b, i) => { b.disabled = i > reached; if (i === cur) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); b.classList.toggle('done', i < cur); });
+      insForm.dataset.at = cur; prev.hidden = cur === 0; err.hidden = true;
+      summary();
+      if (how === 'quiet') return;
+      if (how !== 'back') history.pushState({ insPaso: cur }, '');
+      insForm.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'start' });
+      $('.ins-h', steps[cur]).focus({ preventScroll: true });
+    };
+    const stepOf = (el) => steps.findIndex((x) => x.contains(el));
+    /* avisos del paso i; devuelve true si está completo */
+    const okStep = (i, silent) => {
+      clearErrors(insForm);
+      const errs = validate(steps[i], E);
+      // Mismas reglas que el servidor (validateIns), para avisar en el paso y no después de dos pantallas.
+      const extra = (n, msg) => { const el = insForm.elements[n]; if (el && el.nodeType && steps[i].contains(el) && !el.closest('[hidden]') && !errs.some((x) => x.el === el)) { el.setAttribute('aria-invalid', 'true'); errs.push({ el, msg }); } };
+      const doc = val('documento').toUpperCase().replace(/[\s.]/g, ''), nie = doc.match(/^([XYZ]?)(\d{7,8})([A-Z])$/);
+      if (doc && (!/^[A-Z0-9][A-Z0-9-]{4,19}$/.test(doc) || (nie && (nie[1] ? 7 : 8) === nie[2].length && 'TRWAGMYFPDXBNJZSQVHLCKE'[Number(`${nie[1] ? 'XYZ'.indexOf(nie[1]) : ''}${nie[2]}`) % 23] !== nie[3]))) extra('documento', E.doc);
+      const born = val('nacimiento'); if (born && (born > '2009-10-29' || born <= '1927-10-29')) extra('nacimiento', E.age);
+      ['telefono', 'emergenciaTelefono'].forEach((n) => { if (val(n) && val(n).replace(/\D/g, '').length < 9) extra(n, E.phone); });
+      if (val('codigo') && !/^LARRE-[0-9A-HJKMNP-TV-Z]{4}-[0-9A-HJKMNP-TV-Z]{4}$/.test(val('codigo').toUpperCase().replace(/\s+/g, ''))) extra('codigo', E.code);
+      errs.sort((x, y) => (x.el.compareDocumentPosition(y.el) & 4 ? -1 : 1));
+      if (silent) { clearErrors(insForm); return !errs.length; }
+      if (errs.length) { if (i !== cur) go(i); showErrors(err, E, errs); }
+      return !errs.length;
+    };
+    prev.addEventListener('click', () => go(cur - 1));
+    tabs.forEach((b) => b.addEventListener('click', () => { const n = +b.dataset.go; if (n === cur) return; if (n > cur) { for (let i = cur; i < n; i++) if (!okStep(i)) return; } go(n); }));
+    window.addEventListener('popstate', (e) => { if (!insForm.hidden) go((e.state && e.state.insPaso) || 0, 'back'); });
     /* resumen con el total (IVA incluido) y borrador guardado en esta pestaña */
     let fees = { individual: 185, relevos: 135, gestion: null, seguroDia: null };
     const sumRows = $('#insSumRows');
@@ -530,7 +565,10 @@ ${I.canal ? `<div class="ok-canal"><p>${esc(I.canal.text)}</p><a class="btn btn-
       $$('[data-seguro-precio]', insForm).forEach((x) => { x.textContent = fees.seguroDia ? `· ${eur(fees.seguroDia)}` : `· ${F.resSeguroPend}`; });
       if (!sumRows) return;
       sumRows.textContent = '';
-      if (!m) { sumRows.appendChild(row(F.resElige, '')); lbl.textContent = orig; return; }
+      const last = cur === steps.length - 1;
+      drawBib();
+      if (!submit.disabled) lbl.textContent = last ? F.submit : F.next;
+      if (!m) { sumRows.appendChild(row(F.resElige, '')); totalEl.textContent = F.totalVacio; return; }
       let total = fees[m.value] || 0;
       sumRows.appendChild(row(F.resCuota[m.value], eur(fees[m.value] || 0)));
       const g = (fees.gestion && fees.gestion[m.value]) || 0;
@@ -538,7 +576,16 @@ ${I.canal ? `<div class="ok-canal"><p>${esc(I.canal.text)}</p><a class="btn btn-
       if (sg && sg.value === 'dia') { sumRows.appendChild(row(F.resSeguro, fees.seguroDia ? eur(fees.seguroDia) : F.resSeguroPend)); total += fees.seguroDia || 0; }
       const tv = document.createElement('span'); tv.textContent = eur(total); const sm = document.createElement('small'); sm.textContent = F.resIva; tv.appendChild(sm);
       sumRows.appendChild(row(F.resTotal, tv, 'tot'));
-      if (!submit.disabled) lbl.textContent = fill(F.submitTotal, { total: eur(total) });
+      totalEl.textContent = eur(total);
+      if (!submit.disabled && last) lbl.textContent = fill(F.submitTotal, { total: eur(total) });
+    };
+    /* el dorsal se rellena con lo que escribe el corredor */
+    const totalEl = $('#insTotal'), bibName = $('#bibName'), bibMeta = $('#bibMeta');
+    const val = (n) => { const el = insForm.elements[n]; return el ? String(el.value || '').trim() : ''; };
+    const drawBib = () => {
+      bibName.textContent = [val('nombre'), val('apellidos')].filter(Boolean).join(' ') || F.dorsal.nombre;
+      const m = (F.modalidadOpts.find((x) => x[0] === val('modalidad')) || [])[1];
+      bibMeta.textContent = [m, val('modalidad') === 'relevos' && val('equipo'), val('talla') && `${F.dorsal.talla} ${val('talla')}`].filter(Boolean).join(' · ') || F.dorsal.previa;
     };
     const DKEY = 'larre-ins-borrador';
     const save = () => { try { const d = {}; new FormData(insForm).forEach((v, k) => { if (!['t', 'bot-field', 'idioma'].includes(k)) d[k] = v; }); sessionStorage.setItem(DKEY, JSON.stringify(d)); } catch (x) { /* sin almacenamiento */ } };
@@ -550,23 +597,38 @@ ${I.canal ? `<div class="ok-canal"><p>${esc(I.canal.text)}</p><a class="btn btn-
       return true;
     };
     insForm.addEventListener('change', () => { summary(); save(); });
-    insForm.addEventListener('input', () => save());
+    insForm.addEventListener('input', () => { drawBib(); save(); });
     try {
       const q = new URLSearchParams(location.search);
-      if (restore()) { const dr = $('#insDraft'); if (dr) dr.hidden = false; }
-      if (q.get('pago') === 'cancelado') say(F.cancelled);
+      const back = restore(), cancelled = q.get('pago') === 'cancelado';
+      if (back) {
+        $('#insDraft').hidden = cancelled;
+        // Quien vuelve de Stripe sin pagar cae en el último paso, con todo relleno y el botón de pago a mano.
+        let n = 0; while (n < steps.length - 1 && okStep(n, true)) n++;
+        reached = n; if (cancelled) cur = n;
+      }
+      if (cancelled) say(F.cancelled);
       const c = q.get('codigo'); if (c) insForm.elements.codigo.value = c.toUpperCase();
     } catch (e) { /* sin parámetros */ }
-    insForm.addEventListener('input', (e) => e.target.removeAttribute && e.target.removeAttribute('aria-invalid'));
+    // Al corregir un campo desaparece su aviso; cuando no queda ninguno, también el resumen de errores.
+    const fixed = (e) => {
+      const w = e.target.closest('.f'); if (!w) return;
+      $$('[aria-invalid]', w).forEach((x) => x.removeAttribute('aria-invalid')); $$('.f-msg', w).forEach((x) => x.remove());
+      if (!$('.f-msg', insForm)) err.hidden = true;
+    };
+    insForm.addEventListener('input', fixed); insForm.addEventListener('change', fixed);
     insForm.addEventListener('submit', async (e) => {
       e.preventDefault();
       err.hidden = true; clearErrors(insForm);
-      const errs = validate(insForm, E);
-      if (errs.length) { showErrors(err, E, errs); return; }
+      if (!okStep(cur)) return;
+      if (cur < steps.length - 1) { go(cur + 1); return; }
+      for (let i = 0; i < steps.length; i++) if (!okStep(i)) return;
       const data = {};
       new FormData(insForm).forEach((v, k) => { data[k] = typeof v === 'string' ? v.trim() : v; });
-      data.t = String(Date.now() - T0);
       submit.disabled = true; submit.setAttribute('aria-busy', 'true'); lbl.textContent = submit.dataset.sending;
+      // El servidor rechaza envíos con menos de 4 s de página abierta (antibots). Quien vuelve de Stripe lo tiene todo relleno: se espera por él.
+      const early = 4200 - (Date.now() - T0); if (early > 0) await new Promise((ok) => setTimeout(ok, early));
+      data.t = String(Date.now() - T0);
       let leaving = false;
       try {
         const res = await fetch(insForm.action, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(data) });
@@ -575,16 +637,30 @@ ${I.canal ? `<div class="ok-canal"><p>${esc(I.canal.text)}</p><a class="btn btn-
         if (j && j.error === 'validation' && j.fields) {
           const list = [];
           Object.keys(j.fields).forEach((k) => { const el = insForm.elements[k]; if (el) { const first = el.length ? el[0] : el; first.setAttribute('aria-invalid', 'true'); list.push({ el: first, msg: E[j.fields[k]] || E.required }); } });
-          if (list.length) { showErrors(err, E, list); return; }
+          if (list.length) {
+            const n = Math.min(...list.map((x) => stepOf(x.el)));
+            go(n); list.forEach((x) => x.el.setAttribute('aria-invalid', 'true'));
+            showErrors(err, E, list.filter((x) => stepOf(x.el) === n)); return;
+          }
         }
         const key = j && j.error && F.errTop[j.error] ? j.error : (res.status === 429 ? 'rate' : 'server');
         showMessage(err, fill(F.errTop[key], { ref: (j && j.ref) || '' }));
       } catch (x) {
         showMessage(err, F.errTop.server);
       } finally {
-        if (!leaving) { submit.disabled = false; submit.removeAttribute('aria-busy'); lbl.textContent = orig; }
+        if (!leaving) free();
       }
     });
+    const free = () => { submit.disabled = false; submit.removeAttribute('aria-busy'); summary(); };
+    // «Atrás» desde Stripe: el navegador puede devolver la página congelada, con el botón en «Preparando el pago…».
+    window.addEventListener('pageshow', (e) => { if (e.persisted && submit.disabled) { free(); say(F.cancelled); } });
+    /* cuenta atrás hasta la apertura */
+    const wait_ = $('#insWait'); let tick = 0;
+    const clock = (to) => {
+      wait_.hidden = false; const cells = $$('.ins-clock b', wait_);
+      const draw = () => { const s = Math.max(0, Math.floor((to - Date.now()) / 1000)); [Math.floor(s / 86400), Math.floor(s / 3600) % 24, Math.floor(s / 60) % 60, s % 60].forEach((n, i) => { cells[i].textContent = String(n).padStart(2, '0'); }); };
+      draw(); clearInterval(tick); tick = setInterval(draw, 1000);
+    };
     const opensAt = Date.parse(F.opensIso || ''), closedMsg = () => (Date.now() >= opensAt ? F.errTop.server : fill(F.closed, { date: F.opensDate }));
     let loads = 0;
     const load = () => {
@@ -595,10 +671,10 @@ ${I.canal ? `<div class="ok-canal"><p>${esc(I.canal.text)}</p><a class="btn btn-
       .then((s) => {
         if (s.fees) fees = Object.assign(fees, s.fees);
         summary();
-        if (s.open) { insForm.hidden = false; if (loads > 1) state.hidden = true; if (s.remaining <= 50) say(fill(F.remaining, { n: s.remaining })); }
+        if (s.open) { clearInterval(tick); wait_.hidden = true; document.body.classList.add('ins-open'); insForm.hidden = false; history.replaceState({ insPaso: cur }, ''); go(cur, 'quiet'); if (loads > 1) state.hidden = true; if (s.remaining <= 50) say(fill(F.remaining, { n: s.remaining })); }
         else if (s.full) say(F.full);
         else if (Date.now() < Date.parse(s.opens)) {
-          say(fill(F.closed, { date: F.opensDate }));
+          say(fill(F.closed, { date: F.opensDate })); clock(Date.parse(s.opens));
           // Quien espera con la página abierta ve el formulario solo, unos segundos después de la hora (repartidos).
           const wait = Date.parse(s.opens) - Date.now();
           if (wait < 864e5) setTimeout(load, wait + 1500 + Math.random() * 4000);
@@ -620,6 +696,22 @@ ${I.canal ? `<div class="ok-canal"><p>${esc(I.canal.text)}</p><a class="btn btn-
     const sid = new URLSearchParams(location.search).get('session_id') || '';
     let tries = 0;
     const show = (h1, text, showBack) => { if (h1) title.textContent = h1; okBox.textContent = text; back.hidden = !showBack; };
+    const done = (j) => {
+      const D = O.dorsal, en = document.documentElement.lang === 'en';
+      title.textContent = ''; O.hero.forEach((w, i) => { const x = document.createElement('span'); x.textContent = w; title.append(x, i ? '' : ' '); });
+      document.body.classList.add('ok-on');
+      $('#okEye').textContent = O.confirmada; okBox.textContent = fill(O.leadOk, { name: j.nombre || '' }); back.hidden = true;
+      $('#okNum').textContent = j.numero ? String(j.numero).padStart(3, '0') : j.ref;
+      $('#okNum').classList.toggle('is-ref', !j.numero);
+      $('#okLab').textContent = j.numero ? O.num : O.ref;
+      $('#bibName').textContent = j.nombre || '';
+      $('#bibMeta').textContent = [(O.resCuota[j.modalidad] || '').replace(/ \(.*/, ''), j.equipo, j.talla && `${D.talla} ${j.talla}`].filter(Boolean).join(' · ');
+      const days = Math.max(0, Math.ceil((Date.parse('2027-10-29T00:00:00+02:00') - Date.now()) / 864e5));
+      const eur = new Intl.NumberFormat(en ? 'en-IE' : 'es-ES', { style: 'currency', currency: 'EUR' }).format((j.importe || 0) / 100);
+      const facts = $('#okFacts'); facts.textContent = '';
+      [[O.ref, j.ref], [O.pagado, eur], [String(days), O.dias]].forEach(([a, b]) => { const s = document.createElement('span'); const k = document.createElement('b'); if (/^\d+$/.test(a)) { k.textContent = a; s.append(k, ` ${b}`); } else { k.textContent = b; s.append(`${a} `, k); } facts.appendChild(s); });
+      ['#okFacts', '#okBib', '#okMore'].forEach((x) => { $(x).hidden = false; });
+    };
     const check = () => {
       tries++;
       fetch(`/api/inscripcion?session_id=${encodeURIComponent(sid)}`, { headers: { Accept: 'application/json' } })
@@ -627,16 +719,16 @@ ${I.canal ? `<div class="ok-canal"><p>${esc(I.canal.text)}</p><a class="btn btn-
         .then((j) => {
           const v = { name: j.nombre || '', ref: j.ref || '' };
           if (j.estado === 'pagada' || j.estado === 'procesando') { try { sessionStorage.removeItem('larre-ins-borrador'); } catch (x) { /* nada */ } }
-          if (j.estado === 'pagada') return show(O.eyebrow, fill(O.paid, v), false);
-          if (j.estado === 'procesando') { show(null, fill(O.processing, v), false); if (tries < 10) setTimeout(check, 3000); return; }
-          if (j.estado === 'procesando-banco') return show(null, fill(O.bank, v), false);
-          if (j.estado === 'fallida' || j.estado === 'caducada') return show(null, O.failed, true);
+          if (j.estado === 'pagada') return done(j);
+          if (j.estado === 'procesando') { show(O.recibido, fill(O.processing, v), false); if (tries < 10) setTimeout(check, 3000); return; }
+          if (j.estado === 'procesando-banco') return show(O.recibido, fill(O.bank, v), false);
+          if (j.estado === 'fallida' || j.estado === 'caducada') return show(O.eyebrow, O.failed, true);
           if (tries < 4) { setTimeout(check, 2500); return; }
-          show(null, O.pending, true);
+          show(O.eyebrow, O.pending, true);
         })
-        .catch(() => show(null, O.error, false));
+        .catch(() => show(O.eyebrow, O.error, false));
     };
-    if (/^cs_(test|live)_/.test(sid)) check(); else show(null, O.pending, true);
+    if (/^cs_(test|live)_/.test(sid)) check(); else show(O.eyebrow, O.pending, true);
   }
 
   /* Canal de WhatsApp: los avisos empiezan a entrar cuando el recuadro está a la vista. */

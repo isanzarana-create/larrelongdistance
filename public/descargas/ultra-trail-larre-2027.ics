@@ -1,0 +1,17 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Ultra Trail Larre//ES
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:carrera-2027@ultratraillarre.org
+DTSTAMP:20261222T000000Z
+DTSTART;VALUE=DATE:20271029
+DTEND;VALUE=DATE:20271102
+SUMMARY:Ultra Trail Larre® · I Edición
+DESCRIPTION:Salida: 29 de octubre de 2027\, 14:00\, quiosco del Parque de L
+ a Florida (Vitoria-Gasteiz).
+LOCATION:Quiosco del Parque de La Florida\, Vitoria-Gasteiz
+URL:https://ultratraillarre.org
+END:VEVENT
+END:VCALENDAR
