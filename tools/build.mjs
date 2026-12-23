@@ -17,6 +17,7 @@ import topicsEs from './i18n/topics-es.mjs';
 
 // Cloudflare Web Analytics (sin cookies). Token del sitio ultratraillarre.org.
 import topicsEn from './i18n/topics-en.mjs';
+import { buildIcs } from '../netlify/functions/_lib/ics.mjs';
 import INSF from './i18n/inscripcion-form.mjs';
 import { BOOT } from './boot.mjs';
 import VOL, { SIZES } from './i18n/vol.mjs';
@@ -613,58 +614,71 @@ ${routeBody(t, lang, false)}
 
 // ───────────── inscripción con pago (Stripe Checkout) ─────────────
 const fmtDate = (lang, iso) => new Date(iso + 'T12:00:00Z').toLocaleDateString(lang === 'en' ? 'en-GB' : 'es-ES', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+// Contorno real de la ruta (tools/data/ruta.json), reducido a un trazo ligero para el dorsal.
+const ROUTE_MINI = (() => {
+  const pts = RUTA.mapa.filter((_, i) => i % 4 === 0), k = Math.cos((42.7 * Math.PI) / 180);
+  const xs = pts.map((p) => p[1] * k), ys = pts.map((p) => -p[0]);
+  const x0 = Math.min(...xs), y0 = Math.min(...ys), sc = 96 / Math.max(Math.max(...xs) - x0, Math.max(...ys) - y0);
+  const w = Math.ceil((Math.max(...xs) - x0) * sc + 4), h = Math.ceil((Math.max(...ys) - y0) * sc + 4);
+  return `<svg class="bib-route" viewBox="0 0 ${w} ${h}" aria-hidden="true" focusable="false"><path pathLength="1" d="M${xs.map((x, i) => `${((x - x0) * sc + 2).toFixed(1)} ${((ys[i] - y0) * sc + 2).toFixed(1)}`).join('L')}Z"/></svg>`;
+})();
+const bib = (d, inner) => `<div class="bib"><p class="bib-band">${esc(d.banda)}</p>${ROUTE_MINI}${inner}<p class="bib-foot">${esc(d.salida)}</p></div>`;
 function insSection(t) {
   const f = INSF[t.lang]; if (!f) return '';
   const req = `<span class="req" aria-hidden="true">*</span>`;
   const inp = (id, name, type, extra = '', hint = '') => `<div class="f${/wide/.test(extra) ? ' f-wide' : ''}"><label for="i-${id}">${esc(f[name])} ${/optional/.test(extra) ? '' : req}</label><input id="i-${id}" name="${name}" type="${type}" ${extra.replace(/\b(wide|optional)\b/g, '')}${hint ? ` aria-describedby="i-${id}-h"` : ''}>${hint ? `<p class="hint" id="i-${id}-h">${esc(hint)}</p>` : ''}</div>`;
+  const chips = (name, legend, opts, hint = '') => `<fieldset class="f f-wide f-chips"${hint ? ` aria-describedby="i-${name}-h"` : ''}><legend>${esc(legend)} ${req}</legend><div class="chips">${opts.map(([v, l], i) => `<label class="chip"><input type="radio" name="${name}" value="${v}"${i ? '' : ' required'}><span>${esc(l)}</span></label>`).join('')}</div>${hint ? `<p class="hint" id="i-${name}-h">${esc(hint)}</p>` : ''}</fieldset>`;
   const chk = (name, html) => `<div class="f f-check"><label class="check"><input type="checkbox" name="${name}" value="si" required><span>${html} ${req}</span></label></div>`;
   const opt = (name, html) => `<div class="f f-check"><label class="check"><input type="checkbox" name="${name}" value="si"><span>${html}</span></label></div>`;
   const i18n = { opensDate: fmtDate(t.lang, H.inscripcionAbre), opensIso: `${H.inscripcionAbre}T00:00:00+01:00`, ...f, ok: undefined };
-  return `<section class="ins" id="inscribirse" aria-labelledby="ins-h"><h2 id="ins-h">${esc(f.h2)}</h2><p class="lead">${esc(f.lead)}</p>
-<p class="callout" id="insState" role="status" hidden></p>
-<noscript><p class="callout">${esc(f.noscript)}</p></noscript>
-<ol class="ins-steps" aria-label="${esc(f.steps.join(' · '))}">${f.steps.map((x, i) => `<li${i ? '' : ' aria-current="step"'}><span class="n">${String(i + 1).padStart(2, '0')}</span> ${esc(x)}</li>`).join('')}</ol>
-<form class="form" id="insForm" method="post" action="/api/inscripcion" novalidate hidden>
+  const D = f.dorsal;
+  const step = (i, html) => `<section class="ins-step${i ? ' is-off' : ''}" data-step="${i}" aria-labelledby="ins-s${i}"><p class="ins-of">${esc(fill(f.stepOf, { n: i + 1 }))}</p><h3 class="ins-h" id="ins-s${i}" tabindex="-1">${esc(f.steps[i])}</h3>${html}</section>`;
+  return `<section class="ins" id="inscribirse" aria-labelledby="ins-h"><h2 id="ins-h">${esc(f.h2)}</h2><p class="ins-lead">${esc(f.lead)}</p>
+<p class="ins-state" id="insState" role="status" hidden></p>
+<div class="ins-wait" id="insWait" hidden><p class="ins-wait-h">${esc(f.abreEn)}</p><p class="ins-clock" aria-hidden="true">${f.unidades.map((u) => `<span><b>00</b> ${esc(u)}</span>`).join('')}</p><p><a class="btn btn-main" href="${t.paths.home}#preinscripcion">${esc(f.ctaPre)}</a></p></div>
+<noscript><p class="ins-state">${esc(f.noscript)}</p></noscript>
+<form class="ins-form" id="insForm" method="post" action="/api/inscripcion" novalidate hidden>
 <input type="hidden" name="idioma" value="${t.lang}"><input type="hidden" name="t" value=""><p class="hp" aria-hidden="true"><label>No rellenar<input type="text" name="bot-field" tabindex="-1" autocomplete="off"></label></p>
-<p class="callout" id="insDraft" role="status" hidden>${esc(f.draft)}</p>
-<h3 class="ins-h">[01] ${esc(f.secCarrera)}</h3>
-<div class="f-grid">
-<fieldset class="f f-wide f-radio"><legend>${esc(f.modalidad)} ${req}</legend>${f.modalidadOpts.map(([v, l], i) => `<label class="radio"><input type="radio" name="modalidad" value="${v}"${i ? '' : ' required'}> <span>${esc(l)}</span></label>`).join('')}</fieldset>
+<div class="ins-main form">
+<ol class="ins-steps">${f.steps.map((x, i) => `<li><button type="button" data-go="${i}"${i ? ' disabled' : ' aria-current="step"'}><span class="n">${i + 1}</span><span>${esc(x)}</span></button></li>`).join('')}</ol>
+<p class="ins-draft" id="insDraft" role="status" hidden>${esc(f.draft)}</p>
+${step(0, `<div class="f-grid">
+<fieldset class="f f-wide f-mode"><legend>${esc(f.modalidad)} ${req}</legend><div class="modes">${f.modalidadOpts.map(([v, l, p, d], i) => `<label class="mode"><input type="radio" name="modalidad" value="${v}"${i ? '' : ' required'}><span class="mode-t">${esc(l)}</span><span class="mode-p">${esc(p)}</span><span class="mode-d">${esc(d)}</span></label>`).join('')}</div><p class="hint">${esc(f.modalidadNota)}</p></fieldset>
 <div class="f f-wide" id="i-team-wrap" hidden><label for="i-team">${esc(f.equipo)} ${req}</label><input id="i-team" name="equipo" type="text" maxlength="80" aria-describedby="i-team-h"><p class="hint" id="i-team-h">${esc(f.equipoHint)}</p></div>
+${chips('talla', f.talla, ['XS', 'S', 'M', 'L', 'XL', 'XXL'].map((v) => [v, v]), f.tallaHint)}
+${chips('corte', f.corte, f.corteOpts)}
 ${inp('codigo', 'codigo', 'text', 'wide optional maxlength="20" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="LARRE-XXXX-XXXX"', f.codigoHint)}
-<div class="f"><label for="i-talla">${esc(f.talla)} ${req}</label><select id="i-talla" name="talla" required aria-describedby="i-talla-h"><option value="">${esc(f.tallaPh)}</option>${['XS', 'S', 'M', 'L', 'XL', 'XXL'].map((v) => `<option value="${v}">${v}</option>`).join('')}</select><p class="hint" id="i-talla-h">${esc(f.tallaHint)}</p></div>
-<fieldset class="f f-radio f-inline"><legend>${esc(f.corte)} ${req}</legend>${f.corteOpts.map(([v, l], i) => `<label class="radio"><input type="radio" name="corte" value="${v}"${i ? '' : ' required'}> <span>${esc(l)}</span></label>`).join('')}</fieldset>
-</div>
-<h3 class="ins-h">[02] ${esc(f.secDatos)}</h3>
-<div class="f-grid">
+</div>`)}
+${step(1, `<div class="f-grid">
 ${inp('nombre', 'nombre', 'text', 'required maxlength="80" autocomplete="given-name"')}
 ${inp('apellidos', 'apellidos', 'text', 'required maxlength="120" autocomplete="family-name"')}
+${inp('email', 'email', 'email', 'required maxlength="160" autocomplete="email" inputmode="email"', f.emailHint)}
+${inp('telefono', 'telefono', 'tel', 'required maxlength="30" autocomplete="tel" inputmode="tel"', f.telefonoHint)}
 ${inp('documento', 'documento', 'text', 'required maxlength="20" autocomplete="off" autocapitalize="characters" spellcheck="false"', f.documentoHint)}
 ${inp('nacimiento', 'nacimiento', 'date', 'required min="1927-01-01" max="2009-10-29" autocomplete="bday"', f.nacimientoHint)}
 <div class="f"><label for="i-sexo">${esc(f.sexo)} ${req}</label><select id="i-sexo" name="sexo" required><option value="">${esc(f.sexoPh)}</option>${f.sexoOpts.map(([v, l]) => `<option value="${v}">${esc(l)}</option>`).join('')}</select></div>
 ${inp('pais', 'pais', 'text', 'required maxlength="60" autocomplete="country-name"')}
-${inp('email', 'email', 'email', 'wide required maxlength="160" autocomplete="email" inputmode="email"', f.emailHint)}
-${inp('telefono', 'telefono', 'tel', 'wide required maxlength="30" autocomplete="tel" inputmode="tel"', f.telefonoHint)}
-${inp('club', 'club', 'text', 'optional maxlength="120"')}
-${inp('emerg', 'emergenciaNombre', 'text', 'required maxlength="120"', f.emergenciaHint)}
-${inp('emergtel', 'emergenciaTelefono', 'tel', 'required maxlength="30" inputmode="tel"')}
+${inp('club', 'club', 'text', 'wide optional maxlength="120"')}
 </div>
-<h3 class="ins-h">[03] ${esc(f.secSeguro)}</h3>
-<p id="insAcc" hidden><strong>${esc(f.segAcc)} · ${esc(f.segAccObl)} <span class="seg-precio" data-precio-accidentes></span></strong><br>${esc(f.segAccText)}</p>
+<h4 class="ins-sub">${esc(f.secEmergencia)}</h4>
+<div class="f-grid">
+${inp('emerg', 'emergenciaNombre', 'text', 'required maxlength="120" autocomplete="off"', f.emergenciaHint)}
+${inp('emergtel', 'emergenciaTelefono', 'tel', 'required maxlength="30" autocomplete="off" inputmode="tel"')}
+</div>`)}
+${step(2, `<p id="insAcc" hidden><strong>${esc(f.segAcc)} · ${esc(f.segAccObl)} <span class="seg-precio" data-precio-accidentes></span></strong><br>${esc(f.segAccText)}</p>
 <p id="insAccPend" hidden><strong>${esc(f.segAcc)} · ${esc(f.segAccObl)}</strong><br>${esc(f.segAccPend)}</p>
 <div class="f f-check" id="insCan" hidden><label class="check"><input type="checkbox" name="seguroCancelacion" value="si" aria-describedby="i-can-h"><span>${esc(f.cancelacion)} <span class="seg-precio" data-precio-cancelacion></span></span></label><p class="hint" id="i-can-h">${esc(f.cancelacionHint)}</p></div>
 <p class="hint">${esc(f.segCuota)}</p>
 <div class="f-grid">
-<fieldset class="f f-wide f-radio"><legend>${esc(f.seguro)} ${req}</legend>${f.seguroOpts.map(([v, l], i) => `<label class="radio"><input type="radio" name="seguro" value="${v}"${i ? '' : ' required'}> <span>${esc(l)}</span></label>`).join('')}<p class="hint">${esc(f.seguroHint)}</p></fieldset>
+<fieldset class="f f-wide f-list"><legend>${esc(f.seguro)} ${req}</legend>${f.seguroOpts.map(([v, l], i) => `<label class="radio"><input type="radio" name="seguro" value="${v}"${i ? '' : ' required'}> <span>${esc(l)}</span></label>`).join('')}<p class="hint">${esc(f.seguroHint)}</p></fieldset>
 <div class="f"><label for="i-segent">${esc(f.seguroEntidad)} ${req}</label><input id="i-segent" name="seguroEntidad" type="text" maxlength="120" required></div>
 <div class="f"><label for="i-segnum">${esc(f.seguroNumero)} ${req}</label><input id="i-segnum" name="seguroNumero" type="text" maxlength="60" required></div>
-</div>
-<h3 class="ins-h">[04] ${esc(f.secFinal)}</h3>
-<div class="f-grid">
 <div class="f"><label for="i-conocio">${esc(f.conocio)}</label><select id="i-conocio" name="conocio"><option value="">${esc(f.conocioPh)}</option>${f.conocioOpts.map(([v, l]) => `<option value="${v}">${esc(l)}</option>`).join('')}</select></div>
-<div class="f"><label for="i-conocio2">${esc(f.conocioDetalle)}</label><input id="i-conocio2" name="conocioDetalle" type="text" maxlength="120" placeholder="${esc(f.conocioDetallePh)}"></div>
-<div class="f f-wide"><label for="i-obs">${esc(f.observaciones)}</label><textarea id="i-obs" name="observaciones" rows="3" maxlength="1000" aria-describedby="i-obs-h"></textarea><p class="hint" id="i-obs-h">${esc(f.observacionesHint)}</p></div>
+<div class="f"><label for="i-conocio2">${esc(f.conocioDetalle)}</label><input id="i-conocio2" name="conocioDetalle" type="text" maxlength="120"></div>
+<div class="f f-wide"><label for="i-obs">${esc(f.observaciones)}</label><textarea id="i-obs" name="observaciones" rows="2" maxlength="1000" aria-describedby="i-obs-h"></textarea><p class="hint" id="i-obs-h">${esc(f.observacionesHint)}</p></div>
 </div>
+<h4 class="ins-sub">${esc(f.secAcepta)}</h4>
+<div class="ins-checks">
 ${chk('aceptaReglamento', f.aceptaReglamento)}
 ${chk('aceptaSeguro', esc(f.aceptaSeguro))}
 ${chk('aceptaNoReembolso', esc(f.aceptaNoReembolso))}
@@ -673,9 +687,17 @@ ${chk('consentimiento', fill(f.consent, { priv: t.paths.priv }))}
 ${opt('permisoImagen', esc(f.permisoImagen))}
 ${opt('nombreMapa', esc(f.nombreMapa))}
 ${opt('novedades', esc(f.novedades))}
-<aside class="ins-sum" id="insSum" aria-live="polite"><p class="ins-sum-h">${esc(f.resumen)}</p><dl id="insSumRows"><div><dt>${esc(f.resElige)}</dt><dd></dd></div></dl><p class="ins-sum-pay" id="insPay">${esc(f.metodos)}</p>${PAY_LIST}</aside>
+${opt('merch', esc(f.merch))}
+</div>`)}
+</div>
+<aside class="ins-side">
+${bib(D, `<p class="bib-num" aria-hidden="true">000</p><p class="bib-name" id="bibName">${esc(D.nombre)}</p><p class="bib-meta" id="bibMeta">${esc(D.previa)}</p>`)}
+<div class="ins-sum" id="insSum"><p class="ins-sum-h">${esc(f.resumen)}</p><dl id="insSumRows"><div><dt>${esc(f.resElige)}</dt><dd></dd></div></dl><p class="ins-sum-pay" id="insPay">${esc(f.metodos)}</p>${PAY_LIST}<p class="hint">${esc(f.secure)}</p></div>
+</aside>
+<div class="ins-end">
 <div class="f-err" id="insErr" role="alert" tabindex="-1" hidden></div>
-<div class="f-act"><button class="btn btn-main" type="submit" data-sending="${esc(f.sending)}"><span class="lbl">${esc(f.submit)}</span></button><p class="hint">* ${esc(f.required)} · ${esc(f.secure)}</p></div>
+<div class="ins-act"><p class="ins-total" aria-live="polite"><span>${esc(f.total)}</span> <b id="insTotal">${esc(f.totalVacio)}</b></p><button class="btn btn-line" type="button" id="insPrev" hidden>${esc(f.prev)}</button><button class="btn btn-main" type="submit" data-sending="${esc(f.sending)}"><span class="lbl">${esc(f.next)}</span></button></div>
+</div>
 </form>
 <script type="application/json" id="insI18n">${JSON.stringify(i18n).replace(/</g, '\\u003c')}</script>
 </section>`;
@@ -684,12 +706,21 @@ ${opt('novedades', esc(f.novedades))}
 function insOkPage(t) {
   const f = INSF[t.lang], O = f.ok;
   const alternates = Object.fromEntries(Object.keys(INSF).map((l) => [l, INSF[l].ok.path]));
+  const img = `/correo/stories-${t.lang}.png`;
   return (
     head(t, { title: O.title, description: O.checking, path: O.path, alternates, og: `/assets/og-${t.lang}.png`, noindex: true }) +
-    `\n<body data-page="tema">\n${header(t, { alternates, isHome: false })}\n<main id="main" tabindex="-1"><article class="wrap route-page"><p class="eyebrow">${esc(O.eyebrow)}</p><h1 id="okTitle">${esc(O.checking)}</h1>
+    `\n<body data-page="tema">\n${header(t, { alternates, isHome: false })}\n<main id="main" tabindex="-1"><article class="wrap route-page ok-page">
+<div class="ok-top"><div><p class="eyebrow" id="okEye">${esc(O.eyebrow)}</p><h1 id="okTitle">${esc(O.checking)}</h1>
 <p class="lead" id="insOk" role="status" aria-live="polite"></p>
-<p class="sec-cta"><a class="btn btn-line" id="insOkBack" href="${TOPICS[t.lang].inscripcion.path}#inscribirse" hidden>${esc(O.back)}</a><a class="link-arrow" href="${t.paths.home}">${esc(t.ui.back)} ${ICON.arrow}</a></p>
-<script type="application/json" id="insOkI18n">${JSON.stringify(O).replace(/</g, '\\u003c')}</script>
+<p class="ok-facts" id="okFacts" hidden></p>
+<p class="sec-cta" id="okCta"><a class="btn btn-main" id="insOkBack" href="${TOPICS[t.lang].inscripcion.path}#inscribirse" hidden>${esc(O.back)}</a><a class="link-arrow" href="${t.paths.home}">${esc(t.ui.back)} ${ICON.arrow}</a></p></div>
+<div id="okBib" hidden>${bib(f.dorsal, `<p class="bib-lab" id="okLab">${esc(O.num)}</p><p class="bib-num" id="okNum"></p><p class="bib-name" id="bibName"></p><p class="bib-meta" id="bibMeta"></p>`)}<p class="hint">${esc(O.nota)}</p></div></div>
+<div id="okMore" hidden>
+<h2>${esc(O.pasosH)}</h2>
+<ol class="ok-next">${O.pasos.map(([h, p, l, u]) => `<li><h3>${esc(h)}</h3><p>${esc(p)}</p>${u ? `<a class="link-arrow" href="${u}"${u.endsWith('.ics') ? ' download' : ''}>${esc(l)} ${ICON.arrow}</a>` : ''}</li>`).join('')}</ol>
+<section class="ok-share"><img src="${img}?v=2" width="1080" height="1920" alt="${esc(O.storiesAlt)}" loading="lazy" decoding="async"><div><h2>${esc(O.compartirH)}</h2><p>${esc(O.compartir)}</p><p class="ok-btns"><a class="btn btn-main" href="${img}?v=2" download="ultra-trail-larre-${t.lang}.png">${esc(O.descargar)}</a><a class="btn btn-line" href="${H.canalWhatsapp}" target="_blank" rel="noopener">${esc(O.canal)}<span class="sr"> (${esc(t.ui.new)})</span></a></p></div></section>
+</div>
+<script type="application/json" id="insOkI18n">${JSON.stringify({ ...O, dorsal: f.dorsal, resCuota: f.resCuota }).replace(/</g, '\\u003c')}</script>
 </article></main>\n${footer(t)}\n<script src="/assets/app.js?v=${assetV.js}" defer></script>\n</body>\n</html>\n`
   );
 }
@@ -727,9 +758,8 @@ function topicPage(t, key) {
   const more = `<h2>${esc(T.moreTitle)}</h2><ul class="points">${P.links.map(([l, h]) => `<li><a href="${h}">${esc(l)}</a></li>`).join('')}</ul>`;
   return (
     head(t, { title: P.metaTitle, description: P.metaDesc, path, alternates, og: `/assets/og-${t.lang}.png`, jsonld }) +
-    `\n<body data-page="tema">\n${header(t, { alternates, isHome: false })}\n<main id="main" tabindex="-1"><article class="wrap route-page"><p class="eyebrow">${esc(P.eyebrow)}</p><h1>${esc(P.h1)}</h1><p class="lead">${esc(P.lead)}</p>
+    `\n<body data-page="tema">\n${header(t, { alternates, isHome: false })}\n<main id="main" tabindex="-1"><article class="wrap route-page"><p class="eyebrow">${esc(P.eyebrow)}</p><h1>${esc(P.h1)}</h1>${key === 'inscripcion' ? insSection(t) : ''}<p class="lead">${esc(P.lead)}</p>
 ${key === 'inscripcion' ? '' : P.media ? topicMedia(P) + topicTable(P) : `<p class="sec-cta"><a class="btn btn-main" href="${home}#preinscripcion">${esc(T.ctaPre)}</a></p>`}
-${key === 'inscripcion' ? insSection(t) : ''}
 ${body}
 ${faq}
 ${more}
@@ -902,6 +932,7 @@ for (const l of ORDER) {
   for (const k of ['aviso', 'priv', 'reg']) write(`${t.paths[k].slice(1)}index.html`, legalPage(t, k));
 }
 for (const l of Object.keys(TOPICS)) for (const k of TOPIC_KEYS) write(`${TOPICS[l][k].path.slice(1)}index.html`, topicPage(LANGS[l], k));
+write('descargas/ultra-trail-larre-2027.ics', buildIcs({ uid: 'carrera-2027@ultratraillarre.org', dateISO: H.fechaInicio, endISO: H.fechaFin, summary: 'Ultra Trail Larre® · I Edición', description: 'Salida: 29 de octubre de 2027, 14:00, quiosco del Parque de La Florida (Vitoria-Gasteiz).', url: ORIGIN, location: 'Quiosco del Parque de La Florida, Vitoria-Gasteiz' }).replace(/DTSTAMP:\w+/, 'DTSTAMP:20261222T000000Z'));
 for (const l of Object.keys(INSF)) write(`${INSF[l].ok.path.slice(1)}index.html`, insOkPage(LANGS[l]));
 for (const l of ORDER) write(`${VOL[l].path.slice(1)}index.html`, volPage(LANGS[l]));
 makeRoadbook(PUB);

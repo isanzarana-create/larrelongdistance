@@ -4,7 +4,7 @@
 import { PRIV_VERSION } from '../../netlify/functions/_lib/legal.mjs';
 
 const NIF = '72752567W';
-const DOM = 'Pintor Pablo Uranga 12, 01008';
+const DOM = 'Ricardo Sacristán 38, 01008';
 const M = '<a href="mailto:ignacio@musubigara.org">ignacio@musubigara.org</a>';
 const AEPD = '<a href="https://www.aepd.es/">www.aepd.es</a>';
 
@@ -41,6 +41,7 @@ export default {
             ['Facturar y llevar la contabilidad', 'Identificación, importe y datos del pago', 'Obligación legal (art. 6.1.c RGPD)'],
             ['Avisar a tu contacto si te ocurre algo', 'Nombre y teléfono de esa persona', 'Interés legítimo en proteger tu seguridad (art. 6.1.f RGPD)'],
             ['Saber qué canales de difusión funcionan', '«¿Cómo nos has conocido?», si quieres responder', 'Tu consentimiento (art. 6.1.a RGPD)'],
+            ['Darte un código de descuento en merchandising', 'Correo, código y si se ha canjeado', 'Tu solicitud (art. 6.1.b RGPD)'],
             ['Enviarte por correo novedades de próximas ediciones', 'Nombre y correo', 'Tu consentimiento, con casilla propia (arts. 6.1.a RGPD y 21 LSSI)']] },
           'El pago se hace en la página de Stripe. La organización no ve ni guarda el número completo de tu tarjeta ni los datos de tu cuenta. Puede recibir la marca y las cuatro últimas cifras.',
           '<strong>3.3. Seguimiento GPS y clasificación</strong>',
@@ -200,6 +201,7 @@ export default {
             ['Fakturak egiteko eta kontabilitatea eramateko', 'Identifikazioa, zenbatekoa eta ordainketaren datuak', 'Legezko betebeharra (DBEO, 6.1.c art.)'],
             ['Zerbait gertatuz gero zure kontaktuari abisatzeko', 'Pertsona horren izena eta telefonoa', 'Zure segurtasuna babesteko interes legitimoa (DBEO, 6.1.f art.)'],
             ['Zein zabalkunde-bidek funtzionatzen duten jakiteko', '«Nola ezagutu gaituzu?», erantzun nahi baduzu', 'Zure adostasuna (DBEO, 6.1.a art.)'],
+            ['Merchandisingerako deskontu-kode bat emateko', 'Posta elektronikoa, kodea eta trukatu den ala ez', 'Zure eskaera (DBEO, 6.1.b art.)'],
             ['Hurrengo edizioetako berriak posta elektronikoz bidaltzeko', 'Izena eta posta elektronikoa', 'Zure adostasuna, lauki propioarekin (DBEO, 6.1.a art., eta LSSI, 21. art.)']] },
           'Ordainketa Striperen orrian egiten da. Antolakuntzak ez du zure txartelaren zenbaki osoa ez zure kontuaren daturik ikusten, ezta gordetzen ere. Txartelaren marka eta azken lau zifrak jaso ditzake.',
           '<strong>3.3. GPS bidezko jarraipena eta sailkapena</strong>',
@@ -359,6 +361,7 @@ export default {
             ['Invoicing and accounting', 'Identification, amount and payment details', 'Legal obligation (Art. 6.1.c GDPR)'],
             ['Notifying your contact if something happens to you', 'That person’s name and phone', 'Legitimate interest in protecting your safety (Art. 6.1.f GDPR)'],
             ['Finding out which promotion channels work', '“How did you hear about us?”, if you wish to answer', 'Your consent (Art. 6.1.a GDPR)'],
+            ['Giving you a merchandising discount code', 'Email, code and whether it has been redeemed', 'Your request (Art. 6.1.b GDPR)'],
             ['Emailing you news about future editions', 'Name and email', 'Your consent, with its own box (Art. 6.1.a GDPR and Art. 21 LSSI)']] },
           'Payment is made on Stripe’s page. The organiser never sees or stores your full card number or your account details. It may receive the card brand and the last four digits.',
           '<strong>3.3. GPS tracking and results</strong>',

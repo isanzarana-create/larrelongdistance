@@ -180,6 +180,8 @@ export function validateIns(raw) {
   f.permisoImagen = yes(raw.permisoImagen);
   f.nombreMapa = yes(raw.nombreMapa);
   f.novedades = yes(raw.novedades);
+  // Merchandising oficial con 10 % de descuento (18 dic 2026): el código se genera al confirmarse el pago.
+  f.merch = yes(raw.merch);
   return { f, bad };
 }
 

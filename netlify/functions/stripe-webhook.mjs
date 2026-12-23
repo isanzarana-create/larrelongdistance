@@ -7,6 +7,7 @@ import { hayClave } from './_lib/cifrado.mjs';
 import { sendMail } from './_lib/mail.mjs';
 import { insRunnerEmail, insInternal } from './_lib/emails-inscripcion.mjs';
 import { appendInsRow } from './_lib/sheets.mjs';
+import { merchCodeFor } from './_lib/merch.mjs';
 
 export const config = { path: '/api/stripe-webhook' };
 const log = (...a) => console.log('[stripe-webhook]', ...a);
@@ -79,7 +80,9 @@ async function confirm(session, s) {
 
   const cap = insCfg().capacity;
   const numero = await nextNumber((await occupancy()).paid + 1, key);
-  const rec = { ...r, estado: 'pagada', pagada: new Date().toISOString(), importe: session.amount_total ?? r.importe, paymentIntent: typeof session.payment_intent === 'string' ? session.payment_intent : session.payment_intent?.id, sesion: session.id, metodo, numero, huecos: undefined, exceso: false, correoPendiente: true, avisoPendiente: true, url: undefined, caduca: undefined };
+  // Merchandising 10 %: un solo código por persona (el de la preinscripción, si ya lo tenía).
+  const merchCodigo = r.merch ? (r.merchCodigo || await merchCodeFor(r.email, r.ref)) : undefined;
+  const rec = { ...r, merchCodigo, estado: 'pagada', pagada: new Date().toISOString(), importe: session.amount_total ?? r.importe, paymentIntent: typeof session.payment_intent === 'string' ? session.payment_intent : session.payment_intent?.id, sesion: session.id, metodo, numero, huecos: undefined, exceso: false, correoPendiente: true, avisoPendiente: true, url: undefined, caduca: undefined };
   await setStrict('inscripciones', key, rec);
   // Se recuenta después de guardar: si dos pagos llegan a la vez por la última plaza, se detecta siempre.
   const { paid } = await occupancy();

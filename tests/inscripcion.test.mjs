@@ -227,7 +227,7 @@ test('gastos de gestión: solo sobre la cuota, redondeo al céntimo, mismo impor
     for (const lang of ['es', 'eu', 'en']) { const m = insRunnerEmail(lang, rec).text; assert.match(m, /13[.,]51/); assert.match(m, /10[.,]92/); assert.match(m, /7[.,]28/); }
     assert.ok(!/10[.,]50/.test(insRunnerEmail('es', rec).text), 'el corredor no ve el coste interno');
     assert.match(insInternal(rec).text, /Belsue 10,50/); assert.match(insInternal(rec).text, /Belsue 7,00/);
-    assert.equal(insRowOf(rec).length, INS_HEADERS.length); assert.deepEqual(insRowOf(rec).slice(-6), [13.51, 10.5, 7.28, 7, 'No', '']);
+    assert.equal(insRowOf(rec).length, INS_HEADERS.length); assert.deepEqual(insRowOf(rec).slice(-9), [13.51, 10.5, 7.28, 7, 'No', '', 'No', '', '']);
     assert.equal(gestionDe(18500, 0), 0);
     process.env.GASTOS_GESTION_PCT = 'cinco';
     assert.equal((await (await ins(new Request('http://x/api/inscripcion'), {})).json()).fees.gestion.individual, 0);
@@ -435,4 +435,34 @@ test('purga: borra lo no pagado a los 7 días y las IP a las 24 h; nunca lo paga
   for (const k of ['p1', 'p2', 'p3']) { assert.equal(await st.get('inscripciones', k), null, k); assert.equal(await st.get('inscripciones-documento', `d-${k}`), null); assert.equal(await st.get('inscripciones-sesion', `s-${k}`), null); }
   for (const k of ['p4', 'p5', 'p6', 'p7']) { assert.ok(await st.get('inscripciones', k), k); assert.ok(await st.get('inscripciones-documento', `d-${k}`)); }
   assert.equal(await st.get('ratelimit', 'vieja'), null); assert.ok(await st.get('ratelimit', 'nueva'));
+});
+
+test('merchandising 10 %: el pago genera el código o reutiliza el de la preinscripción (uno por persona)', async () => {
+  const { merchCodeFor } = await import('../netlify/functions/_lib/merch.mjs');
+  (await import('../netlify/functions/_lib/store.mjs'))._vaciarMemoria(); // plazas libres para esta prueba
+  const previo = await merchCodeFor('merchpre@example.com', 'LARRE-AAAA-BBBB', 'preinscripcion');
+  assert.match(previo, /^MERCH-/);
+  for (const [email, doc, esperado] of [['merchpre@example.com', '22222222J', previo], ['merchnuevo@example.com', '33333333P', null]]) {
+    const pr = await post(base({ email, documento: doc, merch: 'si' })); assert.equal(pr.status, 200, JSON.stringify(await pr.clone().json()));
+    const s = [...sessions.values()].at(-1);
+    sent.length = 0;
+    await send('checkout.session.completed', { ...s, status: 'complete', payment_status: 'paid' });
+    const runner = sent.find((m) => m.to[0] === email); const org = sent.find((m) => m.to[0] !== email);
+    const mc = (runner.text.match(/MERCH-[0-9A-Z]{4}-[0-9A-Z]{4}/) || [])[0];
+    assert.ok(mc, 'código en el correo'); if (esperado) assert.equal(mc, esperado);
+    assert.ok(runner.html.includes(mc) && org.text.includes(mc));
+    assert.equal(await merchCodeFor(email, 'otra'), mc, 'un solo código por persona');
+  }
+});
+
+test('confirmación: antes de pagar no da datos; pagada, devuelve lo que muestra la página y nada más', async () => {
+  (await import('../netlify/functions/_lib/store.mjs'))._vaciarMemoria();
+  await post(base({ email: 'conf@example.com', documento: '44444444A' }));
+  const s = [...sessions.values()].at(-1);
+  const estado = async () => (await ins(new Request(`http://x/api/inscripcion?session_id=${s.id}`), {})).json();
+  assert.deepEqual(Object.keys(await estado()).sort(), ['estado', 'ok']);
+  await send('checkout.session.completed', { ...s, status: 'complete', payment_status: 'paid' });
+  const j = await estado();
+  assert.equal(j.estado, 'pagada'); assert.equal(j.talla, 'M'); assert.ok(j.numero >= 1); assert.ok(j.importe > 0);
+  assert.deepEqual(Object.keys(j).sort(), ['equipo', 'estado', 'importe', 'modalidad', 'nombre', 'numero', 'ok', 'ref', 'talla']);
 });
