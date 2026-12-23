@@ -43,7 +43,7 @@ Los gastos de gestión y los seguros son datos internos: sus valores van solo en
 Las claves las pegas tú en Netlify. Nunca van en el repositorio ni en un chat.
 
 ### C. Ensayo (previsto el 28 dic 2026)
-1. En la previsualización de la rama `inscripcion-completa` (une pagos, formulario en tres pasos y privacidad 2.0), pon `INSCRIPCION_ABRE` en una fecha pasada (solo en *Deploy Previews*).
+1. En la previsualización de la rama `pagos-inscripcion` (PR 15; desde el 23 dic 2026 une pagos, formulario en tres pasos y privacidad 2.0), pon `INSCRIPCION_ABRE` en una fecha pasada (solo en *Deploy Previews*).
 2. Inscríbete con la tarjeta de prueba `4242 4242 4242 4242`, cualquier fecha futura y cualquier CVC. Prueba también Bizum y PayPal en modo de prueba.
 3. Comprueba: el correo al corredor, el aviso a ignacio@musubigara.org, la página de confirmación y el pago en Stripe.
 4. Prueba también: cancelar en la página de Stripe, un DNI con la letra mal y un código de preinscripción inventado.
