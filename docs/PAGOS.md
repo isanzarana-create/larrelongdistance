@@ -34,7 +34,7 @@ El código no fija los métodos de pago, salvo Klarna, que está excluida (decis
 | `BELSUE_ACCIDENTES` | cotización de Belsue del seguro individual de accidentes, por corredor, en euros (sin margen). `0` o vacío = sin precio |
 | `BELSUE_CANCELACION` | cotización de Belsue del seguro de cancelación, por corredor, en euros (sin margen). `0` o vacío = opción oculta |
 | `BELSUE_MARGEN_PCT` | porcentaje interno que se suma a las dos cotizaciones. Si falta, no se ofrece ningún seguro (para no cobrar de menos) |
-| `SHEETS_INSCRIPCIONES_URL` | opcional; app web de Apps Script para una hoja «Inscripciones» (columnas en `_lib/sheets.mjs`, `INS_HEADERS`) |
+| `SHEETS_INSCRIPCIONES_URL` | **necesaria antes de abrir** (el aviso por correo ya no lleva documento, teléfonos, emergencia ni seguro); app web de Apps Script para una hoja «Inscripciones» (columnas en `_lib/sheets.mjs`, `INS_HEADERS`) |
 
 **Seguros.** El de accidentes es obligatorio para todos, también con licencia, y se suma solo. Mientras no tenga precio, la inscripción se abre igual: el formulario avisa de que se pagará aparte y la ficha queda «pendiente de cobro» (aviso interno y hoja). El de cancelación es una casilla opcional. La licencia o la póliza acreditan solo la responsabilidad civil.
 
@@ -43,7 +43,7 @@ Los gastos de gestión y los seguros son datos internos: sus valores van solo en
 Las claves las pegas tú en Netlify. Nunca van en el repositorio ni en un chat.
 
 ### C. Ensayo (previsto el 28 dic 2026)
-1. En la previsualización de la rama `pagos-inscripcion`, pon `INSCRIPCION_ABRE` en una fecha pasada (solo en *Deploy Previews*).
+1. En la previsualización de la rama `inscripcion-completa` (une pagos, formulario en tres pasos y privacidad 2.0), pon `INSCRIPCION_ABRE` en una fecha pasada (solo en *Deploy Previews*).
 2. Inscríbete con la tarjeta de prueba `4242 4242 4242 4242`, cualquier fecha futura y cualquier CVC. Prueba también Bizum y PayPal en modo de prueba.
 3. Comprueba: el correo al corredor, el aviso a ignacio@musubigara.org, la página de confirmación y el pago en Stripe.
 4. Prueba también: cancelar en la página de Stripe, un DNI con la letra mal y un código de preinscripción inventado.
@@ -58,7 +58,7 @@ Las claves las pegas tú en Netlify. Nunca van en el repositorio ni en un chat.
 - **`DATOS_CLAVE`.** Genérala en PowerShell y pégala en Netlify marcada como secreta, sin pasarla por chat ni por correo:
   `$b=[byte[]]::new(32);[Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($b);[Convert]::ToBase64String($b)|Set-Clipboard`
   Usa una clave distinta para *Production* y para *Deploy Previews*. **Guarda la de producción en tu gestor de contraseñas: si se pierde o se cambia, las fichas guardadas no se pueden leer.** No la cambies con inscripciones abiertas.
-- **Qué no cubre.** El correo de aviso a la organización y la hoja de Google de inscripciones (si se activa) llevan los datos legibles: ahí protege el acceso a esas cuentas. Stripe recibe nombre y correo.
+- **Qué no cubre.** La hoja de Google de inscripciones lleva los datos legibles, y el correo de aviso a la organización, solo nombre, correo e importes: ahí protege el acceso a esas cuentas. Stripe recibe nombre y correo.
 - **Plazas sin pagar.** Una conexión puede tener 8 reservas sin pagar a la vez; al pagar o caducar (30 min) se libera el hueco. En IPv6 cuenta la red (/64), con un tope conjunto de 24 por bloque /48. Si un club grande choca con el tope, sube `INSCRIPCION_MAX_SIN_PAGAR` y vuelve a desplegar.
 - **Borrar a un corredor que lo pida.** La clave de su ficha se calcula con `DATOS_CLAVE` puesta en el entorno: `node -e "import('./netlify/functions/_lib/inscripcion.mjs').then(m=>console.log(m.keyOf('correo@ejemplo.com')))"`.
 
