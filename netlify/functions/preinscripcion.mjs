@@ -8,6 +8,7 @@ import { runnerEmail, internalPre } from './_lib/emails.mjs';
 import { appendRow, rowOf } from './_lib/sheets.mjs';
 import { sellar, abrir, CAMPOS_PREINSCRIPCION } from './_lib/campos.mjs';
 import { hayClave } from './_lib/cifrado.mjs';
+import { prueba } from './_lib/legal.mjs';
 
 export const config = { path: '/api/preinscripcion' };
 const isOpen = () => Date.now() >= new Date(cfg().opens).getTime();
@@ -55,7 +56,7 @@ export default async (req, ctx) => {
   const when = new Date().toISOString();
   // Código de merchandising (10 %): personal, de un solo uso; se marca como canjeado en la recogida de dorsales.
   if (f.merch === 'si') f.merchCodigo = await merchCodeFor(f.email, code, 'preinscripcion');
-  const record = { code, when, lang, ...f };
+  const record = { code, when, lang, ...f, privacidad: prueba(when, { privacidad: true, whatsapp: f.whatsapp === 'si', merch: f.merch === 'si' }) };
   // El teléfono se guarda cifrado (sin DATOS_CLAVE, no se guarda en el almacén).
   const persisted = await set('preinscripciones', key, sellar(record, CAMPOS_PREINSCRIPCION, `preinscripciones/${key}`));
   await set('preinscripciones-codigo', code, { key, when });

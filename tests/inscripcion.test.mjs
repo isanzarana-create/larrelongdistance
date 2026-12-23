@@ -38,6 +38,7 @@ const hook = (await import('../netlify/functions/stripe-webhook.mjs')).default;
 const { set } = await import('../netlify/functions/_lib/store.mjs');
 
 let ip = 1;
+const limpiar = async (email) => { const { del, all } = await import('../netlify/functions/_lib/store.mjs'); const k = lib.keyOf(email); await del('inscripciones-prueba', k); for (const a of ['inscripciones-documento-prueba', 'inscripciones-sesion-prueba']) for (const x of await all(a)) if (x.value.key === k) await del(a, x.key); };
 const post = (data) => ins(new Request('http://x/api/inscripcion', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data) }), { ip: `10.1.0.${ip++}` });
 const base = (o = {}) => ({ idioma: 'es', t: 9000, modalidad: 'individual', equipo: '', codigo: '', nombre: 'Ane', apellidos: 'Etxeberria Ruiz', documento: '12345678Z', nacimiento: '1988-05-04', sexo: 'mujer', email: 'ane@example.com', telefono: '+34 600 000 000', pais: 'España', emergenciaNombre: 'Jon', emergenciaTelefono: '600111222', club: '', seguro: 'licencia', seguroEntidad: 'FVM', seguroNumero: 'A-123', observaciones: '', talla: 'M', corte: 'mujer', conocio: 'instagram', conocioDetalle: '', permisoImagen: 'si', aceptaReglamento: 'si', aceptaSeguro: 'si', aceptaNoReembolso: 'si', consentimiento: 'si', 'bot-field': '', ...o });
 const send = async (type, object, id = `evt_${Math.random().toString(36).slice(2)}`) => {
@@ -52,10 +53,11 @@ test('validación: DNI con letra incorrecta, menor de edad y aceptaciones', asyn
   const j = await r.json();
   assert.equal(j.fields.documento, 'doc'); assert.equal(j.fields.nacimiento, 'age'); assert.equal(j.fields.aceptaNoReembolso, 'consent');
   const r3 = await post(base({ permisoImagen: '', email: 'z@example.com' }));
-  assert.equal(r3.status, 422); assert.equal((await r3.json()).fields.permisoImagen, 'consent');
+  assert.equal(r3.status, 200, 'sin permiso de imagen también hay inscripción');
+  await limpiar('z@example.com');
   const r2 = await post(base({ talla: 'XXXL', corte: '', conocio: 'tiktok', email: 'y@example.com' }));
   const j2 = await r2.json();
-  assert.equal(j2.fields.talla, 'required'); assert.equal(j2.fields.corte, 'required'); assert.equal(j2.fields.conocio, 'required');
+  assert.equal(j2.fields.talla, 'required'); assert.equal(j2.fields.corte, 'required'); assert.equal(j2.fields.conocio, undefined);
   assert.equal(lib.validDniNie('X1234567L'), true); assert.equal(lib.validDniNie('PA1234567'), null);
 });
 
@@ -115,7 +117,7 @@ test('webhook: pago completado → pagada, correos y código marcado; evento rep
   assert.ok(runner.html.includes('/correo/hero-es.gif') && runner.html.includes('/correo/stories-es.png') && runner.html.includes('/correo/perfil.png'), 'pieza visual: cabecera animada, perfil y stories');
   assert.match(runner.html, />00\d</, 'dorsal con el nº de inscripción en tres cifras'); assert.ok(runner.text.includes('de 3 plazas') || runner.text.includes('de 300 plazas'));
   assert.ok(Buffer.from(runner.attachments[0].content, 'base64').toString().includes('DTEND;VALUE=DATE:20271102'));
-  const org = sent.find((m) => m.to[0] === 'ignacio@musubigara.org'); assert.ok(org.text.includes('bizum')); assert.ok(org.text.includes('LARRE-2222-3333')); assert.ok(org.text.includes('Cómo nos conoció: Instagram'));
+  const org = sent.find((m) => m.to[0] === 'ignacio@musubigara.org'); assert.ok(org.text.includes('bizum')); assert.ok(org.text.includes('LARRE-2222-3333')); assert.ok(!org.text.includes('11111111H'), 'el aviso interno no lleva el documento');
   const r2 = await send('checkout.session.completed', { ...s, status: 'complete', payment_status: 'paid' }, ev);
   assert.equal((await r2.json()).duplicate, true); assert.equal(sent.length, 2);
   const st = await (await ins(new Request(`http://x/api/inscripcion?session_id=${s.id}`), {})).json();
@@ -138,7 +140,7 @@ test('pago diferido: procesando mantiene la plaza; fallido la libera', async () 
 });
 
 test('página caducada libera la plaza', async () => {
-  const ane = [...sessions.values()][0];
+  const ane = [...sessions.values()].find((x) => x.metadata.key === lib.keyOf('ane@example.com'));
   await send('checkout.session.expired', { ...ane, status: 'expired' });
   const g = await (await ins(new Request('http://x/api/inscripcion'), {})).json();
   assert.equal(g.remaining, 2);
@@ -225,7 +227,7 @@ test('gastos de gestión: solo sobre la cuota, redondeo al céntimo, mismo impor
     for (const lang of ['es', 'eu', 'en']) { const m = insRunnerEmail(lang, rec).text; assert.match(m, /13[.,]51/); assert.match(m, /10[.,]92/); assert.match(m, /7[.,]28/); }
     assert.ok(!/10[.,]50/.test(insRunnerEmail('es', rec).text), 'el corredor no ve el coste interno');
     assert.match(insInternal(rec).text, /Belsue 10,50/); assert.match(insInternal(rec).text, /Belsue 7,00/);
-    assert.equal(insRowOf(rec).length, INS_HEADERS.length); assert.deepEqual(insRowOf(rec).slice(-4), [13.51, 10.5, 7.28, 7]);
+    assert.equal(insRowOf(rec).length, INS_HEADERS.length); assert.deepEqual(insRowOf(rec).slice(-6), [13.51, 10.5, 7.28, 7, 'No', '']);
     assert.equal(gestionDe(18500, 0), 0);
     process.env.GASTOS_GESTION_PCT = 'cinco';
     assert.equal((await (await ins(new Request('http://x/api/inscripcion'), {})).json()).fees.gestion.individual, 0);
@@ -414,4 +416,23 @@ test('fechas de la prueba: correo, calendario y página de pago dicen lo mismo q
       assert.match(createdArgs.at(-1).line_items[0].price_data.product_data.description, pago[lang]);
     }
   } finally { process.env.INSCRIPCION_PLAZAS = '3'; }
+});
+
+test('aviso interno: sin documento, nacimiento, teléfonos, emergencia ni seguro', async () => {
+  const { insInternal } = await import('../netlify/functions/_lib/emails-inscripcion.mjs');
+  const r = { ref: 'UTL-AAAA-CCCC', nombre: 'Ane', apellidos: 'E', email: 'ane@example.com', modalidad: 'individual', importe: 18500, importeCuota: 18500, documento: '12345678Z', nacimiento: '1988-05-04', telefono: '+34600000000', emergenciaNombre: 'Koldo', emergenciaTelefono: '600111222', seguro: 'licencia', seguroEntidad: 'FVM', seguroNumero: 'A-123', observaciones: 'asma' };
+  const m = insInternal(r);
+  for (const x of ['12345678Z', '1988-05-04', '600000000', 'Koldo', '600111222', 'A-123', 'asma']) assert.ok(!m.text.includes(x) && !m.html.includes(x), x);
+});
+test('purga: borra lo no pagado a los 7 días y las IP a las 24 h; nunca lo pagado ni lo que está en proceso', async () => {
+  const st = await import('../netlify/functions/_lib/store.mjs');
+  const { purgar } = await import('../netlify/functions/_lib/purga.mjs');
+  const now = Date.now(), hace = (d) => new Date(now - d * 864e5).toISOString();
+  const casos = { p1: ['pendiente', 8], p2: ['caducada', 8], p3: ['fallida', 8], p4: ['pendiente', 6], p5: ['pagada', 400], p6: ['procesando', 8], p7: ['anulada', 400] };
+  for (const [k, [estado, d]] of Object.entries(casos)) { await st.set('inscripciones', k, { v: 1, estado, caduca: hace(d) }); await st.set('inscripciones-documento', `d-${k}`, { key: k }); await st.set('inscripciones-sesion', `s-${k}`, { key: k }); }
+  await st.set('ratelimit', 'vieja', [now - 25 * 36e5]); await st.set('ratelimit', 'nueva', [now - 25 * 36e5, now - 36e5]);
+  await purgar(now);
+  for (const k of ['p1', 'p2', 'p3']) { assert.equal(await st.get('inscripciones', k), null, k); assert.equal(await st.get('inscripciones-documento', `d-${k}`), null); assert.equal(await st.get('inscripciones-sesion', `s-${k}`), null); }
+  for (const k of ['p4', 'p5', 'p6', 'p7']) { assert.ok(await st.get('inscripciones', k), k); assert.ok(await st.get('inscripciones-documento', `d-${k}`)); }
+  assert.equal(await st.get('ratelimit', 'vieja'), null); assert.ok(await st.get('ratelimit', 'nueva'));
 });

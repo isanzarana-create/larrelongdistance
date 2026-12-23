@@ -166,7 +166,7 @@ export function validateIns(raw) {
   f.seguroNumero = oneLine(raw.seguroNumero, 60); if (!f.seguroNumero) bad.seguroNumero = 'required';
   f.talla = String(raw.talla || '').toUpperCase(); if (!TALLAS.includes(f.talla)) bad.talla = 'required';
   f.corte = String(raw.corte || ''); if (!['hombre', 'mujer'].includes(f.corte)) bad.corte = 'required';
-  f.conocio = String(raw.conocio || ''); if (!CONOCIO.includes(f.conocio)) bad.conocio = 'required';
+  f.conocio = String(raw.conocio || ''); if (f.conocio && !CONOCIO.includes(f.conocio)) f.conocio = '';
   f.conocioDetalle = oneLine(raw.conocioDetalle, 120);
   f.observaciones = clean(raw.observaciones, 1000);
   const yes = (v) => v === 'si' || v === true;
@@ -176,9 +176,9 @@ export function validateIns(raw) {
   if (!yes(raw.consentimiento)) bad.consentimiento = 'consent';
   // Seguro de cancelación, opcional. Si ya no hay precio, se avisa: nadie debe creer que lo ha contratado.
   f.seguroCancelacion = yes(raw.seguroCancelacion); if (f.seguroCancelacion && !insCfg().cancelacion.precio) bad.seguroCancelacion = 'unavailable';
-  // Permiso de imagen: obligatorio (decisión de Ignacio, 16 dic 2026; art. 15 del reglamento).
-  f.permisoImagen = yes(raw.permisoImagen); if (!f.permisoImagen) bad.permisoImagen = 'consent';
-  // Opcional y separado (no condiciona la inscripción).
+  // Opcionales y separados: nunca condicionan la inscripción (art. 7.4 RGPD; decisión de Ignacio, 23 dic 2026).
+  f.permisoImagen = yes(raw.permisoImagen);
+  f.nombreMapa = yes(raw.nombreMapa);
   f.novedades = yes(raw.novedades);
   return { f, bad };
 }

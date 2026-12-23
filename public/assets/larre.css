@@ -634,3 +634,17 @@ html[data-theme=light] .topic-media video,html[data-theme=light] .topic-media im
 .checks-grid{display:grid;gap:.4rem 1.2rem;grid-template-columns:1fr}
 @media (min-width:640px){.checks-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .vol-link{margin-top:1.2rem}
+
+/* ───────── privacidad: tablas legales e información básica de los formularios ───────── */
+.legal ul{max-width:42rem;margin:0 0 1em;padding-left:1.2em}
+.legal li{margin:.35em 0}
+.t-legal{margin:1em 0 1.6em;font-size:.875rem;line-height:1.5}
+.t-legal th,.t-legal td{vertical-align:top;padding:.7em .9em .7em 0}
+@media (max-width:640px){.t-legal thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.t-legal tr,.t-legal th,.t-legal td{display:block}.t-legal tr{padding:.8em 0;border-bottom:1px solid var(--line)}.t-legal tbody th,.t-legal td{border:0;padding:.2em 0}.t-legal td::before{content:attr(data-l) ": ";font-weight:700}}
+.rgpd{margin:1.6rem 0;padding:1rem 1.1rem;border:1px solid var(--line);font-size:.8125rem;line-height:1.55}
+.rgpd-h{margin:0 0 .6em;font-weight:700}
+.rgpd dl{margin:0;display:grid;gap:.45em}
+.rgpd dl div{display:grid;grid-template-columns:8.5rem 1fr;gap:.8em}
+.rgpd dt{font-weight:700}
+.rgpd dd{margin:0}
+@media (max-width:640px){.rgpd dl div{grid-template-columns:1fr;gap:0}}

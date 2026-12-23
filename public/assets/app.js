@@ -546,7 +546,7 @@ ${I.canal ? `<div class="ok-canal"><p>${esc(I.canal.text)}</p><a class="btn btn-
       if (!submit.disabled) lbl.textContent = fill(F.submitTotal, { total: eur(total) });
     };
     const DKEY = 'larre-ins-borrador';
-    const save = () => { try { const d = {}; new FormData(insForm).forEach((v, k) => { if (!['t', 'bot-field', 'idioma'].includes(k)) d[k] = v; }); sessionStorage.setItem(DKEY, JSON.stringify(d)); } catch (x) { /* sin almacenamiento */ } };
+    const save = () => { try { const d = {}; new FormData(insForm).forEach((v, k) => { if (!['t', 'bot-field', 'idioma', 'documento', 'nacimiento', 'emergenciaNombre', 'emergenciaTelefono', 'observaciones'].includes(k)) d[k] = v; }); sessionStorage.setItem(DKEY, JSON.stringify(d)); } catch (x) { /* sin almacenamiento */ } };
     const restore = () => {
       let d = null; try { d = JSON.parse(sessionStorage.getItem(DKEY) || 'null'); } catch (x) { d = null; }
       if (!d) return false;

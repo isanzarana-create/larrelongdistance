@@ -82,7 +82,7 @@ export default {
     lead: 'Getting a place at Ultra Trail Larre®, the self-supported 227 km ultra-trail with 5,590 m of climbing across the mountains of Álava (Basque Country, Spain), takes two steps: free pre-registration, open since 1 December 2026, and paid registration, which opens on 2 January 2027. Your place is confirmed when you pay. There are 300 places for the first edition, 29 October to 1 November 2027.',
     sections: [
       ['Step 1 · Pre-registration, no payment (open since 1 December 2026)', [
-        'Pre-register through the <a href="/en/#preinscripcion">form on the home page</a>, solo or as a relay team. We ask for the category and, for relays, the team name; your name, age, sex, email, previous races, whether you hold a mountain federation licence, and a short personal description. The description is mandatory: it validates your entry, it does not filter it.',
+        'Pre-register through the <a href="/en/#preinscripcion">form on the home page</a>, solo or as a relay team. We ask for the category and, for relays, the team name; your name, age, sex, email, previous races, whether you hold a mountain federation licence and, if you wish, a short personal description, which does not affect your place.',
         'You then receive a <strong>reference code</strong> by email. Keep it: you will need it for any query. Pre-registration does not guarantee a place and does not mean accepting the race rules.'
       ]],
       ['Step 2 · Paid registration (from 2 January 2027)', [

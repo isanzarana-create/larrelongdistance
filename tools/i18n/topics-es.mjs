@@ -82,7 +82,7 @@ export default {
     lead: 'Para correr Ultra Trail Larre®, el ultra-trail en autosuficiencia de 227 km y +5.590 m por las sierras de Álava (Euskadi), hay dos pasos: la preinscripción, sin pago, abierta desde el 1 de diciembre de 2026, y la inscripción, con pago, que se abre el 2 de enero de 2027. La plaza se confirma al pagar. Hay 300 plazas para la I Edición, del 29 de octubre al 1 de noviembre de 2027.',
     sections: [
       ['Fase 1 · Preinscripción, sin pago (abierta desde el 1 de diciembre de 2026)', [
-        'Te preinscribes desde el <a href="/#preinscripcion">formulario de la portada</a>, en la modalidad individual o por relevos. Pedimos modalidad y, en relevos, el nombre del equipo; nombre, apellidos, edad, sexo, correo, referencias en otras pruebas, si estás federado/a en montaña y una breve descripción personal, que es obligatoria: sirve para validar la preinscripción, no para filtrar.',
+        'Te preinscribes desde el <a href="/#preinscripcion">formulario de la portada</a>, en la modalidad individual o por relevos. Pedimos modalidad y, en relevos, el nombre del equipo; nombre, apellidos, edad, sexo, correo, referencias en otras pruebas, si estás federado/a en montaña y, si quieres, una breve descripción personal, que no influye en tu plaza.',
         'Al terminar recibes por correo un <strong>código de referencia</strong>. Guárdalo: lo necesitarás para cualquier consulta. La preinscripción no garantiza plaza y no supone aceptar el reglamento.'
       ]],
       ['Fase 2 · Inscripción con pago (desde el 2 de enero de 2027)', [

@@ -19,18 +19,21 @@ async function post(payload, timeout, target = 'pre') {
 }
 
 // Inscripciones pagadas: hoja aparte, solo si existe SHEETS_INSCRIPCIONES_URL (app web de Apps Script propia).
-export const INS_HEADERS = ['Pagada', 'Nº inscripción', 'Estado', 'Importe (€)', 'Método', 'Modalidad', 'Equipo', 'Nombre', 'Apellidos', 'Documento', 'Nacimiento', 'Edad en carrera', 'Sexo', 'Correo', 'Teléfono', 'País', 'Emergencia', 'Tel. emergencia', 'Club', 'Seguro RC', 'Entidad seguro RC', 'Nº seguro RC', 'Código preinscripción', 'Idioma', 'Observaciones', 'Pago Stripe', 'Talla', 'Corte', 'Cómo nos conoció', 'Detalle', 'Permiso imagen', 'Novedades', 'Seguro accidentes cobrado (€)', 'Seguro accidentes pendiente', 'Gastos de gestión (€)', 'Coste seguro accidentes (€)', 'Seguro cancelación cobrado (€)', 'Coste seguro cancelación (€)'];
-export const insRowOf = (r) => [r.pagada, r.ref, r.estado, (r.importe || 0) / 100, r.metodo || '', r.modalidad === 'relevos' ? 'Relevos' : 'Individual', r.equipo || '', r.nombre, r.apellidos, r.documento, r.nacimiento, r.edad, r.sexo, r.email, r.telefono, r.pais, r.emergenciaNombre, r.emergenciaTelefono, r.club || '', r.seguro, r.seguroEntidad || '', r.seguroNumero || '', r.codigo || '', r.lang, r.observaciones || '', r.paymentIntent || '', r.talla || '', r.corte || '', r.conocio || '', r.conocioDetalle || '', r.permisoImagen ? 'Sí' : 'No', r.novedades ? 'Sí' : 'No', (r.importeSeguro || 0) / 100, r.seguroPendiente ? 'Sí' : 'No', (r.importeGestion || 0) / 100, (r.costeSeguro || 0) / 100, (r.importeCancelacion || 0) / 100, (r.costeCancelacion || 0) / 100];
-export async function appendInsRow(r) {
+export const INS_HEADERS = ['Pagada', 'Nº inscripción', 'Estado', 'Importe (€)', 'Método', 'Modalidad', 'Equipo', 'Nombre', 'Apellidos', 'Documento', 'Nacimiento', 'Edad en carrera', 'Sexo', 'Correo', 'Teléfono', 'País', 'Emergencia', 'Tel. emergencia', 'Club', 'Seguro RC', 'Entidad seguro RC', 'Nº seguro RC', 'Código preinscripción', 'Idioma', 'Observaciones', 'Pago Stripe', 'Talla', 'Corte', 'Cómo nos conoció', 'Detalle', 'Permiso imagen', 'Novedades', 'Seguro accidentes cobrado (€)', 'Seguro accidentes pendiente', 'Gastos de gestión (€)', 'Coste seguro accidentes (€)', 'Seguro cancelación cobrado (€)', 'Coste seguro cancelación (€)', 'Nombre en el mapa', 'Versión privacidad'];
+export const insRowOf = (r) => [r.pagada, r.ref, r.estado, (r.importe || 0) / 100, r.metodo || '', r.modalidad === 'relevos' ? 'Relevos' : 'Individual', r.equipo || '', r.nombre, r.apellidos, r.documento, r.nacimiento, r.edad, r.sexo, r.email, r.telefono, r.pais, r.emergenciaNombre, r.emergenciaTelefono, r.club || '', r.seguro, r.seguroEntidad || '', r.seguroNumero || '', r.codigo || '', r.lang, r.observaciones || '', r.paymentIntent || '', r.talla || '', r.corte || '', r.conocio || '', r.conocioDetalle || '', r.permisoImagen ? 'Sí' : 'No', r.novedades ? 'Sí' : 'No', (r.importeSeguro || 0) / 100, r.seguroPendiente ? 'Sí' : 'No', (r.importeGestion || 0) / 100, (r.costeSeguro || 0) / 100, (r.importeCancelacion || 0) / 100, (r.costeCancelacion || 0) / 100, r.nombreMapa ? 'Sí' : 'No', (r.privacidad && r.privacidad.version) || ''];
+async function postIns(payload, timeout) {
   const url = process.env.SHEETS_INSCRIPCIONES_URL || '';
   const c = cfg();
   if (!url || !c.sheetsToken) return { ok: false, skipped: true };
   try {
-    const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ token: c.sheetsToken, row: insRowOf(r) }), signal: AbortSignal.timeout(8000) });
+    const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ token: c.sheetsToken, ...payload }), signal: AbortSignal.timeout(timeout) });
     const t = await res.text();
     return { ok: res.ok && /"ok":\s*true/.test(t), status: res.status };
   } catch (e) { return { ok: false, error: String(e) }; }
 }
+export const appendInsRow = (r) => postIns({ row: insRowOf(r) }, 8000);
+/** Repaso diario: el Apps Script añade solo los números de inscripción que falten. */
+export const syncInsRows = (list) => postIns({ action: 'sync', rows: list.map(insRowOf) }, 60000);
 /** Añade una fila (el Apps Script ignora el código si ya está en la hoja). */
 export const appendRow = (row) => post({ row }, 8000);
 
@@ -48,5 +51,5 @@ export const rowsOfRecords = (records) => records
 export const VOL_HEADERS = ['Fecha', 'Id', 'Nombre', 'Apellidos', 'DNI/NIE', 'Fecha de nacimiento', 'Móvil', 'Correo', 'Población', 'Talla', 'Corte', 'Experiencia', 'Carreras o voluntariados previos', 'Primeros auxilios o rescate', 'Vehículo propio', 'Carné', 'Disponibilidad', 'Puesto preferido', 'Zona', 'Idiomas', 'Salud', 'Emergencia: nombre', 'Emergencia: teléfono', 'Permiso de imagen', 'Idioma'];
 const yn = (v) => (v === 'si' ? 'Sí' : 'No');
 const FRANJA = { 'vie-tarde': 'Vie. tarde', 'vie-noche': 'Vie. noche', 'sab-manana': 'Sáb. mañana', 'sab-tarde': 'Sáb. tarde', 'sab-noche': 'Sáb. noche', 'dom-manana': 'Dom. mañana', 'dom-tarde': 'Dom. tarde', 'dom-noche': 'Dom. noche', 'lun-manana': 'Lun. mañana' };
-export const volRowOf = (id, when, lang, f) => [when, id, f.nombre, f.apellidos, f.dni, f.nacimiento, f.telefono, f.email, f.poblacion, f.talla, f.corte === 'mujer' ? 'Mujer' : 'Hombre', f.nivel, f.previas || '', f.formacion || '', yn(f.vehiculo), yn(f.carne), (f.disponibilidad || []).map((k) => FRANJA[k] || k).join(', '), f.puesto || '', f.zona || '', f.idiomas || '', f.salud || '', f.emergNombre, f.emergTel, yn(f.imagen), lang];
+export const volRowOf = (id, when, lang, f) => [when, id, f.nombre, f.apellidos, f.dni || '', f.nacimiento || '', f.telefono, f.email, f.poblacion, f.talla, f.corte === 'mujer' ? 'Mujer' : 'Hombre', f.nivel, f.previas || '', f.formacion || '', yn(f.vehiculo), yn(f.carne), (f.disponibilidad || []).map((k) => FRANJA[k] || k).join(', '), f.puesto || '', f.zona || '', f.idiomas || '', f.salud || '', f.emergNombre || '', f.emergTel || '', yn(f.imagen), lang];
 export const appendVolRow = (row) => post({ row }, 8000, 'vol');

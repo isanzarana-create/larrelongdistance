@@ -52,6 +52,13 @@ export async function replace(name, key, value, tag) {
   mem.set(`${name}/${key}`, value); return true;
 }
 
+/** Borra un registro. Devuelve true si se pudo borrar. */
+export async function del(name, key) {
+  const s = await store(name);
+  if (s) { try { await s.delete(key); return true; } catch { return false; } }
+  return mem.delete(`${name}/${key}`);
+}
+
 /** Todos los registros guardados bajo `name`, como [{key, value}] (mejor esfuerzo; omite los ilegibles). */
 export async function all(name) {
   const s = await store(name);
