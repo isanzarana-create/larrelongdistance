@@ -718,7 +718,7 @@ function insOkPage(t) {
 <div id="okMore" hidden>
 <h2>${esc(O.pasosH)}</h2>
 <ol class="ok-next">${O.pasos.map(([h, p, l, u]) => `<li><h3>${esc(h)}</h3><p>${esc(p)}</p>${u ? `<a class="link-arrow" href="${u}"${u.endsWith('.ics') ? ' download' : ''}>${esc(l)} ${ICON.arrow}</a>` : ''}</li>`).join('')}</ol>
-<section class="ok-share"><img src="${img}?v=2" width="1080" height="1920" alt="${esc(O.storiesAlt)}" loading="lazy" decoding="async"><div><h2>${esc(O.compartirH)}</h2><p>${esc(O.compartir)}</p><p class="ok-btns"><a class="btn btn-main" href="${img}?v=2" download="ultra-trail-larre-${t.lang}.png">${esc(O.descargar)}</a><a class="btn btn-line" href="${H.canalWhatsapp}" target="_blank" rel="noopener">${esc(O.canal)}<span class="sr"> (${esc(t.ui.new)})</span></a></p></div></section>
+<section class="ok-share"><img src="${img}?v=3" width="1080" height="1920" alt="${esc(O.storiesAlt)}" loading="lazy" decoding="async"><div><h2>${esc(O.compartirH)}</h2><p>${esc(O.compartir)}</p><p class="ok-btns"><a class="btn btn-main" href="${img}?v=3" download="ultra-trail-larre-${t.lang}.png">${esc(O.descargar)}</a><a class="btn btn-line" href="${H.canalWhatsapp}" target="_blank" rel="noopener">${esc(O.canal)}<span class="sr"> (${esc(t.ui.new)})</span></a></p></div></section>
 </div>
 <script type="application/json" id="insOkI18n">${JSON.stringify({ ...O, dorsal: f.dorsal, resCuota: f.resCuota }).replace(/</g, '\\u003c')}</script>
 </article></main>\n${footer(t)}\n<script src="/assets/app.js?v=${assetV.js}" defer></script>\n</body>\n</html>\n`

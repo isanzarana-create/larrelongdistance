@@ -273,6 +273,7 @@ def make_story(lang):
     sx, sy = P[0]; ctx.rectangle(sx - 15, sy - 15, 30, 30); ctx.set_source_rgba(*rgb(INK)); ctx.fill()
     l1, l2 = T['story']
     size = 218 if max(len(l1), len(l2)) <= 7 else 196
+    while max(tw(ctx, l1, SANS, size, True, -.035), tw(ctx, l2, SANS, size, True, -.035)) > W - 120: size -= 2  # que nunca se corte por la derecha (BARRUAN)
     text(ctx, l1, 60, 1390, SANS, size, rgb(INK), True, track=-.035)
     text(ctx, l2, 60, 1390 + size * .88, SANS, size, rgb(GRAN), True, track=-.035)
     text(ctx, f'227 KM  ·  +{thousands(DPLUS, lang)} M', 72, 1760, MONO, 34, rgb(INK), True, track=.04)

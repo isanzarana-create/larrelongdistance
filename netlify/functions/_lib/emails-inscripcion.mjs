@@ -18,7 +18,7 @@ const MONO = "'IBM Plex Mono','SFMono-Regular',Menlo,Consolas,'Courier New',mono
 const DISPLAY = "Inter,'Helvetica Neue',Helvetica,Arial,sans-serif"; // el rótulo gigante de la portada (Inter 800)
 const SITE = 'https://ultratraillarre.org';
 // Recursos gráficos del correo (public/correo/, generados con tools/make-mail-assets.py). Subir ASSETS_V al regenerarlos.
-const ASSETS = `${SITE}/correo`; const ASSETS_V = '2';
+const ASSETS = `${SITE}/correo`; const ASSETS_V = '3';
 // En el ensayo (claves de prueba) la dirección es otra: así Gmail no guarda en caché, con la dirección definitiva, una imagen anterior a la publicación.
 const asset = (f) => `${ASSETS}/${f}?v=${ASSETS_V}${/^[sr]k_test_/.test(process.env.STRIPE_SECRET_KEY || '') ? '-ensayo' : ''}`;
 const RACE = { start: '2027-10-29', end: '2027-11-01', km: 227, d: 5590, plazas: 300, place: 'Quiosco del Parque de La Florida, Vitoria-Gasteiz', mail: 'ignacio@musubigara.org', ig: 'https://www.instagram.com/ultratraillarre/' };

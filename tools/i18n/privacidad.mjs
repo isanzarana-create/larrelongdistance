@@ -312,7 +312,7 @@ export default {
           'Informazio hori zure gailuan geratzen da. Ordaintzen baduzu, Striperen orriak bere cookieak erabil ditzake, bere politikaren arabera.']],
         ['11. Adingabeak', ['Irteera-egunean 18 urte beteta dituzten pertsonek bakarrik har dezakete parte edo izan daitezke boluntario. Formularioetan adingabe baten datuak antzematen baditugu, ezabatu egingo ditugu.']],
         ['12. Segurtasuna', [
-          'Konexio zifratua, webgunearen biltegiko datu sentikorrenen zifratzea eta sarbide mugatua erabiltzen ditugu. Ez dago sistema hutsezinik: urratze batek zuretzat arrisku handia badakar, bidegabeko atzerapenik gabe jakinaraziko dizugu.',
+          'Konexio zifratua, webgunearen biltegiko datu sentikorrenen zifratzea eta sarbide mugatua erabiltzen ditugu. Ez dago sistema hutsezinik: segurtasun-urraketa batek zuretzat arrisku handia badakar, bidegabeko atzerapenik gabe jakinaraziko dizugu.',
           'Zaindu zuk ere zure aurre-izen-emateko kodea eta zure posta, eta ez bidali txartelen daturik, ezta eskatu ez dizugun agiririk ere.']],
         ['13. Aldaketak', ['Politika hau eguneratu dezakegu legezko aldaketengatik, aldaketa teknikoengatik edo probaren aldaketengatik. Aldaketa garrantzitsua bada, aplikatu aurretik posta elektronikoz jakinaraziko dizugu eta, behar izanez gero, baimena eskatuko dizugu. Aurreko bertsioak eska diezazkigukezu.']]
       ]
