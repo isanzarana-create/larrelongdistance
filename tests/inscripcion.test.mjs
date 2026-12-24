@@ -1,0 +1,468 @@
+// Pruebas de la inscripción con pago (sin red: Stripe y Resend simulados; la firma del webhook es la real).
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import http from 'node:http';
+import Stripe from 'stripe';
+
+const sent = [];
+const srv = http.createServer((req, res) => { let b = ''; req.on('data', (d) => (b += d)); req.on('end', () => { sent.push(JSON.parse(b)); res.writeHead(200, { 'content-type': 'application/json' }); res.end('{"id":"m"}'); }); });
+await new Promise((r) => srv.listen(0, r));
+process.env.RESEND_API_URL = `http://127.0.0.1:${srv.address().port}/emails`;
+process.env.RESEND_API_KEY = 're_test_key';
+process.env.LARRE_STORE = 'memory';
+process.env.STRIPE_SECRET_KEY = 'sk_test_simulada';
+process.env.STRIPE_WEBHOOK_SECRET = 'whsec_prueba';
+process.env.INSCRIPCION_ABRE = '2020-01-01T00:00:00+01:00';
+process.env.INSCRIPCION_CIERRA = '2999-01-01T00:00:00+01:00';
+process.env.INSCRIPCION_PLAZAS = '3';
+process.env.DATOS_CLAVE = Buffer.alloc(32, 7).toString('base64');
+delete process.env.URL;
+
+const real = new Stripe('sk_test_simulada');
+const sessions = new Map(); let n = 0; const createdArgs = [];
+const taxRates = [];
+const fake = {
+  webhooks: real.webhooks,
+  taxRates: { create: async (args) => { taxRates.push(args); return { id: `txr_${taxRates.length}` }; } },
+  checkout: { sessions: {
+    create: async (args) => { createdArgs.push(args); const id = `cs_test_${++n}abc`; const s = { id, url: `https://checkout.stripe.com/c/pay/${id}`, status: 'open', payment_status: 'unpaid', amount_total: args.line_items.reduce((t, li) => t + li.price_data.unit_amount * li.quantity, 0), metadata: args.metadata, payment_intent: `pi_${n}` }; sessions.set(id, s); return s; },
+    retrieve: async (id) => sessions.get(id),
+    expire: async (id) => { const s = sessions.get(id); if (s.status !== 'open') throw new Error('no abierta'); s.status = 'expired'; return s; }
+  } },
+  paymentIntents: { retrieve: async (id) => ({ id, metadata: [...sessions.values()].find((s) => s.payment_intent === id)?.metadata || {}, latest_charge: { payment_method_details: { type: 'bizum' } } }) }
+};
+const lib = await import('../netlify/functions/_lib/inscripcion.mjs');
+lib._setStripe(fake);
+const ins = (await import('../netlify/functions/inscripcion.mjs')).default;
+const hook = (await import('../netlify/functions/stripe-webhook.mjs')).default;
+const { set } = await import('../netlify/functions/_lib/store.mjs');
+
+let ip = 1;
+const limpiar = async (email) => { const { del, all } = await import('../netlify/functions/_lib/store.mjs'); const k = lib.keyOf(email); await del('inscripciones-prueba', k); for (const a of ['inscripciones-documento-prueba', 'inscripciones-sesion-prueba']) for (const x of await all(a)) if (x.value.key === k) await del(a, x.key); };
+const post = (data) => ins(new Request('http://x/api/inscripcion', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data) }), { ip: `10.1.0.${ip++}` });
+const base = (o = {}) => ({ idioma: 'es', t: 9000, modalidad: 'individual', equipo: '', codigo: '', nombre: 'Ane', apellidos: 'Etxeberria Ruiz', documento: '12345678Z', nacimiento: '1988-05-04', sexo: 'mujer', email: 'ane@example.com', telefono: '+34 600 000 000', pais: 'España', emergenciaNombre: 'Jon', emergenciaTelefono: '600111222', club: '', seguro: 'licencia', seguroEntidad: 'FVM', seguroNumero: 'A-123', observaciones: '', talla: 'M', corte: 'mujer', conocio: 'instagram', conocioDetalle: '', permisoImagen: 'si', aceptaReglamento: 'si', aceptaSeguro: 'si', aceptaNoReembolso: 'si', consentimiento: 'si', 'bot-field': '', ...o });
+const send = async (type, object, id = `evt_${Math.random().toString(36).slice(2)}`) => {
+  const payload = JSON.stringify({ id, object: 'event', type, data: { object } });
+  const header = real.webhooks.generateTestHeaderString({ payload, secret: 'whsec_prueba' });
+  return hook(new Request('http://x/api/stripe-webhook', { method: 'POST', headers: { 'stripe-signature': header }, body: payload }));
+};
+
+test('validación: DNI con letra incorrecta, menor de edad y aceptaciones', async () => {
+  const r = await post(base({ documento: '12345678A', nacimiento: '2012-01-01', aceptaNoReembolso: '', email: 'x@example.com' }));
+  assert.equal(r.status, 422);
+  const j = await r.json();
+  assert.equal(j.fields.documento, 'doc'); assert.equal(j.fields.nacimiento, 'age'); assert.equal(j.fields.aceptaNoReembolso, 'consent');
+  const r3 = await post(base({ permisoImagen: '', email: 'z@example.com' }));
+  assert.equal(r3.status, 200, 'sin permiso de imagen también hay inscripción');
+  await limpiar('z@example.com');
+  const r2 = await post(base({ talla: 'XXXL', corte: '', conocio: 'tiktok', email: 'y@example.com' }));
+  const j2 = await r2.json();
+  assert.equal(j2.fields.talla, 'required'); assert.equal(j2.fields.corte, 'required'); assert.equal(j2.fields.conocio, undefined);
+  assert.equal(lib.validDniNie('X1234567L'), true); assert.equal(lib.validDniNie('PA1234567'), null);
+});
+
+test('crea la página de pago con métodos dinámicos, importe y caducidad', async () => {
+  const r = await post(base());
+  const j = await r.json();
+  assert.equal(r.status, 200, JSON.stringify(j)); assert.match(j.url, /^https:\/\/checkout\.stripe\.com/); assert.match(createdArgs.at(-1).client_reference_id, /^UTL-/);
+  const a = createdArgs.at(-1);
+  assert.equal(a.payment_method_types, undefined, 'sin lista fija: Stripe muestra los métodos activados');
+  assert.equal(a.line_items[0].price_data.unit_amount, 18500); assert.equal(a.line_items[0].price_data.currency, 'eur');
+  assert.equal(a.customer_email, 'ane@example.com');
+  assert.deepEqual(a.line_items[0].tax_rates, ['txr_1'], 'IVA 21 % incluido desglosado en Stripe');
+  assert.equal(taxRates[0].inclusive, true); assert.equal(taxRates[0].percentage, 21);
+  assert.equal(a.line_items.length, 1, 'sin precio de seguros no hay segunda línea');
+  assert.equal(a.metadata.talla, 'M mujer');
+  assert.equal(lib.ivaDesglose(18500).base, 15289); assert.equal(lib.ivaDesglose(18500).iva, 3211);
+  assert.ok(a.expires_at - Date.now() / 1000 >= 30 * 60);
+  assert.match(a.success_url, /\/inscripcion\/confirmacion\/\?session_id=\{CHECKOUT_SESSION_ID\}$/);
+});
+
+test('mismo correo con página abierta: reutiliza la sesión (no reserva otra plaza)', async () => {
+  const before = createdArgs.length;
+  const j = await (await post(base())).json();
+  assert.equal(j.reused, true); assert.equal(createdArgs.length, before);
+});
+
+test('mismo documento con otro correo: rechazado', async () => {
+  const r = await post(base({ email: 'otra@example.com' }));
+  assert.equal(r.status, 409); assert.equal((await r.json()).error, 'document');
+});
+
+test('código de preinscripción inexistente: error de campo', async () => {
+  const r = await post(base({ email: 'c@example.com', documento: '87654321X', codigo: 'LARRE-AAAA-BBBB' }));
+  assert.equal(r.status, 422); assert.equal((await r.json()).fields.codigo, 'unknown');
+});
+
+test('webhook: firma falsa rechazada', async () => {
+  const r = await hook(new Request('http://x/api/stripe-webhook', { method: 'POST', headers: { 'stripe-signature': 't=1,v1=bad' }, body: '{}' }));
+  assert.equal(r.status, 400);
+});
+
+test('webhook: pago completado → pagada, correos y código marcado; evento repetido no duplica', async () => {
+  await set('preinscripciones-codigo', 'LARRE-2222-3333', { key: 'x', when: 'y' });
+  const j = await (await post(base({ email: 'pre@example.com', documento: '11111111H', codigo: 'LARRE-2222-3333', modalidad: 'relevos', equipo: 'Los Rápidos' }))).json();
+  const s = [...sessions.values()].at(-1);
+  assert.equal(s.amount_total, 13500);
+  sent.length = 0;
+  const ev = 'evt_unico';
+  const r1 = await send('checkout.session.completed', { ...s, status: 'complete', payment_status: 'paid' }, ev);
+  assert.equal(r1.status, 200);
+  assert.equal(sent.length, 2);
+  const runner = sent.find((m) => m.to[0] === 'pre@example.com');
+  assert.match(runner.subject, /Estás dentro/); assert.ok(runner.text.includes(createdArgs.at(-1).client_reference_id)); assert.ok(runner.text.includes('135,00 €'));
+  assert.ok(runner.text.includes('111,57 €') && runner.text.includes('23,43 €'), 'desglose de IVA de 135 €');
+  assert.ok(runner.html.includes('#A3202F') && runner.html.includes('M · mujer'), 'correo visual con la paleta de la web y la talla');
+  assert.equal(runner.attachments[0].filename, 'ultra-trail-larre-2027.ics');
+  assert.ok(runner.html.includes('/correo/hero-es.gif') && runner.html.includes('/correo/stories-es.png') && runner.html.includes('/correo/perfil.png'), 'pieza visual: cabecera animada, perfil y stories');
+  assert.match(runner.html, />00\d</, 'dorsal con el nº de inscripción en tres cifras'); assert.ok(runner.text.includes('de 3 plazas') || runner.text.includes('de 300 plazas'));
+  assert.ok(Buffer.from(runner.attachments[0].content, 'base64').toString().includes('DTEND;VALUE=DATE:20271102'));
+  const org = sent.find((m) => m.to[0] === 'ignacio@musubigara.org'); assert.ok(org.text.includes('bizum')); assert.ok(org.text.includes('LARRE-2222-3333')); assert.ok(!org.text.includes('11111111H'), 'el aviso interno no lleva el documento');
+  const r2 = await send('checkout.session.completed', { ...s, status: 'complete', payment_status: 'paid' }, ev);
+  assert.equal((await r2.json()).duplicate, true); assert.equal(sent.length, 2);
+  const st = await (await ins(new Request(`http://x/api/inscripcion?session_id=${s.id}`), {})).json();
+  assert.equal(st.estado, 'pagada');
+  const again = await post(base({ email: 'pre@example.com', documento: '11111111H' }));
+  assert.equal(again.status, 409); assert.equal((await again.json()).error, 'already');
+});
+
+test('pago diferido: procesando mantiene la plaza; fallido la libera', async () => {
+  await post(base({ email: 'lento@example.com', documento: '22222222J' }));
+  const s = [...sessions.values()].at(-1);
+  await send('checkout.session.completed', { ...s, status: 'complete', payment_status: 'unpaid' });
+  let g = await (await ins(new Request('http://x/api/inscripcion'), {})).json();
+  assert.equal(g.remaining, 0, 'ane (pendiente) + pre (pagada) + lento (procesando) = 3 de 3');
+  const full = await post(base({ email: 'tarde@example.com', documento: '33333333P' }));
+  assert.equal(full.status, 409); assert.equal((await full.json()).error, 'full');
+  await send('checkout.session.async_payment_failed', s);
+  g = await (await ins(new Request('http://x/api/inscripcion'), {})).json();
+  assert.equal(g.remaining, 1);
+});
+
+test('página caducada libera la plaza', async () => {
+  const ane = [...sessions.values()].find((x) => x.metadata.key === lib.keyOf('ane@example.com'));
+  await send('checkout.session.expired', { ...ane, status: 'expired' });
+  const g = await (await ins(new Request('http://x/api/inscripcion'), {})).json();
+  assert.equal(g.remaining, 2);
+});
+
+test('relevos: máximo 4 por equipo', async () => {
+  process.env.INSCRIPCION_PLAZAS = '50';
+  const docs = ['44444444A', '55555555K', '66666666Q', '77777777B'];
+  for (let i = 0; i < 3; i++) assert.equal((await post(base({ email: `r${i}@example.com`, documento: docs[i], modalidad: 'relevos', equipo: 'los rapidos' }))).status, 200);
+  const fifth = await post(base({ email: 'r9@example.com', documento: docs[3], modalidad: 'relevos', equipo: 'LOS RÁPIDOS' }));
+  assert.equal(fifth.status, 409); assert.equal((await fifth.json()).error, 'teamfull');
+});
+
+const BELSUE = { BELSUE_ACCIDENTES: '10,50', BELSUE_CANCELACION: '7', BELSUE_MARGEN_PCT: '4' };
+const conPrecios = async (vars, fn) => { Object.assign(process.env, vars); try { await fn(); } finally { Object.keys(BELSUE).forEach((k) => delete process.env[k]); } };
+const tarifas = async () => (await (await ins(new Request('http://x/api/inscripcion'), {})).json()).fees;
+
+test('seguro de accidentes: obligatorio también con licencia; sin precio queda pendiente', async () => {
+  assert.equal((await post(base({ email: 'dia1@example.com', documento: '61000001E' }))).status, 200);
+  const a = createdArgs.at(-1);
+  assert.equal(a.line_items.length, 1); assert.equal(a.metadata.seguroAccidentes, 'pendiente de precio');
+  const rec = await lib.get('inscripciones', lib.keyOf('dia1@example.com'));
+  assert.equal(rec.seguroPendiente, true);
+});
+
+test('seguro de accidentes: con precio se suma siempre, en línea aparte y sin IVA', async () => conPrecios(BELSUE, async () => {
+  assert.equal((await tarifas()).seguroAccidentes, 10.92);
+  for (const [i, seguro] of ['licencia', 'poliza'].entries()) {
+    assert.equal((await post(base({ email: `acc${i}@example.com`, documento: ['61000002T', '61000003R'][i], seguro }))).status, 200);
+    const a = createdArgs.at(-1);
+    assert.deepEqual(a.line_items.map((l) => l.price_data.unit_amount), [18500, 1092]);
+    assert.equal(a.line_items[1].tax_rates, undefined); assert.equal(a.metadata.seguroAccidentes, 'cobrado');
+  }
+}));
+
+test('RC personal: la opción antigua «seguro de día» ya no se admite', () => {
+  assert.equal(lib.validateIns(base({ seguro: 'dia' })).bad.seguro, 'required');
+  assert.equal(lib.validateIns(base({ seguroNumero: '' })).bad.seguroNumero, 'required');
+});
+
+test('seguro de cancelación: opcional, con precio propio y compatible con licencia o póliza', async () => conPrecios(BELSUE, async () => {
+  assert.equal((await tarifas()).seguroCancelacion, 7.28);
+  for (const [i, seguro] of ['licencia', 'poliza'].entries()) {
+    assert.equal((await post(base({ email: `can${i}@example.com`, documento: ['61000004W', '61000005A'][i], seguro, seguroCancelacion: 'si' }))).status, 200);
+    const a = createdArgs.at(-1);
+    assert.deepEqual(a.line_items.map((l) => l.price_data.unit_amount), [18500, 1092, 728]);
+    assert.equal(a.line_items[2].tax_rates, undefined); assert.equal(a.metadata.seguroCancelacion, 'cobrado');
+  }
+}));
+
+test('seguro de cancelación: sin precio no se ofrece y no se acepta en silencio', async () => {
+  assert.equal((await tarifas()).seguroCancelacion, null);
+  const r = await post(base({ email: 'sincan@example.com', documento: '61000006G', seguroCancelacion: 'si' }));
+  assert.equal(r.status, 422); assert.equal((await r.json()).fields.seguroCancelacion, 'unavailable');
+});
+
+test('precios de Belsue: cada uno va por su cuenta, y sin margen configurado no se ofrece ninguno', async () => {
+  await conPrecios({ BELSUE_CANCELACION: '7', BELSUE_MARGEN_PCT: '4' }, async () => { const f = await tarifas(); assert.equal(f.seguroAccidentes, null); assert.equal(f.seguroCancelacion, 7.28); });
+  await conPrecios({ BELSUE_ACCIDENTES: '10,50', BELSUE_CANCELACION: '0' }, async () => { const f = await tarifas(); assert.equal(f.seguroAccidentes, null); assert.equal(f.seguroCancelacion, null); });
+});
+
+test('si llega el precio con una página de pago abierta, no se reutiliza la antigua sin seguro', async () => {
+  const d = base({ email: 'llega@example.com', documento: '61000007M' });
+  const u1 = (await (await post(d)).json()).url;
+  await conPrecios(BELSUE, async () => { const j = await (await post(d)).json(); assert.notEqual(j.url, u1); assert.equal(createdArgs.at(-1).line_items.length, 2); });
+});
+
+test('gastos de gestión: solo sobre la cuota, redondeo al céntimo, mismo importe en formulario, cobro, correos y hoja', async () => {
+  const { insRunnerEmail, insInternal } = await import('../netlify/functions/_lib/emails-inscripcion.mjs');
+  const { insRowOf, INS_HEADERS } = await import('../netlify/functions/_lib/sheets.mjs');
+  const { gestionDe } = await import('../netlify/functions/_lib/inscripcion.mjs');
+  process.env.GASTOS_GESTION_PCT = '7,3 %'; Object.assign(process.env, BELSUE);
+  try {
+    const g = await (await ins(new Request('http://x/api/inscripcion'), {})).json();
+    assert.deepEqual(g.fees.gestion, { individual: 13.51, relevos: 9.86 }); // 13,505 y 9,855 €
+    assert.ok(!JSON.stringify(g).includes('7.3') && !JSON.stringify(g).includes('10.5'), 'ni el porcentaje ni el coste del seguro son públicos');
+    const r = await post(base({ email: 'gestion@example.com', documento: '15243687T', seguroCancelacion: 'si' }));
+    assert.equal(r.status, 200);
+    const a = createdArgs.at(-1);
+    assert.deepEqual(a.line_items.map((l) => l.price_data.unit_amount), [18500, 1351, 1092, 728]);
+    assert.deepEqual(a.line_items[1].tax_rates, a.line_items[0].tax_rates);
+    assert.ok(!/7[.,]3|10[.,]5/.test(JSON.stringify(a)), 'Stripe no enseña los datos internos');
+    const rec = { ref: 'UTL-AAAA-BBBB', nombre: 'Ane', apellidos: 'E', modalidad: 'individual', importe: 21671, importeCuota: 18500, importeGestion: 1351, importeSeguro: 1092, costeSeguro: 1050, importeCancelacion: 728, costeCancelacion: 700, talla: 'S', corte: 'mujer', seguro: 'licencia', documento: '15243687T', numero: 5 };
+    for (const lang of ['es', 'eu', 'en']) { const m = insRunnerEmail(lang, rec).text; assert.match(m, /13[.,]51/); assert.match(m, /10[.,]92/); assert.match(m, /7[.,]28/); }
+    assert.ok(!/10[.,]50/.test(insRunnerEmail('es', rec).text), 'el corredor no ve el coste interno');
+    assert.match(insInternal(rec).text, /Belsue 10,50/); assert.match(insInternal(rec).text, /Belsue 7,00/);
+    assert.equal(insRowOf(rec).length, INS_HEADERS.length); assert.deepEqual(insRowOf(rec).slice(-9), [13.51, 10.5, 7.28, 7, 'No', '', 'No', '', '']);
+    assert.equal(gestionDe(18500, 0), 0);
+    process.env.GASTOS_GESTION_PCT = 'cinco';
+    assert.equal((await (await ins(new Request('http://x/api/inscripcion'), {})).json()).fees.gestion.individual, 0);
+  } finally { delete process.env.GASTOS_GESTION_PCT; Object.keys(BELSUE).forEach((k) => delete process.env[k]); }
+});
+
+test('cerrada antes de la apertura', async () => {
+  process.env.INSCRIPCION_ABRE = '2999-01-01T00:00:00+01:00';
+  const r = await post(base({ email: 'pronto@example.com', documento: '88888888Y' }));
+  assert.equal(r.status, 403); assert.equal((await r.json()).error, 'notyet');
+  process.env.INSCRIPCION_ABRE = '2020-01-01T00:00:00+01:00';
+});
+
+test('cambiar de modalidad tras cancelar: cierra la página anterior y cobra el importe nuevo', async () => {
+  const who = { email: 'cambia@example.com', documento: '14141414W' };
+  const a = await (await post(base(who))).json();
+  const sa = [...sessions.values()].at(-1); assert.equal(sa.amount_total, 18500);
+  const b = await (await post(base({ ...who, modalidad: 'relevos', equipo: 'Cambio' }))).json();
+  const sb = [...sessions.values()].at(-1);
+  assert.equal(sb.metadata.ref, sa.metadata.ref); assert.notEqual(b.url, a.url); assert.equal(sb.amount_total, 13500); assert.equal(sa.status, 'expired');
+  // El aviso de caducidad de la primera página no toca la nueva.
+  await send('checkout.session.expired', sa);
+  assert.equal((await lib.get('inscripciones', lib.keyOf(who.email))).estado, 'pendiente');
+  // Si ya la ha pagado y el webhook aún no ha llegado, no se abre otra: no se cobra dos veces.
+  sb.status = 'complete';
+  const c = await post(base({ ...who, talla: 'L' })); assert.equal(c.status, 409); assert.equal((await c.json()).error, 'processing');
+  await send('checkout.session.completed', { ...sb, payment_status: 'paid' });
+  assert.equal((await lib.get('inscripciones', lib.keyOf(who.email))).estado, 'pagada');
+  // Segundo pago del mismo corredor: avisa a Ignacio, y devolverlo no anula la inscripción buena.
+  sent.length = 0;
+  await send('checkout.session.completed', { ...sa, id: 'cs_test_otra', payment_intent: 'pi_otro', payment_status: 'paid' });
+  assert.equal(sent.length, 1); assert.match(sent[0].subject, /Pago duplicado/);
+  sessions.set('cs_test_otra', { ...sa, id: 'cs_test_otra', payment_intent: 'pi_otro' });
+  await send('charge.refunded', { id: 'ch_x', payment_intent: 'pi_otro', amount: 13500, amount_refunded: 13500 });
+  assert.equal((await lib.get('inscripciones', lib.keyOf(who.email))).estado, 'pagada');
+  // Devolver el pago bueno sí la anula.
+  await send('charge.refunded', { id: 'ch_y', payment_intent: sb.payment_intent, amount: 13500, amount_refunded: 13500 });
+  assert.equal((await lib.get('inscripciones', lib.keyOf(who.email))).estado, 'anulada');
+});
+
+test('avalancha: 60 pagos confirmados a la vez → 60 números distintos, ninguno perdido', async () => {
+  process.env.INSCRIPCION_PLAZAS = '300';
+  const L = 'TRWAGMYFPDXBNJZSQVHLCKE'; const doc = (i) => { const n = 20000000 + i; return String(n) + L[n % 23]; };
+  const from = sessions.size;
+  const rs = await Promise.all(Array.from({ length: 60 }, (_, i) => post(base({ email: `masa${i}@example.com`, documento: doc(i) }))));
+  assert.ok(rs.every((r) => r.status === 200));
+  const mine = [...sessions.values()].slice(from); assert.equal(mine.length, 60);
+  const ws = await Promise.all(mine.map((s) => send('checkout.session.completed', { ...s, status: 'complete', payment_status: 'paid' })));
+  assert.ok(ws.every((r) => r.status === 200));
+  const recs = await Promise.all(Array.from({ length: 60 }, (_, i) => lib.get('inscripciones', lib.keyOf(`masa${i}@example.com`))));
+  assert.ok(recs.every((r) => r.estado === 'pagada')); assert.equal(new Set(recs.map((r) => r.numero)).size, 60);
+});
+
+test('dos pagos a la vez por la última plaza: se avisa del exceso', async () => {
+  const { paid } = await lib.occupancy();
+  process.env.INSCRIPCION_PLAZAS = String(paid + 2);
+  const a = [['u1@example.com', '31313131G'], ['u2@example.com', '32323232R']].map(([email, documento]) => base({ email, documento }));
+  const before = sessions.size;
+  for (const x of a) { const n = Number(x.documento.slice(0, 8)); x.documento = x.documento.slice(0, 8) + 'TRWAGMYFPDXBNJZSQVHLCKE'[n % 23]; }
+  process.env.INSCRIPCION_PLAZAS = '300';
+  for (const x of a) assert.equal((await post(x)).status, 200);
+  process.env.INSCRIPCION_PLAZAS = String(paid + 1);
+  sent.length = 0;
+  await Promise.all([...sessions.values()].slice(before).map((s) => send('checkout.session.completed', { ...s, status: 'complete', payment_status: 'paid' })));
+  assert.ok(sent.some((m) => m.to[0] === 'ignacio@musubigara.org' && /cubiertas las plazas/.test(m.text)));
+  process.env.INSCRIPCION_PLAZAS = '300';
+});
+
+test('estado público: caché corta que nunca cruza la hora de apertura; el estado de un pago no se guarda en caché', async () => {
+  let r = await ins(new Request('http://x/api/inscripcion'), {});
+  assert.equal(r.headers.get('netlify-cdn-cache-control'), 'public, max-age=15');
+  process.env.INSCRIPCION_ABRE = new Date(Date.now() + 5500).toISOString();
+  r = await ins(new Request('http://x/api/inscripcion'), {});
+  assert.match(r.headers.get('netlify-cdn-cache-control'), /max-age=[45]$/);
+  process.env.INSCRIPCION_ABRE = '2020-01-01T00:00:00+01:00';
+  r = await ins(new Request('http://x/api/inscripcion?session_id=cs_test_1abc'), {});
+  assert.equal(r.headers.get('netlify-cdn-cache-control'), null);
+});
+
+test('correo saturado: la inscripción sigue pagada, se pide reintento a Stripe y el correo sale una sola vez', async () => {
+  process.env.MAIL_RETRY_MS = '1';
+  const good = process.env.RESEND_API_URL; let hits = 0, fails = 2;
+  const bad = http.createServer((q, w) => { q.resume(); q.on('end', () => { hits++; const ko = hits <= fails; w.writeHead(ko ? 429 : 200, { 'content-type': 'application/json' }); w.end('{"id":"m"}'); }); });
+  await new Promise((r) => bad.listen(0, r)); process.env.RESEND_API_URL = `http://127.0.0.1:${bad.address().port}/`;
+  const { sendMail } = await import('../netlify/functions/_lib/mail.mjs');
+  assert.equal((await sendMail({ to: 'a@example.com', subject: 's', html: 'h', text: 't' })).ok, true); assert.equal(hits, 3);
+  hits = 0; fails = 99;
+  const email = 'sincorreo@example.com', n = 41414141;
+  assert.equal((await post(base({ email, documento: n + 'TRWAGMYFPDXBNJZSQVHLCKE'[n % 23] }))).status, 200);
+  const pago = { ...[...sessions.values()].at(-1), status: 'complete', payment_status: 'paid' };
+  assert.equal((await send('checkout.session.completed', pago, 'evt_saturado')).status, 500, 'error → Stripe reintenta');
+  const rec = await lib.get('inscripciones', lib.keyOf(email)); assert.equal(rec.estado, 'pagada'); assert.equal(rec.correoPendiente, true);
+  process.env.RESEND_API_URL = good; bad.close();
+  const before = sent.length;
+  assert.equal((await send('checkout.session.completed', pago, 'evt_saturado')).status, 200);
+  await send('checkout.session.completed', pago, 'evt_saturado');
+  assert.equal(sent.slice(before).filter((m) => [].concat(m.to).includes(email)).length, 1);
+  const fin = await lib.get('inscripciones', lib.keyOf(email)); assert.equal(fin.correoPendiente, false); assert.equal(fin.numero, rec.numero);
+});
+
+test('correo rechazado por Resend (4xx): no se reintenta sin fin', async () => {
+  const good = process.env.RESEND_API_URL;
+  const bad = http.createServer((q, w) => { q.resume(); q.on('end', () => { w.writeHead(422); w.end('{}'); }); });
+  await new Promise((r) => bad.listen(0, r)); process.env.RESEND_API_URL = `http://127.0.0.1:${bad.address().port}/`;
+  const email = 'rechazado@example.com', n = 42424242;
+  assert.equal((await post(base({ email, documento: n + 'TRWAGMYFPDXBNJZSQVHLCKE'[n % 23] }))).status, 200);
+  assert.equal((await send('checkout.session.completed', { ...[...sessions.values()].at(-1), status: 'complete', payment_status: 'paid' })).status, 200);
+  assert.equal((await lib.get('inscripciones', lib.keyOf(email))).correoPendiente, true);
+  process.env.RESEND_API_URL = good; bad.close();
+});
+
+test('la web pública no acepta inscripciones con claves de prueba', async () => {
+  const st = await (await ins(new Request('https://ultratraillarre.org/api/inscripcion'), {})).json();
+  assert.equal(st.open, false); assert.equal(st.ready, false);
+  const r = await ins(new Request('https://ultratraillarre.org/api/inscripcion', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(base({ email: 'publica@example.com' })) }), { ip: '10.9.9.9' });
+  assert.equal(r.status, 503);
+});
+
+test('doce corredores con la misma IP pueden inscribirse (pagando sobre la marcha: tope de 8 sin pagar)', async () => {
+  const cap = process.env.INSCRIPCION_PLAZAS; process.env.INSCRIPCION_PLAZAS = '5000';
+  for (let i = 0; i < 12; i++) { const n = 43000000 + i; const r = await ins(new Request('http://x/api/inscripcion', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(base({ email: `club${i}@example.com`, documento: n + 'TRWAGMYFPDXBNJZSQVHLCKE'[n % 23] })) }), { ip: '10.8.8.8' }); assert.equal(r.status, 200); await send('checkout.session.completed', { ...[...sessions.values()].at(-1), status: 'complete', payment_status: 'paid' }); }
+  process.env.INSCRIPCION_PLAZAS = cap;
+});
+
+test.after(() => srv.close());
+
+test('correo de confirmación: idiomas, nº de dorsal y caso fuera de cupo', async () => {
+  const { insRunnerEmail } = await import('../netlify/functions/_lib/emails-inscripcion.mjs');
+  const r = { ref: 'UTL-AAAA-BBBB', nombre: 'Ane', apellidos: 'Etxeberria', modalidad: 'individual', importe: 18500, importeCuota: 18500, talla: 'S', corte: 'mujer', seguro: 'licencia', documento: '12345678Z', numero: 37 };
+  for (const lang of ['es', 'eu', 'en']) {
+    const m = insRunnerEmail(lang, r, new Date('2027-01-02T10:00:00+01:00'));
+    assert.ok(m.html.includes(`/correo/hero-${lang}.gif`) && m.html.includes(`/correo/stories-${lang}.png`), lang);
+    assert.ok(m.html.includes('>037<'), `${lang}: dorsal 037`);
+    assert.ok(m.html.includes('>300<') && m.text.includes('300'), `${lang}: cuenta atrás 300 días el 2 de enero`);
+    assert.ok(!/[{}]\$|undefined|NaN/.test(m.html + m.text), `${lang}: sin huecos`);
+    assert.ok(m.html.includes('alt="') && !m.html.includes('alt=""'), `${lang}: textos alternativos`);
+  }
+  const fuera = insRunnerEmail('es', { ...r, numero: 301, exceso: true });
+  assert.ok(!fuera.html.includes('>301<') && fuera.html.includes('UTL-AAAA-BBBB'), 'fuera de cupo: sin número, con referencia');
+  const sinNum = insRunnerEmail('en', { ...r, numero: undefined });
+  assert.ok(sinNum.html.includes('UTL-AAAA-BBBB') && !sinNum.html.includes('of 300 places'));
+});
+
+test('tras pagar o cancelar se vuelve a la misma web: la preview a la preview y cualquier otra dirección a la web pública', async () => {
+  process.env.INSCRIPCION_PLAZAS = '999';
+  const preview = 'https://deploy-preview-15--larrelongdistance.netlify.app';
+  const publica = 'https://ultratraillarre.org';
+  const casos = [[preview, preview, '00000001R'], [publica, publica, '00000002W'], ['https://deploy-preview-15--otra-web.netlify.app', publica, '00000003A'], ['https://larrelongdistance.netlify.app.malo.com', publica, '00000004G']];
+  process.env.URL = publica; // Netlify da aquí la dirección pública también en las previsualizaciones
+  try {
+    for (const [i, [desde, vuelve, documento]] of casos.entries()) {
+      process.env.STRIPE_SECRET_KEY = desde === publica ? 'sk_live_simulada' : 'sk_test_simulada'; // la web pública solo funciona con claves reales
+      const r = await ins(new Request(`${desde}/api/inscripcion`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(base({ email: `vuelta${i}@example.com`, documento })) }), { ip: `10.9.0.${i + 1}` });
+      assert.equal(r.status, 200, JSON.stringify(await r.json()));
+      const a = createdArgs.at(-1);
+      assert.equal(a.success_url, `${vuelve}/inscripcion/confirmacion/?session_id={CHECKOUT_SESSION_ID}`);
+      assert.equal(a.cancel_url, `${vuelve}/inscripcion/?pago=cancelado#inscribirse`);
+    }
+  } finally { delete process.env.URL; process.env.STRIPE_SECRET_KEY = 'sk_test_simulada'; process.env.INSCRIPCION_PLAZAS = '3'; }
+});
+
+test('inscripción: el teléfono es obligatorio', async () => {
+  const { validateIns } = await import('../netlify/functions/_lib/inscripcion.mjs');
+  assert.equal(validateIns(base({ telefono: '' })).bad.telefono, 'phone');
+  assert.equal(validateIns(base({ telefono: '+34 600 000 000' })).bad.telefono, undefined);
+});
+
+test('fechas de la prueba: correo, calendario y página de pago dicen lo mismo que hechos.json', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const { insRunnerEmail } = await import('../netlify/functions/_lib/emails-inscripcion.mjs');
+  const H = JSON.parse(await readFile(new URL('../tools/data/hechos.json', import.meta.url), 'utf8'));
+  assert.equal(H.fechaFin, '2027-11-01');
+  const fin = { es: /1 de noviembre de 2027/, eu: /azaroaren 1era/, en: /1 November 2027/ };
+  const pago = { es: /29 oct–1 nov 2027/, eu: /urr\. 29 – aza\. 1/, en: /29 Oct–1 Nov 2027/ };
+  const r = { ref: 'UTL-AAAA-BBBB', nombre: 'Ane', apellidos: 'E', modalidad: 'individual', importe: 18500, importeCuota: 18500, talla: 'S', corte: 'mujer', seguro: 'licencia', documento: '12345678Z', numero: 5 };
+  process.env.INSCRIPCION_PLAZAS = '999';
+  try {
+    for (const [i, lang] of ['es', 'eu', 'en'].entries()) {
+      const m = insRunnerEmail(lang, r);
+      assert.match(m.text, fin[lang]); assert.match(m.html, fin[lang]);
+      assert.ok(!/29\s?[–—-]\s?31|29 al 31|29tik 31/.test(m.html + m.text), `${lang}: sin la fecha antigua`);
+      const ics = Buffer.from(m.attachments[0].content, 'base64').toString('utf8');
+      assert.match(ics, /DTSTART;VALUE=DATE:20271029/); assert.match(ics, /DTEND;VALUE=DATE:20271102/, 'el fin es exclusivo: incluye el 1 de noviembre');
+      const n = 62000001 + i;
+      assert.equal((await post(base({ idioma: lang, email: `fecha${i}@example.com`, documento: n + 'TRWAGMYFPDXBNJZSQVHLCKE'[n % 23] }))).status, 200);
+      assert.match(createdArgs.at(-1).line_items[0].price_data.product_data.description, pago[lang]);
+    }
+  } finally { process.env.INSCRIPCION_PLAZAS = '3'; }
+});
+
+test('aviso interno: sin documento, nacimiento, teléfonos, emergencia ni seguro', async () => {
+  const { insInternal } = await import('../netlify/functions/_lib/emails-inscripcion.mjs');
+  const r = { ref: 'UTL-AAAA-CCCC', nombre: 'Ane', apellidos: 'E', email: 'ane@example.com', modalidad: 'individual', importe: 18500, importeCuota: 18500, documento: '12345678Z', nacimiento: '1988-05-04', telefono: '+34600000000', emergenciaNombre: 'Koldo', emergenciaTelefono: '600111222', seguro: 'licencia', seguroEntidad: 'FVM', seguroNumero: 'A-123', observaciones: 'asma' };
+  const m = insInternal(r);
+  for (const x of ['12345678Z', '1988-05-04', '600000000', 'Koldo', '600111222', 'A-123', 'asma']) assert.ok(!m.text.includes(x) && !m.html.includes(x), x);
+});
+test('purga: borra lo no pagado a los 7 días y las IP a las 24 h; nunca lo pagado ni lo que está en proceso', async () => {
+  const st = await import('../netlify/functions/_lib/store.mjs');
+  const { purgar } = await import('../netlify/functions/_lib/purga.mjs');
+  const now = Date.now(), hace = (d) => new Date(now - d * 864e5).toISOString();
+  const casos = { p1: ['pendiente', 8], p2: ['caducada', 8], p3: ['fallida', 8], p4: ['pendiente', 6], p5: ['pagada', 400], p6: ['procesando', 8], p7: ['anulada', 400] };
+  for (const [k, [estado, d]] of Object.entries(casos)) { await st.set('inscripciones', k, { v: 1, estado, caduca: hace(d) }); await st.set('inscripciones-documento', `d-${k}`, { key: k }); await st.set('inscripciones-sesion', `s-${k}`, { key: k }); }
+  await st.set('ratelimit', 'vieja', [now - 25 * 36e5]); await st.set('ratelimit', 'nueva', [now - 25 * 36e5, now - 36e5]);
+  await purgar(now);
+  for (const k of ['p1', 'p2', 'p3']) { assert.equal(await st.get('inscripciones', k), null, k); assert.equal(await st.get('inscripciones-documento', `d-${k}`), null); assert.equal(await st.get('inscripciones-sesion', `s-${k}`), null); }
+  for (const k of ['p4', 'p5', 'p6', 'p7']) { assert.ok(await st.get('inscripciones', k), k); assert.ok(await st.get('inscripciones-documento', `d-${k}`)); }
+  assert.equal(await st.get('ratelimit', 'vieja'), null); assert.ok(await st.get('ratelimit', 'nueva'));
+});
+
+test('merchandising 10 %: el pago genera el código o reutiliza el de la preinscripción (uno por persona)', async () => {
+  const { merchCodeFor } = await import('../netlify/functions/_lib/merch.mjs');
+  (await import('../netlify/functions/_lib/store.mjs'))._vaciarMemoria(); // plazas libres para esta prueba
+  const previo = await merchCodeFor('merchpre@example.com', 'LARRE-AAAA-BBBB', 'preinscripcion');
+  assert.match(previo, /^MERCH-/);
+  for (const [email, doc, esperado] of [['merchpre@example.com', '22222222J', previo], ['merchnuevo@example.com', '33333333P', null]]) {
+    const pr = await post(base({ email, documento: doc, merch: 'si' })); assert.equal(pr.status, 200, JSON.stringify(await pr.clone().json()));
+    const s = [...sessions.values()].at(-1);
+    sent.length = 0;
+    await send('checkout.session.completed', { ...s, status: 'complete', payment_status: 'paid' });
+    const runner = sent.find((m) => m.to[0] === email); const org = sent.find((m) => m.to[0] !== email);
+    const mc = (runner.text.match(/MERCH-[0-9A-Z]{4}-[0-9A-Z]{4}/) || [])[0];
+    assert.ok(mc, 'código en el correo'); if (esperado) assert.equal(mc, esperado);
+    assert.ok(runner.html.includes(mc) && org.text.includes(mc));
+    assert.equal(await merchCodeFor(email, 'otra'), mc, 'un solo código por persona');
+  }
+});
+
+test('confirmación: antes de pagar no da datos; pagada, devuelve lo que muestra la página y nada más', async () => {
+  (await import('../netlify/functions/_lib/store.mjs'))._vaciarMemoria();
+  await post(base({ email: 'conf@example.com', documento: '44444444A' }));
+  const s = [...sessions.values()].at(-1);
+  const estado = async () => (await ins(new Request(`http://x/api/inscripcion?session_id=${s.id}`), {})).json();
+  assert.deepEqual(Object.keys(await estado()).sort(), ['estado', 'ok']);
+  await send('checkout.session.completed', { ...s, status: 'complete', payment_status: 'paid' });
+  const j = await estado();
+  assert.equal(j.estado, 'pagada'); assert.equal(j.talla, 'M'); assert.ok(j.numero >= 1); assert.ok(j.importe > 0);
+  assert.deepEqual(Object.keys(j).sort(), ['equipo', 'estado', 'importe', 'modalidad', 'nombre', 'numero', 'ok', 'ref', 'talla']);
+});

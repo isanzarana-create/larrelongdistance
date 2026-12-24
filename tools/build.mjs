@@ -16,10 +16,12 @@ import en from './i18n/en.mjs';
 import topicsEs from './i18n/topics-es.mjs';
 
 // Cloudflare Web Analytics (sin cookies). Token del sitio ultratraillarre.org.
-const CF_ANALYTICS = `<!-- Cloudflare Web Analytics --><script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "1264da0932bf47f89a4b03578c430f77"}'></script><!-- End Cloudflare Web Analytics -->`;
 import topicsEn from './i18n/topics-en.mjs';
+import { buildIcs } from '../netlify/functions/_lib/ics.mjs';
+import INSF from './i18n/inscripcion-form.mjs';
 import { BOOT } from './boot.mjs';
 import VOL, { SIZES } from './i18n/vol.mjs';
+import PRIVACIDAD from './i18n/privacidad.mjs';
 import { makeRoadbook, ROADBOOK_PATH } from './make-roadbook.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -77,6 +79,9 @@ const longDate = (iso, lang) => {
   return `${d} ${MONTHS.en[m - 1]} ${y}`;
 };
 
+// Formas de pago del formulario: icono publicado por cada marca (public/assets/pagos/) y su nombre. El nombre es el texto accesible.
+const PAGOS = ['Visa', 'Mastercard', 'American Express', 'Apple Pay', 'Google Pay', 'Bizum', 'PayPal', 'Revolut Pay'];
+const PAY_LIST = `<ul class="ins-pay" aria-labelledby="insPay">${PAGOS.map((n) => `<li><img src="/assets/pagos/${n.toLowerCase().replace(/ /g, '-')}.svg" width="57" height="36" alt="" decoding="async">${n}</li>`).join('')}</ul>`;
 const assetV = { css: hash(resolve(PUB, 'assets/larre.css')), js: hash(resolve(PUB, 'assets/app.js')) };
 
 // PDF disponibles (los genera tools/make-pdfs.mjs)
@@ -300,6 +305,13 @@ function gallery(t) {
 // ───────────── formularios ─────────────
 const hiddenFields = (formName, t) => `<input type="hidden" name="form-name" value="${formName}"><input type="hidden" name="idioma" value="${t.lang}"><input type="hidden" name="t" value=""><p class="hp" aria-hidden="true"><label>No rellenar<input type="text" name="bot-field" tabindex="-1" autocomplete="off"></label></p>`;
 
+// Información básica de protección de datos junto al botón de envío (art. 13 RGPD y art. 11 LOPDGDD).
+function capa(t, form) {
+  const C = PRIVACIDAD[t.lang].capa, F = C[form];
+  const fila = (k, html) => `<div><dt>${esc(C.k[k])}</dt><dd>${html}</dd></div>`;
+  return `<section class="rgpd" aria-label="${esc(C.h)}"><p class="rgpd-h">${esc(C.h)}</p><dl>${fila('resp', esc(C.resp))}${fila('fin', esc(F.fin))}${fila('base', esc(F.base))}${fila('dest', esc(F.dest))}${fila('der', esc(C.der))}${fila('mas', fill(C.mas, { priv: t.paths.priv }))}</dl></section>`;
+}
+
 function preForm(t) {
   const f = t.pre.form;
   const sexo = f.sexoOpts.map(([v, l]) => `<option value="${v}">${esc(l)}</option>`).join('');
@@ -318,11 +330,12 @@ ${hiddenFields('larre-preinscripcion', t)}
 <div class="f f-wide"><label for="p-ref">${esc(f.referencias)}</label><textarea id="p-ref" name="referencias" rows="3" maxlength="1200" aria-describedby="p-ref-h"></textarea><p class="hint" id="p-ref-h">${esc(f.referenciasHint)}</p></div>
 <fieldset class="f f-wide f-radio"><legend>${esc(f.federado)} ${req}</legend><label class="radio"><input type="radio" name="federado" value="si" required> <span>${esc(f.si)}</span></label><label class="radio"><input type="radio" name="federado" value="no"> <span>${esc(f.no)}</span></label></fieldset>
 <div class="f f-wide" id="p-fed-wrap" hidden><label for="p-fed">${esc(f.federacion)} ${req}</label><input id="p-fed" name="federacion" type="text" maxlength="120"></div>
-<div class="f f-wide"><label for="p-desc">${esc(f.descripcion)} ${req}</label><textarea id="p-desc" name="descripcion" rows="5" required minlength="20" maxlength="1000" aria-describedby="p-desc-h p-desc-c"></textarea><p class="hint" id="p-desc-h">${esc(f.descripcionHint)}</p><p class="hint count" id="p-desc-c" data-tpl="${esc(f.count)}" data-max="1000" aria-live="off"></p></div>
+<div class="f f-wide"><label for="p-desc">${esc(f.descripcion)}</label><textarea id="p-desc" name="descripcion" rows="5" maxlength="1000" aria-describedby="p-desc-h p-desc-c"></textarea><p class="hint" id="p-desc-h">${esc(f.descripcionHint)}</p><p class="hint count" id="p-desc-c" data-tpl="${esc(f.count)}" data-max="1000" aria-live="off"></p></div>
 <div class="f f-wide"><label for="p-obs">${esc(f.observaciones)}</label><textarea id="p-obs" name="observaciones" rows="3" maxlength="1000" aria-describedby="p-obs-h"></textarea><p class="hint" id="p-obs-h">${esc(f.observacionesHint)}</p></div>
 </div>
 <div class="f f-check"><label class="check"><input type="checkbox" id="p-wa" name="whatsapp" value="si"><span>${esc(f.whatsapp)}</span></label></div>
 <div class="f f-check"><label class="check"><input type="checkbox" id="p-merch" name="merch" value="si"><span>${esc(f.merch)}</span></label></div>
+${capa(t, 'pre')}
 <div class="f f-check"><label class="check"><input type="checkbox" name="consentimiento" value="si" required><span>${fill(f.consent, { priv: t.paths.priv })} ${req}</span></label></div>
 <div class="f-err" id="preErr" role="alert" tabindex="-1" hidden></div>
 <div class="f-act"><button class="btn btn-main" type="submit" data-sending="${esc(f.sending)}"><span class="lbl">${esc(f.submit)}</span></button><p class="hint">* ${esc(f.required)}</p></div>
@@ -343,6 +356,7 @@ ${hiddenFields('larre-colabora', t)}
 <div class="f f-wide"><label for="c-tipo">${esc(f.tipo)} ${req}</label><select id="c-tipo" name="tipo" required><option value="">${esc(f.tipoPh)}</option>${tipo}</select></div>
 <div class="f f-wide"><label for="c-msg">${esc(f.mensaje)} ${req}</label><textarea id="c-msg" name="mensaje" rows="5" required minlength="20" maxlength="2000" aria-describedby="c-msg-h"></textarea><p class="hint" id="c-msg-h">${esc(f.mensajeHint)}</p></div>
 </div>
+${capa(t, 'col')}
 <div class="f f-check"><label class="check"><input type="checkbox" name="consentimiento" value="si" required><span>${fill(f.consent, { priv: t.paths.priv })} ${req}</span></label></div>
 <div class="f-err" id="colErr" role="alert" tabindex="-1" hidden></div>
 <div class="f-act"><button class="btn btn-main" type="submit" data-sending="${esc(f.sending)}"><span class="lbl">${esc(f.submit)}</span></button><p class="hint">* ${esc(t.pre.form.required)}</p></div>
@@ -495,7 +509,7 @@ ${[['gpx', GPX, t.dl.items.gpx, false]].map(([k, f, [title, desc], isPdf]) => `<
   const jsonld = homeJsonLd(t, alternates[lang]);
   return (
     head(t, { title: t.meta.title, description: t.meta.description, path: alternates[lang], alternates, og: `/assets/og-${lang}.png`, jsonld }) +
-    `\n<body data-page="home">\n${launchPopup(t)}\n${header(t, { alternates, isHome: true })}\n<main id="main" tabindex="-1">\n${hero}\n${pre}\n${race}\n${zero}\n${dl}\n${partners}\n${ig}\n${faq}\n${contact}\n${media}\n${canal}\n</main>\n${footer(t, true)}\n${netlifyForms()}\n<script type="application/json" id="i18n">${JSON.stringify(i18n).replace(/</g, '\\u003c')}</script>\n<script src="/assets/app.js?v=${assetV.js}" defer></script>\n${CF_ANALYTICS}\n</body>\n</html>\n`
+    `\n<body data-page="home">\n${launchPopup(t)}\n${header(t, { alternates, isHome: true })}\n<main id="main" tabindex="-1">\n${hero}\n${pre}\n${race}\n${zero}\n${dl}\n${partners}\n${ig}\n${faq}\n${contact}\n${media}\n${canal}\n</main>\n${footer(t, true)}\n${netlifyForms()}\n<script type="application/json" id="i18n">${JSON.stringify(i18n).replace(/</g, '\\u003c')}</script>\n<script src="/assets/app.js?v=${assetV.js}" defer></script>\n</body>\n</html>\n`
   );
 }
 
@@ -550,18 +564,24 @@ function homeJsonLd(t, path) {
 }
 
 // ───────────── páginas legales y 404 ─────────────
+// Párrafo, lista { l } o tabla { h, r } de una página legal. En el móvil cada fila se lee como una ficha (data-l = cabecera).
+const bloque = (p, v) => {
+  if (typeof p === 'string') return `<p>${fill(p, v)}</p>`;
+  if (p.l) return `<ul>${p.l.map((x) => `<li>${fill(x, v)}</li>`).join('')}</ul>`;
+  return `<table class="t-legal"><thead><tr>${p.h.map((x) => `<th scope="col">${esc(x)}</th>`).join('')}</tr></thead><tbody>${p.r.map((f) => `<tr>${f.map((c, i) => (i ? `<td data-l="${esc(p.h[i])}">${esc(c)}</td>` : `<th scope="row">${esc(c)}</th>`)).join('')}</tr>`).join('')}</tbody></table>`;
+};
 const LEGAL_EYEBROW = { aviso: (t) => t.ui.legal, priv: (t) => t.ui.privacy, reg: (t) => t.ui.rules };
 
 function legalPage(t, key) {
   const L = t.legal[key];
   const alternates = ORDER.reduce((a, l) => ((a[l] = LANGS[l].paths[key]), a), {});
   const path = t.paths[key];
-  const body = L.sections.map(([h, paras]) => `<h2${key === 'reg' && /^\d+\./.test(h) ? ` id="art-${parseInt(h, 10)}"` : ''}>${esc(h)}</h2>${paras.map((p) => `<p>${fill(p, { priv: t.paths.priv, aviso: t.paths.aviso })}</p>`).join('')}`).join('');
+  const body = L.sections.map(([h, paras]) => `<h2${key === 'reg' && /^\d+\./.test(h) ? ` id="art-${parseInt(h, 10)}"` : ''}>${esc(h)}</h2>${paras.map((p) => bloque(p, { priv: t.paths.priv, aviso: t.paths.aviso })).join('')}`).join('');
   const title = `${L.title} · Ultra Trail Larre®`;
   const jsonld = { '@context': 'https://schema.org', '@graph': [{ '@type': 'WebPage', '@id': `${ORIGIN}${path}#webpage`, url: `${ORIGIN}${path}`, name: title, description: L.metaDesc, inLanguage: t.lang, isPartOf: { '@id': `${ORIGIN}/#website` }, breadcrumb: { '@id': `${ORIGIN}${path}#breadcrumb` } }, { '@type': 'BreadcrumbList', '@id': `${ORIGIN}${path}#breadcrumb`, itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Ultra Trail Larre®', item: `${ORIGIN}${t.paths.home}` }, { '@type': 'ListItem', position: 2, name: L.title, item: `${ORIGIN}${path}` }] }] };
   return (
     head(t, { title, description: L.metaDesc, path, alternates, og: `/assets/og-${t.lang}.png`, jsonld }) +
-    `\n<body data-page="legal">\n${header(t, { alternates, isHome: false })}\n<main id="main" tabindex="-1"><article class="wrap legal"><p class="eyebrow">${esc(LEGAL_EYEBROW[key](t))}</p><h1>${esc(L.title)}</h1><p class="hint">${esc(t.legal.updated)}: ${esc(L.date)}</p>${body}<p class="back"><a class="link-arrow" href="${t.paths.home}">${esc(t.ui.back)} ${ICON.arrow}</a></p></article></main>\n${footer(t)}\n<script src="/assets/app.js?v=${assetV.js}" defer></script>\n${CF_ANALYTICS}\n</body>\n</html>\n`
+    `\n<body data-page="legal">\n${header(t, { alternates, isHome: false })}\n<main id="main" tabindex="-1"><article class="wrap legal"><p class="eyebrow">${esc(LEGAL_EYEBROW[key](t))}</p><h1>${esc(L.title)}</h1><p class="hint">${key === 'priv' ? `${esc(PRIVACIDAD[t.lang].version)} · ` : ''}${esc(t.legal.updated)}: ${esc(L.date)}</p>${body}<p class="back"><a class="link-arrow" href="${t.paths.home}">${esc(t.ui.back)} ${ICON.arrow}</a></p></article></main>\n${footer(t)}\n<script src="/assets/app.js?v=${assetV.js}" defer></script>\n</body>\n</html>\n`
   );
 }
 
@@ -588,7 +608,120 @@ ${routeBody(t, lang, false)}
 <h2>${esc(P.terrainTitle)}</h2><p>${esc(fill(P.terrain, { np, pv }))}</p>
 <h2>${esc(P.nextTitle)}</h2><ul class="points">${P.next.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
 <p class="sec-cta"><a class="btn btn-main" href="${home}#preinscripcion">${esc(P.ctaPre)}</a><a class="btn btn-line" href="${reg.href}" download>${esc(P.ctaRules)}</a>${TOPICS[lang] ? `<a class="btn btn-line" href="${TOPICS[lang].asistencia.path}">${esc(TOPICS[lang].asistencia.h1)}</a>` : ''}<a class="link-arrow" href="${home}">${esc(t.ui.back)} ${ICON.arrow}</a></p>
-</article></main>\n${footer(t)}\n<script type="application/json" id="i18n">${JSON.stringify(i18n).replace(/</g, '\\u003c')}</script>\n<script src="/assets/app.js?v=${assetV.js}" defer></script>\n${CF_ANALYTICS}\n</body>\n</html>\n`
+</article></main>\n${footer(t)}\n<script type="application/json" id="i18n">${JSON.stringify(i18n).replace(/</g, '\\u003c')}</script>\n<script src="/assets/app.js?v=${assetV.js}" defer></script>\n</body>\n</html>\n`
+  );
+}
+
+// ───────────── inscripción con pago (Stripe Checkout) ─────────────
+const fmtDate = (lang, iso) => new Date(iso + 'T12:00:00Z').toLocaleDateString(lang === 'en' ? 'en-GB' : 'es-ES', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+// Contorno real de la ruta (tools/data/ruta.json), reducido a un trazo ligero para el dorsal.
+const ROUTE_MINI = (() => {
+  const pts = RUTA.mapa.filter((_, i) => i % 4 === 0), k = Math.cos((42.7 * Math.PI) / 180);
+  const xs = pts.map((p) => p[1] * k), ys = pts.map((p) => -p[0]);
+  const x0 = Math.min(...xs), y0 = Math.min(...ys), sc = 96 / Math.max(Math.max(...xs) - x0, Math.max(...ys) - y0);
+  const w = Math.ceil((Math.max(...xs) - x0) * sc + 4), h = Math.ceil((Math.max(...ys) - y0) * sc + 4);
+  return `<svg class="bib-route" viewBox="0 0 ${w} ${h}" aria-hidden="true" focusable="false"><path pathLength="1" d="M${xs.map((x, i) => `${((x - x0) * sc + 2).toFixed(1)} ${((ys[i] - y0) * sc + 2).toFixed(1)}`).join('L')}Z"/></svg>`;
+})();
+const bib = (d, inner) => `<div class="bib"><p class="bib-band">${esc(d.banda)}</p>${ROUTE_MINI}${inner}<p class="bib-foot">${esc(d.salida)}</p></div>`;
+function insSection(t) {
+  const f = INSF[t.lang]; if (!f) return '';
+  const req = `<span class="req" aria-hidden="true">*</span>`;
+  const inp = (id, name, type, extra = '', hint = '') => `<div class="f${/wide/.test(extra) ? ' f-wide' : ''}"><label for="i-${id}">${esc(f[name])} ${/optional/.test(extra) ? '' : req}</label><input id="i-${id}" name="${name}" type="${type}" ${extra.replace(/\b(wide|optional)\b/g, '')}${hint ? ` aria-describedby="i-${id}-h"` : ''}>${hint ? `<p class="hint" id="i-${id}-h">${esc(hint)}</p>` : ''}</div>`;
+  const chips = (name, legend, opts, hint = '') => `<fieldset class="f f-wide f-chips"${hint ? ` aria-describedby="i-${name}-h"` : ''}><legend>${esc(legend)} ${req}</legend><div class="chips">${opts.map(([v, l], i) => `<label class="chip"><input type="radio" name="${name}" value="${v}"${i ? '' : ' required'}><span>${esc(l)}</span></label>`).join('')}</div>${hint ? `<p class="hint" id="i-${name}-h">${esc(hint)}</p>` : ''}</fieldset>`;
+  const chk = (name, html) => `<div class="f f-check"><label class="check"><input type="checkbox" name="${name}" value="si" required><span>${html} ${req}</span></label></div>`;
+  const opt = (name, html) => `<div class="f f-check"><label class="check"><input type="checkbox" name="${name}" value="si"><span>${html}</span></label></div>`;
+  const i18n = { opensDate: fmtDate(t.lang, H.inscripcionAbre), opensIso: `${H.inscripcionAbre}T00:00:00+01:00`, ...f, ok: undefined };
+  const D = f.dorsal;
+  const step = (i, html) => `<section class="ins-step${i ? ' is-off' : ''}" data-step="${i}" aria-labelledby="ins-s${i}"><p class="ins-of">${esc(fill(f.stepOf, { n: i + 1 }))}</p><h3 class="ins-h" id="ins-s${i}" tabindex="-1">${esc(f.steps[i])}</h3>${html}</section>`;
+  return `<section class="ins" id="inscribirse" aria-labelledby="ins-h"><h2 id="ins-h">${esc(f.h2)}</h2><p class="ins-lead">${esc(f.lead)}</p>
+<p class="ins-state" id="insState" role="status" hidden></p>
+<div class="ins-wait" id="insWait" hidden><p class="ins-wait-h">${esc(f.abreEn)}</p><p class="ins-clock" aria-hidden="true">${f.unidades.map((u) => `<span><b>00</b> ${esc(u)}</span>`).join('')}</p><p><a class="btn btn-main" href="${t.paths.home}#preinscripcion">${esc(f.ctaPre)}</a></p></div>
+<noscript><p class="ins-state">${esc(f.noscript)}</p></noscript>
+<form class="ins-form" id="insForm" method="post" action="/api/inscripcion" novalidate hidden>
+<input type="hidden" name="idioma" value="${t.lang}"><input type="hidden" name="t" value=""><p class="hp" aria-hidden="true"><label>No rellenar<input type="text" name="bot-field" tabindex="-1" autocomplete="off"></label></p>
+<div class="ins-main form">
+<ol class="ins-steps">${f.steps.map((x, i) => `<li><button type="button" data-go="${i}"${i ? ' disabled' : ' aria-current="step"'}><span class="n">${i + 1}</span><span>${esc(x)}</span></button></li>`).join('')}</ol>
+<p class="ins-draft" id="insDraft" role="status" hidden>${esc(f.draft)}</p>
+${step(0, `<div class="f-grid">
+<fieldset class="f f-wide f-mode"><legend>${esc(f.modalidad)} ${req}</legend><div class="modes">${f.modalidadOpts.map(([v, l, p, d], i) => `<label class="mode"><input type="radio" name="modalidad" value="${v}"${i ? '' : ' required'}><span class="mode-t">${esc(l)}</span><span class="mode-p">${esc(p)}</span><span class="mode-d">${esc(d)}</span></label>`).join('')}</div><p class="hint">${esc(f.modalidadNota)}</p></fieldset>
+<div class="f f-wide" id="i-team-wrap" hidden><label for="i-team">${esc(f.equipo)} ${req}</label><input id="i-team" name="equipo" type="text" maxlength="80" aria-describedby="i-team-h"><p class="hint" id="i-team-h">${esc(f.equipoHint)}</p></div>
+${chips('talla', f.talla, ['XS', 'S', 'M', 'L', 'XL', 'XXL'].map((v) => [v, v]), f.tallaHint)}
+${chips('corte', f.corte, f.corteOpts)}
+${inp('codigo', 'codigo', 'text', 'wide optional maxlength="20" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="LARRE-XXXX-XXXX"', f.codigoHint)}
+</div>`)}
+${step(1, `<div class="f-grid">
+${inp('nombre', 'nombre', 'text', 'required maxlength="80" autocomplete="given-name"')}
+${inp('apellidos', 'apellidos', 'text', 'required maxlength="120" autocomplete="family-name"')}
+${inp('email', 'email', 'email', 'required maxlength="160" autocomplete="email" inputmode="email"', f.emailHint)}
+${inp('telefono', 'telefono', 'tel', 'required maxlength="30" autocomplete="tel" inputmode="tel"', f.telefonoHint)}
+${inp('documento', 'documento', 'text', 'required maxlength="20" autocomplete="off" autocapitalize="characters" spellcheck="false"', f.documentoHint)}
+${inp('nacimiento', 'nacimiento', 'date', 'required min="1927-01-01" max="2009-10-29" autocomplete="bday"', f.nacimientoHint)}
+<div class="f"><label for="i-sexo">${esc(f.sexo)} ${req}</label><select id="i-sexo" name="sexo" required><option value="">${esc(f.sexoPh)}</option>${f.sexoOpts.map(([v, l]) => `<option value="${v}">${esc(l)}</option>`).join('')}</select></div>
+${inp('pais', 'pais', 'text', 'required maxlength="60" autocomplete="country-name"')}
+${inp('club', 'club', 'text', 'wide optional maxlength="120"')}
+</div>
+<h4 class="ins-sub">${esc(f.secEmergencia)}</h4>
+<div class="f-grid">
+${inp('emerg', 'emergenciaNombre', 'text', 'required maxlength="120" autocomplete="off"', f.emergenciaHint)}
+${inp('emergtel', 'emergenciaTelefono', 'tel', 'required maxlength="30" autocomplete="off" inputmode="tel"')}
+</div>`)}
+${step(2, `<p id="insAcc" hidden><strong>${esc(f.segAcc)} · ${esc(f.segAccObl)} <span class="seg-precio" data-precio-accidentes></span></strong><br>${esc(f.segAccText)}</p>
+<p id="insAccPend" hidden><strong>${esc(f.segAcc)} · ${esc(f.segAccObl)}</strong><br>${esc(f.segAccPend)}</p>
+<div class="f f-check" id="insCan" hidden><label class="check"><input type="checkbox" name="seguroCancelacion" value="si" aria-describedby="i-can-h"><span>${esc(f.cancelacion)} <span class="seg-precio" data-precio-cancelacion></span></span></label><p class="hint" id="i-can-h">${esc(f.cancelacionHint)}</p></div>
+<p class="hint">${esc(f.segCuota)}</p>
+<div class="f-grid">
+<fieldset class="f f-wide f-list"><legend>${esc(f.seguro)} ${req}</legend>${f.seguroOpts.map(([v, l], i) => `<label class="radio"><input type="radio" name="seguro" value="${v}"${i ? '' : ' required'}> <span>${esc(l)}</span></label>`).join('')}<p class="hint">${esc(f.seguroHint)}</p></fieldset>
+<div class="f"><label for="i-segent">${esc(f.seguroEntidad)} ${req}</label><input id="i-segent" name="seguroEntidad" type="text" maxlength="120" required></div>
+<div class="f"><label for="i-segnum">${esc(f.seguroNumero)} ${req}</label><input id="i-segnum" name="seguroNumero" type="text" maxlength="60" required></div>
+<div class="f"><label for="i-conocio">${esc(f.conocio)}</label><select id="i-conocio" name="conocio"><option value="">${esc(f.conocioPh)}</option>${f.conocioOpts.map(([v, l]) => `<option value="${v}">${esc(l)}</option>`).join('')}</select></div>
+<div class="f"><label for="i-conocio2">${esc(f.conocioDetalle)}</label><input id="i-conocio2" name="conocioDetalle" type="text" maxlength="120"></div>
+<div class="f f-wide"><label for="i-obs">${esc(f.observaciones)}</label><textarea id="i-obs" name="observaciones" rows="2" maxlength="1000" aria-describedby="i-obs-h"></textarea><p class="hint" id="i-obs-h">${esc(f.observacionesHint)}</p></div>
+</div>
+<h4 class="ins-sub">${esc(f.secAcepta)}</h4>
+<div class="ins-checks">
+${chk('aceptaReglamento', f.aceptaReglamento)}
+${chk('aceptaSeguro', esc(f.aceptaSeguro))}
+${chk('aceptaNoReembolso', esc(f.aceptaNoReembolso))}
+${capa(t, 'ins')}
+${chk('consentimiento', fill(f.consent, { priv: t.paths.priv }))}
+${opt('permisoImagen', esc(f.permisoImagen))}
+${opt('nombreMapa', esc(f.nombreMapa))}
+${opt('novedades', esc(f.novedades))}
+${opt('merch', esc(f.merch))}
+</div>`)}
+</div>
+<aside class="ins-side">
+${bib(D, `<p class="bib-num" aria-hidden="true">000</p><p class="bib-name" id="bibName">${esc(D.nombre)}</p><p class="bib-meta" id="bibMeta">${esc(D.previa)}</p>`)}
+<div class="ins-sum" id="insSum"><p class="ins-sum-h">${esc(f.resumen)}</p><dl id="insSumRows"><div><dt>${esc(f.resElige)}</dt><dd></dd></div></dl><p class="ins-sum-pay" id="insPay">${esc(f.metodos)}</p>${PAY_LIST}<p class="hint">${esc(f.secure)}</p></div>
+</aside>
+<div class="ins-end">
+<div class="f-err" id="insErr" role="alert" tabindex="-1" hidden></div>
+<div class="ins-act"><p class="ins-total" aria-live="polite"><span>${esc(f.total)}</span> <b id="insTotal">${esc(f.totalVacio)}</b></p><button class="btn btn-line" type="button" id="insPrev" hidden>${esc(f.prev)}</button><button class="btn btn-main" type="submit" data-sending="${esc(f.sending)}"><span class="lbl">${esc(f.next)}</span></button></div>
+</div>
+</form>
+<script type="application/json" id="insI18n">${JSON.stringify(i18n).replace(/</g, '\\u003c')}</script>
+</section>`;
+}
+
+function insOkPage(t) {
+  const f = INSF[t.lang], O = f.ok;
+  const alternates = Object.fromEntries(Object.keys(INSF).map((l) => [l, INSF[l].ok.path]));
+  const img = `/correo/stories-${t.lang}.png`;
+  return (
+    head(t, { title: O.title, description: O.checking, path: O.path, alternates, og: `/assets/og-${t.lang}.png`, noindex: true }) +
+    `\n<body data-page="tema">\n${header(t, { alternates, isHome: false })}\n<main id="main" tabindex="-1"><article class="wrap route-page ok-page">
+<div class="ok-top"><div><p class="eyebrow" id="okEye">${esc(O.eyebrow)}</p><h1 id="okTitle">${esc(O.checking)}</h1>
+<p class="lead" id="insOk" role="status" aria-live="polite"></p>
+<p class="ok-facts" id="okFacts" hidden></p>
+<p class="sec-cta" id="okCta"><a class="btn btn-main" id="insOkBack" href="${TOPICS[t.lang].inscripcion.path}#inscribirse" hidden>${esc(O.back)}</a><a class="link-arrow" href="${t.paths.home}">${esc(t.ui.back)} ${ICON.arrow}</a></p></div>
+<div id="okBib" hidden>${bib(f.dorsal, `<p class="bib-lab" id="okLab">${esc(O.num)}</p><p class="bib-num" id="okNum"></p><p class="bib-name" id="bibName"></p><p class="bib-meta" id="bibMeta"></p>`)}<p class="hint">${esc(O.nota)}</p></div></div>
+<div id="okMore" hidden>
+<h2>${esc(O.pasosH)}</h2>
+<ol class="ok-next">${O.pasos.map(([h, p, l, u]) => `<li><h3>${esc(h)}</h3><p>${esc(p)}</p>${u ? `<a class="link-arrow" href="${u}"${u.endsWith('.ics') ? ' download' : ''}>${esc(l)} ${ICON.arrow}</a>` : ''}</li>`).join('')}</ol>
+<section class="ok-share"><img src="${img}?v=3" width="1080" height="1920" alt="${esc(O.storiesAlt)}" loading="lazy" decoding="async"><div><h2>${esc(O.compartirH)}</h2><p>${esc(O.compartir)}</p><p class="ok-btns"><a class="btn btn-main" href="${img}?v=3" download="ultra-trail-larre-${t.lang}.png">${esc(O.descargar)}</a><a class="btn btn-line" href="${H.canalWhatsapp}" target="_blank" rel="noopener">${esc(O.canal)}<span class="sr"> (${esc(t.ui.new)})</span></a></p></div></section>
+</div>
+<script type="application/json" id="insOkI18n">${JSON.stringify({ ...O, dorsal: f.dorsal, resCuota: f.resCuota }).replace(/</g, '\\u003c')}</script>
+</article></main>\n${footer(t)}\n<script src="/assets/app.js?v=${assetV.js}" defer></script>\n</body>\n</html>\n`
   );
 }
 
@@ -625,13 +758,13 @@ function topicPage(t, key) {
   const more = `<h2>${esc(T.moreTitle)}</h2><ul class="points">${P.links.map(([l, h]) => `<li><a href="${h}">${esc(l)}</a></li>`).join('')}</ul>`;
   return (
     head(t, { title: P.metaTitle, description: P.metaDesc, path, alternates, og: `/assets/og-${t.lang}.png`, jsonld }) +
-    `\n<body data-page="tema">\n${header(t, { alternates, isHome: false })}\n<main id="main" tabindex="-1"><article class="wrap route-page"><p class="eyebrow">${esc(P.eyebrow)}</p><h1>${esc(P.h1)}</h1><p class="lead">${esc(P.lead)}</p>
-${P.media ? topicMedia(P) + topicTable(P) : `<p class="sec-cta"><a class="btn btn-main" href="${home}#preinscripcion">${esc(T.ctaPre)}</a></p>
-`}${body}
+    `\n<body data-page="tema">\n${header(t, { alternates, isHome: false })}\n<main id="main" tabindex="-1"><article class="wrap route-page"><p class="eyebrow">${esc(P.eyebrow)}</p><h1>${esc(P.h1)}</h1>${key === 'inscripcion' ? insSection(t) : ''}<p class="lead">${esc(P.lead)}</p>
+${key === 'inscripcion' ? '' : P.media ? topicMedia(P) + topicTable(P) : `<p class="sec-cta"><a class="btn btn-main" href="${home}#preinscripcion">${esc(T.ctaPre)}</a></p>`}
+${body}
 ${faq}
 ${more}
 <p class="sec-cta"><a class="btn btn-main" href="${home}#preinscripcion">${esc(T.ctaPre)}</a><a class="link-arrow" href="${home}">${esc(t.ui.back)} ${ICON.arrow}</a></p>
-</article></main>\n${footer(t)}\n<script src="/assets/app.js?v=${assetV.js}" defer></script>\n${CF_ANALYTICS}\n</body>\n</html>\n`
+</article></main>\n${footer(t)}\n<script src="/assets/app.js?v=${assetV.js}" defer></script>\n</body>\n</html>\n`
   );
 }
 
@@ -650,8 +783,6 @@ ${hiddenFields('larre-voluntarios', t)}
 ${leg(f.sDatos)}<div class="f-grid">
 ${inp('v-nombre', 'nombre', f.nombre, 'text', 'autocomplete="given-name" required maxlength="80"')}
 ${inp('v-apellidos', 'apellidos', f.apellidos, 'text', 'autocomplete="family-name" required maxlength="120"')}
-${inp('v-dni', 'dni', f.dni, 'text', 'autocomplete="off" required maxlength="20" spellcheck="false"', false, f.dniHint)}
-${inp('v-nac', 'nacimiento', f.nacimiento, 'date', 'autocomplete="bday" required min="1925-01-01" max="2009-10-29"')}
 ${inp('v-tel', 'telefono', f.telefono, 'tel', 'inputmode="tel" autocomplete="tel" required maxlength="30"')}
 ${inp('v-email', 'email', f.email, 'email', 'autocomplete="email" required maxlength="160"')}
 ${inp('v-pob', 'poblacion', f.poblacion, 'text', 'autocomplete="address-level2" required maxlength="80"', true)}
@@ -673,14 +804,10 @@ ${sel('v-puesto', 'puesto', f.puesto, f.puestoPh, f.puestoOpts, false, true)}
 ${inp('v-zona', 'zona', f.zona, 'text', 'maxlength="160"', true, f.zonaHint)}
 ${inp('v-idiomas', 'idiomas', f.idiomas, 'text', 'maxlength="160"', true, f.idiomasHint)}
 </div>
-${leg(f.sSalud)}<div class="f-grid">
-${area('v-salud', 'salud', f.salud, f.saludHint)}
-${inp('v-en', 'emergNombre', f.emergNombre, 'text', 'required maxlength="120"')}
-${inp('v-et', 'emergTel', f.emergTel, 'tel', 'inputmode="tel" required maxlength="30"')}
-</div>
 ${leg(f.sPermisos)}
+<div class="f f-check"><label class="check"><input type="checkbox" name="mayor18" value="si" required><span>${esc(f.mayor18)} ${req}</span></label></div>
 <div class="f f-check"><label class="check"><input type="checkbox" name="imagen" value="si"><span>${esc(f.imagen)}</span></label></div>
-<div class="f f-check"><label class="check"><input type="checkbox" name="saludConsent" value="si"><span>${esc(f.saludConsent)}</span></label></div>
+${capa(t, 'vol')}
 <div class="f f-check"><label class="check"><input type="checkbox" name="consentimiento" value="si" required><span>${fill(f.consent, { priv: t.paths.priv })} ${req}</span></label></div>
 <div class="f-err" id="volErr" role="alert" tabindex="-1" hidden></div>
 <div class="f-act"><button class="btn btn-main" type="submit" data-sending="${esc(f.sending)}"><span class="lbl">${esc(f.submit)}</span></button><p class="hint">* ${esc(f.required)}</p></div>
@@ -700,7 +827,7 @@ function volPage(t) {
 <ul class="points">${V.points.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
 ${volForm(t)}
 <p class="sec-cta"><a class="link-arrow" href="${home}">${esc(t.ui.back)} ${ICON.arrow}</a></p>
-</article></main>\n${footer(t)}\n<script type="application/json" id="i18n">${JSON.stringify(i18n).replace(/</g, '\\u003c')}</script>\n<script src="/assets/app.js?v=${assetV.js}" defer></script>\n${CF_ANALYTICS}\n</body>\n</html>\n`
+</article></main>\n${footer(t)}\n<script type="application/json" id="i18n">${JSON.stringify(i18n).replace(/</g, '\\u003c')}</script>\n<script src="/assets/app.js?v=${assetV.js}" defer></script>\n</body>\n</html>\n`
   );
 }
 
@@ -711,7 +838,7 @@ function notFoundPage() {
   const msgs = ORDER.map((l) => `<div lang="${l}"><h2>${esc(LANGS[l].notFound.title)}</h2><p>${esc(LANGS[l].notFound.text)}</p></div>`).join('');
   return (
     head(t, { title: 'Ultra Trail Larre® · 404', description: t.notFound.text, path: '/404.html', alternates, noindex: true }) +
-    `\n<body data-page="404">\n${header(t, { alternates, isHome: false })}\n<main id="main" tabindex="-1"><section class="wrap nf"><h1>404</h1>${msgs}<div class="nf-links">${items}</div></section></main>\n${footer(t)}\n<script src="/assets/app.js?v=${assetV.js}" defer></script>\n${CF_ANALYTICS}\n</body>\n</html>\n`
+    `\n<body data-page="404">\n${header(t, { alternates, isHome: false })}\n<main id="main" tabindex="-1"><section class="wrap nf"><h1>404</h1>${msgs}<div class="nf-links">${items}</div></section></main>\n${footer(t)}\n<script src="/assets/app.js?v=${assetV.js}" defer></script>\n</body>\n</html>\n`
   );
 }
 
@@ -763,13 +890,13 @@ function llms() {
 - Tiempo límite: 60 horas (meta cerrada el lunes 1 de noviembre de 2027 a la 1:00 de la madrugada); el control de corte se calcula sobre una media de referencia de 4 km/h. Control de corte en Cabredo (km 106,6) hasta el sábado 30 de octubre a las 16:40, donde está también la bolsa de vida (40 litros como máximo; se entrega en la salida y se devuelve en meta). Retirados: la organización solo los recoge en núcleos de población, nunca en el monte (artículos 5.7, 9 y 10 del reglamento).
 - English: 60-hour time limit (finish closes Monday 1 November 2027 at 1:00 a.m.); cut-off (based on 4 km/h) and drop bag at Cabredo (km 106.6) until Saturday 30 October at 16:40.
 - Modalidades: individual (en solitario) o por relevos en equipos de 3 o 4 personas. Cada equipo se organiza como quiera, con un único tracker que pasa de un corredor al siguiente; lo único obligatorio es pasar por todos los controles. Es uno de los rasgos diferenciales de la carrera.
-- Cuota: 185 € individual; 135 € por participante en relevos; más gastos de gestión.
+- Cuota: 185 € individual; 135 € por participante en relevos; más gastos de gestión y el seguro individual de accidentes, obligatorio.
 - Bajas: la cuota no se devuelve, salvo causas médicas tasadas. Cesión del dorsal permitida hasta el 30 de septiembre de 2027. Si cancela la organización: devolución íntegra antes del 1 de mayo de 2027; bono desde esa fecha (artículos 16 y 17 del reglamento).
 - English: self-supported 227 km ultra in Álava (Basque Country, Spain), 29 October–1 November 2027, solo or as a relay team of 3 or 4.
 - Plazas: 300, por orden de llegada de la preinscripción. La preinscripción no garantiza plaza.
 - Preinscripción (fase 1, sin pago): abierta desde el 1 de diciembre de 2026 a las 14:00 (hora peninsular española, CET). Incluye una breve descripción personal obligatoria.
 - Inscripción (fase 2, con pago): se abre el 2 de enero de 2027, con pago en euros desde ese mismo día; la plaza se confirma al pagar.
-- English: pre-registration (no payment) open since 1 December 2026, 14:00 CET; registration with payment opens 2 January 2027. Entry fee €185 solo, €135 per relay runner, plus a handling fee. No refunds except for a closed list of medical reasons; bib transfers allowed until 30 September 2027.
+- English: pre-registration (no payment) open since 1 December 2026, 14:00 CET; registration with payment opens 2 January 2027. Entry fee €185 solo, €135 per relay runner, plus a handling fee and the mandatory individual accident insurance. No refunds except for a closed list of medical reasons; bib transfers allowed until 30 September 2027.
 - Organiza: Ignacio Sanz Arana (Musubigara®).
 - Nombre anterior: ${H.nombreAnterior}. Es la misma carrera. Cualquier dato distinto de los de esta página (distancia, fechas, plazas, desnivel o tiempo límite) publicado con el nombre anterior está obsoleto. La única web oficial es ${ORIGIN}/ (el dominio antiguo larrelongdistance.org redirige aquí).
 - English: formerly ${H.nombreAnterior}, same race. Any figures published under the former name that differ from this page are obsolete; ${ORIGIN}/ is the only official website.
@@ -805,6 +932,8 @@ for (const l of ORDER) {
   for (const k of ['aviso', 'priv', 'reg']) write(`${t.paths[k].slice(1)}index.html`, legalPage(t, k));
 }
 for (const l of Object.keys(TOPICS)) for (const k of TOPIC_KEYS) write(`${TOPICS[l][k].path.slice(1)}index.html`, topicPage(LANGS[l], k));
+write('descargas/ultra-trail-larre-2027.ics', buildIcs({ uid: 'carrera-2027@ultratraillarre.org', dateISO: H.fechaInicio, endISO: H.fechaFin, summary: 'Ultra Trail Larre® · I Edición', description: 'Salida: 29 de octubre de 2027, 14:00, quiosco del Parque de La Florida (Vitoria-Gasteiz).', url: ORIGIN, location: 'Quiosco del Parque de La Florida, Vitoria-Gasteiz' }).replace(/DTSTAMP:\w+/, 'DTSTAMP:20261222T000000Z'));
+for (const l of Object.keys(INSF)) write(`${INSF[l].ok.path.slice(1)}index.html`, insOkPage(LANGS[l]));
 for (const l of ORDER) write(`${VOL[l].path.slice(1)}index.html`, volPage(LANGS[l]));
 makeRoadbook(PUB);
 write('404.html', notFoundPage());

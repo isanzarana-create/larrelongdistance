@@ -9,7 +9,7 @@ export default {
     eyebrow: 'Voluntariado',
     h1: 'Voluntariado: ayúdanos a hacer posible Ultra Trail Larre®',
     lead: 'Del viernes 29 de octubre al lunes 1 de noviembre de 2027, Ultra Trail Larre® recorre 227 km de las sierras de Álava. En la salida y la meta, en los controles, en Cabredo con las bolsas de vida o al otro lado del seguimiento, hace falta gente que conozca el monte y quiera cuidarlo. Si tienes 18 años o más, cuéntanos cómo te gustaría ayudar.',
-    points: ['Edad mínima: 18 años cumplidos en la fecha de la prueba.', 'Te escribiremos para confirmar el puesto y la franja antes de la prueba.', 'Tus datos se usan solo para organizar el voluntariado, nunca con fines comerciales.'],
+    points: ['Edad mínima: 18 años cumplidos en la fecha de la prueba.', 'Te escribiremos para confirmar el puesto y la franja antes de la prueba.', 'El DNI y los datos para el seguro los pediremos más adelante, solo a quienes confirmemos.'],
     nav: 'Voluntariado',
     contactLink: '¿Quieres ser voluntario o voluntaria? Apúntate aquí',
     form: {
@@ -27,9 +27,10 @@ export default {
       idiomas: 'Idiomas', idiomasHint: 'Opcional. Por ejemplo: «castellano, euskera e inglés».',
       salud: 'Alergias o información médica relevante', saludHint: 'Opcional. Solo lo que debamos saber para tu seguridad durante el voluntariado.',
       emergNombre: 'Contacto de emergencia: nombre', emergTel: 'Contacto de emergencia: teléfono',
-      imagen: 'Autorizo a la organización a usar fotografías y vídeos en los que aparezca durante el voluntariado para comunicar Ultra Trail Larre® (opcional).',
+      mayor18: 'Tendré 18 años cumplidos el 29 de octubre de 2027.',
+      imagen: 'Autorizo a Ultra Trail Larre® a publicar fotos y vídeos en los que se me identifique durante el voluntariado, en su web, sus redes y sus materiales de difusión. Puedo retirar este permiso cuando quiera (opcional).',
       saludConsent: 'Si he indicado información de salud, consiento expresamente que la organización la trate solo para atender mi seguridad durante el voluntariado.',
-      consent: 'He leído la <a href="{priv}">política de privacidad</a> y autorizo el uso de mis datos solo con fines organizativos del voluntariado, nunca comerciales.',
+      consent: 'He leído la información sobre protección de datos y la <a href="{priv}">política de privacidad</a>.',
       submit: 'Enviar mi solicitud', sending: 'Enviando…', required: 'Campo obligatorio'
     },
     errors: {
@@ -40,7 +41,7 @@ export default {
       dni: 'Escribe un DNI, NIE o pasaporte válido.',
       date: 'Escribe una fecha de nacimiento válida.',
       age: 'Para ser voluntario o voluntaria hay que tener 18 años cumplidos el 29 de octubre de 2027.',
-      consent: 'Necesitamos tu consentimiento para poder continuar.',
+      consent: 'Marca esta casilla para poder continuar.',
       health: 'Si nos facilitas información de salud, marca la casilla de consentimiento expreso.',
       network: 'No hemos podido enviar el formulario. Comprueba tu conexión e inténtalo de nuevo, o escríbenos a {email}.',
       server: 'Algo ha fallado de nuestro lado. Inténtalo de nuevo en unos minutos o escríbenos a {email}.',
@@ -61,7 +62,7 @@ export default {
     eyebrow: 'Boluntariotza',
     h1: 'Boluntariotza: lagun iezaguzu Ultra Trail Larre® posible egiten',
     lead: '2027ko urriaren 29tik, ostiralatik, azaroaren 1era, astelehenera, Ultra Trail Larre®-k Arabako mendilerroetako 227 km egiten ditu. Irteeran eta helmugan, kontrolguneetan, Kabredon bizi-poltsekin edo jarraipenaren beste aldean, mendia ezagutu eta zaindu nahi duen jendea behar da. 18 urte edo gehiago badituzu, kontaiguzu nola lagundu nahiko zenukeen.',
-    points: ['Gutxieneko adina: 18 urte beteta probaren egunean.', 'Proba baino lehen idatziko dizugu postua eta txanda berresteko.', 'Zure datuak boluntariotza antolatzeko soilik erabiltzen dira, inoiz ez merkataritza-helburuetarako.'],
+    points: ['Gutxieneko adina: 18 urte beteta probaren egunean.', 'Proba baino lehen idatziko dizugu postua eta txanda berresteko.', 'NANa eta aseguruko datuak aurrerago eskatuko ditugu, berresten ditugunei bakarrik.'],
     nav: 'Boluntariotza',
     contactLink: 'Boluntario izan nahi duzu? Eman izena hemen',
     form: {
@@ -79,9 +80,10 @@ export default {
       idiomas: 'Hizkuntzak', idiomasHint: 'Aukerakoa. Adibidez: «euskara, gaztelania eta ingelesa».',
       salud: 'Alergiak edo informazio mediko garrantzitsua', saludHint: 'Aukerakoa. Boluntariotzan zure segurtasunerako jakin behar duguna bakarrik.',
       emergNombre: 'Larrialdietarako kontaktua: izena', emergTel: 'Larrialdietarako kontaktua: telefonoa',
-      imagen: 'Baimena ematen diot antolakuntzari boluntariotzan ateratzen diren argazki eta bideoak Ultra Trail Larre® komunikatzeko erabiltzeko (aukerakoa).',
+      mayor18: '2027ko urriaren 29an 18 urte beteta izango ditut.',
+      imagen: 'Baimena ematen diot Ultra Trail Larre®-ri boluntariotzan identifikatzen nauten argazkiak eta bideoak bere webgunean, sareetan eta zabalkunde-materialetan argitaratzeko. Baimena nahi dudanean ken dezaket (aukerakoa).',
       saludConsent: 'Osasun-informazioa eman badut, berariaz onartzen dut antolakuntzak boluntariotzan nire segurtasuna zaintzeko soilik tratatzea.',
-      consent: '<a href="{priv}">Pribatutasun-politika</a> irakurri dut, eta baimena ematen dut nire datuak boluntariotza antolatzeko soilik erabiltzeko, inoiz ez merkataritza-helburuetarako.',
+      consent: 'Datuen babesari buruzko informazioa eta <a href="{priv}">pribatutasun-politika</a> irakurri ditut.',
       submit: 'Bidali nire eskaera', sending: 'Bidaltzen…', required: 'Derrigorrezko eremua'
     },
     errors: {
@@ -92,7 +94,7 @@ export default {
       dni: 'Idatzi baliozko NAN, AIZ edo pasaporte bat.',
       date: 'Idatzi baliozko jaiotze-data bat.',
       age: 'Boluntario izateko 18 urte bete behar dira 2027ko urriaren 29rako.',
-      consent: 'Zure baimena behar dugu jarraitzeko.',
+      consent: 'Markatu lauki hau aurrera egiteko.',
       health: 'Osasun-informazioa ematen badiguzu, markatu berariazko baimenaren laukia.',
       network: 'Ezin izan dugu inprimakia bidali. Egiaztatu konexioa eta saiatu berriro, edo idatzi hona: {email}.',
       server: 'Zerbaitek huts egin du gure aldetik. Saiatu berriro minutu batzuk barru edo idatzi hona: {email}.',
@@ -113,7 +115,7 @@ export default {
     eyebrow: 'Volunteers',
     h1: 'Volunteer: help us make Ultra Trail Larre® happen',
     lead: 'From Friday 29 October to Monday 1 November 2027, Ultra Trail Larre® covers 227 km of the mountains of Álava. At the start and finish, at the controls, at Cabredo with the drop bags or behind the tracking screens, we need people who know the mountains and want to look after them. If you are 18 or over, tell us how you would like to help.',
-    points: ['Minimum age: 18 on the day of the race.', 'We will write to you to confirm your post and shift before the race.', 'Your data is used only to organise the volunteers, never for commercial purposes.'],
+    points: ['Minimum age: 18 on the day of the race.', 'We will write to you to confirm your post and shift before the race.', 'We will ask for ID and insurance details later, only from those we confirm.'],
     nav: 'Volunteers',
     contactLink: 'Want to volunteer? Sign up here',
     form: {
@@ -131,9 +133,10 @@ export default {
       idiomas: 'Languages', idiomasHint: 'Optional. For example: “English, Spanish and Basque”.',
       salud: 'Allergies or relevant medical information', saludHint: 'Optional. Only what we need to know for your safety while volunteering.',
       emergNombre: 'Emergency contact: name', emergTel: 'Emergency contact: phone',
-      imagen: 'I authorise the organiser to use photos and videos of me taken while volunteering to promote Ultra Trail Larre® (optional).',
+      mayor18: 'I will be 18 or over on 29 October 2027.',
+      imagen: 'I authorise Ultra Trail Larre® to publish photos and videos in which I am identified while volunteering, on its website, social media and promotional materials. I can withdraw this permission at any time (optional).',
       saludConsent: 'If I have given health information, I expressly consent to the organiser processing it only to look after my safety while volunteering.',
-      consent: 'I have read the <a href="{priv}">privacy policy</a> and authorise the use of my data only to organise the volunteers, never for commercial purposes.',
+      consent: 'I have read the data protection information and the <a href="{priv}">privacy policy</a>.',
       submit: 'Send my application', sending: 'Sending…', required: 'Required field'
     },
     errors: {
@@ -144,7 +147,7 @@ export default {
       dni: 'Please enter a valid ID card or passport number.',
       date: 'Please enter a valid date of birth.',
       age: 'Volunteers must be 18 or over on 29 October 2027.',
-      consent: 'We need your consent to continue.',
+      consent: 'Please tick this box to continue.',
       health: 'If you give us health information, please tick the express consent box.',
       network: 'We could not send the form. Check your connection and try again, or write to {email}.',
       server: 'Something went wrong on our side. Please try again in a few minutes or write to {email}.',

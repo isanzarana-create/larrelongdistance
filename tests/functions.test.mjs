@@ -57,7 +57,7 @@ test('validación servidor: campos y códigos de error', async () => {
   const r = await post(pre, base({ email: 'mal', edad: 12, descripcion: 'corta', federado: 'si', federacion: '', consentimiento: '' }), '10.0.0.3');
   const j = await r.json();
   assert.equal(r.status, 422); assert.equal(j.error, 'validation');
-  assert.deepEqual(j.fields, { edad: 'age', email: 'email', federacion: 'required', descripcion: 'min', consentimiento: 'consent' });
+  assert.deepEqual(j.fields, { edad: 'age', email: 'email', federacion: 'required', consentimiento: 'consent' });
 });
 test('antispam: honeypot y time-trap', async () => {
   sent.length = 0;
@@ -213,10 +213,10 @@ test('merchandising 10 %: con casilla hay código MERCH único en correo, aviso 
 });
 
 const vol = (await import('../netlify/functions/voluntarios.mjs')).default;
-const vbase = (o = {}) => ({ idioma: 'es', t: 9000, nombre: 'Miren', apellidos: 'Ortiz', dni: '12345678Z', nacimiento: '1990-05-04', telefono: '600 111 222', email: 'miren@example.com', poblacion: 'Agurain', talla: 'M', corte: 'mujer', nivel: 'alta', vehiculo: 'si', carne: 'si', 'disp-sab-noche': 'si', 'disp-lun-manana': 'si', puesto: 'cabredo', emergNombre: 'Jon', emergTel: '+34 611 222 333', consentimiento: 'si', 'bot-field': '', ...o });
+const vbase = (o = {}) => ({ idioma: 'es', t: 9000, nombre: 'Miren', apellidos: 'Ortiz', telefono: '600 111 222', email: 'miren@example.com', poblacion: 'Agurain', talla: 'M', corte: 'mujer', nivel: 'alta', vehiculo: 'si', carne: 'si', 'disp-sab-noche': 'si', 'disp-lun-manana': 'si', puesto: 'cabredo', mayor18: 'si', consentimiento: 'si', 'bot-field': '', ...o });
 test('voluntarios: solicitud válida, correos sin DNI ni salud y duplicado', async () => {
   sent.length = 0;
-  const r = await post(vol, vbase({ salud: 'Alergia a la penicilina', saludConsent: 'si' }), '10.0.1.1');
+  const r = await post(vol, vbase({ dni: '12345678Z', nacimiento: '1990-05-04', salud: 'Alergia a la penicilina', saludConsent: 'si' }), '10.0.1.1');
   const j = await r.json();
   assert.equal(r.status, 200); assert.equal(j.ok, true); assert.equal(sent.length, 2);
   const v = sent.find((m) => m.to[0] === 'miren@example.com'); const org = sent.find((m) => m.to[0] === 'ignacio@musubigara.org');
@@ -226,39 +226,37 @@ test('voluntarios: solicitud válida, correos sin DNI ni salud y duplicado', asy
   const d = await (await post(vol, vbase({ email: 'MIREN@example.com' }), '10.0.1.1')).json();
   assert.equal(d.already, true);
 });
-test('voluntarios: menor de 18 el 29/10/2027, salud sin consentimiento y campos obligatorios', async () => {
-  const r = await post(vol, vbase({ email: 'joven@example.com', nacimiento: '2009-10-30', salud: 'asma', talla: 'XXXL', emergTel: '12', consentimiento: '' }), '10.0.1.2');
+test('voluntarios: mayoría de edad declarada y campos obligatorios', async () => {
+  const r = await post(vol, vbase({ email: 'joven@example.com', mayor18: '', talla: 'XXXL', consentimiento: '' }), '10.0.1.2');
   const j = await r.json();
   assert.equal(r.status, 422);
-  assert.deepEqual(j.fields, { nacimiento: 'age', talla: 'required', emergTel: 'phone', saludConsent: 'health', consentimiento: 'consent' });
-  const ok = await post(vol, vbase({ email: 'justo@example.com', nacimiento: '2009-10-29' }), '10.0.1.3');
-  assert.equal(ok.status, 200);
+  assert.deepEqual(j.fields, { mayor18: 'consent', talla: 'required', consentimiento: 'consent' });
 });
 test('voluntarios: fila de la hoja con las columnas de la cabecera', async () => {
   const { volRowOf, VOL_HEADERS } = await import('../netlify/functions/_lib/sheets.mjs');
   const { validateVol } = await import('../netlify/functions/_lib/validate.mjs');
   const { f } = validateVol(vbase());
   const row = volRowOf('VOL-1', 'w', 'es', f);
-  assert.equal(row.length, VOL_HEADERS.length); assert.equal(row[4], '12345678Z'); assert.equal(row[16], 'Sáb. noche, Lun. mañana'); assert.equal(row[6], '+34600111222');
+  assert.equal(row.length, VOL_HEADERS.length); assert.equal(row[4], ''); assert.equal(row[16], 'Sáb. noche, Lun. mañana'); assert.equal(row[6], '+34600111222');
 });
 
 // ── Cifrado de los datos sensibles en el almacén (20/12/2026) ──
 const CLAVE_PRUEBA = Buffer.alloc(32, 7).toString('base64');
-test('voluntarios: con DATOS_CLAVE, DNI, nacimiento, teléfonos, salud y emergencia quedan cifrados en el almacén', async () => {
+test('voluntarios: el móvil queda cifrado; DNI, nacimiento, salud y emergencia se descartan aunque los envíe una página antigua', async () => {
   process.env.DATOS_CLAVE = CLAVE_PRUEBA;
   const { get, sha } = await import('../netlify/functions/_lib/store.mjs');
   const { abrir, CAMPOS_VOLUNTARIO } = await import('../netlify/functions/_lib/campos.mjs');
-  const r = await post(vol, vbase({ email: 'cifra@example.com', salud: 'Diabetes tipo 1', saludConsent: 'si' }), '10.0.1.10');
+  const viejo = { dni: '12345678Z', nacimiento: '1990-05-04', salud: 'Diabetes tipo 1', saludConsent: 'si', emergNombre: 'Jon', emergTel: '611222333' };
+  const r = await post(vol, vbase({ email: 'cifra@example.com', ...viejo }), '10.0.1.10');
   assert.equal(r.status, 200);
   const key = sha('cifra@example.com');
   const raw = await get('voluntarios', key);
-  const texto = JSON.stringify(raw);
-  for (const dato of ['12345678Z', '1990-05-04', '600111222', 'Diabetes', 'Jon', '611222333']) assert.ok(!texto.includes(dato), `«${dato}» no debe verse en el almacén`);
-  assert.equal(raw.email, 'cifra@example.com'); assert.ok(raw.id);
+  assert.ok(!JSON.stringify(raw).includes('600111222'));
   const a = abrir(raw, CAMPOS_VOLUNTARIO, `voluntarios/${key}`);
-  assert.equal(a.dni, '12345678Z'); assert.equal(a.salud, 'Diabetes tipo 1'); assert.equal(a.emergNombre, 'Jon');
-  // Copiado al sitio de otro registro, no se abre: el campo queda vacío.
-  assert.equal(abrir(raw, CAMPOS_VOLUNTARIO, 'voluntarios/otro').dni, '');
+  assert.equal(a.telefono, '+34600111222');
+  for (const k of ['dni', 'nacimiento', 'salud', 'saludConsent', 'emergNombre', 'emergTel']) assert.equal(a[k], undefined, k);
+  assert.equal(raw.privacidad.version, '2.0'); assert.equal(raw.privacidad.casillas.imagen, false);
+  assert.equal(abrir(raw, CAMPOS_VOLUNTARIO, 'voluntarios/otro').telefono, '');
   delete process.env.DATOS_CLAVE;
 });
 test('voluntarios: sin DATOS_CLAVE el formulario funciona, pero los datos sensibles no se guardan en el almacén', async () => {
@@ -300,4 +298,22 @@ test('fichas antiguas: se cifran solas al sincronizar, y sin clave no se tocan',
   assert.ok(!JSON.stringify(raw).includes('87654321X') && !JSON.stringify(raw).includes('epilepsia'));
   assert.equal((await cifrarAntiguos()).cifradas, 0, 'lo ya cifrado no se repite');
   delete process.env.DATOS_CLAVE;
+});
+
+test('preinscripción: la descripción es opcional y se guarda la prueba de lo aceptado', async () => {
+  const { get, sha } = await import('../netlify/functions/_lib/store.mjs');
+  const r = await post(pre, base({ email: 'sindesc@example.com', descripcion: '' }), '10.0.0.90');
+  assert.equal(r.status, 200);
+  const raw = await get('preinscripciones', sha('sindesc@example.com'));
+  assert.equal(raw.privacidad.version, '2.0'); assert.equal(raw.privacidad.casillas.privacidad, true); assert.equal(raw.privacidad.casillas.whatsapp, false);
+});
+test('páginas: sin analítica de terceros, información básica en los cuatro formularios y casillas opcionales sin marcar', async () => {
+  const { readFileSync } = await import('node:fs');
+  const lee = (p) => readFileSync(new URL(`../public/${p}`, import.meta.url), 'utf8');
+  for (const p of ['index.html', 'eu/index.html', 'en/index.html', 'inscripcion/index.html', 'en/registration/index.html', 'voluntarios/index.html', 'politica-privacidad/index.html']) assert.ok(!/cloudflareinsights/.test(lee(p)), p);
+  assert.ok(!/cloudflare/i.test(readFileSync(new URL('../netlify.toml', import.meta.url), 'utf8')));
+  for (const [p, n] of [['index.html', 2], ['eu/index.html', 2], ['en/index.html', 2], ['inscripcion/index.html', 1], ['en/registration/index.html', 1], ['voluntarios/index.html', 1], ['eu/boluntarioak/index.html', 1], ['en/volunteers/index.html', 1]]) assert.equal((lee(p).match(/class="rgpd"/g) || []).length, n, p);
+  const ins = lee('inscripcion/index.html');
+  for (const k of ['permisoImagen', 'nombreMapa', 'novedades']) assert.match(ins, new RegExp(`name="${k}" value="si"><span>`), k);
+  for (const p of ['index.html', 'inscripcion/index.html', 'voluntarios/index.html', 'politica-privacidad/index.html', 'reglamento/index.html']) assert.ok(!/nunca (con fines )?comerciales/.test(lee(p)), p);
 });
