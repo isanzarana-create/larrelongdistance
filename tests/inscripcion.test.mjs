@@ -268,6 +268,52 @@ test('cambiar de modalidad tras cancelar: cierra la página anterior y cobra el 
   assert.equal((await lib.get('inscripciones', lib.keyOf(who.email))).estado, 'anulada');
 });
 
+test('devolución: la hoja cambia de estado, avisa si no puede y una nueva inscripción lleva otro número', async () => {
+  const vm = await import('node:vm'); const { readFileSync } = await import('node:fs');
+  const { INS_HEADERS } = await import('../netlify/functions/_lib/sheets.mjs');
+  // Hoja simulada que ejecuta el Apps Script real de docs/.
+  const data = [];
+  const rango = (r, c, h = 1, w = 1) => ({ getValue: () => data[r - 1]?.[c - 1] ?? '', getValues: () => Array.from({ length: h }, (_, i) => Array.from({ length: w }, (_, j) => data[r - 1 + i]?.[c - 1 + j] ?? '')), setValues(v) { v.forEach((f, i) => { data[r - 1 + i] = [...f]; }); return this; }, setValue(v) { data[r - 1][c - 1] = v; return this; }, setFontWeight() { return this; }, sort() {} });
+  const sh = { getLastRow: () => data.length, appendRow: (f) => data.push([...f]), setFrozenRows() {}, getRange: rango };
+  const box = vm.createContext({ LockService: { getScriptLock: () => ({ waitLock() {}, releaseLock() {} }) }, PropertiesService: { getScriptProperties: () => ({ getProperty: () => 'clave-hoja' }) }, SpreadsheetApp: { getActiveSpreadsheet: () => ({ getSheetByName: () => sh }) }, ContentService: { MimeType: {}, createTextOutput: (t) => ({ setMimeType: () => t }) } });
+  vm.runInContext(readFileSync(new URL('../docs/apps-script-inscripciones.gs', import.meta.url), 'utf8'), box);
+  let caida = false;
+  const hoja = http.createServer((req, res) => { let b = ''; req.on('data', (d) => (b += d)); req.on('end', () => { res.end(caida ? '{"ok":false}' : box.doPost({ postData: { contents: b } })); }); });
+  await new Promise((r) => hoja.listen(0, r));
+  const antes = { url: process.env.SHEETS_INSCRIPCIONES_URL, tok: process.env.SHEETS_WEBHOOK_TOKEN, plazas: process.env.INSCRIPCION_PLAZAS };
+  Object.assign(process.env, { SHEETS_INSCRIPCIONES_URL: `http://127.0.0.1:${hoja.address().port}/`, SHEETS_WEBHOOK_TOKEN: 'clave-hoja', INSCRIPCION_PLAZAS: '300' });
+  const emails = [];
+  const pagar = async (email, documento) => { emails.push(email); const r = await post(base({ email, documento })); assert.equal(r.status, 200); const s = [...sessions.values()].at(-1); s.status = 'complete'; await send('checkout.session.completed', { ...s, payment_status: 'paid' }); return s; };
+  const fila = (ref) => data.find((f) => f[1] === ref);
+  try {
+    const a = await pagar('devuelve@example.com', '00000001R');
+    assert.deepEqual(data[0], INS_HEADERS, 'la hoja y la web tienen las mismas columnas');
+    assert.equal(fila(a.metadata.ref)[2], 'pagada');
+    // Devolución parcial: la plaza sigue pagada y la hoja dice cuánto se ha devuelto.
+    await send('charge.refunded', { id: 'ch_p', payment_intent: a.payment_intent, amount: 18500, amount_refunded: 9250 });
+    assert.equal(fila(a.metadata.ref)[2], 'pagada · devuelto 92,50 €');
+    assert.equal((await lib.get('inscripciones', lib.keyOf('devuelve@example.com'))).estado, 'pagada');
+    // Devolución completa.
+    sent.length = 0;
+    await send('charge.refunded', { id: 'ch_t', payment_intent: a.payment_intent, amount: 18500, amount_refunded: 18500 });
+    assert.equal(fila(a.metadata.ref)[2], 'anulada'); assert.doesNotMatch(JSON.stringify(sent), /no se ha actualizado/);
+    // Se inscribe otra vez: número nuevo, fila nueva, y la anulada no cambia.
+    const b = await pagar('devuelve@example.com', '00000001R');
+    assert.notEqual(b.metadata.ref, a.metadata.ref); assert.equal(fila(b.metadata.ref)[2], 'pagada'); assert.equal(fila(a.metadata.ref)[2], 'anulada');
+    // Un aviso atrasado del pago antiguo no toca la inscripción nueva.
+    await send('charge.refunded', { id: 'ch_t', payment_intent: a.payment_intent, amount: 18500, amount_refunded: 18500 });
+    assert.equal(fila(b.metadata.ref)[2], 'pagada');
+    // La hoja falla: la ficha se anula igual y el aviso pide cambiarla a mano.
+    caida = true; sent.length = 0;
+    await send('charge.refunded', { id: 'ch_f', payment_intent: b.payment_intent, amount: 18500, amount_refunded: 18500 });
+    assert.equal((await lib.get('inscripciones', lib.keyOf('devuelve@example.com'))).estado, 'anulada');
+    assert.match(JSON.stringify(sent), /no se ha actualizado/);
+  } finally {
+    hoja.close(); for (const e of new Set(emails)) await limpiar(e);
+    for (const [k, v] of [['SHEETS_INSCRIPCIONES_URL', antes.url], ['SHEETS_WEBHOOK_TOKEN', antes.tok], ['INSCRIPCION_PLAZAS', antes.plazas]]) if (v === undefined) delete process.env[k]; else process.env[k] = v;
+  }
+});
+
 test('avalancha: 60 pagos confirmados a la vez → 60 números distintos, ninguno perdido', async () => {
   process.env.INSCRIPCION_PLAZAS = '300';
   const L = 'TRWAGMYFPDXBNJZSQVHLCKE'; const doc = (i) => { const n = 20000000 + i; return String(n) + L[n % 23]; };

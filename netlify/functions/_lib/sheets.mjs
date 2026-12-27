@@ -28,10 +28,13 @@ async function postIns(payload, timeout) {
   try {
     const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ token: c.sheetsToken, ...payload }), signal: AbortSignal.timeout(timeout) });
     const t = await res.text();
-    return { ok: res.ok && /"ok":\s*true/.test(t), status: res.status };
+    let j = {}; try { j = JSON.parse(t); } catch { /* respuesta no JSON */ }
+    return { ok: res.ok && j.ok === true, status: res.status, updated: j.updated };
   } catch (e) { return { ok: false, error: String(e) }; }
 }
 export const appendInsRow = (r) => postIns({ row: insRowOf(r) }, 8000);
+/** Cambia la columna «Estado» de una inscripción (devoluciones). La hoja solo está al día si `updated` es 1. */
+export const setInsEstado = (ref, estado) => postIns({ action: 'estado', ref, estado }, 8000);
 /** Repaso diario: el Apps Script añade solo los números de inscripción que falten. */
 export const syncInsRows = (list) => postIns({ action: 'sync', rows: list.map(insRowOf) }, 60000);
 /** Añade una fila (el Apps Script ignora el código si ya está en la hoja). */

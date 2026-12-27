@@ -120,8 +120,9 @@ export default async (req, ctx) => {
     }
   }
 
-  // Se conserva el número solo si es la misma persona (mismo correo y mismo documento).
-  const ref = prev && prev.ref && prev.documento === f.documento ? prev.ref : newCode('UTL');
+  // Se conserva el número solo si es la misma persona (mismo correo y mismo documento). Tras una devolución se da otro:
+  // la hoja no repite números y la fila anulada debe quedar como está.
+  const ref = prev && prev.ref && prev.estado !== 'anulada' && prev.documento === f.documento ? prev.ref : newCode('UTL');
   const cuota = cents(f.modalidad === 'relevos' ? c.feeRelay : c.feeSolo);
   // Seguro de accidentes: obligatorio para todos. Se cobra aquí si ya tiene precio; si no, queda pendiente y se cobra aparte.
   const gestion = gestionDe(cuota);

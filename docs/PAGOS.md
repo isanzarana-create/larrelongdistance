@@ -65,6 +65,12 @@ Las claves las pegas tú en Netlify. Nunca van en el repositorio ni en un chat.
 ## PayPal
 Tienes una cuenta PayPal Business aparte. Lo recomendado es **conectarla dentro de Stripe** (Configuración → Métodos de pago → PayPal). Así PayPal aparece en la misma página de pago y la web no necesita una segunda integración. Puedes elegir que el dinero se liquide en tu saldo de Stripe o en tu saldo de PayPal.
 
+## Devoluciones
+- Se hacen desde el panel de Stripe. El webhook cambia la columna «Estado» de la hoja: `anulada` si se devuelve todo, `pagada · devuelto X €` si es una parte.
+- Si la hoja no se puede actualizar, el correo de aviso lo dice y hay que cambiarla a mano.
+- Quien se inscribe de nuevo tras una devolución recibe otro número y otra fila.
+- Hace falta la versión de `docs/apps-script-inscripciones.gs` con la acción `estado`. Tras pegarla: **Gestionar implementaciones → editar → Versión nueva**, para que la dirección `/exec` no cambie.
+
 ## Riesgos conocidos (peor caso)
 - **Bizum** exige aprobación, DNI y el NIF visible en la web (ya está en el aviso legal). No admite pagos de más de 5.000 €.
 - **Pagos simultáneos con la última plaza:** si dos personas pagan a la vez la plaza 300, la segunda queda «pagada» con el aviso «SUPERA EL CUPO». Tú decides si amplías el cupo o devuelves el importe. Nada se devuelve automáticamente.

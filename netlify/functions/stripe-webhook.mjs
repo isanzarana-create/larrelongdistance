@@ -6,7 +6,7 @@ import { insCfg, stripe, occupancy, liberarHuecos, get, set, getStrict, setStric
 import { hayClave } from './_lib/cifrado.mjs';
 import { sendMail } from './_lib/mail.mjs';
 import { insRunnerEmail, insInternal } from './_lib/emails-inscripcion.mjs';
-import { appendInsRow } from './_lib/sheets.mjs';
+import { appendInsRow, setInsEstado } from './_lib/sheets.mjs';
 import { merchCodeFor } from './_lib/merch.mjs';
 
 export const config = { path: '/api/stripe-webhook' };
@@ -43,7 +43,7 @@ export default async (req) => {
       case 'checkout.session.async_payment_succeeded': await confirm(o, s); break;
       case 'checkout.session.async_payment_failed': await mark(o, 'fallida', true); break;
       case 'checkout.session.expired': await mark(o, 'caducada'); break;
-      case 'charge.refunded': await chargeNotice(o, 'Pago devuelto (reembolso)', o.amount_refunded === o.amount ? 'anulada' : null); break;
+      case 'charge.refunded': await chargeNotice(o, 'Pago devuelto (reembolso)', o.amount_refunded === o.amount ? 'anulada' : null, o.amount_refunded); break;
       case 'charge.dispute.created': await chargeNotice(o.charge ? { payment_intent: o.payment_intent, id: o.charge } : o, `Disputa abierta por el corredor (${o.reason || 'sin motivo'}) · plazo para responder en Stripe`, null); break;
       default: break;
     }
@@ -126,7 +126,7 @@ async function mark(session, estado, notify = false) {
   if (notify) await sendMail({ to: cfg().notifyTo, ...insInternal(rec, { title: `Pago fallido · ${r.ref}`, note: 'El banco ha rechazado un pago diferido. La plaza queda libre; el corredor puede volver a intentarlo.' }) });
 }
 
-async function chargeNotice(charge, what, newState) {
+async function chargeNotice(charge, what, newState, devuelto = 0) {
   const pi = charge.payment_intent;
   let found = null;
   if (pi) {
@@ -134,10 +134,19 @@ async function chargeNotice(charge, what, newState) {
     try { const p = await s.paymentIntents.retrieve(pi); if (p.metadata && p.metadata.key) found = { key: p.metadata.key, r: await get('inscripciones', p.metadata.key) }; } catch { /* sin ficha */ }
   }
   // Solo se anula la ficha si lo devuelto es SU pago (no un pago duplicado).
-  if (found && found.r && found.r.paymentIntent && found.r.paymentIntent !== pi) newState = null;
+  const suyo = Boolean(found && found.r && (!found.r.paymentIntent || found.r.paymentIntent === pi));
+  if (!suyo) newState = null;
   if (found && found.r && newState) await setStrict('inscripciones', found.key, { ...found.r, estado: newState, actualizada: new Date().toISOString() });
   const r = found && found.r ? { ...found.r, estado: newState || found.r.estado } : { ref: '—', estado: '—', nombre: '—', apellidos: '', importe: charge.amount || 0 };
-  await sendMail({ to: cfg().notifyTo, ...insInternal(r, { title: `${what} · ${r.ref}`, note: `${what}. Revisa el pago ${pi || charge.id} en el panel de Stripe.` }) });
+  // La hoja debe decir lo mismo que la ficha. Si no se puede actualizar, el aviso lo dice para cambiarla a mano.
+  let hoja = '';
+  if (devuelto && suyo) {
+    const estado = newState || `pagada · devuelto ${(devuelto / 100).toFixed(2).replace('.', ',')} €`;
+    const h = await setInsEstado(r.ref, estado);
+    log(r.ref, 'estado en la hoja', { estado, hoja: h.skipped ? 'no configurada' : h.updated === 1 });
+    if (!h.skipped && h.updated !== 1) hoja = ` ATENCIÓN: la hoja «Inscripciones» no se ha actualizado; pon a mano «${estado}» en la columna Estado de ${r.ref}.`;
+  }
+  await sendMail({ to: cfg().notifyTo, ...insInternal(r, { title: `${what} · ${r.ref}`, note: `${what}. Revisa el pago ${pi || charge.id} en el panel de Stripe.${hoja}` }) });
 }
 
 async function alertOrphan(session) {
