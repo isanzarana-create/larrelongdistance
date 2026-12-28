@@ -16,7 +16,7 @@ export default {
     priv: {
       title: 'Política de privacidad',
       metaDesc: 'Política de privacidad de Ultra Trail Larre®: qué datos tratamos, para qué, con qué base jurídica, quién los recibe y cuánto tiempo los guardamos.',
-      date: '23 de diciembre de 2026',
+      date: '28 de diciembre de 2026',
       sections: [
         ['1. Responsable del tratamiento', [
           `<strong>Responsable:</strong> Ignacio Martín Sanz Arana, organizador de Ultra Trail Larre® bajo la marca Musubigara® («la organización»).<br><strong>NIF:</strong> ${NIF}<br><strong>Domicilio:</strong> ${DOM}, Vitoria-Gasteiz (Álava), España.<br><strong>Correo electrónico:</strong> ${M}`,
@@ -176,7 +176,7 @@ export default {
     priv: {
       title: 'Pribatutasun-politika',
       metaDesc: 'Ultra Trail Larre®-ren pribatutasun-politika: zer datu tratatzen ditugun, zertarako, nork jasotzen dituen eta zenbat denbora gordetzen ditugun.',
-      date: '2026ko abenduaren 23a',
+      date: '2026ko abenduaren 28a',
       sections: [
         ['1. Tratamenduaren arduraduna', [
           `<strong>Arduraduna:</strong> Ignacio Martín Sanz Arana, Ultra Trail Larre®-ren antolatzailea, Musubigara® markapean («antolakuntza»).<br><strong>IFZ:</strong> ${NIF}<br><strong>Helbidea:</strong> ${DOM}, Gasteiz (Araba), Espainia.<br><strong>Posta elektronikoa:</strong> ${M}`,
@@ -336,7 +336,7 @@ export default {
     priv: {
       title: 'Privacy policy',
       metaDesc: 'Ultra Trail Larre® privacy policy: what data we process, why, on what legal basis, who receives it and how long we keep it.',
-      date: '23 December 2026',
+      date: '28 December 2026',
       sections: [
         ['1. Data controller', [
           `<strong>Controller:</strong> Ignacio Martín Sanz Arana, organiser of Ultra Trail Larre® under the Musubigara® brand (“the organiser”).<br><strong>Tax ID (NIF):</strong> ${NIF}<br><strong>Address:</strong> ${DOM}, Vitoria-Gasteiz (Álava), Spain.<br><strong>Email:</strong> ${M}`,
