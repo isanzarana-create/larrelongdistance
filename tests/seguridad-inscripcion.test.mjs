@@ -213,7 +213,16 @@ test('los textos del formulario no enseñan el número y explican el tope', asyn
 test('Klarna no se ofrece: ni en la página de pago de Stripe ni en el formulario', async () => {
   reset();
   assert.equal((await post(datos(900), '9.1.1.1')).status, 200);
-  assert.deepEqual(ultimosArgs.excluded_payment_method_types, ['klarna']);
+  assert.ok(ultimosArgs.excluded_payment_method_types.includes('klarna'));
   const { readFile } = await import('node:fs/promises');
   for (const p of ['inscripcion', 'en/registration', 'politica-privacidad', 'en/privacy-policy', 'eu/pribatutasun-politika']) assert.ok(!/klarna/i.test(await readFile(new URL(`../public/${p}/index.html`, import.meta.url), 'utf8')), p);
+});
+
+test('PayPal: el formulario y la página de pago dicen lo mismo (interruptor PAYPAL_ACTIVO)', async () => {
+  const { PAYPAL_ACTIVO } = await import('../netlify/functions/_lib/pagos.mjs');
+  reset();
+  assert.equal((await post(datos(901), '9.1.1.2')).status, 200);
+  assert.equal(ultimosArgs.excluded_payment_method_types.includes('paypal'), !PAYPAL_ACTIVO);
+  const { readFile } = await import('node:fs/promises');
+  for (const p of ['inscripcion', 'en/registration']) assert.equal(/paypal/i.test(await readFile(new URL(`../public/${p}/index.html`, import.meta.url), 'utf8')), PAYPAL_ACTIVO, p);
 });

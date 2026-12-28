@@ -23,6 +23,7 @@ import { BOOT } from './boot.mjs';
 import VOL, { SIZES } from './i18n/vol.mjs';
 import PRIVACIDAD from './i18n/privacidad.mjs';
 import { makeRoadbook, ROADBOOK_PATH } from './make-roadbook.mjs';
+import { PAYPAL_ACTIVO } from '../netlify/functions/_lib/pagos.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const PUB = resolve(ROOT, 'public');
@@ -80,7 +81,7 @@ const longDate = (iso, lang) => {
 };
 
 // Formas de pago del formulario: icono publicado por cada marca (public/assets/pagos/) y su nombre. El nombre es el texto accesible.
-const PAGOS = ['Visa', 'Mastercard', 'American Express', 'Apple Pay', 'Google Pay', 'Bizum', 'PayPal', 'Revolut Pay'];
+const PAGOS = ['Visa', 'Mastercard', 'American Express', 'Apple Pay', 'Google Pay', 'Bizum', ...(PAYPAL_ACTIVO ? ['PayPal'] : []), 'Revolut Pay'];
 const PAY_LIST = `<ul class="ins-pay" aria-labelledby="insPay">${PAGOS.map((n) => `<li><img src="/assets/pagos/${n.toLowerCase().replace(/ /g, '-')}.svg" width="57" height="36" alt="" decoding="async">${n}</li>`).join('')}</ul>`;
 const assetV = { css: hash(resolve(PUB, 'assets/larre.css')), js: hash(resolve(PUB, 'assets/app.js')) };
 

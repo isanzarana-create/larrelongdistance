@@ -9,6 +9,7 @@ import { insCfg, stripe, isTestKey, validateIns, occupancy, holds, equipoId, res
 import { newCode } from './_lib/code.mjs';
 import { hayClave } from './_lib/cifrado.mjs';
 import { prueba } from './_lib/legal.mjs';
+import { EXCLUIDOS } from './_lib/pagos.mjs';
 
 export const config = { path: '/api/inscripcion' };
 const log = (...a) => console.log('[inscripcion]', ...a);
@@ -143,7 +144,7 @@ export default async (req, ctx) => {
   try {
     session = await s.checkout.sessions.create({
       mode: 'payment',
-      excluded_payment_method_types: ['klarna'], // decisión de Ignacio (17 dic 2026), aunque siga activa en el panel de Stripe
+      excluded_payment_method_types: EXCLUIDOS, // no se ofrecen aunque sigan activos en el panel de Stripe (ver _lib/pagos.mjs)
       line_items,
       customer_email: f.email,
       client_reference_id: ref,
