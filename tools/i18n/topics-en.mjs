@@ -106,7 +106,7 @@ export default {
         'The race is <a href="/en/self-supported/">self-supported</a>: there are no aid stations, for solo runners or for teams.'
       ]],
       ['Places', [
-        'There are <strong>300 places</strong>, allocated in order of pre-registration. No bib reservations and no motivation letter.'
+        'There are <strong>300 places</strong>, allocated in order of payment. No bib reservations and no motivation letter.'
       ]],
       ['Who can enter', [
         'You must be <strong>18 or over</strong> on race day, have previous long-distance mountain racing experience (this is not an entry-level race), accept the race rules and the Zero Waste Code, and <a href="#mandatory-insurance">have both mandatory insurances in order</a> by 15 October 2027 inclusive. In a relay team, each runner meets these requirements individually (articles 6 and 8 of the <a href="/en/rules/">race rules</a>).'
@@ -120,7 +120,7 @@ export default {
     faq: [
       ['When does registration for Ultra Trail Larre® 2027 open?', 'Free pre-registration has been open since 1 December 2026. Paid registration opens on 2 January 2027, and your place is confirmed when you pay.'],
       ['How much is the entry fee?', '€185 solo and €135 per runner in a relay team of 3 or 4, VAT included, plus a handling fee and the mandatory individual accident insurance. The form shows the amount before you pay. The only insurance included in the fee is the accident insurance taken out by the organiser.'],
-      ['Does pre-registration guarantee a place?', 'No. Your place is confirmed when you pay, from 2 January 2027. The 300 places are allocated in order of pre-registration.'],
+      ['Does pre-registration guarantee a place?', 'No. Your place is confirmed when you pay, from 2 January 2027. The 300 places are allocated in order of payment.'],
       ['Can I register without pre-registering?', 'Yes. From 2 January 2027 you can register and pay directly, while places last.'],
       ['I pre-registered: how do I pay?', 'From 2 January 2027, by entering the reference code you received by email when you pre-registered. There is no separate payment window for pre-registered runners: you pay like everyone else, until entries sell out.'],
       ['Can I get a refund if I cannot run?', 'Only for the medical reasons in <a href="/en/rules/#art-17">article 17 of the rules</a>, with a certificate: 50% of the entry fee for a fracture or tear, surgery, hospitalisation or serious illness, until 15 October 2027, and 100% for pregnancy, until the start. The handling fee is not refunded. Otherwise, you can transfer your bib to another person until 30 September 2027. If the organiser cancels the race before 1 May 2027, you get a full refund; after that, you receive a voucher for the next edition.'],

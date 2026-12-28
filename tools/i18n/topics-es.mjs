@@ -106,7 +106,7 @@ export default {
         'Es una prueba en <a href="/autosuficiencia/">autosuficiencia</a>: no hay avituallamientos de la organización, ni para corredores individuales ni para equipos.'
       ]],
       ['Plazas', [
-        'Hay <strong>300 plazas</strong>, que se asignan por orden de llegada de la preinscripción. No hay reserva de dorsales ni carta de motivación.'
+        'Hay <strong>300 plazas</strong>, que se adjudican por orden de pago. No hay reserva de dorsales ni carta de motivación.'
       ]],
       ['Requisitos para participar', [
         'Tener <strong>18 años cumplidos</strong> en la fecha de la prueba, experiencia previa en carreras de montaña de larga distancia (no es una prueba de iniciación), aceptar el reglamento y el Código Cero, y <a href="#seguro-obligatorio">tener en regla los dos seguros obligatorios</a> hasta el 15 de octubre de 2027 incluido. En relevos, cada integrante cumple los requisitos de forma individual (artículos 6 y 8 del <a href="/reglamento/">reglamento</a>).'
@@ -120,7 +120,7 @@ export default {
     faq: [
       ['¿Cuándo se abre la inscripción de Ultra Trail Larre® 2027?', 'La preinscripción, sin pago, está abierta desde el 1 de diciembre de 2026. La inscripción, con pago, se abre el 2 de enero de 2027, y la plaza se confirma al pagar.'],
       ['¿Cuánto cuesta la inscripción?', '185 € en modalidad individual y 135 € por participante en relevos (equipos de 3 o 4 personas), con el IVA incluido, más los gastos de gestión y el seguro individual de accidentes, obligatorio. El formulario muestra el importe antes de pagar. De los seguros, la cuota solo incluye el de accidentes que contrata la organización.'],
-      ['¿La preinscripción garantiza plaza?', 'No. La preinscripción no garantiza plaza: la plaza se confirma al pagar la inscripción, que se abre el 2 de enero de 2027. Las 300 plazas se asignan por orden de llegada de la preinscripción.'],
+      ['¿La preinscripción garantiza plaza?', 'No. La preinscripción no garantiza plaza: la plaza se confirma al pagar la inscripción, que se abre el 2 de enero de 2027. Las 300 plazas se adjudican por orden de pago.'],
       ['¿Puedo inscribirme sin haberme preinscrito?', 'Sí. Desde el 2 de enero de 2027 puedes inscribirte y pagar directamente, mientras queden plazas.'],
       ['Me preinscribí: ¿cómo pago?', 'Desde el 2 de enero de 2027, introduciendo el código de referencia que recibiste por correo al preinscribirte. No hay un plazo de pago propio para preinscritos: pagas igual que el resto, hasta que se agoten las inscripciones.'],
       ['¿Me devuelven la cuota si no puedo correr?', 'Solo por las causas médicas del <a href="/reglamento/#art-17">artículo 17 del reglamento</a>, con justificante: el 50 % de la cuota por fractura o rotura, operación, hospitalización o enfermedad grave, hasta el 15 de octubre de 2027, y el 100 % por embarazo, hasta la salida. Los gastos de gestión no se devuelven. En los demás casos puedes ceder tu dorsal a otra persona hasta el 30 de septiembre de 2027. Si la organización cancela la prueba antes del 1 de mayo de 2027, te devuelve el importe íntegro, con los gastos de gestión; después, recibes un bono para la siguiente edición.'],
