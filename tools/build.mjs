@@ -39,7 +39,7 @@ const LANGS = { es, eu, en };
 const ORDER = ['es', 'eu', 'en'];
 // Páginas temáticas (autosuficiencia, relevos): de momento solo ES y EN; el euskera, cuando Ignacio lo revise.
 const TOPICS = { es: topicsEs, en: topicsEn };
-const TOPIC_KEYS = ['autosuficiencia', 'relevos', 'material', 'asistencia', 'inscripcion'];
+const TOPIC_KEYS = ['autosuficiencia', 'relevos', 'material', 'asistencia', 'inscripcion', 'viaje'];
 const ORIGIN = H.origen;
 
 /* Datos de licencia para TODA imagen declarada como ImageObject (logo, imagen
@@ -786,6 +786,7 @@ function llms() {
 - [Relevos](${ORIGIN}${topicsEs.relevos.path}) · [Relay](${ORIGIN}${topicsEn.relevos.path})
 - [Material obligatorio](${ORIGIN}/material-obligatorio/) · [Mandatory gear](${ORIGIN}/en/mandatory-gear/)
 - [Asistencia externa: puntos habilitados](${ORIGIN}${topicsEs.asistencia.path}) · [Outside assistance](${ORIGIN}${topicsEn.asistencia.path})
+- [Cómo llegar a Vitoria-Gasteiz y dónde dormir](${ORIGIN}${topicsEs.viaje.path}) · [Getting there and where to stay](${ORIGIN}${topicsEn.viaje.path}): salida a unos 500 m a pie de la estación de tren; aeropuertos de Bilbao (BIO, bus A3720) y Vitoria (VIT, 8 km).
 - [Reglamento](${ORIGIN}${es.paths.reg}) · [Araudia](${ORIGIN}${eu.paths.reg}) · [Rules](${ORIGIN}${en.paths.reg})
 
 ## Documentos

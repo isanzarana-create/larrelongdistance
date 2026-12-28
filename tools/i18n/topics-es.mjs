@@ -225,6 +225,47 @@ export default {
     ],
     links: [['Reglamento, artículo 5', '/reglamento/#art-5'], ['Ruta y track GPX', '/ruta/'], ['Autosuficiencia', '/autosuficiencia/'], ['Relevos', '/relevos/']]
   },
+  viaje: {
+    path: '/como-llegar/',
+    metaTitle: 'Cómo llegar a Vitoria-Gasteiz y dónde dormir | Larre®',
+    metaDesc: 'Cómo llegar a la salida de Ultra Trail Larre® en Vitoria-Gasteiz: avión, tren, autobús y coche, y dónde dormir antes y después de los 227 km por Álava.',
+    eyebrow: 'Cómo llegar',
+    h1: 'Cómo llegar a Vitoria-Gasteiz y dónde dormir',
+    lead: 'Ultra Trail Larre® sale y llega al quiosco del Parque de La Florida, en el centro de Vitoria-Gasteiz (Álava, Euskadi), a unos 500 metros a pie de la estación de tren. La salida es el viernes 29 de octubre de 2027 a las 14:00 y la meta cierra el lunes 1 de noviembre a la 1:00 de la madrugada. Esta guía reúne cómo llegar en avión, tren, autobús o coche y qué tener en cuenta para dormir antes y después de la carrera.',
+    sections: [
+      ['La salida, en pleno centro', [
+        'El quiosco del Parque de La Florida está a unos 500 metros de la estación de tren de Vitoria-Gasteiz, unos 7 minutos andando por la calle Florida. Si llegas en tren, no necesitas ningún otro transporte hasta la salida. Tienes la ubicación exacta en el <a href="https://www.google.com/maps/search/?api=1&query=42.843865%2C-2.676552" target="_blank" rel="noopener">mapa de la salida</a>.',
+        'La ruta es un lazo: sales y llegas al mismo sitio, así que el alojamiento en Vitoria-Gasteiz te sirve para la víspera y para la llegada.'
+      ]],
+      ['En avión', [
+        '<strong>Aeropuerto de Vitoria (VIT)</strong>, también llamado de Foronda, a 8 km de la ciudad. Sus rutas cambian por temporada: consulta en la web de Aena qué conexiones hay para finales de octubre de 2027.',
+        '<strong>Aeropuerto de Bilbao (BIO)</strong>, en Loiu, con más rutas nacionales e internacionales. La línea A3720 de autobuses La Unión une el aeropuerto de Bilbao con Vitoria-Gasteiz (paradas de Cadena y Eleta y de la estación de Lakua) y para, a demanda y con reserva previa, en el aeropuerto de Vitoria. Horarios y billetes, en la <a href="https://www.autobuseslaunion.com/A3700/" target="_blank" rel="noopener">web de la línea</a>.',
+        'Desde el aeropuerto de Vitoria también puedes ir en taxi hasta el centro.'
+      ]],
+      ['En tren y en autobús', [
+        '<strong>Tren.</strong> Vitoria-Gasteiz tiene estación de Renfe en el centro, a unos 500 metros de la salida. Consulta horarios y tarifas en Renfe.',
+        '<strong>Autobús.</strong> La estación de autobuses de Vitoria-Gasteiz recibe líneas de largo recorrido de toda la península. Para moverte por Álava, por ejemplo hasta los pueblos de los puntos de asistencia, está el servicio Álava bus.'
+      ]],
+      ['En coche', [
+        'Vitoria-Gasteiz está en la N-1, el eje que une Madrid con Europa: a unos 40 minutos de Bilbao, a una hora de Donostia-San Sebastián y de Pamplona, a menos de dos horas de Santander, a menos de tres de Zaragoza y a menos de cuatro de Madrid.',
+        'Si tu equipo de relevos o tus acompañantes van a moverse en coche entre los <a href="/asistencia-externa/">puntos habilitados</a>, planificad las rutas con antelación: la carrera cruza sierras y la Rioja Alavesa, con carreteras de montaña.'
+      ]],
+      ['Dónde dormir', [
+        '<strong>La víspera y la llegada, en Vitoria-Gasteiz.</strong> La salida está en el centro, así que cualquier alojamiento del centro o cercano a la estación te deja a pocos minutos a pie del quiosco de La Florida.',
+        '<strong>Reserva pronto.</strong> El lunes 1 de noviembre es festivo en toda España y el fin de semana de la carrera es largo: es una fecha con mucha demanda de alojamiento.',
+        '<strong>Para acompañantes y relevos.</strong> Los pueblos del recorrido con asistencia externa —Peñacerrada, Laguardia, Santa Cruz de Campezo y Agurain— son buenas bases para quien sigue la carrera desde fuera o espera su turno de relevo.',
+        '<strong>Después de la meta.</strong> La meta cierra a la 1:00 de la madrugada del lunes: si vas a llegar tarde, ten resuelta la noche del domingo al lunes y revisa los horarios de festivo para la vuelta.'
+      ]]
+    ],
+    faq: [
+      ['¿Dónde está la salida de Ultra Trail Larre®?', 'En el quiosco del Parque de La Florida, en el centro de Vitoria-Gasteiz, a unos 500 metros a pie de la estación de tren. La salida y la meta están en el mismo sitio.'],
+      ['¿Cuál es el aeropuerto más cercano?', 'El de Vitoria (VIT), a 8 km de la ciudad, con rutas que cambian por temporada. El de Bilbao (BIO) tiene más conexiones y está unido a Vitoria-Gasteiz por la línea de autobús A3720.'],
+      ['¿Cómo llego del aeropuerto de Bilbao a Vitoria-Gasteiz?', 'En la línea A3720 de autobuses La Unión, que une el aeropuerto de Bilbao con Vitoria-Gasteiz. Consulta horarios y billetes en la web de la línea antes de viajar.'],
+      ['¿Cuándo conviene llegar?', 'Antes de la salida del viernes 29 de octubre a las 14:00, con tiempo para la recogida del dorsal y la revisión del material obligatorio. La organización comunicará el lugar y el horario de la recogida a las personas inscritas.'],
+      ['¿Hay que reservar alojamiento con antelación?', 'Sí, conviene. El lunes 1 de noviembre es festivo en toda España y el fin de semana de la carrera tiene mucha demanda.']
+    ],
+    links: [['Ruta y track GPX', '/ruta/'], ['Asistencia externa', '/asistencia-externa/'], ['Relevos', '/relevos/'], ['Inscripción', '/inscripcion/']]
+  },
   ctaPre: 'Preinscripción',
   faqTitle: 'Preguntas frecuentes',
   moreTitle: 'Sigue leyendo',
