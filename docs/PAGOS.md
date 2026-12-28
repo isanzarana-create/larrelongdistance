@@ -75,3 +75,11 @@ Tienes una cuenta PayPal Business aparte. Lo recomendado es **conectarla dentro 
 - **Bizum** exige aprobación, DNI y el NIF visible en la web (ya está en el aviso legal). No admite pagos de más de 5.000 €.
 - **Pagos simultáneos con la última plaza:** si dos personas pagan a la vez la plaza 300, la segunda queda «pagada» con el aviso «SUPERA EL CUPO». Tú decides si amplías el cupo o devuelves el importe. Nada se devuelve automáticamente.
 - **iDEAL** está pasando a llamarse Wero (2026–2028). Stripe lo gestiona, pero puede pedirte activar Wero más adelante.
+
+## Correo de apertura a los preinscritos (2 ene 2027)
+- La función programada `apertura-inscripcion` corre cada 10 minutos del 1 al 3 de enero y no hace nada antes de `INSCRIPCION_ABRE`. A las 00:00 del 2 de enero escribe a cada preinscrito, en su idioma, con su enlace de pago y su código ya puesto (`/inscripcion/?codigo=…`). Plantilla: `netlify/functions/_lib/emails-apertura.mjs`; cabecera animada: `public/correo/apertura-{es,eu,en}.gif` (`python3 tools/make-mail-assets.py apertura`).
+- Cada preinscrito lo recibe una sola vez (almacén `apertura-enviados`). Quien ya usó su código no lo recibe. Tras cada vuelta con envíos te llega un resumen.
+- Si los pagos no están listos (sin clave real de Stripe o sin `DATOS_CLAVE`), no se envía nada y te llega un aviso URGENTE. En cuanto se arregle y se publique, sale en la siguiente vuelta.
+- Para detenerlo sin tocar código: `APERTURA_CORREO=no` en Netlify y volver a desplegar.
+- Solo corre en la web publicada: el PR tiene que estar fusionado y publicado antes del 1 de enero.
+- Hacen falta el plan Pro de Resend (el gratuito permite 100 correos al día) y la revisión del euskera.

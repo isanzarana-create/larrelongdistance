@@ -261,3 +261,5 @@ export function insInternal(r, extra = {}) {
   return { subject: `${title} · ${r.nombre} ${r.apellidos}`, html, text: [extra.note || '', ...rows.map(([k, v]) => `${k}: ${v}`)].join('\n') };
 }
 export { fmtEur, CONOCIO };
+// Piezas de diseño compartidas con el correo de apertura (emails-apertura.mjs).
+export { C, MONO, DISPLAY, SITE, TBL, asset, btn, kv, label, fullImg, pin };
