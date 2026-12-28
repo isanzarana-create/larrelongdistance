@@ -1,10 +1,22 @@
 # ─────────────────────────────────────────────────────────────
 # Vigilancia de ultratraillarre.org · Ultra Trail Larre ®
-# Cada 10 minutos comprueba que la web y el formulario de
-# preinscripción/inscripción responden. Si algo falla de verdad
-# (tras 3 intentos separados), la ejecución sale en ROJO y GitHub
-# avisa a Ignacio por correo: ese correo SÍ es una alarma real.
-# Además avisa si el certificado HTTPS caduca en menos de 30 días.
+# Comprueba cada 5 minutos que la web, el formulario de
+# preinscripción y la inscripción con pago responden. Si algo
+# falla de verdad (tras 3 intentos separados), la ejecución sale
+# en ROJO y GitHub avisa a Ignacio por correo: ese correo SÍ es
+# una alarma real. Además avisa si el certificado HTTPS caduca en
+# menos de 30 días.
+#
+# Por qué un bucle: GitHub retrasa los cron de cada 10 minutos
+# (en dic. 2026 se ejecutaban cada 4-7 horas). Por eso cada
+# ejecución vigila durante ~5 h y, al terminar, lanza la
+# siguiente (relevo). El cron queda de respaldo: si ya hay una
+# vigilancia en marcha, sale en verde al momento.
+#
+# Inscripción con pago (/api/inscripcion): hasta el 2/1/2027 su
+# ausencia (404) es solo un aviso; desde el 2/1/2027 a las 00:00
+# (Madrid) es una CAÍDA, porque los corredores no podrían pagar.
+#
 # No hace commits: no gasta despliegues de Netlify.
 # ─────────────────────────────────────────────────────────────
 name: Vigilancia web (caídas)
@@ -13,49 +25,113 @@ on:
   schedule:
     - cron: '*/10 * * * *'
   workflow_dispatch:
-
-concurrency:
-  group: vigilancia-web
-  cancel-in-progress: true
+    inputs:
+      minutos:
+        description: 'Minutos que vigila esta ejecución (1 = una sola ronda)'
+        default: '300'
+      relevo:
+        description: 'Uso interno: la lanza la vigilancia anterior'
+        default: 'no'
+      pausa:
+        description: 'Uso interno: minutos de espera antes de la primera ronda'
+        default: '0'
 
 permissions:
   contents: read
+  actions: write   # solo para ver las otras vigilancias y lanzar el relevo
+
+env:
+  WEB: https://ultratraillarre.org
+  APERTURA_PAGO: '2027-01-02T00:00:00+01:00'
+  CADA_SEG: 300
+  GH_TOKEN: ${{ github.token }}
+  REPO: ${{ github.repository }}
 
 jobs:
   vigilar:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 350
     steps:
-      - name: Páginas clave responden 200
+      - name: ¿Ya hay otra vigilancia en marcha?
+        id: guard
         run: |
-          set -u
-          fallos=0
-          for ruta in / /eu/ /en/ /ruta/ /reglamento/ /eu/araudia/ /en/rules/; do
-            url="https://ultratraillarre.org${ruta}"
-            ok=0
-            for intento in 1 2 3; do
-              code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 -A 'UTL-vigilancia/1.0' "$url" || echo 000)
-              if [ "$code" = "200" ]; then ok=1; break; fi
-              sleep 20
-            done
-            if [ "$ok" = "1" ]; then echo "OK  $url"; else echo "::error::CAÍDA $url (último código $code)"; fallos=$((fallos+1)); fi
-          done
-          [ "$fallos" -eq 0 ]
-
-      - name: El formulario puede comprobar su estado (/api/preinscripcion)
-        run: |
-          set -u
-          for intento in 1 2 3; do
-            body=$(curl -s --max-time 20 -H 'Accept: application/json' -A 'UTL-vigilancia/1.0' https://ultratraillarre.org/api/preinscripcion || true)
-            if echo "$body" | grep -q '"open"'; then echo "OK  /api/preinscripcion → $body"; exit 0; fi
-            sleep 20
-          done
-          echo "::error::El formulario no puede comprobar su estado: los corredores verían el aviso de error. Respuesta: ${body:-vacía}"
-          exit 1
+          otras=$(gh api "repos/$REPO/actions/workflows/vigilancia-web.yml/runs?status=in_progress&per_page=20" \
+            --jq "[.workflow_runs[] | select(.id != ${{ github.run_id }})] | length" || echo 0)
+          echo "Otras vigilancias en marcha: $otras"
+          if [ "${{ inputs.relevo }}" != "si" ] && [ "${otras:-0}" -gt 0 ] && [ "${{ github.event_name }}" = "schedule" ]; then
+            echo "Ya hay una vigilancia en marcha: esta sale en verde sin repetir comprobaciones."
+            echo "seguir=no" >> "$GITHUB_OUTPUT"
+          else
+            echo "seguir=si" >> "$GITHUB_OUTPUT"
+          fi
 
       - name: Certificado HTTPS con más de 30 días de vida
+        if: steps.guard.outputs.seguir == 'si'
         run: |
           fin=$(echo | openssl s_client -servername ultratraillarre.org -connect ultratraillarre.org:443 2>/dev/null | openssl x509 -noout -enddate | cut -d= -f2)
           dias=$(( ( $(date -d "$fin" +%s) - $(date +%s) ) / 86400 ))
           echo "El certificado caduca el $fin (quedan $dias días)"
           if [ "$dias" -lt 30 ]; then echo "::error::El certificado HTTPS caduca en $dias días"; exit 1; fi
+
+      - name: Vigilar web, preinscripción e inscripción con pago
+        if: steps.guard.outputs.seguir == 'si'
+        run: |
+          set -u
+          UA='UTL-vigilancia/2.0'
+          # Una petición con 3 intentos separados 20 s. Deja en $code, $body y $t el último resultado.
+          pedir() { # $1 = ruta, $2 = función que dice si la respuesta vale
+            for intento in 1 2 3; do
+              t=$(curl -s -o /tmp/r.txt -w '%{http_code} %{time_total}' --max-time 20 -A "$UA" -H 'Accept: application/json, text/html' "$WEB$1" || echo '000 0')
+              code=${t%% *}; t=${t##* }; body=$(head -c 2000 /tmp/r.txt 2>/dev/null || true)
+              if "$2"; then return 0; fi
+              sleep 20
+            done
+            return 1
+          }
+          es200() { [ "$code" = "200" ]; }
+          pre_ok() { [ "$code" = "200" ] && echo "$body" | grep -q '"open"'; }
+          ins_ok() { [ "$code" = "200" ] && echo "$body" | grep -q '"ready":true' && echo "$body" | grep -Eq '"open":true|"full":true'; }
+          ins_antes() { [ "$code" = "200" ] || [ "$code" = "404" ]; }
+          wh_ok() { [ "$code" = "405" ]; }
+
+          ronda() {
+            fallos=0
+            for ruta in / /eu/ /en/ /ruta/ /reglamento/ /eu/araudia/ /en/rules/ /inscripcion/ /en/registration/; do
+              if pedir "$ruta" es200; then echo "OK  $ruta ($t s)"; else echo "::error::CAÍDA $WEB$ruta (código $code)"; fallos=$((fallos+1)); fi
+            done
+            if pedir /api/preinscripcion pre_ok; then echo "OK  /api/preinscripcion ($t s)"; else echo "::error::El formulario de preinscripción no responde bien (código $code): ${body:0:300}"; fallos=$((fallos+1)); fi
+
+            if [ "$(date +%s)" -lt "$(date -d "$APERTURA_PAGO" +%s)" ]; then
+              # Antes de la apertura: solo se avisa. Un 5xx sí es fallo.
+              if pedir /api/inscripcion ins_antes; then
+                if [ "$code" = "404" ]; then echo "::warning::/api/inscripcion aún no está publicada (404): la inscripción con pago tiene que estar en main antes del $APERTURA_PAGO"; else echo "OK  /api/inscripcion ($t s) → ${body:0:300}"; fi
+              else echo "::error::/api/inscripcion falla (código $code)"; fallos=$((fallos+1)); fi
+            else
+              if pedir /api/inscripcion ins_ok; then echo "OK  /api/inscripcion ($t s) → ${body:0:300}"; else echo "::error::INSCRIPCIÓN CON PAGO NO DISPONIBLE (código $code): ${body:0:300}"; fallos=$((fallos+1)); fi
+              if pedir /api/stripe-webhook wh_ok; then echo "OK  /api/stripe-webhook ($t s)"; else echo "::error::El webhook de Stripe no responde como debe (código $code; se esperaba 405 a un GET)"; fallos=$((fallos+1)); fi
+            fi
+            return $fallos
+          }
+
+          pausa="${{ inputs.pausa || '0' }}"
+          if [ "$pausa" -gt 0 ] 2>/dev/null; then echo "Espera de $pausa min tras una caída"; sleep $((pausa*60)); fi
+          fin=$(( $(date +%s) + ${{ inputs.minutos || '300' }}*60 ))
+          n=0
+          while :; do
+            n=$((n+1)); echo "── Ronda $n · $(TZ=Europe/Madrid date '+%d/%m %H:%M') (Madrid)"
+            ronda || exit 1
+            [ $(( $(date +%s) + CADA_SEG )) -lt "$fin" ] || break
+            sleep "$CADA_SEG"
+          done
+          echo "Vigilancia terminada sin incidencias ($n rondas)."
+
+      - name: Relevo (lanza la siguiente vigilancia)
+        if: always() && steps.guard.outputs.seguir == 'si' && (github.event_name == 'schedule' || inputs.minutos != '1')
+        run: |
+          otras=$(gh api "repos/$REPO/actions/workflows/vigilancia-web.yml/runs?status=in_progress&per_page=20" \
+            --jq "[.workflow_runs[] | select(.id != ${{ github.run_id }})] | length" || echo 0)
+          if [ "${otras:-0}" -gt 0 ]; then echo "Ya hay otra vigilancia en marcha: no hace falta relevo."; exit 0; fi
+          pausa=0; [ "${{ job.status }}" = "success" ] || pausa=15
+          gh api -X POST "repos/$REPO/actions/workflows/vigilancia-web.yml/dispatches" \
+            -f ref=main -f 'inputs[minutos]=300' -f 'inputs[relevo]=si' -f "inputs[pausa]=$pausa"
+          echo "Relevo lanzado (pausa inicial: $pausa min)."
