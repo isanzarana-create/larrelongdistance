@@ -227,6 +227,46 @@ export default {
     ],
     links: [['Race rules, article 5', '/en/rules/#art-5'], ['Route and GPX track', '/en/route/'], ['Self-supported', '/en/self-supported/'], ['Relay', '/en/relay/']]
   },
+  viaje: {
+    path: '/en/getting-there/',
+    metaTitle: 'Getting to Vitoria-Gasteiz and where to stay | Larre®',
+    metaDesc: 'How to get to the Ultra Trail Larre® start in Vitoria-Gasteiz, Basque Country: flights via Bilbao or Vitoria, train, bus and car, plus where to stay.',
+    eyebrow: 'Getting there',
+    h1: 'Getting to Vitoria-Gasteiz and where to stay',
+    lead: 'Ultra Trail Larre® starts and finishes at the bandstand in Parque de La Florida, in the centre of Vitoria-Gasteiz (Álava, Basque Country, Spain), about 500 metres on foot from the railway station. The race starts on Friday 29 October 2027 at 14:00 and the finish closes on Monday 1 November at 1:00 a.m. Here is how to get there by plane, train, bus or car, and what to plan for your nights before and after the race.',
+    sections: [
+      ['A start line in the city centre', [
+        'The Parque de La Florida bandstand is about 500 metres from Vitoria-Gasteiz railway station, a 7-minute walk along Calle Florida. Arrive by train and you need no other transport to the start. Exact location: <a href="https://www.google.com/maps/search/?api=1&query=42.843865%2C-2.676552" target="_blank" rel="noopener">start on the map</a>.',
+        'The route is a loop, so the start is also the finish: one base in Vitoria-Gasteiz covers the night before and the night you come back.'
+      ]],
+      ['Flying in', [
+        '<strong>Bilbao Airport (BIO)</strong>, at Loiu, is the main gateway, with the widest choice of domestic and international flights. Bus line A3720, run by La Unión, links Bilbao Airport with Vitoria-Gasteiz (Cadena y Eleta and Lakua station stops). Timetables and tickets: <a href="https://www.autobuseslaunion.com/A3700/" target="_blank" rel="noopener">line website</a>.',
+        '<strong>Vitoria Airport (VIT)</strong>, also known as Foronda, is 8 km from the city. Its routes change by season, so check Aena for what flies in late October 2027. Line A3720 stops there on request, with advance booking, and taxis run to the centre.'
+      ]],
+      ['By train and bus', [
+        '<strong>Train.</strong> Vitoria-Gasteiz has a Renfe station in the centre, about 500 metres from the start. Timetables and fares on the Renfe website.',
+        '<strong>Bus.</strong> Vitoria-Gasteiz bus station has long-distance coaches from across Spain. Within Álava, for example to the villages with outside-assistance points, there is the Álava bus network.'
+      ]],
+      ['By car', [
+        'Vitoria-Gasteiz sits on the N-1, the main road from Madrid to France: about 40 minutes from Bilbao, an hour from San Sebastián and Pamplona, under two hours from Santander, under three from Zaragoza and under four from Madrid.',
+        'If your relay team or crew will drive between the <a href="/en/outside-assistance/">outside-assistance points</a>, plan those drives in advance: the race crosses mountain ranges and the Rioja Alavesa wine country on minor mountain roads.'
+      ]],
+      ['Where to stay', [
+        '<strong>Before and after: Vitoria-Gasteiz.</strong> The start is in the centre, so anywhere central or near the station keeps you a few minutes\' walk from the La Florida bandstand.',
+        '<strong>Book early.</strong> Monday 1 November is a public holiday across Spain, which turns race weekend into a long weekend with high demand for rooms.',
+        '<strong>For crews and relay teams.</strong> The villages with outside assistance — Peñacerrada, Laguardia, Santa Cruz de Campezo and Agurain — make good bases for anyone following the race or waiting for their relay leg.',
+        '<strong>After the finish.</strong> The finish closes at 1:00 a.m. on Monday. If you expect to finish late, book Sunday night and check holiday timetables for your journey home.'
+      ]]
+    ],
+    faq: [
+      ['Where is the Ultra Trail Larre® start?', 'At the bandstand in Parque de La Florida, in the centre of Vitoria-Gasteiz, about 500 metres on foot from the railway station. Start and finish are in the same place.'],
+      ['Which airport should I fly into?', 'Bilbao (BIO) has the most connections and is linked to Vitoria-Gasteiz by bus line A3720. Vitoria (VIT) is 8 km from the city, with seasonal routes.'],
+      ['How do I get from Bilbao Airport to Vitoria-Gasteiz?', 'On bus line A3720, run by La Unión, which links Bilbao Airport with Vitoria-Gasteiz. Check timetables and buy tickets on the line website before you travel.'],
+      ['When should I arrive?', 'Before the start on Friday 29 October at 14:00, with time to collect your bib and pass the mandatory gear check. The organisers will tell registered runners where and when bib collection takes place.'],
+      ['Do I need to book accommodation early?', 'Yes. Monday 1 November is a public holiday in Spain and race weekend is busy.']
+    ],
+    links: [['Route and GPX track', '/en/route/'], ['Outside assistance', '/en/outside-assistance/'], ['Relay', '/en/relay/'], ['Registration', '/en/registration/']]
+  },
   ctaPre: 'Pre-registration',
   faqTitle: 'FAQ',
   moreTitle: 'Read on',
