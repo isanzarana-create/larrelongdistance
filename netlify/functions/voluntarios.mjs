@@ -6,6 +6,7 @@ import { sendMail } from './_lib/mail.mjs';
 import { volunteerEmail, internalVol } from './_lib/emails.mjs';
 import { appendVolRow, volRowOf } from './_lib/sheets.mjs';
 import { sellar, CAMPOS_VOLUNTARIO } from './_lib/campos.mjs';
+import { prueba } from './_lib/legal.mjs';
 
 export const config = { path: '/api/voluntarios' };
 const log = (...a) => console.log('[voluntarios]', ...a);
@@ -34,7 +35,7 @@ export default async (req, ctx) => {
   const id = newCode('VOL');
   const when = new Date().toISOString();
   // DNI, nacimiento, teléfonos, salud y emergencia se guardan cifrados (sin DATOS_CLAVE, no se guardan en el almacén).
-  const persisted = await set('voluntarios', key, sellar({ id, when, lang, ...f }, CAMPOS_VOLUNTARIO, `voluntarios/${key}`));
+  const persisted = await set('voluntarios', key, sellar({ id, when, lang, ...f, privacidad: prueba(when, { privacidad: true, mayor18: true, imagen: f.imagen === 'si' }) }, CAMPOS_VOLUNTARIO, `voluntarios/${key}`));
   const [toVol, toOrg, sheet] = await Promise.all([
     sendMail({ to: f.email, ...volunteerEmail(lang, f), tags: [{ name: 'tipo', value: 'voluntario-confirmacion' }] }),
     sendMail({ to: c.notifyTo, replyTo: f.email, ...internalVol(f, id, lang, { when }), tags: [{ name: 'tipo', value: 'voluntario-aviso' }] }),

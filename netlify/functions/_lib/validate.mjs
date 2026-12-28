@@ -16,7 +16,7 @@ export function validatePre(raw) {
   f.referencias = clean(raw.referencias, 1200);
   f.federado = String(raw.federado || ''); if (!['si', 'no'].includes(f.federado)) bad.federado = 'required';
   f.federacion = f.federado === 'si' ? oneLine(raw.federacion, 120) : ''; if (f.federado === 'si' && !f.federacion) bad.federacion = 'required';
-  f.descripcion = clean(raw.descripcion, 1000); if (!f.descripcion) bad.descripcion = 'required'; else if (f.descripcion.length < 20) bad.descripcion = 'min';
+  f.descripcion = clean(raw.descripcion, 1000); // opcional desde la política 2.0: no influye en la plaza
   f.observaciones = clean(raw.observaciones, 1000);
   // Teléfono: obligatorio, solo para la organización de la prueba (decisión de Ignacio, 16 dic 2026).
   f.telefono = oneLine(raw.telefono, 30);
@@ -59,11 +59,9 @@ export function validateVol(raw) {
   const f = {}; const bad = {};
   f.nombre = oneLine(raw.nombre, 80); if (!f.nombre) bad.nombre = 'required';
   f.apellidos = oneLine(raw.apellidos, 120); if (!f.apellidos) bad.apellidos = 'required';
-  f.dni = oneLine(raw.dni, 20).toUpperCase().replace(/[\s.-]/g, ''); if (!f.dni) bad.dni = 'required'; else if (!/^[A-Z0-9]{5,20}$/.test(f.dni)) bad.dni = 'dni';
-  f.nacimiento = String(raw.nacimiento || '').trim();
-  if (!f.nacimiento) bad.nacimiento = 'required';
-  else if (!/^\d{4}-\d{2}-\d{2}$/.test(f.nacimiento) || Number.isNaN(Date.parse(f.nacimiento + 'T00:00:00Z')) || f.nacimiento < '1925-01-01') bad.nacimiento = 'date';
-  else if (ageOn(f.nacimiento) < 18) bad.nacimiento = 'age';
+  // Minimización (política 2.0): DNI, nacimiento, salud y contacto de emergencia se piden en septiembre de 2027, solo a los confirmados.
+  // Si una página antigua en caché los envía, se descartan aquí y no se guardan en ningún sitio.
+  if (raw.mayor18 !== 'si' && raw.mayor18 !== true) bad.mayor18 = 'consent'; else f.mayor18 = 'si';
   const tel = phone(raw.telefono); f.telefono = tel || ''; if (!oneLine(raw.telefono, 30)) bad.telefono = 'required'; else if (!tel) bad.telefono = 'phone';
   f.email = oneLine(raw.email, 160).toLowerCase(); if (!f.email) bad.email = 'required'; else if (!EMAIL.test(f.email)) bad.email = 'email';
   f.poblacion = oneLine(raw.poblacion, 80); if (!f.poblacion) bad.poblacion = 'required';
@@ -78,13 +76,7 @@ export function validateVol(raw) {
   f.puesto = ['salida-meta', 'controles', 'cabredo', 'seguimiento', 'logistica'].includes(raw.puesto) ? raw.puesto : '';
   f.zona = oneLine(raw.zona, 160);
   f.idiomas = oneLine(raw.idiomas, 160);
-  f.salud = clean(raw.salud, 800);
-  f.emergNombre = oneLine(raw.emergNombre, 120); if (!f.emergNombre) bad.emergNombre = 'required';
-  const et = phone(raw.emergTel); f.emergTel = et || ''; if (!oneLine(raw.emergTel, 30)) bad.emergTel = 'required'; else if (!et) bad.emergTel = 'phone';
   f.imagen = raw.imagen === 'si' || raw.imagen === true ? 'si' : 'no';
-  // Datos de salud (art. 9 RGPD): solo con consentimiento expreso y separado.
-  f.saludConsent = raw.saludConsent === 'si' || raw.saludConsent === true ? 'si' : 'no';
-  if (f.salud && f.saludConsent !== 'si') bad.saludConsent = 'health';
   if (raw.consentimiento !== 'si' && raw.consentimiento !== true) bad.consentimiento = 'consent';
   return { f, bad };
 }

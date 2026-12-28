@@ -4,6 +4,7 @@ import { validateCol } from './_lib/validate.mjs';
 import { sendMail } from './_lib/mail.mjs';
 import { partnerEmail, internalCol } from './_lib/emails.mjs';
 import { randomUUID } from 'node:crypto';
+import { prueba } from './_lib/legal.mjs';
 
 export const config = { path: '/api/colabora' };
 const log = (...a) => console.log('[colabora]', ...a);
@@ -26,7 +27,7 @@ export default async (req, ctx) => {
 
   const when = new Date().toISOString();
   const id = randomUUID();
-  const persisted = await set('colaboraciones', id, { id, when, lang, ...f });
+  const persisted = await set('colaboraciones', id, { id, when, lang, ...f, privacidad: prueba(when, { privacidad: true }) });
 
   let formsOk = false;
   if (c.siteUrl) {
