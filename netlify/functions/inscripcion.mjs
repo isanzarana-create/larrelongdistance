@@ -19,9 +19,9 @@ const PAGES = {
   en: { form: '/en/registration/', ok: '/en/registration/confirmation/' }
 };
 const PRODUCT = {
-  es: { individual: 'Inscripción individual', relevos: 'Inscripción en relevos (1 participante)', gestion: 'Gastos de gestión', seguro: 'Seguro individual de accidentes (Belsue)', seguroDesc: 'Obligatorio para todos los participantes', cancelacion: 'Seguro de cancelación (Belsue)', cancelacionDesc: 'Opcional · se rige por las condiciones de Belsue', desc: 'I Edición · 29 oct–1 nov 2027 · 227 km · Vitoria-Gasteiz · IVA incluido', note: 'La cuota no se devuelve, salvo por las causas médicas del art. 17 del reglamento. Tu plaza se confirma al completarse el pago.' },
-  eu: { individual: 'Izen-ematea bakarka', relevos: 'Izen-ematea erreleboka (parte-hartzaile 1)', gestion: 'Kudeaketa-gastuak', seguro: 'Banakako istripu-asegurua (Belsue)', seguroDesc: 'Nahitaezkoa parte-hartzaile guztientzat', cancelacion: 'Ezeztapen-asegurua (Belsue)', cancelacionDesc: 'Aukerakoa · Belsueren baldintzek arautzen dute', desc: 'I. Edizioa · 2027ko urr. 29 – aza. 1 · 227 km · Vitoria-Gasteiz · BEZa barne', note: 'Kuota ez da itzultzen, araudiaren 17. artikuluko arrazoi medikoengatik izan ezik. Zure plaza ordainketa amaitzean berresten da.' },
-  en: { individual: 'Solo registration', relevos: 'Relay registration (1 runner)', gestion: 'Handling fee', seguro: 'Individual accident insurance (Belsue)', seguroDesc: 'Mandatory for all participants', cancelacion: 'Cancellation insurance (Belsue)', cancelacionDesc: 'Optional · governed by Belsue’s terms and conditions', desc: '1st Edition · 29 Oct–1 Nov 2027 · 227 km · Vitoria-Gasteiz · VAT included', note: 'The fee is not refundable, except for the medical reasons in art. 17 of the rules. Your place is confirmed once payment is complete.' }
+  es: { individual: 'Inscripción individual', relevos: 'Inscripción en relevos (1 participante)', gestion: 'Gastos de gestión', seguro: 'Seguro de accidentes', seguroDesc: 'Obligatorio para todos los participantes · mediadora: Belsue Mediación de Seguros, S.L.', cancelacion: 'Seguro de cancelación (Belsue)', cancelacionDesc: 'Opcional · se rige por las condiciones de Belsue', desc: 'I Edición · 29 oct–1 nov 2027 · 227 km · Vitoria-Gasteiz · IVA incluido', note: 'La cuota solo se devuelve en los casos de los arts. 16 y 17 del reglamento. Tu plaza se confirma al completarse el pago.' },
+  eu: { individual: 'Izen-ematea bakarka', relevos: 'Izen-ematea erreleboka (parte-hartzaile 1)', gestion: 'Kudeaketa-gastuak', seguro: 'Istripu-asegurua', seguroDesc: 'Derrigorrezkoa parte-hartzaile guztientzat · bitartekaria: Belsue Mediación de Seguros, S.L.', cancelacion: 'Ezeztapen-asegurua (Belsue)', cancelacionDesc: 'Aukerakoa · Belsueren baldintzek arautzen dute', desc: 'I. Edizioa · 2027ko urr. 29 – aza. 1 · 227 km · Vitoria-Gasteiz · BEZa barne', note: 'Kuota araudiaren 16. eta 17. artikuluetako kasuetan soilik itzultzen da. Zure plaza ordainketa amaitzean berresten da.' },
+  en: { individual: 'Solo registration', relevos: 'Relay registration (1 runner)', gestion: 'Handling fee', seguro: 'Accident insurance', seguroDesc: 'Mandatory for all participants · intermediary: Belsue Mediación de Seguros, S.L.', cancelacion: 'Cancellation insurance (Belsue)', cancelacionDesc: 'Optional · governed by Belsue’s terms and conditions', desc: '1st Edition · 29 Oct–1 Nov 2027 · 227 km · Vitoria-Gasteiz · VAT included', note: 'The fee is only refunded in the cases set out in arts. 16 and 17 of the rules. Your place is confirmed once payment is complete.' }
 };
 
 const window_ = () => { const c = insCfg(); const now = Date.now(); return { open: now >= Date.parse(c.opens) && now <= Date.parse(c.closes), before: now < Date.parse(c.opens) }; };
@@ -43,7 +43,7 @@ export default async (req, ctx) => {
     const left = [c.opens, c.closes].map((d) => Math.floor((Date.parse(d) - Date.now()) / 1000)).filter((x) => x >= 0);
     const ttl = Math.min(15, ...left);
     const ready = Boolean(stripe()) && hayClave() && !testOnPublic(url);
-    return json(200, { open: ready && w.open && taken < c.capacity, opens: c.opens, closes: c.closes, remaining: Math.max(0, c.capacity - taken), full: taken >= c.capacity, fees: { individual: c.feeSolo, relevos: c.feeRelay, gestion: { individual: gestionDe(cents(c.feeSolo)) / 100, relevos: gestionDe(cents(c.feeRelay)) / 100 }, seguroAccidentes: c.accidentes.precio / 100 || null, seguroCancelacion: c.cancelacion.precio / 100 || null, iva: c.iva }, ready }, ttl > 0 ? { 'netlify-cdn-cache-control': `public, max-age=${ttl}` } : {});
+    return json(200, { open: ready && w.open && taken < c.capacity, opens: c.opens, closes: c.closes, remaining: Math.max(0, c.capacity - taken), full: taken >= c.capacity, fees: { individual: c.feeSolo, relevos: c.feeRelay, gestion: { individual: gestionDe('individual') / 100, relevos: gestionDe('relevos') / 100 }, seguroAccidentes: c.accidentes.precio / 100 || null, seguroCancelacion: c.cancelacion.precio / 100 || null, iva: c.iva }, ready }, ttl > 0 ? { 'netlify-cdn-cache-control': `public, max-age=${ttl}` } : {});
   }
   if (req.method !== 'POST') return json(405, { ok: false, error: 'server' }, { Allow: 'GET, POST' });
 
@@ -82,7 +82,7 @@ export default async (req, ctx) => {
   // Si ha cambiado algo (modalidad, equipo, talla…), se cierra la anterior y se crea otra con los datos e importe nuevos.
   // También si cambia el precio de un seguro: la página antigua cobraría otro importe.
   const seguro = c.accidentes.precio, cancelacion = f.seguroCancelacion ? c.cancelacion.precio : 0;
-  const huella = dataPrint({ ...f, lang, seguros: [seguro, cancelacion] });
+  const huella = dataPrint({ ...f, lang, importes: [gestionDe(f.modalidad), seguro, cancelacion] });
   const open = prev && holds(prev, now) && prev.url;
   if (open && prev.huella === huella) return json(200, { ok: true, url: prev.url, reused: true });
 
@@ -125,8 +125,8 @@ export default async (req, ctx) => {
   // la hoja no repite números y la fila anulada debe quedar como está.
   const ref = prev && prev.ref && prev.estado !== 'anulada' && prev.documento === f.documento ? prev.ref : newCode('UTL');
   const cuota = cents(f.modalidad === 'relevos' ? c.feeRelay : c.feeSolo);
-  // Seguro de accidentes: obligatorio para todos. Se cobra aquí si ya tiene precio; si no, queda pendiente y se cobra aparte.
-  const gestion = gestionDe(cuota);
+  // Seguro de accidentes: obligatorio para todos, en línea aparte.
+  const gestion = gestionDe(f.modalidad);
   const amount = cuota + gestion + seguro + cancelacion;
   const P = PRODUCT[lang];
   // Se vuelve a la misma web desde la que se envió el formulario. process.env.URL no sirve: en las previsualizaciones también es la web pública.

@@ -19,13 +19,12 @@ const A = {
     band: 'Preinscripción', codeLbl: 'Tu código', codeNote: 'Ya va puesto en el enlace. Si entras a la web por otro camino, escríbelo en el formulario.',
     cta: 'Inscribirme y pagar', ctaNote: 'Página de pago segura de Stripe · IVA incluido',
     relay: (e) => `Te preinscribiste en relevos con el equipo «${e}». Cada participante se inscribe y paga por separado, con el mismo nombre de equipo (hasta 4 por equipo).`,
-    feesTitle: 'Cuotas · IVA incluido', solo: 'Individual', relayFee: 'Relevos · por participante', fee: 'cuota', mgmt: 'gestión',
-    insPend: 'El seguro individual de accidentes (Belsue) es obligatorio para todos y todavía no tiene precio: se pagará aparte y te avisaremos por correo. Sin ese seguro no hay dorsal (art. 11).',
-    insPlus: (p) => `A la cuota se suma el seguro individual de accidentes (Belsue), obligatorio para todos: ${p}.`,
+    feesTitle: 'Cuotas · IVA incluido', solo: 'Individual', relayFee: 'Relevos · por participante', fee: 'cuota', mgmt: 'gestión', seg: 'seguro de accidentes',
+    insPlus: (p) => `El total incluye el seguro de accidentes, obligatorio para todos (${p}; mediadora: Belsue Mediación de Seguros, S.L.). El de responsabilidad civil de la organización va incluido con el dorsal.`,
     stepsTitle: 'Cómo inscribirte en 3 pasos',
     steps: [
       ['Abre tu enlace', 'Tu código de preinscripción ya está puesto. El formulario tiene tres pasos y tu navegador guarda lo que vas escribiendo.'],
-      ['Ten a mano tus datos', 'Documento (DNI, NIE o pasaporte), fecha de nacimiento, teléfono, un contacto de emergencia, tu talla de camiseta y tu responsabilidad civil: licencia federativa o póliza.'],
+      ['Ten a mano tus datos', 'Documento (DNI, NIE o pasaporte), fecha de nacimiento, teléfono, un contacto de emergencia y tu talla de camiseta. No hace falta licencia federativa ni póliza.'],
       ['Paga', 'En la página segura de Stripe, con tarjeta, Apple Pay, Google Pay o Bizum, entre otros. Al pasar al pago, tu plaza queda reservada 30 minutos.']
     ],
     after: 'En cuanto se complete el pago te llegará el correo de confirmación con tu número de inscripción.',
@@ -44,13 +43,12 @@ const A = {
     band: 'Aurre-izen-ematea', codeLbl: 'Zure kodea', codeNote: 'Estekan jarrita doa jada. Webgunera beste bide batetik sartzen bazara, idatzi inprimakian.',
     cta: 'Izena eman eta ordaindu', ctaNote: 'Stripe-ren ordainketa-orri segurua · BEZa barne',
     relay: (e) => `Erreleboetan eman zenuen aurre-izena, «${e}» taldearekin. Parte-hartzaile bakoitzak bere aldetik ematen du izena eta ordaintzen du, talde-izen berarekin (gehienez 4 taldeko).`,
-    feesTitle: 'Kuotak · BEZa barne', solo: 'Bakarka', relayFee: 'Erreleboka · parte-hartzaileko', fee: 'kuota', mgmt: 'kudeaketa',
-    insPend: 'Banakako istripu-asegurua (Belsue) nahitaezkoa da guztientzat eta oraindik ez du preziorik: aparte ordainduko da eta posta bidez jakinaraziko dizugu. Aseguru hori gabe ez dago dortsalik (11. art.).',
-    insPlus: (p) => `Kuotari banakako istripu-asegurua (Belsue) gehitzen zaio, nahitaezkoa guztientzat: ${p}.`,
+    feesTitle: 'Kuotak · BEZa barne', solo: 'Bakarka', relayFee: 'Erreleboka · parte-hartzaileko', fee: 'kuota', mgmt: 'kudeaketa', seg: 'istripu-asegurua',
+    insPlus: (p) => `Guztizkoak istripu-asegurua barne hartzen du, derrigorrezkoa guztientzat (${p}; bitartekaria: Belsue Mediación de Seguros, S.L.). Antolakuntzaren erantzukizun zibileko asegurua dortsalarekin barne dago.`,
     stepsTitle: 'Nola eman izena 3 urratsetan',
     steps: [
       ['Ireki zure esteka', 'Zure aurre-izen-emateko kodea jarrita dago. Inprimakiak hiru urrats ditu eta nabigatzaileak gordetzen du idazten duzuna.'],
-      ['Izan eskura zure datuak', 'Agiria (NAN, AIZ edo pasaportea), jaiotze-data, telefonoa, larrialdietarako kontaktu bat, kamisetaren neurria eta zure erantzukizun zibila: federazio-lizentzia edo poliza.'],
+      ['Izan eskura zure datuak', 'Agiria (NAN, AIZ edo pasaportea), jaiotze-data, telefonoa, larrialdietarako kontaktu bat eta kamisetaren neurria. Ez da federazio-lizentziarik ez polizarik behar.'],
       ['Ordaindu', 'Stripe-ren orri seguruan, txartelarekin, Apple Payrekin, Google Payrekin edo Bizumekin, besteak beste. Ordainketara pasatzean, zure plaza 30 minutuz gordeta geratzen da.']
     ],
     after: 'Ordainketa amaitu bezain laster, berrespen-mezua jasoko duzu zure izen-emate zenbakiarekin.',
@@ -69,13 +67,12 @@ const A = {
     band: 'Pre-registration', codeLbl: 'Your code', codeNote: 'It is already in the link. If you reach the website another way, type it into the form.',
     cta: 'Register and pay', ctaNote: 'Secure Stripe payment page · VAT included',
     relay: (e) => `You pre-registered as a relay runner with the team “${e}”. Each runner registers and pays separately, using the same team name (up to 4 per team).`,
-    feesTitle: 'Fees · VAT included', solo: 'Solo', relayFee: 'Relay · per runner', fee: 'fee', mgmt: 'handling',
-    insPend: 'Individual accident insurance (Belsue) is mandatory for everyone and does not have a price yet: it will be paid separately and we will let you know by email. No insurance, no bib (art. 11).',
-    insPlus: (p) => `Individual accident insurance (Belsue), mandatory for everyone, is added to the fee: ${p}.`,
+    feesTitle: 'Fees · VAT included', solo: 'Solo', relayFee: 'Relay · per runner', fee: 'fee', mgmt: 'handling', seg: 'accident insurance',
+    insPlus: (p) => `The total includes accident insurance, mandatory for everyone (${p}; intermediary: Belsue Mediación de Seguros, S.L.). The organiser’s civil liability insurance is included with your bib.`,
     stepsTitle: 'How to register in 3 steps',
     steps: [
       ['Open your link', 'Your pre-registration code is already filled in. The form has three steps and your browser keeps what you type.'],
-      ['Have your details ready', 'ID document (DNI, NIE or passport), date of birth, phone, an emergency contact, your T-shirt size and your third-party liability cover: federation licence or insurance policy.'],
+      ['Have your details ready', 'ID document (DNI, NIE or passport), date of birth, phone, an emergency contact and your T-shirt size. No federation licence or insurance policy needed.'],
       ['Pay', 'On the secure Stripe page, by card, Apple Pay, Google Pay or Bizum, among others. When you go to payment, your place is held for 30 minutes.']
     ],
     after: 'As soon as the payment is complete you will receive the confirmation email with your registration number.',
@@ -105,12 +102,13 @@ export function aperturaEmail(lang, p, fees) {
   const nombre = String(p.nombre || '').trim() || (L === 'en' ? 'Hello' : L === 'eu' ? 'Kaixo' : 'Hola');
   const relay = p.modalidad === 'relevos' && p.equipo ? t.relay(p.equipo) : '';
   const cards = [[t.solo, fees.solo, fees.gestSolo], [t.relayFee, fees.relay, fees.gestRelay]];
-  const insNote = fees.accidentes > 0 ? t.insPlus(eur(fees.accidentes, L)) : t.insPend;
+  const insNote = t.insPlus(eur(fees.accidentes, L));
+  const desglose = (cuota, gest) => `${eur(cuota, L)} ${t.fee} + ${eur(gest, L)} ${t.mgmt} + ${eur(fees.accidentes, L)} ${t.seg}`;
 
   const card = ([name, cuota, gest], first) => `<td class="st" valign="top" width="50%" style="padding:0 ${first ? '8px' : '0'} 0 ${first ? '0' : '8px'}"><div style="padding:18px 18px 16px;background:${C.paper};border:1px solid ${C.line};border-radius:12px">
 <div style="font:700 11px/1.3 ${MONO};letter-spacing:1.5px;text-transform:uppercase;color:${C.ink2}">${esc(name)}</div>
-<div style="padding-top:8px;font:800 40px/1 ${DISPLAY};letter-spacing:-1.5px;color:${C.ink}">${esc(eur(cuota + gest, L))}</div>
-<div style="padding-top:8px;font:400 12px/1.5 ${MONO};color:${C.ink2}">${gest ? `${esc(eur(cuota, L))} ${esc(t.fee)} + ${esc(eur(gest, L))} ${esc(t.mgmt)}` : esc(t.fee)}</div></div></td>`;
+<div style="padding-top:8px;font:800 40px/1 ${DISPLAY};letter-spacing:-1.5px;color:${C.ink}">${esc(eur(cuota + gest + fees.accidentes, L))}</div>
+<div style="padding-top:8px;font:400 12px/1.5 ${MONO};color:${C.ink2}">${esc(desglose(cuota, gest))}</div></div></td>`;
 
   const fact = ([big, small], i) => `<td class="st" valign="top" width="33%" style="padding:14px 10px 14px ${i ? '14px' : '0'};${i ? `border-left:1px solid ${C.line}` : ''}"><div style="font:800 26px/1 ${DISPLAY};letter-spacing:-1px;color:${C.ink}">${esc(big)}</div><div style="padding-top:6px;font:400 12px/1.4 ${MONO};color:${C.ink2}">${esc(small)}</div></td>`;
 
@@ -167,7 +165,7 @@ ${relay ? `<tr><td class="px" style="padding:18px 32px 0"><div style="padding:14
     `${t.codeLbl}: ${p.code}`, t.codeNote, '',
     `${t.cta}: ${url}`, '',
     ...(relay ? [relay, ''] : []),
-    t.feesTitle + ':', ...cards.map(([n, cu, g]) => `  ${n}: ${eur(cu + g, L)}${g ? ` (${eur(cu, L)} ${t.fee} + ${eur(g, L)} ${t.mgmt})` : ''}`), insNote, '',
+    t.feesTitle + ':', ...cards.map(([n, cu, g]) => `  ${n}: ${eur(cu + g + fees.accidentes, L)} (${desglose(cu, g)})`), insNote, '',
     t.stepsTitle + ':', ...t.steps.map(([h, s], i) => `${i + 1}. ${h}. ${s}`), t.after, '',
     t.closes(fees.plazas), '', t.help, '', base.sign, base.team, home, '', `${t.legal} ${SITE}${base.priv}`
   ].join('\n');

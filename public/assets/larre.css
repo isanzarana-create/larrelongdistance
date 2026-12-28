@@ -528,8 +528,36 @@ html:not([data-theme=light]) .m-trail{stroke:var(--a7)}
 .ins-sub{margin:2.2rem 0 1rem;font:600 1rem/1.4 var(--mono)}
 .ins-checks{display:grid;gap:.9rem}
 .f-list{gap:.7rem}
-#insCan+.hint,#insCan+.hint+.f-grid{margin-top:1.2rem}
-.seg-precio{font-size:.88em;color:var(--ink-2)}
+/* seguros: tres piezas y nota en letra pequeña (28 dic 2026) */
+.seg{margin:0 0 2rem;container-type:inline-size}
+.seg-g{display:grid;gap:.6rem}
+.seg .seg-i{position:relative;display:grid;grid-template-columns:1fr auto;align-items:center;gap:.1rem 1rem;height:100%;margin:0;padding:.95rem 1.1rem;border:1.5px solid var(--line);border-radius:var(--r)}
+.seg-n{font:500 .78rem/1.4 var(--mono);color:var(--ink-2)}
+.seg-v{grid-row:2;font:800 1.35rem/1.15 var(--sans);letter-spacing:-.02em}
+.seg-d{grid-row:3;font:400 .78rem/1.4 var(--mono);color:var(--ink-2)}
+.seg .seg-no{border-style:dashed}.seg-no .seg-v{color:var(--ink-2)}
+.seg-s{grid-column:2;grid-row:1/4;display:grid;justify-items:center;gap:.4rem;font:600 .75rem/1.3 var(--mono);text-align:center}
+.seg-s i{display:grid;place-items:center;width:34px;height:34px;border:1.5px solid var(--edge);border-radius:50%}
+.seg-tick{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:22;stroke-dashoffset:22}
+.seg-ok .seg-s i{border-color:var(--ok);color:var(--ok)}.seg-ok .seg-tick{stroke-dashoffset:0}
+.seg-f{height:100%}
+.seg label.seg-acc{border-color:var(--granate);cursor:pointer;transition:background-color .2s,box-shadow .2s}
+label.seg-acc:hover{background:var(--paper)}
+.seg-acc input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.seg-acc .on{display:none}
+.seg-acc .seg-s b{font-weight:600;max-width:7.5em}
+label.seg-acc .seg-s i{border-color:var(--granate);border-radius:9px;transition:background-color .2s}
+.seg .seg-acc:has(:checked){background:var(--paper);box-shadow:inset 0 0 0 1.5px var(--granate)}
+.seg-acc:has(:checked) .seg-s i{background:var(--btn);border-color:var(--btn);color:var(--on-granate)}
+.seg-acc:has(:checked) .seg-tick{stroke-dashoffset:0}
+.seg-acc:has(:checked) .on{display:inline}.seg-acc:has(:checked) .off{display:none}
+.seg-acc:has(:focus-visible){outline:3px solid var(--ink);outline-offset:3px}
+.seg .seg-acc:has([aria-invalid=true]){border-color:var(--err);box-shadow:inset 0 0 0 1.5px var(--err)}
+.seg-nota{margin-top:.9rem;font:400 .75rem/1.5 var(--sans);color:var(--ink-2);max-width:46rem}
+.seg-nota p{margin:0 0 .35rem}
+.seg-nota b{font-weight:600;color:var(--ink)}
+@media (prefers-reduced-motion:no-preference){.seg-tick{transition:stroke-dashoffset .35s ease-out}}
+@container (min-width:560px){.seg-g{grid-template-columns:1fr 1.25fr 1fr}.seg .seg-i{align-content:start;padding:1.1rem}.seg-ok .seg-s,.seg-form .seg-acc .seg-s{align-self:start}.seg-ok .seg-s i{width:26px;height:26px}.seg-ok .seg-tick{width:15px;height:15px}}
 /* modalidad y talla: opciones grandes, fáciles de tocar */
 .modes{display:grid;gap:.8rem}
 .mode{position:relative;display:grid;grid-template-columns:1fr auto;gap:.2rem 1rem;align-items:baseline;padding:1.1rem 1.2rem;border:1.5px solid var(--line);border-radius:var(--r);cursor:pointer;transition:border-color .15s,background-color .15s}

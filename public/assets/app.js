@@ -185,13 +185,13 @@
       if (el.type === 'hidden' || el.closest('.hp') || el.closest('[hidden]')) return;
       if (el.type === 'radio') return;
       const v = (el.value || '').trim();
-      if (el.type === 'checkbox') { if (el.required && !el.checked) bad(el, E.consent); return; }
+      if (el.type === 'checkbox') { if (el.required && !el.checked) bad(el, (el.name === 'aceptaSeguro' && E.seguro) || E.consent); return; }
       if (el.required && !v) return bad(el, E.required);
       if (el.type === 'email' && v && !emailRe.test(v)) return bad(el, E.email);
       if (el.type === 'number' && v) { const n = Number(v); if (!Number.isInteger(n) || n < +el.min || n > +el.max) return bad(el, E.age); }
       if (el.minLength > 0 && v && v.length < el.minLength) bad(el, fill(E.min, { min: el.minLength }));
     });
-    ['modalidad', 'federado', 'seguro', 'talla', 'corte'].forEach((n) => {
+    ['modalidad', 'federado', 'talla', 'corte'].forEach((n) => {
       const g = $$(`input[name=${n}]`, form);
       if (g.length && !g.some((r) => r.checked)) { g[0].setAttribute('aria-invalid', 'true'); errs.push({ el: g[0], msg: E.required, label: $('legend', g[0].closest('fieldset')).textContent.replace(/\*/g, '').trim() }); }
     });
@@ -552,16 +552,7 @@ ${I.canal ? `<div class="ok-canal"><p>${esc(I.canal.text)}</p><a class="btn btn-
     tabs.forEach((b) => b.addEventListener('click', () => { const n = +b.dataset.go; if (n === cur) return; if (n > cur) { for (let i = cur; i < n; i++) if (!okStep(i)) return; } go(n); }));
     window.addEventListener('popstate', (e) => { if (!insForm.hidden) go((e.state && e.state.insPaso) || 0, 'back'); });
     /* resumen con el total (IVA incluido) y borrador guardado en esta pestaña */
-    let fees = { individual: 185, relevos: 135, gestion: null, seguroAccidentes: null, seguroCancelacion: null };
-    const can = insForm.elements.seguroCancelacion;
-    /* seguros de Belsue: lo que aún no tiene precio no se ofrece; el de accidentes, obligatorio, avisa de que se pagará aparte */
-    const insurance = () => {
-      const a = fees.seguroAccidentes, c = fees.seguroCancelacion;
-      $('#insAcc').hidden = !a; $('#insAccPend').hidden = Boolean(a); $('#insCan').hidden = !c;
-      $('[data-precio-accidentes]', insForm).textContent = a ? `· ${eur(a)}` : '';
-      $('[data-precio-cancelacion]', insForm).textContent = c ? `· ${eur(c)}` : '';
-      if (!c) can.checked = false;
-    };
+    let fees = { individual: 185, relevos: 135, gestion: null, seguroAccidentes: null };
     const sumRows = $('#insSumRows');
     const eur = (n) => new Intl.NumberFormat(document.documentElement.lang === 'en' ? 'en-IE' : 'es-ES', { style: 'currency', currency: 'EUR', minimumFractionDigits: Number.isInteger(n) ? 0 : 2 }).format(n);
     const row = (k, v, cls) => { const d = document.createElement('div'); if (cls) d.className = cls; const dt = document.createElement('dt'); dt.textContent = k; const dd = document.createElement('dd'); if (v && v.nodeType) dd.appendChild(v); else { dd.textContent = v; if (/^\d[\d.,\s\u00a0\u202f]*€$|^€/.test(v)) dd.className = 'num'; } d.append(dt, dd); return d; };
@@ -577,8 +568,9 @@ ${I.canal ? `<div class="ok-canal"><p>${esc(I.canal.text)}</p><a class="btn btn-
       sumRows.appendChild(row(F.resCuota[m.value], eur(fees[m.value] || 0)));
       const g = (fees.gestion && fees.gestion[m.value]) || 0;
       if (g) { sumRows.appendChild(row(F.resGestion, eur(g))); total += g; }
-      sumRows.appendChild(row(F.resSeguro, fees.seguroAccidentes ? eur(fees.seguroAccidentes) : F.resSeguroPend)); total += fees.seguroAccidentes || 0;
-      if (can.checked && fees.seguroCancelacion) { sumRows.appendChild(row(F.resCancelacion, eur(fees.seguroCancelacion))); total += fees.seguroCancelacion; }
+      if (fees.seguroAccidentes) { sumRows.appendChild(row(F.resSeguro, eur(fees.seguroAccidentes))); total += fees.seguroAccidentes; }
+      sumRows.appendChild(row(F.resRc, F.resRcV));
+      total = Math.round(total * 100) / 100;
       const tv = document.createElement('span'); tv.textContent = eur(total); const sm = document.createElement('small'); sm.textContent = F.resIva; tv.appendChild(sm);
       sumRows.appendChild(row(F.resTotal, tv, 'tot'));
       totalEl.textContent = eur(total);
@@ -676,7 +668,7 @@ ${I.canal ? `<div class="ok-canal"><p>${esc(I.canal.text)}</p><a class="btn btn-
       .then((r) => (r.ok ? r.json() : Promise.reject(new Error('status'))))
       .then((s) => {
         if (s.fees) fees = Object.assign(fees, s.fees);
-        insurance(); summary();
+        summary();
         if (s.open) { clearInterval(tick); wait_.hidden = true; document.body.classList.add('ins-open'); insForm.hidden = false; history.replaceState({ insPaso: cur }, ''); go(cur, 'quiet'); if (loads > 1) state.hidden = true; if (s.remaining <= 50) say(fill(F.remaining, { n: s.remaining })); }
         else if (s.full) say(F.full);
         else if (Date.now() < Date.parse(s.opens)) {

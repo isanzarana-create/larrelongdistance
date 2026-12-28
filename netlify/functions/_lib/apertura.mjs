@@ -24,7 +24,7 @@ const log = (...a) => console.log('[apertura]', ...a);
 
 export const tarifas = (c = insCfg()) => {
   const solo = cents(c.feeSolo); const relay = cents(c.feeRelay);
-  return { solo, relay, gestSolo: gestionDe(solo, c.gestionPct), gestRelay: gestionDe(relay, c.gestionPct), accidentes: c.accidentes.precio || 0, plazas: c.capacity };
+  return { solo, relay, gestSolo: gestionDe('individual'), gestRelay: gestionDe('relevos'), accidentes: c.accidentes.precio || 0, plazas: c.capacity };
 };
 
 const avisoUnaVez = async (id, subject, text) => {

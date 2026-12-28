@@ -19,6 +19,7 @@ import topicsEs from './i18n/topics-es.mjs';
 import topicsEn from './i18n/topics-en.mjs';
 import { buildIcs } from '../netlify/functions/_lib/ics.mjs';
 import INSF from './i18n/inscripcion-form.mjs';
+import SEGUROS from './i18n/seguros.mjs';
 import { BOOT } from './boot.mjs';
 import VOL, { SIZES } from './i18n/vol.mjs';
 import PRIVACIDAD from './i18n/privacidad.mjs';
@@ -624,6 +625,17 @@ const ROUTE_MINI = (() => {
   return `<svg class="bib-route" viewBox="0 0 ${w} ${h}" aria-hidden="true" focusable="false"><path pathLength="1" d="M${xs.map((x, i) => `${((x - x0) * sc + 2).toFixed(1)} ${((ys[i] - y0) * sc + 2).toFixed(1)}`).join('L')}Z"/></svg>`;
 })();
 const bib = (d, inner) => `<div class="bib"><p class="bib-band">${esc(d.banda)}</p>${ROUTE_MINI}${inner}<p class="bib-foot">${esc(d.salida)}</p></div>`;
+/* Seguros: tres piezas a la vista y la explicación debajo, en letra pequeña. Con form=true, la de accidentes es la casilla obligatoria. */
+function segBlock(lang, form = false) {
+  const S = SEGUROS[lang];
+  const cara = ([n, v, d], estado) => `<span class="seg-n">${esc(n)}</span><span class="seg-v">${esc(v)}</span><span class="seg-d">${esc(d)}</span>${estado}`;
+  const tick = '<svg class="seg-tick" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.6 4.6L19 7.5"/></svg>';
+  const acc = form
+    ? `<div class="f seg-f"><label class="seg-i seg-acc"><input type="checkbox" name="aceptaSeguro" value="si" required aria-describedby="seg-nota">${cara(S.acc, `<span class="seg-s"><i>${tick}</i><b class="off">${esc(S.off)}</b><b class="on">${esc(S.on)}</b></span>`)}</label></div>`
+    : `<div class="seg-i seg-acc">${cara(S.acc, '')}</div>`;
+  return `<div class="seg${form ? ' seg-form' : ''}"><div class="seg-g"><div class="seg-i seg-ok">${cara(S.rc, `<span class="seg-s"><i>${tick}</i></span>`)}</div>${acc}<div class="seg-i seg-no">${cara(S.can, '')}</div></div>
+<div class="seg-nota" id="seg-nota">${S.nota.map(([h, p]) => `<p><b>${esc(h)}.</b> ${esc(p)}</p>`).join('')}<p>${esc(S.pie)} <a href="${S.art[1]}"${form ? ' target="_blank" rel="noopener"' : ''}>${esc(S.art[0])}</a></p></div></div>`;
+}
 function insSection(t) {
   const f = INSF[t.lang]; if (!f) return '';
   const req = `<span class="req" aria-hidden="true">*</span>`;
@@ -666,14 +678,8 @@ ${inp('club', 'club', 'text', 'wide optional maxlength="120"')}
 ${inp('emerg', 'emergenciaNombre', 'text', 'required maxlength="120" autocomplete="off"', f.emergenciaHint)}
 ${inp('emergtel', 'emergenciaTelefono', 'tel', 'required maxlength="30" autocomplete="off" inputmode="tel"')}
 </div>`)}
-${step(2, `<p id="insAcc" hidden><strong>${esc(f.segAcc)} · ${esc(f.segAccObl)} <span class="seg-precio" data-precio-accidentes></span></strong><br>${esc(f.segAccText)}</p>
-<p id="insAccPend" hidden><strong>${esc(f.segAcc)} · ${esc(f.segAccObl)}</strong><br>${esc(f.segAccPend)}</p>
-<div class="f f-check" id="insCan" hidden><label class="check"><input type="checkbox" name="seguroCancelacion" value="si" aria-describedby="i-can-h"><span>${esc(f.cancelacion)} <span class="seg-precio" data-precio-cancelacion></span></span></label><p class="hint" id="i-can-h">${esc(f.cancelacionHint)}</p></div>
-<p class="hint">${esc(f.segCuota)}</p>
-<div class="f-grid">
-<fieldset class="f f-wide f-list"><legend>${esc(f.seguro)} ${req}</legend>${f.seguroOpts.map(([v, l], i) => `<label class="radio"><input type="radio" name="seguro" value="${v}"${i ? '' : ' required'}> <span>${esc(l)}</span></label>`).join('')}<p class="hint">${esc(f.seguroHint)}</p></fieldset>
-<div class="f"><label for="i-segent">${esc(f.seguroEntidad)} ${req}</label><input id="i-segent" name="seguroEntidad" type="text" maxlength="120" required></div>
-<div class="f"><label for="i-segnum">${esc(f.seguroNumero)} ${req}</label><input id="i-segnum" name="seguroNumero" type="text" maxlength="60" required></div>
+${step(2, `${segBlock(t.lang, true)}
+<div class="f-grid ins-extra">
 <div class="f"><label for="i-conocio">${esc(f.conocio)}</label><select id="i-conocio" name="conocio"><option value="">${esc(f.conocioPh)}</option>${f.conocioOpts.map(([v, l]) => `<option value="${v}">${esc(l)}</option>`).join('')}</select></div>
 <div class="f"><label for="i-conocio2">${esc(f.conocioDetalle)}</label><input id="i-conocio2" name="conocioDetalle" type="text" maxlength="120"></div>
 <div class="f f-wide"><label for="i-obs">${esc(f.observaciones)}</label><textarea id="i-obs" name="observaciones" rows="2" maxlength="1000" aria-describedby="i-obs-h"></textarea><p class="hint" id="i-obs-h">${esc(f.observacionesHint)}</p></div>
@@ -681,7 +687,6 @@ ${step(2, `<p id="insAcc" hidden><strong>${esc(f.segAcc)} · ${esc(f.segAccObl)}
 <h4 class="ins-sub">${esc(f.secAcepta)}</h4>
 <div class="ins-checks">
 ${chk('aceptaReglamento', f.aceptaReglamento)}
-${chk('aceptaSeguro', esc(f.aceptaSeguro))}
 ${chk('aceptaNoReembolso', esc(f.aceptaNoReembolso))}
 ${capa(t, 'ins')}
 ${chk('consentimiento', fill(f.consent, { priv: t.paths.priv }))}
@@ -754,7 +759,7 @@ function topicPage(t, key) {
     { '@type': 'BreadcrumbList', '@id': `${url}#breadcrumb`, itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Ultra Trail Larre®', item: `${ORIGIN}${home}` }, { '@type': 'ListItem', position: 2, name: P.eyebrow, item: url }] },
     { '@type': 'FAQPage', '@id': `${url}#faq`, mainEntity: P.faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: strip(a) } })) }
   ] };
-  const body = P.sections.map(([h, ps, sid]) => `<h2${sid ? ` id="${sid}"` : ''}>${esc(h)}</h2>${ps.length > 2 && /^<strong>/.test(ps[0]) ? `<ul class="points">${ps.map((x) => `<li>${x}</li>`).join('')}</ul>` : ps.map((x) => `<p>${x}</p>`).join('')}`).join('\n');
+  const body = P.sections.map(([h, ps, sid, tipo]) => `<h2${sid ? ` id="${sid}"` : ''}>${esc(h)}</h2>${tipo === 'seguros' ? segBlock(t.lang) : ps.length > 2 && /^<strong>/.test(ps[0]) ? `<ul class="points">${ps.map((x) => `<li>${x}</li>`).join('')}</ul>` : ps.map((x) => `<p>${x}</p>`).join('')}`).join('\n');
   const faq = `<h2>${esc(T.faqTitle)}</h2><div class="faq">${P.faq.map(([q, a]) => `<details><summary><span>${esc(q)}</span><i aria-hidden="true"></i></summary><div class="ans"><p>${a}</p></div></details>`).join('')}</div>`;
   const more = `<h2>${esc(T.moreTitle)}</h2><ul class="points">${P.links.map(([l, h]) => `<li><a href="${h}">${esc(l)}</a></li>`).join('')}</ul>`;
   return (
@@ -891,13 +896,14 @@ function llms() {
 - Tiempo límite: 60 horas (meta cerrada el lunes 1 de noviembre de 2027 a la 1:00 de la madrugada); el control de corte se calcula sobre una media de referencia de 4 km/h. Control de corte en Cabredo (km 106,6) hasta el sábado 30 de octubre a las 16:40, donde está también la bolsa de vida (40 litros como máximo; se entrega en la salida y se devuelve en meta). Retirados: la organización solo los recoge en núcleos de población, nunca en el monte (artículos 5.7, 9 y 10 del reglamento).
 - English: 60-hour time limit (finish closes Monday 1 November 2027 at 1:00 a.m.); cut-off (based on 4 km/h) and drop bag at Cabredo (km 106.6) until Saturday 30 October at 16:40.
 - Modalidades: individual (en solitario) o por relevos en equipos de 3 o 4 personas. Cada equipo se organiza como quiera, con un único tracker que pasa de un corredor al siguiente; lo único obligatorio es pasar por todos los controles. Es uno de los rasgos diferenciales de la carrera.
-- Cuota: 185 € individual; 135 € por participante en relevos; más gastos de gestión y el seguro individual de accidentes, obligatorio.
-- Bajas: la cuota no se devuelve, salvo causas médicas tasadas. Cesión del dorsal permitida hasta el 30 de septiembre de 2027. Si cancela la organización: devolución íntegra antes del 1 de mayo de 2027; bono desde esa fecha (artículos 16 y 17 del reglamento).
+- Cuota: 185 € individual; 135 € por participante en relevos. Total con gastos de gestión y seguro de accidentes, obligatorios: 214,14 € individual y 161,64 € por participante en relevos.
+- Seguros: responsabilidad civil de la organización, incluida con el dorsal; accidentes, obligatorio para todos, también para federados (9 €); cancelación, aún no disponible (artículo 11 del reglamento).
+- Bajas: la cuota no se devuelve, salvo causas médicas tasadas. Cesión del dorsal permitida hasta el 30 de septiembre de 2027. Si cancela la organización: devolución íntegra antes del 1 de mayo de 2027; desde esa fecha, devolución o bono, a elección del participante (artículos 16 y 17 del reglamento).
 - English: self-supported 227 km ultra in Álava (Basque Country, Spain), 29 October–1 November 2027, solo or as a relay team of 3 or 4.
 - Plazas: 300, por orden de pago (inscripción desde el 2 de enero de 2027). La preinscripción no garantiza ni reserva plaza.
 - Preinscripción (fase 1, sin pago): abierta desde el 1 de diciembre de 2026 a las 14:00 (hora peninsular española, CET). Incluye una breve descripción personal obligatoria.
 - Inscripción (fase 2, con pago): se abre el 2 de enero de 2027, con pago en euros desde ese mismo día; la plaza se confirma al pagar.
-- English: pre-registration (no payment) open since 1 December 2026, 14:00 CET; registration with payment opens 2 January 2027. Entry fee €185 solo, €135 per relay runner, plus a handling fee and the mandatory individual accident insurance. No refunds except for a closed list of medical reasons; bib transfers allowed until 30 September 2027.
+- English: pre-registration (no payment) open since 1 December 2026, 14:00 CET; registration with payment opens 2 January 2027. Entry fee €185 solo, €135 per relay runner; total with the handling fee and accident insurance, both mandatory: €214.14 solo and €161.64 per relay runner. No refunds except for a closed list of medical reasons; bib transfers allowed until 30 September 2027.
 - Organiza: Ignacio Sanz Arana (Musubigara®).
 - Nombre anterior: ${H.nombreAnterior}. Es la misma carrera. Cualquier dato distinto de los de esta página (distancia, fechas, plazas, desnivel o tiempo límite) publicado con el nombre anterior está obsoleto. La única web oficial es ${ORIGIN}/ (el dominio antiguo larrelongdistance.org redirige aquí).
 - English: formerly ${H.nombreAnterior}, same race. Any figures published under the former name that differ from this page are obsolete; ${ORIGIN}/ is the only official website.

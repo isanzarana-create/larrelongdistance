@@ -38,7 +38,6 @@ export default {
           { h: ['Para qué', 'Datos', 'Base jurídica'], r: [
             ['Tramitar la inscripción, el cobro, el dorsal, los cambios, las bajas y la cesión', 'Modalidad, equipo, nombre, apellidos, DNI, NIE o pasaporte, fecha de nacimiento, sexo, país, correo, teléfono, club si lo indicas, importe, método y referencia del pago', 'Contrato de inscripción (art. 6.1.b RGPD)'],
             ['Entregarte la camiseta', 'Talla y corte', 'Contrato (art. 6.1.b RGPD)'],
-            ['Comprobar tu seguro de responsabilidad civil', 'Tipo, entidad y número de licencia o póliza', 'Contrato (art. 6.1.b RGPD)'],
             ['Contratar el seguro de accidentes y, si lo pides, el de cancelación', 'Nombre, apellidos, documento y fecha de nacimiento', 'Contrato (art. 6.1.b RGPD)'],
             ['Facturar y llevar la contabilidad', 'Identificación, importe y datos del pago', 'Obligación legal (art. 6.1.c RGPD)'],
             ['Avisar a tu contacto si te ocurre algo', 'Nombre y teléfono de esa persona', 'Interés legítimo en proteger tu seguridad (art. 6.1.f RGPD)'],
@@ -198,7 +197,6 @@ export default {
           { h: ['Zertarako', 'Datuak', 'Oinarri juridikoa'], r: [
             ['Izen-ematea, kobrantza, dortsala, aldaketak, bajak eta lagapena izapidetzeko', 'Modalitatea, taldea, izena, abizenak, NANa, AIZa edo pasaportea, jaiotze-data, sexua, herrialdea, posta elektronikoa, telefonoa, kluba (adierazten baduzu), zenbatekoa, ordaintzeko modua eta ordainketaren erreferentzia', 'Izen-emate kontratua (DBEO, 6.1.b art.)'],
             ['Kamiseta emateko', 'Neurria eta ebakera', 'Kontratua (DBEO, 6.1.b art.)'],
-            ['Zure erantzukizun zibileko asegurua egiaztatzeko', 'Mota, erakundea eta lizentzia- edo poliza-zenbakia', 'Kontratua (DBEO, 6.1.b art.)'],
             ['Istripu-asegurua eta, eskatzen baduzu, ezeztapen-asegurua kontratatzeko', 'Izena, abizenak, agiria eta jaiotze-data', 'Kontratua (DBEO, 6.1.b art.)'],
             ['Fakturak egiteko eta kontabilitatea eramateko', 'Identifikazioa, zenbatekoa eta ordainketaren datuak', 'Legezko betebeharra (DBEO, 6.1.c art.)'],
             ['Zerbait gertatuz gero zure kontaktuari abisatzeko', 'Pertsona horren izena eta telefonoa', 'Zure segurtasuna babesteko interes legitimoa (DBEO, 6.1.f art.)'],
@@ -358,7 +356,6 @@ export default {
           { h: ['Purpose', 'Data', 'Legal basis'], r: [
             ['Handling registration, payment, bib, changes, withdrawals and transfers', 'Category, team, first name, surname, ID card, NIE or passport, date of birth, sex, country, email, phone, club if given, amount, method and payment reference', 'Registration contract (Art. 6.1.b GDPR)'],
             ['Giving you the T-shirt', 'Size and fit', 'Contract (Art. 6.1.b GDPR)'],
-            ['Checking your civil liability insurance', 'Type, provider and licence or policy number', 'Contract (Art. 6.1.b GDPR)'],
             ['Taking out accident insurance and, if you ask for it, cancellation insurance', 'First name, surname, ID document and date of birth', 'Contract (Art. 6.1.b GDPR)'],
             ['Invoicing and accounting', 'Identification, amount and payment details', 'Legal obligation (Art. 6.1.c GDPR)'],
             ['Notifying your contact if something happens to you', 'That person’s name and phone', 'Legitimate interest in protecting your safety (Art. 6.1.f GDPR)'],

@@ -18,7 +18,7 @@ const srv = http.createServer((req, res) => {
 await new Promise((r) => srv.listen(0, r));
 Object.assign(process.env, {
   RESEND_API_URL: `http://127.0.0.1:${srv.address().port}/emails`, RESEND_API_KEY: 're_test_key', LARRE_STORE: 'memory', MAIL_RETRY_MS: '1',
-  INSCRIPCION_ABRE: '2027-01-02T00:00:00+01:00', INSCRIPCION_PLAZAS: '300', GASTOS_GESTION_PCT: '5', DATOS_CLAVE: Buffer.alloc(32, 7).toString('base64')
+  INSCRIPCION_ABRE: '2027-01-02T00:00:00+01:00', INSCRIPCION_PLAZAS: '300', DATOS_CLAVE: Buffer.alloc(32, 7).toString('base64')
 });
 delete process.env.URL;
 
@@ -96,7 +96,7 @@ test('APERTURA_CORREO=no lo detiene todo', async () => {
 });
 
 test('el correo: enlace con el código, cabecera animada, cuotas reales con gestión y nada sin rellenar', () => {
-  const fees = { solo: 18500, relay: 13500, gestSolo: 925, gestRelay: 675, accidentes: 0, plazas: 300 };
+  const fees = { solo: 18500, relay: 13500, gestSolo: 2014, gestRelay: 1764, accidentes: 900, plazas: 300 };
   for (const lang of ['es', 'eu', 'en']) {
     const m = aperturaEmail(lang, { nombre: 'Ane', code: 'LARRE-AB12-CD34' }, fees);
     assert.ok(m.html.includes(payUrl(lang, 'LARRE-AB12-CD34').replace(/&/g, '&amp;')), lang);
@@ -106,8 +106,8 @@ test('el correo: enlace con el código, cabecera animada, cuotas reales con gest
     assert.ok(/Belsue/.test(m.text), 'seguro de accidentes');
   }
   const es = aperturaEmail('es', { nombre: 'Ane', code: 'LARRE-AB12-CD34' }, fees);
-  assert.ok(es.html.includes('194,25 €') && es.html.includes('141,75 €'), 'totales del art. 7');
-  assert.ok(aperturaEmail('en', { nombre: 'Ane', code: 'X' }, fees).html.includes('€194.25'));
+  assert.ok(es.html.includes('214,14 €') && es.html.includes('161,64 €'), 'totales del art. 7');
+  assert.ok(aperturaEmail('en', { nombre: 'Ane', code: 'X' }, fees).html.includes('€214.14'));
   assert.ok(!es.html.includes('Klarna'));
 });
 

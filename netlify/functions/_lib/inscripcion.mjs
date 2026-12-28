@@ -4,6 +4,7 @@ import Stripe from 'stripe';
 import { get as rawGet, set as rawSet, getStrict as rawGetStrict, setStrict as rawSetStrict, claim as rawClaim, all as rawAll, sha } from './store.mjs';
 import { cifrar, descifrar, huellaSecreta } from './cifrado.mjs';
 import { ocuparHuecos, soltarHuecos } from './huecos.mjs';
+import { CUOTA, GESTION, ACCIDENTES } from './precios.mjs';
 
 // Con claves de prueba de Stripe (previsualizaciones, ensayo), las inscripciones se guardan en almacenes aparte
 // («…-prueba»): así un pago de prueba nunca ocupa una plaza real ni marca como usado un código real de preinscripción.
@@ -49,28 +50,18 @@ const envNum = (name) => {
   return 0;
 };
 
-/** Cotización de Belsue + margen interno, en céntimos. Sin cotización o sin margen devuelve 0: antes oculto que cobrado de menos. */
-const precioBelsue = (name) => {
-  const coste = cents(envNum(name));
-  if (!coste) return { coste: 0, precio: 0 };
-  if (!String(process.env.BELSUE_MARGEN_PCT || '').trim()) { console.log(`[inscripcion] ATENCIÓN: hay ${name} pero falta BELSUE_MARGEN_PCT; el seguro no se ofrece`); return { coste: 0, precio: 0 }; }
-  return { coste, precio: Math.round((coste * (100 + envNum('BELSUE_MARGEN_PCT'))) / 100) };
-};
-
 export const insCfg = () => ({
   stripeKey: process.env.STRIPE_SECRET_KEY || '',
   webhookSecret: process.env.STRIPE_WEBHOOK_SECRET || '',
   opens: process.env.INSCRIPCION_ABRE || '2027-01-02T00:00:00+01:00',
   closes: process.env.INSCRIPCION_CIERRA || '2027-10-15T23:59:59+02:00',
   capacity: Number(process.env.INSCRIPCION_PLAZAS || 300),
-  feeSolo: Number(process.env.CUOTA_INDIVIDUAL || 185),
-  feeRelay: Number(process.env.CUOTA_RELEVOS || 135),
-  // Datos internos: solo en variables de Netlify. Este repositorio es público: no escribas aquí sus valores.
-  // Gastos de gestión: porcentaje sobre la cuota (vacío = no se cobran).
-  gestionPct: envNum('GASTOS_GESTION_PCT'),
-  // Seguros de Belsue: cotización por corredor (euros). Sin cotización (vacío o 0) no hay precio y la opción queda oculta.
-  accidentes: precioBelsue('BELSUE_ACCIDENTES'), // obligatorio para todos, también con licencia federativa
-  cancelacion: precioBelsue('BELSUE_CANCELACION'), // opcional
+  feeSolo: Number(process.env.CUOTA_INDIVIDUAL || CUOTA.individual),
+  feeRelay: Number(process.env.CUOTA_RELEVOS || CUOTA.relevos),
+  // Seguro de accidentes: obligatorio para todos, también con licencia federativa. Precio público (precios.mjs), a coste.
+  accidentes: { coste: cents(ACCIDENTES), precio: cents(ACCIDENTES) },
+  // Seguro de cancelación: hoy no se ofrece (sin cotización). Si llega, se pone aquí su precio y se añade la casilla al formulario.
+  cancelacion: { coste: 0, precio: 0 },
   iva: 21, // las cuotas llevan el IVA incluido (decisión de Ignacio, 14 dic 2026)
   taxRateId: process.env.STRIPE_TAX_RATE_ID || '',
   facturas: process.env.STRIPE_FACTURAS === 'si',
@@ -89,8 +80,8 @@ export function stripe() {
 }
 /** Euros (pueden tener decimales) → céntimos enteros. */
 export const cents = (eur) => Math.round(Number(eur) * 100);
-/** Gastos de gestión de una cuota, en céntimos. Única fórmula: la usan el cobro y el resumen del formulario. */
-export const gestionDe = (cuotaCents, pct = insCfg().gestionPct) => Math.round((cuotaCents * pct) / 100);
+/** Gastos de gestión de una modalidad, en céntimos (importe público del art. 7). Lo usan el cobro, el formulario y los correos. */
+export const gestionDe = (modalidad) => cents(GESTION[modalidad === 'relevos' ? 'relevos' : 'individual']);
 /** Desglose de un importe con el IVA incluido: base imponible e IVA, en céntimos. */
 export const ivaDesglose = (totalCents, pct = insCfg().iva) => { const base = Math.round(totalCents / (1 + pct / 100)); return { base, iva: totalCents - base }; };
 
@@ -160,10 +151,6 @@ export function validateIns(raw) {
   f.emergenciaNombre = oneLine(raw.emergenciaNombre, 120); if (!f.emergenciaNombre) bad.emergenciaNombre = 'required';
   f.emergenciaTelefono = oneLine(raw.emergenciaTelefono, 30).replace(/[^\d+ ]/g, ''); if (f.emergenciaTelefono.replace(/\D/g, '').length < 9) bad.emergenciaTelefono = 'phone';
   f.club = oneLine(raw.club, 120);
-  // Responsabilidad civil personal (el de accidentes es el de Belsue, obligatorio para todos).
-  f.seguro = String(raw.seguro || ''); if (!['licencia', 'poliza'].includes(f.seguro)) bad.seguro = 'required';
-  f.seguroEntidad = oneLine(raw.seguroEntidad, 120); if (!f.seguroEntidad) bad.seguroEntidad = 'required';
-  f.seguroNumero = oneLine(raw.seguroNumero, 60); if (!f.seguroNumero) bad.seguroNumero = 'required';
   f.talla = String(raw.talla || '').toUpperCase(); if (!TALLAS.includes(f.talla)) bad.talla = 'required';
   f.corte = String(raw.corte || ''); if (!['hombre', 'mujer'].includes(f.corte)) bad.corte = 'required';
   f.conocio = String(raw.conocio || ''); if (f.conocio && !CONOCIO.includes(f.conocio)) f.conocio = '';
