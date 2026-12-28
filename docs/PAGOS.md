@@ -30,15 +30,13 @@ El código no fija los métodos de pago, salvo dos que excluye: Klarna (decisió
 | `INSCRIPCION_ABRE` | opcional; por defecto `2027-01-02T00:00:00+01:00` |
 | `INSCRIPCION_CIERRA` | opcional; por defecto `2027-10-15T23:59:59+02:00` |
 | `INSCRIPCION_PLAZAS` | opcional; por defecto `300` (cuenta por corredor, también en relevos) |
-| `GASTOS_GESTION_PCT` | porcentaje de gastos de gestión sobre la cuota. Vacío = no se cobran |
-| `BELSUE_ACCIDENTES` | cotización de Belsue del seguro individual de accidentes, por corredor, en euros (sin margen). `0` o vacío = sin precio |
-| `BELSUE_CANCELACION` | cotización de Belsue del seguro de cancelación, por corredor, en euros (sin margen). `0` o vacío = opción oculta |
-| `BELSUE_MARGEN_PCT` | porcentaje interno que se suma a las dos cotizaciones. Si falta, no se ofrece ningún seguro (para no cobrar de menos) |
 | `SHEETS_INSCRIPCIONES_URL` | **necesaria antes de abrir** (el aviso por correo ya no lleva documento, teléfonos, emergencia ni seguro); app web de Apps Script para una hoja «Inscripciones» (columnas en `_lib/sheets.mjs`, `INS_HEADERS`) |
 
-**Seguros.** El de accidentes es obligatorio para todos, también con licencia, y se suma solo. Mientras no tenga precio, la inscripción se abre igual: el formulario avisa de que se pagará aparte y la ficha queda «pendiente de cobro» (aviso interno y hoja). El de cancelación es una casilla opcional. La licencia o la póliza acreditan solo la responsabilidad civil.
+**Precios.** La cuota, los gastos de gestión y el seguro de accidentes son públicos (art. 7 del reglamento) y viven en `netlify/functions/_lib/precios.mjs`, la única fuente. Las variables antiguas de Netlify `GASTOS_GESTION_PCT`, `BELSUE_ACCIDENTES`, `BELSUE_CANCELACION` y `BELSUE_MARGEN_PCT` ya no se leen: se pueden borrar. Si cambia un importe, cambia también el reglamento; `tests/precios.test.mjs` comprueba que coinciden.
 
-Los gastos de gestión y los seguros son datos internos: sus valores van solo en Netlify, porque este repositorio es público. El corredor ve los importes en euros antes de pagar. Cambiar una variable exige un nuevo despliegue.
+**Seguros.** La responsabilidad civil de la organización va incluida con el dorsal: el corredor no acredita nada. El de accidentes es obligatorio para todos, también con licencia: sin su casilla no hay inscripción. El de cancelación no se ofrece todavía.
+
+El corredor ve el desglose en euros antes de pagar. Cambiar un precio exige un nuevo despliegue.
 
 Las claves las pegas tú en Netlify. Nunca van en el repositorio ni en un chat.
 
@@ -50,7 +48,7 @@ Las claves las pegas tú en Netlify. Nunca van en el repositorio ni en un chat.
 
 ### D. Paso a real (antes del 2 ene 2027)
 1. Cambia `STRIPE_SECRET_KEY` a `sk_live_…`. Crea el webhook en modo real y pon su `whsec_…`.
-2. **Antes de fusionar:** el reglamento ya lleva los arts. 7, 9, 15, 16, 17 y 19 nuevos (ES, EU, EN). La lista de causas médicas del art. 17.2 está publicada. `GASTOS_GESTION_PCT` debe dar los totales del art. 7 (194,25 € y 141,75 €). Después, fusiona la rama en `main`.
+2. **Antes de fusionar:** el reglamento ya lleva los arts. 7, 9, 15, 16, 17 y 19 nuevos (ES, EU, EN). La lista de causas médicas del art. 17.2 está publicada. Los totales del art. 7 (217,14 € y 164,64 €) salen de `precios.mjs`. Después, fusiona la rama en `main`.
 3. Haz un pago real pequeño de prueba si quieres y devuélvelo desde el panel.
 
 ## Seguridad de los datos

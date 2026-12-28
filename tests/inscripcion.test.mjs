@@ -71,7 +71,7 @@ test('crea la página de pago con métodos dinámicos, importe y caducidad', asy
   assert.equal(a.customer_email, 'ane@example.com');
   assert.deepEqual(a.line_items[0].tax_rates, ['txr_1'], 'IVA 21 % incluido desglosado en Stripe');
   assert.equal(taxRates[0].inclusive, true); assert.equal(taxRates[0].percentage, 21);
-  assert.equal(a.line_items.length, 1, 'sin precio de seguros no hay segunda línea');
+  assert.equal(a.line_items.length, 3, 'cuota, gestión y seguro de accidentes');
   assert.equal(a.metadata.talla, 'M mujer');
   assert.equal(lib.ivaDesglose(18500).base, 15289); assert.equal(lib.ivaDesglose(18500).iva, 3211);
   assert.ok(a.expires_at - Date.now() / 1000 >= 30 * 60);
@@ -103,7 +103,7 @@ test('webhook: pago completado → pagada, correos y código marcado; evento rep
   await set('preinscripciones-codigo', 'LARRE-2222-3333', { key: 'x', when: 'y' });
   const j = await (await post(base({ email: 'pre@example.com', documento: '11111111H', codigo: 'LARRE-2222-3333', modalidad: 'relevos', equipo: 'Los Rápidos' }))).json();
   const s = [...sessions.values()].at(-1);
-  assert.equal(s.amount_total, 13500);
+  assert.equal(s.amount_total, 16464);
   sent.length = 0;
   const ev = 'evt_unico';
   const r1 = await send('checkout.session.completed', { ...s, status: 'complete', payment_status: 'paid' }, ev);
@@ -111,7 +111,7 @@ test('webhook: pago completado → pagada, correos y código marcado; evento rep
   assert.equal(sent.length, 2);
   const runner = sent.find((m) => m.to[0] === 'pre@example.com');
   assert.match(runner.subject, /Estás dentro/); assert.ok(runner.text.includes(createdArgs.at(-1).client_reference_id)); assert.ok(runner.text.includes('135,00 €'));
-  assert.ok(runner.text.includes('111,57 €') && runner.text.includes('23,43 €'), 'desglose de IVA de 135 €');
+  assert.ok(runner.text.includes('126,15 €') && runner.text.includes('26,49 €') && runner.text.includes('164,64 €'), 'IVA solo sobre cuota y gestión (152,64 €)');
   assert.ok(runner.html.includes('#A3202F') && runner.html.includes('M · mujer'), 'correo visual con la paleta de la web y la talla');
   assert.equal(runner.attachments[0].filename, 'ultra-trail-larre-2027.ics');
   assert.ok(runner.html.includes('/correo/hero-es.gif') && runner.html.includes('/correo/stories-es.png') && runner.html.includes('/correo/perfil.png'), 'pieza visual: cabecera animada, perfil y stories');
@@ -154,84 +154,44 @@ test('relevos: máximo 4 por equipo', async () => {
   assert.equal(fifth.status, 409); assert.equal((await fifth.json()).error, 'teamfull');
 });
 
-const BELSUE = { BELSUE_ACCIDENTES: '10,50', BELSUE_CANCELACION: '7', BELSUE_MARGEN_PCT: '4' };
-const conPrecios = async (vars, fn) => { Object.assign(process.env, vars); try { await fn(); } finally { Object.keys(BELSUE).forEach((k) => delete process.env[k]); } };
 const tarifas = async () => (await (await ins(new Request('http://x/api/inscripcion'), {})).json()).fees;
 
-test('seguro de accidentes: obligatorio también con licencia; sin precio queda pendiente', async () => {
-  assert.equal((await post(base({ email: 'dia1@example.com', documento: '61000001E' }))).status, 200);
-  const a = createdArgs.at(-1);
-  assert.equal(a.line_items.length, 1); assert.equal(a.metadata.seguroAccidentes, 'pendiente de precio');
-  const rec = await lib.get('inscripciones', lib.keyOf('dia1@example.com'));
-  assert.equal(rec.seguroPendiente, true);
+test('precio: cuota, gestión y seguro de accidentes salen de precios.mjs y se cobran en líneas aparte', async () => {
+  const f = await tarifas();
+  assert.deepEqual(f.gestion, { individual: 20.14, relevos: 17.64 }); assert.equal(f.seguroAccidentes, 12); assert.equal(f.seguroCancelacion, null);
+  for (const [i, [modalidad, gestion]] of [['individual', 2014], ['relevos', 1764]].entries()) {
+    assert.equal((await post(base({ email: `precio${i}@example.com`, documento: ['61000002T', '61000003R'][i], modalidad, equipo: modalidad === 'relevos' ? 'Equipo precio' : '' }))).status, 200);
+    const a = createdArgs.at(-1);
+    assert.deepEqual(a.line_items.map((l) => l.price_data.unit_amount), [modalidad === 'relevos' ? 13500 : 18500, gestion, 1200]);
+    assert.deepEqual(a.line_items[1].tax_rates, a.line_items[0].tax_rates); assert.equal(a.line_items[2].tax_rates, undefined, 'el seguro va sin IVA');
+    assert.equal(a.metadata.seguroAccidentes, 'cobrado');
+  }
 });
 
-test('seguro de accidentes: con precio se suma siempre, en línea aparte y sin IVA', async () => conPrecios(BELSUE, async () => {
-  assert.equal((await tarifas()).seguroAccidentes, 10.92);
-  for (const [i, seguro] of ['licencia', 'poliza'].entries()) {
-    assert.equal((await post(base({ email: `acc${i}@example.com`, documento: ['61000002T', '61000003R'][i], seguro }))).status, 200);
-    const a = createdArgs.at(-1);
-    assert.deepEqual(a.line_items.map((l) => l.price_data.unit_amount), [18500, 1092]);
-    assert.equal(a.line_items[1].tax_rates, undefined); assert.equal(a.metadata.seguroAccidentes, 'cobrado');
-  }
-}));
-
-test('RC personal: la opción antigua «seguro de día» ya no se admite', () => {
-  assert.equal(lib.validateIns(base({ seguro: 'dia' })).bad.seguro, 'required');
-  assert.equal(lib.validateIns(base({ seguroNumero: '' })).bad.seguroNumero, 'required');
+test('las variables antiguas de Netlify (porcentaje, margen y cotización) ya no cambian el precio', async () => {
+  const viejas = { GASTOS_GESTION_PCT: '5', BELSUE_ACCIDENTES: '10,50', BELSUE_MARGEN_PCT: '5' };
+  Object.assign(process.env, viejas);
+  try { const f = await tarifas(); assert.equal(f.gestion.individual, 20.14); assert.equal(f.seguroAccidentes, 12); } finally { Object.keys(viejas).forEach((k) => delete process.env[k]); }
 });
 
-test('seguro de cancelación: opcional, con precio propio y compatible con licencia o póliza', async () => conPrecios(BELSUE, async () => {
-  assert.equal((await tarifas()).seguroCancelacion, 7.28);
-  for (const [i, seguro] of ['licencia', 'poliza'].entries()) {
-    assert.equal((await post(base({ email: `can${i}@example.com`, documento: ['61000004W', '61000005A'][i], seguro, seguroCancelacion: 'si' }))).status, 200);
-    const a = createdArgs.at(-1);
-    assert.deepEqual(a.line_items.map((l) => l.price_data.unit_amount), [18500, 1092, 728]);
-    assert.equal(a.line_items[2].tax_rates, undefined); assert.equal(a.metadata.seguroCancelacion, 'cobrado');
-  }
-}));
+test('seguro de accidentes: sin la casilla no hay inscripción; la responsabilidad civil propia ya no se pide', () => {
+  assert.equal(lib.validateIns(base({ aceptaSeguro: '' })).bad.aceptaSeguro, 'consent');
+  const { f, bad } = lib.validateIns(base({ seguro: undefined, seguroEntidad: undefined, seguroNumero: undefined }));
+  assert.deepEqual(bad, {}); assert.ok(!('seguro' in f) && !('seguroNumero' in f), 'no se guardan datos que no hacen falta');
+});
 
-test('seguro de cancelación: sin precio no se ofrece y no se acepta en silencio', async () => {
-  assert.equal((await tarifas()).seguroCancelacion, null);
+test('seguro de cancelación: hoy no se ofrece y no se acepta en silencio', async () => {
   const r = await post(base({ email: 'sincan@example.com', documento: '61000006G', seguroCancelacion: 'si' }));
   assert.equal(r.status, 422); assert.equal((await r.json()).fields.seguroCancelacion, 'unavailable');
 });
 
-test('precios de Belsue: cada uno va por su cuenta, y sin margen configurado no se ofrece ninguno', async () => {
-  await conPrecios({ BELSUE_CANCELACION: '7', BELSUE_MARGEN_PCT: '4' }, async () => { const f = await tarifas(); assert.equal(f.seguroAccidentes, null); assert.equal(f.seguroCancelacion, 7.28); });
-  await conPrecios({ BELSUE_ACCIDENTES: '10,50', BELSUE_CANCELACION: '0' }, async () => { const f = await tarifas(); assert.equal(f.seguroAccidentes, null); assert.equal(f.seguroCancelacion, null); });
-});
-
-test('si llega el precio con una página de pago abierta, no se reutiliza la antigua sin seguro', async () => {
-  const d = base({ email: 'llega@example.com', documento: '61000007M' });
-  const u1 = (await (await post(d)).json()).url;
-  await conPrecios(BELSUE, async () => { const j = await (await post(d)).json(); assert.notEqual(j.url, u1); assert.equal(createdArgs.at(-1).line_items.length, 2); });
-});
-
-test('gastos de gestión: solo sobre la cuota, redondeo al céntimo, mismo importe en formulario, cobro, correos y hoja', async () => {
+test('mismo importe en correos, aviso interno y hoja', async () => {
   const { insRunnerEmail, insInternal } = await import('../netlify/functions/_lib/emails-inscripcion.mjs');
   const { insRowOf, INS_HEADERS } = await import('../netlify/functions/_lib/sheets.mjs');
-  const { gestionDe } = await import('../netlify/functions/_lib/inscripcion.mjs');
-  process.env.GASTOS_GESTION_PCT = '7,3 %'; Object.assign(process.env, BELSUE);
-  try {
-    const g = await (await ins(new Request('http://x/api/inscripcion'), {})).json();
-    assert.deepEqual(g.fees.gestion, { individual: 13.51, relevos: 9.86 }); // 13,505 y 9,855 €
-    assert.ok(!JSON.stringify(g).includes('7.3') && !JSON.stringify(g).includes('10.5'), 'ni el porcentaje ni el coste del seguro son públicos');
-    const r = await post(base({ email: 'gestion@example.com', documento: '15243687T', seguroCancelacion: 'si' }));
-    assert.equal(r.status, 200);
-    const a = createdArgs.at(-1);
-    assert.deepEqual(a.line_items.map((l) => l.price_data.unit_amount), [18500, 1351, 1092, 728]);
-    assert.deepEqual(a.line_items[1].tax_rates, a.line_items[0].tax_rates);
-    assert.ok(!/7[.,]3|10[.,]5/.test(JSON.stringify(a)), 'Stripe no enseña los datos internos');
-    const rec = { ref: 'UTL-AAAA-BBBB', nombre: 'Ane', apellidos: 'E', modalidad: 'individual', importe: 21671, importeCuota: 18500, importeGestion: 1351, importeSeguro: 1092, costeSeguro: 1050, importeCancelacion: 728, costeCancelacion: 700, talla: 'S', corte: 'mujer', seguro: 'licencia', documento: '15243687T', numero: 5 };
-    for (const lang of ['es', 'eu', 'en']) { const m = insRunnerEmail(lang, rec).text; assert.match(m, /13[.,]51/); assert.match(m, /10[.,]92/); assert.match(m, /7[.,]28/); }
-    assert.ok(!/10[.,]50/.test(insRunnerEmail('es', rec).text), 'el corredor no ve el coste interno');
-    assert.match(insInternal(rec).text, /Belsue 10,50/); assert.match(insInternal(rec).text, /Belsue 7,00/);
-    assert.equal(insRowOf(rec).length, INS_HEADERS.length); assert.deepEqual(insRowOf(rec).slice(-9), [13.51, 10.5, 7.28, 7, 'No', '', 'No', '', '']);
-    assert.equal(gestionDe(18500, 0), 0);
-    process.env.GASTOS_GESTION_PCT = 'cinco';
-    assert.equal((await (await ins(new Request('http://x/api/inscripcion'), {})).json()).fees.gestion.individual, 0);
-  } finally { delete process.env.GASTOS_GESTION_PCT; Object.keys(BELSUE).forEach((k) => delete process.env[k]); }
+  const rec = { ref: 'UTL-AAAA-BBBB', nombre: 'Ane', apellidos: 'E', modalidad: 'individual', importe: 21714, importeCuota: 18500, importeGestion: 2014, importeSeguro: 1200, costeSeguro: 1200, importeCancelacion: 0, costeCancelacion: 0, talla: 'S', corte: 'mujer', documento: '15243687T', numero: 5 };
+  for (const lang of ['es', 'eu', 'en']) { const m = insRunnerEmail(lang, rec); for (const x of [m.text, m.html]) { assert.match(x, /217[.,]14/); assert.match(x, /20[.,]14/); assert.ok(!/undefined|NaN/.test(x), lang); } }
+  assert.match(insInternal(rec).text, /217,14/);
+  assert.equal(insRowOf(rec).length, INS_HEADERS.length);
 });
 
 test('cerrada antes de la apertura', async () => {
@@ -244,10 +204,10 @@ test('cerrada antes de la apertura', async () => {
 test('cambiar de modalidad tras cancelar: cierra la página anterior y cobra el importe nuevo', async () => {
   const who = { email: 'cambia@example.com', documento: '14141414W' };
   const a = await (await post(base(who))).json();
-  const sa = [...sessions.values()].at(-1); assert.equal(sa.amount_total, 18500);
+  const sa = [...sessions.values()].at(-1); assert.equal(sa.amount_total, 21714);
   const b = await (await post(base({ ...who, modalidad: 'relevos', equipo: 'Cambio' }))).json();
   const sb = [...sessions.values()].at(-1);
-  assert.equal(sb.metadata.ref, sa.metadata.ref); assert.notEqual(b.url, a.url); assert.equal(sb.amount_total, 13500); assert.equal(sa.status, 'expired');
+  assert.equal(sb.metadata.ref, sa.metadata.ref); assert.notEqual(b.url, a.url); assert.equal(sb.amount_total, 16464); assert.equal(sa.status, 'expired');
   // El aviso de caducidad de la primera página no toca la nueva.
   await send('checkout.session.expired', sa);
   assert.equal((await lib.get('inscripciones', lib.keyOf(who.email))).estado, 'pendiente');

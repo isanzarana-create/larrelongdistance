@@ -23,7 +23,7 @@ export default {
         '<strong>Seis controles</strong>: cuatro confirmados (Peñacerrada, Laguardia, Santa Cruz de Campezo y Agurain) y dos por definir.',
         '<strong>Tiempo límite de 60 horas</strong> desde la salida (viernes 29 de octubre, 14:00): la meta cierra el lunes 1 de noviembre a la 1:00 de la madrugada. El control de corte se calcula sobre una media de referencia de 4 km/h y el tiempo límite de 60 h deja margen sobre esa media (<a href="/reglamento/#art-9">artículo 9</a>).',
         '<strong>Control de corte en Cabredo</strong> (km 106,6): hay que pasar antes del sábado 30 a las 16:40. Allí está también la <strong>bolsa de vida</strong>, de 40 litros como máximo, que entregas en la salida y recuperas en meta.',
-        '<strong>300 plazas</strong>. Cuota: <strong>185 €</strong> individual y <strong>135 €</strong> por participante en relevos, más gastos de gestión y el seguro individual de accidentes, obligatorio.'
+        '<strong>300 plazas</strong>. Cuota: <strong>185 €</strong> individual y <strong>135 €</strong> por participante en relevos; con los gastos de gestión y el seguro de accidentes, obligatorios, <strong>217,14 €</strong> y <strong>164,64 €</strong>.'
       ]],
       ['Código Cero', [
         'Lo que entra contigo en el monte, sale contigo del monte. En autosuficiencia, eso incluye cada envoltorio: quien carga con su comida, carga también con sus residuos. Abandonar cualquier residuo en el recorrido se sanciona.'
@@ -45,7 +45,7 @@ export default {
   relevos: {
     path: '/relevos/',
     metaTitle: 'Ultra trail por relevos en Euskadi | Ultra Trail Larre®',
-    metaDesc: 'Ultra trail por relevos en Euskadi: equipos de 3 o 4 se reparten 227 km en autosuficiencia por Álava con un único tracker. 135 € por persona más gastos.',
+    metaDesc: 'Ultra trail por relevos en Euskadi: equipos de 3 o 4 se reparten 227 km en autosuficiencia por Álava con un único tracker. 164,64 € por persona, todo incluido.',
     eyebrow: 'Relevos',
     h1: 'Ultra trail por relevos: 227 km en equipos de 3 o 4 personas',
     lead: 'Ultra Trail Larre® se puede correr en solitario o por relevos. En la modalidad por relevos, un equipo de 3 o 4 personas se reparte como quiera los 227 km y +5.590 m por las sierras de Álava, en Euskadi (País Vasco), España, con un único dorsal y un único tracker que pasa de un corredor al siguiente. Lo único obligatorio: pasar, en conjunto, por todos los controles.',
@@ -60,14 +60,14 @@ export default {
       ]],
       ['Cómo se inscribe un equipo', [
         'Cada integrante se preinscribe por separado, indicando la modalidad «relevos» y el mismo nombre de equipo. Cada uno debe cumplir individualmente los requisitos de participación: 18 años cumplidos y experiencia previa en carreras de montaña de larga distancia.',
-        'La cuota es de <strong>135 € por participante</strong> (405 € un equipo de 3; 540 € un equipo de 4), más gastos de gestión y el seguro individual de accidentes, obligatorio. La preinscripción, sin pago, está abierta desde el 1 de diciembre de 2026 y no garantiza plaza; la inscripción, con pago, se abre el 2 de enero de 2027 y la plaza se confirma al pagar.',
+        'La cuota es de <strong>135 € por participante</strong> (405 € un equipo de 3; 540 € un equipo de 4). Con los gastos de gestión y el seguro de accidentes, obligatorios, el total es de <strong>164,64 € por participante</strong>: 493,92 € un equipo de 3 y 658,56 € un equipo de 4. La preinscripción, sin pago, está abierta desde el 1 de diciembre de 2026 y no garantiza plaza; la inscripción, con pago, se abre el 2 de enero de 2027 y la plaza se confirma al pagar.',
         'La persona que gestione la inscripción del equipo actúa como interlocutora con la organización. Cada integrante responde individualmente del reglamento, y un incumplimiento grave puede afectar a todo el equipo.'
       ]]
     ],
     faq: [
       ['¿Cuántas personas forman un equipo de relevos?', '3 o 4 personas, con un único dorsal y un único tracker por equipo.'],
       ['¿Cómo nos repartimos los 227 km?', 'Como queráis. Lo único obligatorio es que, en conjunto, el equipo pase por todos los controles en el orden del recorrido oficial.'],
-      ['¿Cuánto cuesta correr por relevos?', '135 € por participante: 405 € para un equipo de 3 y 540 € para un equipo de 4, más gastos de gestión y el seguro individual de accidentes, obligatorio.'],
+      ['¿Cuánto cuesta correr por relevos?', '135 € por participante: 405 € para un equipo de 3 y 540 € para un equipo de 4. Con los gastos de gestión y el seguro de accidentes, obligatorios, el total es de 164,64 € por participante: 493,92 € y 658,56 €.'],
       ['¿Hay avituallamientos para los equipos?', 'No. La modalidad por relevos también es en autosuficiencia: sin avituallamientos de la organización y con asistencia externa solo en los <a href="/asistencia-externa/">puntos habilitados</a>.'],
       ['¿El material obligatorio se comparte entre el equipo?', 'No. La obligación es individual: cada integrante lleva el <a href="/reglamento/#art-5">material obligatorio</a> completo durante todo el tramo que corra (artículo 5 del reglamento).']
     ],
@@ -76,7 +76,7 @@ export default {
   inscripcion: {
     path: '/inscripcion/',
     metaTitle: 'Inscripción Ultra Trail Larre® 2027: fases, cuotas y plazas',
-    metaDesc: 'Cómo inscribirse en Ultra Trail Larre® 2027, ultra trail en Euskadi: preinscripción sin pago, pago desde el 2 de enero, 185 € o 135 € más gastos.',
+    metaDesc: 'Cómo inscribirse en Ultra Trail Larre® 2027, ultra trail en Euskadi: preinscripción sin pago, pago desde el 2 de enero, total de 217,14 € o 164,64 €.',
     eyebrow: 'Inscripción',
     h1: 'Inscripción en Ultra Trail Larre® 2027: preinscripción, pago y plazas',
     lead: 'Para correr Ultra Trail Larre®, el ultra-trail en autosuficiencia de 227 km y +5.590 m por las sierras de Álava (Euskadi), hay dos pasos: la preinscripción, sin pago, abierta desde el 1 de diciembre de 2026, y la inscripción, con pago, que se abre el 2 de enero de 2027. La plaza se confirma al pagar. Hay 300 plazas para la I Edición, del 29 de octubre al 1 de noviembre de 2027.',
@@ -88,45 +88,38 @@ export default {
       ['Fase 2 · Inscripción con pago (desde el 2 de enero de 2027)', [
         'La inscripción, con pago, se abre el <strong>2 de enero de 2027</strong>. La plaza se confirma al pagar, y al completar la inscripción aceptas expresamente el <a href="/reglamento/">reglamento</a> y el Código Cero (artículo 7).',
         'Si te preinscribiste, pagas introduciendo el <strong>código de referencia</strong> que recibiste por correo. Si no te preinscribiste, puedes inscribirte y pagar directamente desde el 2 de enero, mientras queden plazas. Los preinscritos no tienen un plazo de pago propio: pagan igual que el resto, hasta que se agoten las inscripciones.',
-        'Al confirmar la plaza se pide el DNI u otro documento identificativo y contratas el seguro individual de accidentes y declaras tu seguro de responsabilidad civil: son los <a href="#seguro-obligatorio">dos seguros obligatorios</a> (artículo 11).'
+        'Al inscribirte se pide el DNI u otro documento identificativo y marcas la casilla del <a href="#seguro-obligatorio">seguro de accidentes</a>, obligatorio (artículo 11).'
       ]],
-      ['Seguros obligatorios: sin ellos no hay dorsal', [
-        'Para correr Ultra Trail Larre® necesitas <strong>dos seguros</strong>. Los exige el <a href="/reglamento/">reglamento</a> (artículo 11), sin excepciones.',
-        '<strong>1. Seguro individual de accidentes de Belsue.</strong> Es obligatorio para todos los corredores, <strong>aunque tengas licencia federativa</strong> o póliza propia. Lo contratas en la inscripción, se suma a la cuota y se rige por las condiciones de Belsue. Si al inscribirte aún no tiene precio, te lo comunicaremos por correo y lo pagarás aparte.',
-        '<strong>2. Seguro de responsabilidad civil.</strong> Válido del 29 de octubre al 1 de noviembre de 2027 y que cubra expresamente competiciones de carreras de montaña de larga distancia, también de noche y en autosuficiencia. Vale la <strong>licencia federativa de montaña 2027</strong> en una modalidad que cubra competiciones (muchas licencias básicas solo cubren la práctica recreativa: compruébalo con tu federación) o una <strong>póliza privada</strong> con cobertura equivalente.',
-        '<strong>Cómo se acredita la responsabilidad civil, en tres pasos.</strong> (1) <strong>Al inscribirte</strong>, declaras qué seguro tienes: federación y número de licencia, o aseguradora y número de póliza. (2) <strong>Hasta el 15 de octubre de 2027</strong> incluido, nos envías el carné federativo o el certificado de tu aseguradora por el medio que te indicaremos por correo. (3) <strong>En la recogida del dorsal</strong> lo comprobamos con tu documento de identidad.',
-        '<strong>Si te falta alguno de los dos en esa fecha, no recibes dorsal ni puedes tomar la salida</strong>, y no hay devolución de la cuota (artículos 6 y 11).',
-        'Si vives fuera de España, acredita la responsabilidad civil con una licencia de tu país o una póliza que cubra expresamente España y las competiciones de trail; la Tarjeta Sanitaria Europea no sustituye a ninguno de estos seguros. En relevos, <strong>cada integrante contrata y acredita sus propios seguros</strong>.',
-        'De los seguros, la cuota solo incluye el de accidentes que contrata la organización. Es complementario: no sustituye a los dos anteriores.'
-      ], 'seguro-obligatorio'],
+      ['Seguros', [], 'seguro-obligatorio', 'seguros'],
       ['Cuotas y qué incluyen', [
-        '<strong>185 €</strong> en modalidad individual, más gastos de gestión y el seguro individual de accidentes, obligatorio (IVA incluido).',
-        '<strong>135 € por participante</strong> en relevos: 405 € un equipo de 3 y 540 € un equipo de 4, más gastos de gestión y el seguro individual de accidentes, obligatorio (IVA incluido). El formulario muestra el importe antes de pagar y avisa si el seguro de accidentes aún no tiene precio.',
-        'De los seguros, la cuota <strong>solo incluye el de accidentes que contrata la organización</strong>. El seguro individual de accidentes de Belsue, obligatorio, y el de cancelación, opcional, se suman aparte.',
+        '<strong>Individual: 217,14 € en total.</strong> Cuota de 185 €, gastos de gestión de 20,14 € y seguro de accidentes de 12,00 €.',
+        '<strong>Relevos: 164,64 € en total por participante.</strong> Cuota de 135 €, gastos de gestión de 17,64 € y seguro de accidentes de 12,00 €. Son 493,92 € un equipo de 3 y 658,56 € un equipo de 4.',
+        'La cuota y los gastos de gestión llevan el IVA incluido. El seguro de responsabilidad civil de la organización va incluido con el dorsal.',
         'Es una prueba en <a href="/autosuficiencia/">autosuficiencia</a>: no hay avituallamientos de la organización, ni para corredores individuales ni para equipos.'
       ]],
       ['Plazas', [
         'Hay <strong>300 plazas</strong>, que se adjudican por orden de pago. No hay reserva de dorsales ni carta de motivación.'
       ]],
       ['Requisitos para participar', [
-        'Tener <strong>18 años cumplidos</strong> en la fecha de la prueba, experiencia previa en carreras de montaña de larga distancia (no es una prueba de iniciación), aceptar el reglamento y el Código Cero, y <a href="#seguro-obligatorio">tener en regla los dos seguros obligatorios</a> hasta el 15 de octubre de 2027 incluido. En relevos, cada integrante cumple los requisitos de forma individual (artículos 6 y 8 del <a href="/reglamento/">reglamento</a>).'
+        'Tener <strong>18 años cumplidos</strong> en la fecha de la prueba, experiencia previa en carreras de montaña de larga distancia (no es una prueba de iniciación), aceptar el reglamento y el Código Cero, y aceptar el <a href="#seguro-obligatorio">seguro de accidentes</a>. En relevos, cada integrante cumple los requisitos de forma individual (artículos 6 y 8 del <a href="/reglamento/">reglamento</a>).'
       ]],
       ['Bajas, cancelación y cesión del dorsal', [
-        'La cuota no se devuelve, salvo por las causas médicas del reglamento: el 50 % por lesión, operación, hospitalización o enfermedad grave, hasta el 15 de octubre de 2027, y el 100 % por embarazo, hasta la salida. Los gastos de gestión no se devuelven en estos casos. Puedes ceder tu dorsal a otra persona hasta el 30 de septiembre de 2027, por el procedimiento oficial (artículo 17).',
-        'Cuando el formulario lo ofrezca, puedes añadir un <strong>seguro de cancelación</strong> de Belsue, opcional. Si lo contratas, se rige por las condiciones de Belsue (artículo 17.4).',
-        'Si la organización cancela la prueba antes del 1 de mayo de 2027, devuelve el importe íntegro. Desde esa fecha, cada participante inscrito recibe un bono por el importe íntegro para la siguiente edición (artículo 16).'
+        'La cuota no se devuelve, salvo por las causas médicas del reglamento: el 50 % por lesión, operación, hospitalización o enfermedad grave, hasta el 15 de octubre de 2027, y el 100 % por embarazo, hasta la salida. Los gastos de gestión no se devuelven en estos casos, y el seguro de accidentes solo si la aseguradora lo reembolsa. Puedes ceder tu dorsal a otra persona hasta el 30 de septiembre de 2027, por el procedimiento oficial (artículo 17).',
+        'La inscripción <strong>no incluye un seguro de cancelación</strong>. La organización lo ofrecerá a la mayor brevedad posible, con carácter voluntario, e informará por correo a todos los inscritos (artículo 17.4).',
+        'Si la organización cancela la prueba antes del 1 de mayo de 2027, devuelve el importe íntegro. Desde esa fecha, eliges entre la devolución íntegra y un bono del mismo valor para la siguiente edición; si no contestas en 30 días, recibes el bono (artículo 16).'
       ]]
     ],
     faq: [
       ['¿Cuándo se abre la inscripción de Ultra Trail Larre® 2027?', 'La preinscripción, sin pago, está abierta desde el 1 de diciembre de 2026. La inscripción, con pago, se abre el 2 de enero de 2027, y la plaza se confirma al pagar.'],
-      ['¿Cuánto cuesta la inscripción?', '185 € en modalidad individual y 135 € por participante en relevos (equipos de 3 o 4 personas), con el IVA incluido, más los gastos de gestión y el seguro individual de accidentes, obligatorio. El formulario muestra el importe antes de pagar. De los seguros, la cuota solo incluye el de accidentes que contrata la organización.'],
+      ['¿Cuánto cuesta la inscripción?', '185 € en modalidad individual y 135 € por participante en relevos (equipos de 3 o 4 personas). Con los gastos de gestión y el seguro de accidentes, obligatorios, el total es de 217,14 € en individual y 164,64 € por participante en relevos. El formulario muestra el desglose antes de pagar.'],
       ['¿La preinscripción garantiza plaza?', 'No. La preinscripción no garantiza plaza: la plaza se confirma al pagar la inscripción, que se abre el 2 de enero de 2027. Las 300 plazas se adjudican por orden de pago.'],
       ['¿Puedo inscribirme sin haberme preinscrito?', 'Sí. Desde el 2 de enero de 2027 puedes inscribirte y pagar directamente, mientras queden plazas.'],
       ['Me preinscribí: ¿cómo pago?', 'Desde el 2 de enero de 2027, introduciendo el código de referencia que recibiste por correo al preinscribirte. No hay un plazo de pago propio para preinscritos: pagas igual que el resto, hasta que se agoten las inscripciones.'],
-      ['¿Me devuelven la cuota si no puedo correr?', 'Solo por las causas médicas del <a href="/reglamento/#art-17">artículo 17 del reglamento</a>, con justificante: el 50 % de la cuota por fractura o rotura, operación, hospitalización o enfermedad grave, hasta el 15 de octubre de 2027, y el 100 % por embarazo, hasta la salida. Los gastos de gestión no se devuelven. En los demás casos puedes ceder tu dorsal a otra persona hasta el 30 de septiembre de 2027. Si la organización cancela la prueba antes del 1 de mayo de 2027, te devuelve el importe íntegro, con los gastos de gestión; después, recibes un bono para la siguiente edición.'],
-      ['¿Necesito estar federado/a?', 'No es obligatorio, pero sí necesitas un seguro de responsabilidad civil que cubra competiciones de carreras de montaña de larga distancia: vale la licencia federativa de montaña 2027 con cobertura de competición o una póliza privada equivalente. El seguro individual de accidentes de Belsue es obligatorio también para quien está federado/a.'],
-      ['¿Qué pasa si no tengo los seguros en regla?', 'Hasta el 15 de octubre de 2027 debes tener pagado el seguro individual de accidentes y haber enviado tu licencia o el certificado de tu aseguradora. Si no, no recibes dorsal ni puedes tomar la salida, y no hay devolución de la cuota.'],
-      ['¿El seguro incluido en la cuota no es suficiente?', 'No. El seguro de accidentes de la organización es complementario. El reglamento exige además el seguro individual de accidentes de Belsue y tu propio seguro de responsabilidad civil (artículo 11).'],
+      ['¿Me devuelven la cuota si no puedo correr?', 'Solo por las causas médicas del <a href="/reglamento/#art-17">artículo 17 del reglamento</a>, con justificante: el 50 % de la cuota por fractura o rotura, operación, hospitalización o enfermedad grave, hasta el 15 de octubre de 2027, y el 100 % por embarazo, hasta la salida. Los gastos de gestión no se devuelven. En los demás casos puedes ceder tu dorsal a otra persona hasta el 30 de septiembre de 2027. Si la organización cancela la prueba antes del 1 de mayo de 2027, te devuelve el importe íntegro, con los gastos de gestión; después, eliges entre la devolución y un bono para la siguiente edición.'],
+      ['¿Necesito estar federado/a?', 'No. Y si lo estás, tienes que aceptar igualmente el seguro de accidentes de la prueba: es obligatorio para todos, sin excepciones.'],
+      ['¿Necesito mi propio seguro de responsabilidad civil?', 'No es obligatorio y no tienes que acreditar nada. El de la prueba va incluido con el dorsal y cubre la responsabilidad de la organización, no los daños que causes tú a otras personas.'],
+      ['¿Qué pasa si no marco la casilla del seguro de accidentes?', 'No puedes completar la inscripción ni participar (artículo 11).'],
+      ['¿Hay seguro de cancelación?', 'La inscripción no lo incluye. La organización lo ofrecerá a la mayor brevedad posible, con carácter voluntario, e informará por correo a todos los inscritos.'],
       ['¿Cómo se inscribe un equipo de relevos?', 'Cada integrante se inscribe por separado, indicando la modalidad «relevos» y el mismo nombre de equipo. Más detalles en la página de <a href="/relevos/">relevos</a>.']
     ],
     links: [['Autosuficiencia', '/autosuficiencia/'], ['Relevos', '/relevos/'], ['Ruta y desnivel', '/ruta/'], ['Reglamento', '/reglamento/']]
