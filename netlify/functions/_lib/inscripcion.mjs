@@ -58,7 +58,7 @@ export const insCfg = () => ({
   capacity: Number(process.env.INSCRIPCION_PLAZAS || 300),
   feeSolo: Number(process.env.CUOTA_INDIVIDUAL || CUOTA.individual),
   feeRelay: Number(process.env.CUOTA_RELEVOS || CUOTA.relevos),
-  // Seguro de accidentes: obligatorio para todos, también con licencia federativa. Precio público (precios.mjs), a coste.
+  // Seguro de accidentes: obligatorio para todos, también con licencia federativa. Precio público (precios.mjs).
   accidentes: { coste: cents(ACCIDENTES), precio: cents(ACCIDENTES) },
   // Seguro de cancelación: hoy no se ofrece. Si llega, se pone aquí su precio y se añade la casilla al formulario.
   cancelacion: { coste: 0, precio: 0 },

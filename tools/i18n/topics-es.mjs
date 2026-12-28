@@ -23,7 +23,7 @@ export default {
         '<strong>Seis controles</strong>: cuatro confirmados (Peñacerrada, Laguardia, Santa Cruz de Campezo y Agurain) y dos por definir.',
         '<strong>Tiempo límite de 60 horas</strong> desde la salida (viernes 29 de octubre, 14:00): la meta cierra el lunes 1 de noviembre a la 1:00 de la madrugada. El control de corte se calcula sobre una media de referencia de 4 km/h y el tiempo límite de 60 h deja margen sobre esa media (<a href="/reglamento/#art-9">artículo 9</a>).',
         '<strong>Control de corte en Cabredo</strong> (km 106,6): hay que pasar antes del sábado 30 a las 16:40. Allí está también la <strong>bolsa de vida</strong>, de 40 litros como máximo, que entregas en la salida y recuperas en meta.',
-        '<strong>300 plazas</strong>. Cuota: <strong>185 €</strong> individual y <strong>135 €</strong> por participante en relevos; con los gastos de gestión y el seguro de accidentes, obligatorios, <strong>214,14 €</strong> y <strong>161,64 €</strong>.'
+        '<strong>300 plazas</strong>. Cuota: <strong>185 €</strong> individual y <strong>135 €</strong> por participante en relevos; con los gastos de gestión y el seguro de accidentes, obligatorios, <strong>217,14 €</strong> y <strong>164,64 €</strong>.'
       ]],
       ['Código Cero', [
         'Lo que entra contigo en el monte, sale contigo del monte. En autosuficiencia, eso incluye cada envoltorio: quien carga con su comida, carga también con sus residuos. Abandonar cualquier residuo en el recorrido se sanciona.'
@@ -45,7 +45,7 @@ export default {
   relevos: {
     path: '/relevos/',
     metaTitle: 'Ultra trail por relevos en Euskadi | Ultra Trail Larre®',
-    metaDesc: 'Ultra trail por relevos en Euskadi: equipos de 3 o 4 se reparten 227 km en autosuficiencia por Álava con un único tracker. 161,64 € por persona, todo incluido.',
+    metaDesc: 'Ultra trail por relevos en Euskadi: equipos de 3 o 4 se reparten 227 km en autosuficiencia por Álava con un único tracker. 164,64 € por persona, todo incluido.',
     eyebrow: 'Relevos',
     h1: 'Ultra trail por relevos: 227 km en equipos de 3 o 4 personas',
     lead: 'Ultra Trail Larre® se puede correr en solitario o por relevos. En la modalidad por relevos, un equipo de 3 o 4 personas se reparte como quiera los 227 km y +5.590 m por las sierras de Álava, en Euskadi (País Vasco), España, con un único dorsal y un único tracker que pasa de un corredor al siguiente. Lo único obligatorio: pasar, en conjunto, por todos los controles.',
@@ -60,14 +60,14 @@ export default {
       ]],
       ['Cómo se inscribe un equipo', [
         'Cada integrante se preinscribe por separado, indicando la modalidad «relevos» y el mismo nombre de equipo. Cada uno debe cumplir individualmente los requisitos de participación: 18 años cumplidos y experiencia previa en carreras de montaña de larga distancia.',
-        'La cuota es de <strong>135 € por participante</strong> (405 € un equipo de 3; 540 € un equipo de 4). Con los gastos de gestión y el seguro de accidentes, obligatorios, el total es de <strong>161,64 € por participante</strong>: 484,92 € un equipo de 3 y 646,56 € un equipo de 4. La preinscripción, sin pago, está abierta desde el 1 de diciembre de 2026 y no garantiza plaza; la inscripción, con pago, se abre el 2 de enero de 2027 y la plaza se confirma al pagar.',
+        'La cuota es de <strong>135 € por participante</strong> (405 € un equipo de 3; 540 € un equipo de 4). Con los gastos de gestión y el seguro de accidentes, obligatorios, el total es de <strong>164,64 € por participante</strong>: 493,92 € un equipo de 3 y 658,56 € un equipo de 4. La preinscripción, sin pago, está abierta desde el 1 de diciembre de 2026 y no garantiza plaza; la inscripción, con pago, se abre el 2 de enero de 2027 y la plaza se confirma al pagar.',
         'La persona que gestione la inscripción del equipo actúa como interlocutora con la organización. Cada integrante responde individualmente del reglamento, y un incumplimiento grave puede afectar a todo el equipo.'
       ]]
     ],
     faq: [
       ['¿Cuántas personas forman un equipo de relevos?', '3 o 4 personas, con un único dorsal y un único tracker por equipo.'],
       ['¿Cómo nos repartimos los 227 km?', 'Como queráis. Lo único obligatorio es que, en conjunto, el equipo pase por todos los controles en el orden del recorrido oficial.'],
-      ['¿Cuánto cuesta correr por relevos?', '135 € por participante: 405 € para un equipo de 3 y 540 € para un equipo de 4. Con los gastos de gestión y el seguro de accidentes, obligatorios, el total es de 161,64 € por participante: 484,92 € y 646,56 €.'],
+      ['¿Cuánto cuesta correr por relevos?', '135 € por participante: 405 € para un equipo de 3 y 540 € para un equipo de 4. Con los gastos de gestión y el seguro de accidentes, obligatorios, el total es de 164,64 € por participante: 493,92 € y 658,56 €.'],
       ['¿Hay avituallamientos para los equipos?', 'No. La modalidad por relevos también es en autosuficiencia: sin avituallamientos de la organización y con asistencia externa solo en los <a href="/asistencia-externa/">puntos habilitados</a>.'],
       ['¿El material obligatorio se comparte entre el equipo?', 'No. La obligación es individual: cada integrante lleva el <a href="/reglamento/#art-5">material obligatorio</a> completo durante todo el tramo que corra (artículo 5 del reglamento).']
     ],
@@ -76,7 +76,7 @@ export default {
   inscripcion: {
     path: '/inscripcion/',
     metaTitle: 'Inscripción Ultra Trail Larre® 2027: fases, cuotas y plazas',
-    metaDesc: 'Cómo inscribirse en Ultra Trail Larre® 2027, ultra trail en Euskadi: preinscripción sin pago, pago desde el 2 de enero, total de 214,14 € o 161,64 €.',
+    metaDesc: 'Cómo inscribirse en Ultra Trail Larre® 2027, ultra trail en Euskadi: preinscripción sin pago, pago desde el 2 de enero, total de 217,14 € o 164,64 €.',
     eyebrow: 'Inscripción',
     h1: 'Inscripción en Ultra Trail Larre® 2027: preinscripción, pago y plazas',
     lead: 'Para correr Ultra Trail Larre®, el ultra-trail en autosuficiencia de 227 km y +5.590 m por las sierras de Álava (Euskadi), hay dos pasos: la preinscripción, sin pago, abierta desde el 1 de diciembre de 2026, y la inscripción, con pago, que se abre el 2 de enero de 2027. La plaza se confirma al pagar. Hay 300 plazas para la I Edición, del 29 de octubre al 1 de noviembre de 2027.',
@@ -92,8 +92,8 @@ export default {
       ]],
       ['Seguros', [], 'seguro-obligatorio', 'seguros'],
       ['Cuotas y qué incluyen', [
-        '<strong>Individual: 214,14 € en total.</strong> Cuota de 185 €, gastos de gestión de 20,14 € y seguro de accidentes de 9,00 €.',
-        '<strong>Relevos: 161,64 € en total por participante.</strong> Cuota de 135 €, gastos de gestión de 17,64 € y seguro de accidentes de 9,00 €. Son 484,92 € un equipo de 3 y 646,56 € un equipo de 4.',
+        '<strong>Individual: 217,14 € en total.</strong> Cuota de 185 €, gastos de gestión de 20,14 € y seguro de accidentes de 12,00 €.',
+        '<strong>Relevos: 164,64 € en total por participante.</strong> Cuota de 135 €, gastos de gestión de 17,64 € y seguro de accidentes de 12,00 €. Son 493,92 € un equipo de 3 y 658,56 € un equipo de 4.',
         'La cuota y los gastos de gestión llevan el IVA incluido. El seguro de responsabilidad civil de la organización va incluido con el dorsal.',
         'Es una prueba en <a href="/autosuficiencia/">autosuficiencia</a>: no hay avituallamientos de la organización, ni para corredores individuales ni para equipos.'
       ]],
@@ -111,7 +111,7 @@ export default {
     ],
     faq: [
       ['¿Cuándo se abre la inscripción de Ultra Trail Larre® 2027?', 'La preinscripción, sin pago, está abierta desde el 1 de diciembre de 2026. La inscripción, con pago, se abre el 2 de enero de 2027, y la plaza se confirma al pagar.'],
-      ['¿Cuánto cuesta la inscripción?', '185 € en modalidad individual y 135 € por participante en relevos (equipos de 3 o 4 personas). Con los gastos de gestión y el seguro de accidentes, obligatorios, el total es de 214,14 € en individual y 161,64 € por participante en relevos. El formulario muestra el desglose antes de pagar.'],
+      ['¿Cuánto cuesta la inscripción?', '185 € en modalidad individual y 135 € por participante en relevos (equipos de 3 o 4 personas). Con los gastos de gestión y el seguro de accidentes, obligatorios, el total es de 217,14 € en individual y 164,64 € por participante en relevos. El formulario muestra el desglose antes de pagar.'],
       ['¿La preinscripción garantiza plaza?', 'No. La preinscripción no garantiza plaza: la plaza se confirma al pagar la inscripción, que se abre el 2 de enero de 2027. Las 300 plazas se adjudican por orden de pago.'],
       ['¿Puedo inscribirme sin haberme preinscrito?', 'Sí. Desde el 2 de enero de 2027 puedes inscribirte y pagar directamente, mientras queden plazas.'],
       ['Me preinscribí: ¿cómo pago?', 'Desde el 2 de enero de 2027, introduciendo el código de referencia que recibiste por correo al preinscribirte. No hay un plazo de pago propio para preinscritos: pagas igual que el resto, hasta que se agoten las inscripciones.'],

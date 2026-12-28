@@ -4,7 +4,7 @@
 // EU: primera pasada técnica de Claude, pendiente de revisión de Ignacio. Hoy no hay página de inscripción en euskera.
 export default {
   es: {
-    rc: ['Responsabilidad civil', 'Incluida', 'con tu dorsal'], acc: ['Accidentes', '9 €', 'obligatorio'], can: ['Cancelación', 'No incluido', 'te informaremos'],
+    rc: ['Responsabilidad civil', 'Incluida', 'con tu dorsal'], acc: ['Accidentes', '12 €', 'obligatorio'], can: ['Cancelación', 'No incluido', 'te informaremos'],
     off: 'Marca para aceptar', on: 'Aceptado',
     nota: [
       ['RC', 'Cubre la responsabilidad de la organización, no los daños que causes tú a otras personas. No tienes que acreditar nada.'],
@@ -14,7 +14,7 @@ export default {
     pie: 'Mediadora: Belsue Mediación de Seguros, S.L. (Zaragoza).', art: ['Artículo 11', '/reglamento/#art-11']
   },
   eu: {
-    rc: ['Erantzukizun zibila', 'Barne', 'zure dortsalarekin'], acc: ['Istripuak', '9 €', 'derrigorrezkoa'], can: ['Ezeztapena', 'Ez dago barne', 'jakinaraziko dizugu'],
+    rc: ['Erantzukizun zibila', 'Barne', 'zure dortsalarekin'], acc: ['Istripuak', '12 €', 'derrigorrezkoa'], can: ['Ezeztapena', 'Ez dago barne', 'jakinaraziko dizugu'],
     off: 'Markatu onartzeko', on: 'Onartuta',
     nota: [
       ['EZ', 'Antolakuntzaren erantzukizuna estaltzen du, ez zuk beste pertsona batzuei eragindako kalteak. Ez duzu ezer egiaztatu behar.'],
@@ -24,7 +24,7 @@ export default {
     pie: 'Bitartekaria: Belsue Mediación de Seguros, S.L. (Zaragoza).', art: ['11. artikulua', '/eu/araudia/#art-11']
   },
   en: {
-    rc: ['Civil liability', 'Included', 'with your bib'], acc: ['Accident', '€9', 'mandatory'], can: ['Cancellation', 'Not included', 'we will keep you informed'],
+    rc: ['Civil liability', 'Included', 'with your bib'], acc: ['Accident', '€12', 'mandatory'], can: ['Cancellation', 'Not included', 'we will keep you informed'],
     off: 'Tick to accept', on: 'Accepted',
     nota: [
       ['Liability', 'Covers the organiser’s liability, not damage you cause to other people. You don’t have to prove anything.'],

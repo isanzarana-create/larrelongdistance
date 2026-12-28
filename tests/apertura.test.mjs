@@ -96,7 +96,7 @@ test('APERTURA_CORREO=no lo detiene todo', async () => {
 });
 
 test('el correo: enlace con el código, cabecera animada, cuotas reales con gestión y nada sin rellenar', () => {
-  const fees = { solo: 18500, relay: 13500, gestSolo: 2014, gestRelay: 1764, accidentes: 900, plazas: 300 };
+  const fees = { solo: 18500, relay: 13500, gestSolo: 2014, gestRelay: 1764, accidentes: 1200, plazas: 300 };
   for (const lang of ['es', 'eu', 'en']) {
     const m = aperturaEmail(lang, { nombre: 'Ane', code: 'LARRE-AB12-CD34' }, fees);
     assert.ok(m.html.includes(payUrl(lang, 'LARRE-AB12-CD34').replace(/&/g, '&amp;')), lang);
@@ -106,8 +106,8 @@ test('el correo: enlace con el código, cabecera animada, cuotas reales con gest
     assert.ok(/Belsue/.test(m.text), 'seguro de accidentes');
   }
   const es = aperturaEmail('es', { nombre: 'Ane', code: 'LARRE-AB12-CD34' }, fees);
-  assert.ok(es.html.includes('214,14 €') && es.html.includes('161,64 €'), 'totales del art. 7');
-  assert.ok(aperturaEmail('en', { nombre: 'Ane', code: 'X' }, fees).html.includes('€214.14'));
+  assert.ok(es.html.includes('217,14 €') && es.html.includes('164,64 €'), 'totales del art. 7');
+  assert.ok(aperturaEmail('en', { nombre: 'Ane', code: 'X' }, fees).html.includes('€217.14'));
   assert.ok(!es.html.includes('Klarna'));
 });
 

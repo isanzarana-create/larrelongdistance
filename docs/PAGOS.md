@@ -48,7 +48,7 @@ Las claves las pegas tú en Netlify. Nunca van en el repositorio ni en un chat.
 
 ### D. Paso a real (antes del 2 ene 2027)
 1. Cambia `STRIPE_SECRET_KEY` a `sk_live_…`. Crea el webhook en modo real y pon su `whsec_…`.
-2. **Antes de fusionar:** el reglamento ya lleva los arts. 7, 9, 15, 16, 17 y 19 nuevos (ES, EU, EN). La lista de causas médicas del art. 17.2 está publicada. Los totales del art. 7 (214,14 € y 161,64 €) salen de `precios.mjs`. Después, fusiona la rama en `main`.
+2. **Antes de fusionar:** el reglamento ya lleva los arts. 7, 9, 15, 16, 17 y 19 nuevos (ES, EU, EN). La lista de causas médicas del art. 17.2 está publicada. Los totales del art. 7 (217,14 € y 164,64 €) salen de `precios.mjs`. Después, fusiona la rama en `main`.
 3. Haz un pago real pequeño de prueba si quieres y devuélvelo desde el panel.
 
 ## Seguridad de los datos

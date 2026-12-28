@@ -9,7 +9,7 @@ const es = (n) => `${n.toFixed(2).replace('.', ',')} €`; const en = (n) => `�
 const H = JSON.parse(readFileSync(new URL('../tools/data/hechos.json', import.meta.url), 'utf8'));
 
 test('totales: suman al céntimo y la cuota coincide con hechos.json', () => {
-  assert.equal(totalDe('individual'), 214.14); assert.equal(totalDe('relevos'), 161.64); assert.deepEqual(CUOTA, H.cuotas);
+  assert.equal(totalDe('individual'), 217.14); assert.equal(totalDe('relevos'), 164.64); assert.deepEqual(CUOTA, H.cuotas);
 });
 test('reglamento ES/EU/EN: desglose y total del artículo 7', () => {
   for (const [f, fmt] of [['reglamento/index.html', es], ['eu/araudia/index.html', es], ['en/rules/index.html', en]]) {
