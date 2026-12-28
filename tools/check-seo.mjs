@@ -103,6 +103,14 @@ let sitemap = '';
 try { sitemap = await fs.readFile(sitemapPath, 'utf8'); } catch { fail('No se encuentra sitemap.xml'); }
 let fixed = 0;
 if (sitemap) {
+  /* 3a: estructura. Cada <url> lleva exactamente un <loc>: si se pierde un cierre, el bloque se traga
+     la URL siguiente y Google no la descubre (pasó en musubigara.org en diciembre de 2026). */
+  const abre = (sitemap.match(/<url>/g) || []).length;
+  const cierra = (sitemap.match(/<\/url>/g) || []).length;
+  const locs = (sitemap.match(/<loc>/g) || []).length;
+  if (abre !== cierra) fail(`sitemap: ${abre} <url> y ${cierra} </url> (falta algún cierre)`);
+  if (locs !== abre) fail(`sitemap: ${locs} <loc> para ${abre} <url> (algún bloque tiene más de una URL o ninguna)`);
+
   sitemap = sitemap.replace(/<url>([\s\S]*?)<\/url>/g, (block, inner) => {
     const loc = (inner.match(/<loc>([^<]+)<\/loc>/) || [])[1];
     if (!loc) return block;
