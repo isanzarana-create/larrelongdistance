@@ -105,7 +105,7 @@ export default {
       ]],
       ['Bajas, cancelación y cesión del dorsal', [
         'La cuota no se devuelve, salvo por las causas médicas del reglamento: el 50 % por lesión, operación, hospitalización o enfermedad grave, hasta el 15 de octubre de 2027, y el 100 % por embarazo, hasta la salida. Los gastos de gestión no se devuelven en estos casos, y el seguro de accidentes solo si la aseguradora lo reembolsa. Puedes ceder tu dorsal a otra persona hasta el 30 de septiembre de 2027, por el procedimiento oficial (artículo 17).',
-        'Hoy <strong>no hay seguro de cancelación</strong>: aún no tenemos cotización. Lo ofreceremos a la mayor brevedad posible, en cuanto la tengamos, y avisaremos por correo a todos los inscritos (artículo 17.4).',
+        'La inscripción <strong>no incluye un seguro de cancelación</strong>. La organización lo ofrecerá a la mayor brevedad posible, con carácter voluntario, e informará por correo a todos los inscritos (artículo 17.4).',
         'Si la organización cancela la prueba antes del 1 de mayo de 2027, devuelve el importe íntegro. Desde esa fecha, eliges entre la devolución íntegra y un bono del mismo valor para la siguiente edición; si no contestas en 30 días, recibes el bono (artículo 16).'
       ]]
     ],
@@ -119,7 +119,7 @@ export default {
       ['¿Necesito estar federado/a?', 'No. Y si lo estás, tienes que aceptar igualmente el seguro de accidentes de la prueba: es obligatorio para todos, sin excepciones.'],
       ['¿Necesito mi propio seguro de responsabilidad civil?', 'No es obligatorio y no tienes que acreditar nada. El de la prueba va incluido con el dorsal y cubre la responsabilidad de la organización, no los daños que causes tú a otras personas.'],
       ['¿Qué pasa si no marco la casilla del seguro de accidentes?', 'No puedes completar la inscripción ni participar (artículo 11).'],
-      ['¿Hay seguro de cancelación?', 'Ahora no, porque aún no hay cotización. Lo ofreceremos a la mayor brevedad posible, en cuanto la tengamos, y avisaremos por correo a todos los inscritos.'],
+      ['¿Hay seguro de cancelación?', 'La inscripción no lo incluye. La organización lo ofrecerá a la mayor brevedad posible, con carácter voluntario, e informará por correo a todos los inscritos.'],
       ['¿Cómo se inscribe un equipo de relevos?', 'Cada integrante se inscribe por separado, indicando la modalidad «relevos» y el mismo nombre de equipo. Más detalles en la página de <a href="/relevos/">relevos</a>.']
     ],
     links: [['Autosuficiencia', '/autosuficiencia/'], ['Relevos', '/relevos/'], ['Ruta y desnivel', '/ruta/'], ['Reglamento', '/reglamento/']]

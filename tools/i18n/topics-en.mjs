@@ -105,7 +105,7 @@ export default {
       ]],
       ['Withdrawals, cancellation and bib transfers', [
         'Entry fees are not refundable, except for the medical reasons in the rules: 50% for injury, surgery, hospitalisation or serious illness, until 15 October 2027, and 100% for pregnancy, until the start. The handling fee is not refunded in these cases. You can transfer your bib to another person until 30 September 2027, through the official procedure (article 17).',
-        'There is <strong>no cancellation insurance</strong> today: we do not have a quote yet. We will offer it as soon as possible, once we have one, and email all registered runners (article 17.4).',
+        'Registration <strong>does not include cancellation insurance</strong>. The organiser will offer it as soon as possible, on an optional basis, and will email all registered runners (article 17.4).',
         'If the organiser cancels the race before 1 May 2027, you get a full refund. From that date, you choose between a full refund and a voucher of the same value for the next edition; if you do not reply within 30 days, you receive the voucher (article 16).'
       ]]
     ],
@@ -119,7 +119,7 @@ export default {
       ['Do I need a federation licence?', 'No. And if you hold one, you still have to accept the race accident insurance: it is mandatory for everyone, with no exceptions.'],
       ['Do I need my own civil liability insurance?', 'It is not mandatory and you do not have to prove anything. The race insurance is included with your bib and covers the organiser’s liability, not damage you cause to other people.'],
       ['What happens if I do not tick the accident insurance box?', 'You cannot complete your registration or take part (article 11).'],
-      ['Is there cancellation insurance?', 'Not today, because we do not have a quote yet. We will offer it as soon as possible, once we have one, and email all registered runners.'],
+      ['Is there cancellation insurance?', 'Registration does not include it. The organiser will offer it as soon as possible, on an optional basis, and will email all registered runners.'],
       ['How does a relay team register?', 'Each runner registers separately, choosing the relay category and the same team name. See the <a href="/en/relay/">relay page</a> for details.']
     ],
     links: [['Self-supported', '/en/self-supported/'], ['Relay', '/en/relay/'], ['Route and elevation', '/en/route/'], ['Race rules', '/en/rules/']]

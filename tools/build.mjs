@@ -634,7 +634,7 @@ function segBlock(lang, form = false) {
     ? `<div class="f seg-f"><label class="seg-i seg-acc"><input type="checkbox" name="aceptaSeguro" value="si" required aria-describedby="seg-nota">${cara(S.acc, `<span class="seg-s"><i>${tick}</i><b class="off">${esc(S.off)}</b><b class="on">${esc(S.on)}</b></span>`)}</label></div>`
     : `<div class="seg-i seg-acc">${cara(S.acc, '')}</div>`;
   return `<div class="seg${form ? ' seg-form' : ''}"><div class="seg-g"><div class="seg-i seg-ok">${cara(S.rc, `<span class="seg-s"><i>${tick}</i></span>`)}</div>${acc}<div class="seg-i seg-no">${cara(S.can, '')}</div></div>
-<div class="seg-nota" id="seg-nota">${S.nota.map(([h, p]) => `<p><b>${esc(h)}.</b> ${esc(p)}</p>`).join('')}<p>${esc(S.pie)} <a href="${S.art[1]}"${form ? ' target="_blank" rel="noopener"' : ''}>${esc(S.art[0])}</a></p></div></div>`;
+<div class="seg-nota" id="seg-nota">${S.nota.map(([h, p]) => `<p><b>${esc(h)}.</b> ${esc(p).replace('{mail}', '<a href="mailto:ignacio@musubigara.org">ignacio@musubigara.org</a>')}</p>`).join('')}<p>${esc(S.pie)} <a href="${S.art[1]}"${form ? ' target="_blank" rel="noopener"' : ''}>${esc(S.art[0])}</a></p></div></div>`;
 }
 function insSection(t) {
   const f = INSF[t.lang]; if (!f) return '';

@@ -34,7 +34,7 @@ El código no fija los métodos de pago, salvo dos que excluye: Klarna (decisió
 
 **Precios.** La cuota, los gastos de gestión y el seguro de accidentes son públicos (art. 7 del reglamento) y viven en `netlify/functions/_lib/precios.mjs`, la única fuente. Las variables antiguas de Netlify `GASTOS_GESTION_PCT`, `BELSUE_ACCIDENTES`, `BELSUE_CANCELACION` y `BELSUE_MARGEN_PCT` ya no se leen: se pueden borrar. Si cambia un importe, cambia también el reglamento; `tests/precios.test.mjs` comprueba que coinciden.
 
-**Seguros.** La responsabilidad civil de la organización va incluida con el dorsal: el corredor no acredita nada. El de accidentes es obligatorio para todos, también con licencia: sin su casilla no hay inscripción. El de cancelación no se ofrece todavía (sin cotización).
+**Seguros.** La responsabilidad civil de la organización va incluida con el dorsal: el corredor no acredita nada. El de accidentes es obligatorio para todos, también con licencia: sin su casilla no hay inscripción. El de cancelación no se ofrece todavía.
 
 El corredor ve el desglose en euros antes de pagar. Cambiar un precio exige un nuevo despliegue.
 

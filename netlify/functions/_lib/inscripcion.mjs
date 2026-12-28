@@ -60,7 +60,7 @@ export const insCfg = () => ({
   feeRelay: Number(process.env.CUOTA_RELEVOS || CUOTA.relevos),
   // Seguro de accidentes: obligatorio para todos, también con licencia federativa. Precio público (precios.mjs), a coste.
   accidentes: { coste: cents(ACCIDENTES), precio: cents(ACCIDENTES) },
-  // Seguro de cancelación: hoy no se ofrece (sin cotización). Si llega, se pone aquí su precio y se añade la casilla al formulario.
+  // Seguro de cancelación: hoy no se ofrece. Si llega, se pone aquí su precio y se añade la casilla al formulario.
   cancelacion: { coste: 0, precio: 0 },
   iva: 21, // las cuotas llevan el IVA incluido (decisión de Ignacio, 14 dic 2026)
   taxRateId: process.env.STRIPE_TAX_RATE_ID || '',

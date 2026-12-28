@@ -22,5 +22,5 @@ test('web: el total acompaña a la cuota y no quedan importes ni textos antiguos
     const t = txt(f); assert.ok(t.includes(fmt(totalDe('relevos'))), f);
   }
   for (const f of ['reglamento/index.html', 'eu/araudia/index.html', 'en/rules/index.html', 'inscripcion/index.html', 'en/registration/index.html', 'relevos/index.html', 'autosuficiencia/index.html', 'index.html', 'llms.txt'])
-    assert.doesNotMatch(txt(f), /194[.,]25|141[.,]75|complementari|dos seguros obligatorios|two mandatory insurances/i, f);
+    assert.doesNotMatch(txt(f), /194[.,]25|141[.,]75|complementari|dos seguros obligatorios|two mandatory insurances|cotizaci|kotizazio|\bquote\b/i, f);
 });
