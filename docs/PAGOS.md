@@ -3,11 +3,11 @@
 ## Cómo funciona
 1. El corredor rellena el formulario de `/inscripcion/` (o `/en/registration/`).
 2. `POST /api/inscripcion` valida los datos, reserva la plaza 30 minutos y crea una página de pago de Stripe.
-3. El corredor paga en la página de Stripe. Ve los métodos activados en el panel que sirven para su país y su dispositivo: tarjeta, Apple Pay, Google Pay, Bizum, PayPal, iDEAL | Wero…
+3. El corredor paga en la página de Stripe. Ve los métodos activados en el panel que sirven para su país y su dispositivo: tarjeta, Apple Pay, Google Pay, Bizum, iDEAL | Wero…
 4. Stripe avisa a `POST /api/stripe-webhook` (firmado). **Solo ahí** la inscripción pasa a «pagada», se envía el correo al corredor y el aviso a Ignacio, y se marca el código de preinscripción como usado.
 5. El corredor vuelve a `/inscripcion/confirmacion/`, que muestra el estado.
 
-El código no fija los métodos de pago, salvo Klarna, que está excluida (decisión de Ignacio, 17 dic 2026). Se activan y desactivan en el panel de Stripe, sin tocar la web.
+El código no fija los métodos de pago, salvo dos que excluye: Klarna (decisión de Ignacio, 17 dic 2026) y, de momento, PayPal (28 dic 2026; ver más abajo). Los demás se activan y desactivan en el panel de Stripe, sin tocar la web.
 
 ## Pasos de Ignacio (en este orden)
 
@@ -44,7 +44,7 @@ Las claves las pegas tú en Netlify. Nunca van en el repositorio ni en un chat.
 
 ### C. Ensayo (previsto el 28 dic 2026)
 1. En la previsualización de la rama `pagos-inscripcion` (PR 15; desde el 23 dic 2026 une pagos, formulario en tres pasos y privacidad 2.0), pon `INSCRIPCION_ABRE` en una fecha pasada (solo en *Deploy Previews*).
-2. Inscríbete con la tarjeta de prueba `4242 4242 4242 4242`, cualquier fecha futura y cualquier CVC. Prueba también Bizum y PayPal en modo de prueba.
+2. Inscríbete con la tarjeta de prueba `4242 4242 4242 4242`, cualquier fecha futura y cualquier CVC. Prueba también Bizum en modo de prueba.
 3. Comprueba: el correo al corredor, el aviso a ignacio@musubigara.org, la página de confirmación y el pago en Stripe.
 4. Prueba también: cancelar en la página de Stripe, un DNI con la letra mal y un código de preinscripción inventado.
 
@@ -63,6 +63,10 @@ Las claves las pegas tú en Netlify. Nunca van en el repositorio ni en un chat.
 - **Borrar a un corredor que lo pida.** La clave de su ficha se calcula con `DATOS_CLAVE` puesta en el entorno: `node -e "import('./netlify/functions/_lib/inscripcion.mjs').then(m=>console.log(m.keyOf('correo@ejemplo.com')))"`.
 
 ## PayPal
+**Retirado de la inscripción desde el 28 dic 2026** (decisión de Ignacio): la cuenta está conectada en Stripe, pero PayPal aún revisa la solicitud. No la deshabilites en Stripe. Cuando el panel diga «Habilitado»:
+1. Pon `PAYPAL_ACTIVO = true` en `netlify/functions/_lib/pagos.mjs`.
+2. Ejecuta `node tools/build.mjs`, `npm test` y `node tools/check-seo.mjs --root public`, y publica.
+
 Tienes una cuenta PayPal Business aparte. Lo recomendado es **conectarla dentro de Stripe** (Configuración → Métodos de pago → PayPal). Así PayPal aparece en la misma página de pago y la web no necesita una segunda integración. Puedes elegir que el dinero se liquide en tu saldo de Stripe o en tu saldo de PayPal.
 
 ## Devoluciones
