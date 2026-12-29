@@ -74,7 +74,7 @@ test('el correo: importes de la web, sin camiseta ni PayPal, con imágenes que e
   for (const lang of ['es', 'eu', 'en']) {
     const m = recordatorioEmail(lang, { nombre: '<b>Ane</b>', code: 'LARRE-AB12-CD34' }, fees); const todo = m.html + m.text;
     assert.ok(todo.includes(lang === 'en' ? '€217.14' : '217,14 €') && todo.includes(lang === 'en' ? '€164.64' : '164,64 €'), lang);
-    assert.ok(!/undefined|NaN|null/.test(todo) && !/paypal|klarna|[ck]amiseta|shirt/i.test(todo), lang); assert.ok(!m.html.includes('<b>Ane'));
+    assert.ok(!/undefined|NaN|null/.test(todo) && !/paypal|klarna|[ck]amiseta|shirt/i.test(todo), lang); assert.ok(!todo.includes('Ane'), 'sin nombre propio');
     for (const [, f] of m.html.matchAll(/\/correo\/([\w.-]+)\?/g)) assert.ok(fs.existsSync(new URL(`../public/correo/${f}`, import.meta.url)), f);
     assert.ok(m.html.length < 100000, 'Gmail recorta a partir de 102 KB');
   }

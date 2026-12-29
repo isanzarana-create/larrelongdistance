@@ -13,7 +13,7 @@ import { tarifas } from './apertura.mjs';
 import { recordatorioEmail } from './emails-recordatorio.mjs';
 
 const ENVIADOS = 'recordatorio-enviados';
-const MUESTRA_V = '1'; // subir para que la muestra vuelva a salir tras cambiar el correo
+const MUESTRA_V = '2'; // subir para que la muestra vuelva a salir tras cambiar el correo
 const LOTE = 100; const POR_VUELTA = 300;
 export const DESDE = '2026-12-30T19:00:00+01:00';
 
@@ -25,7 +25,7 @@ async function muestra(fees) {
     const id = `muestra-${MUESTRA_V}-${lang}`;
     const hecho = await get(ENVIADOS, id);
     if (hecho && hecho.estado === 'enviado') continue;
-    const m = recordatorioEmail(lang, { nombre: 'Ignacio', code: 'LARRE-XXXX-XXXX' }, fees);
+    const m = recordatorioEmail(lang, { code: 'LARRE-XXXX-XXXX' }, fees);
     const r = await sendMail({ to: cfg().notifyTo, ...m, subject: `[PRUEBA ${lang.toUpperCase()}] ${m.subject}`, tags: [{ name: 'tipo', value: 'recordatorio-prueba' }] });
     if (r.ok) { enviadas++; await set(ENVIADOS, id, { estado: 'enviado', when: new Date().toISOString() }); }
   }

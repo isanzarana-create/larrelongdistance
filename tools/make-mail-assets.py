@@ -9,7 +9,7 @@ Genera en public/correo/ (se sirven desde https://ultratraillarre.org/correo/):
   stories-{es,eu,en}.png  imagen 1080x1920 para compartir en stories («Estoy dentro»).
   apertura-{es,eu,en}.gif cabecera animada del correo del 2 de enero a los preinscritos (misma animación, otro titular).
   recordatorio-{es,eu,en}.gif cabecera animada del recordatorio previo a la apertura (fecha y hora como titular).
-  (pagos.png, las siete formas de pago, se compuso a partir de public/assets/pagos/*.svg; no lo genera este script.)
+  (pagos-mini.png, las siete formas de pago en un solo color, sale de simple-icons (CC0) y bizum.svg; no lo genera este script.)
 
 Datos: tools/data/ruta.json y tools/data/hechos.json (única fuente de cifras).
 Requisitos: pip install cairocffi pillow ; fuentes Inter (sistema) e IBM Plex Mono (public/fonts, en .ttf instalado).
