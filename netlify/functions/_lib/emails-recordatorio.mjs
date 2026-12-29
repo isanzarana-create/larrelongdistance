@@ -1,9 +1,9 @@
 // Recordatorio a los preinscritos antes del 2 de enero de 2027: cuándo se abre, cuánto cuesta, qué incluye, cómo se paga
-// y qué trae el roadbook. Misma estética que emails-apertura.mjs. Los importes llegan calculados: nunca se escriben aquí.
+// y qué trae el roadbook. Versión mínima, con la paleta de la web y una sola tipografía (29 dic 2026). Los importes llegan calculados: nunca se escriben aquí.
 // Decisión de Ignacio (29 dic 2026): no se menciona la camiseta ni se saluda por el nombre. El roadbook está cartografiado, no comprobado sobre el
 // terreno, y el correo lo dice. EU: primera pasada técnica, pendiente de revisión de Ignacio.
 import { esc, MAIL_T } from './emails.mjs';
-import { C, MONO, DISPLAY, SITE, TBL, asset, fullImg, pin, fmtEur } from './emails-inscripcion.mjs';
+import { C, SITE, TBL, asset, fullImg, fmtEur } from './emails-inscripcion.mjs';
 
 const CANAL = 'https://whatsapp.com/channel/0029Vb9MTl9LNSa6d7TeoM0m';
 const PAGOS = 'Visa, Mastercard, American Express, Apple Pay, Google Pay, Bizum';
@@ -27,8 +27,7 @@ const R = {
     segT: (p) => `El seguro de accidentes va aparte: ${p}`, segB: 'No está dentro de la cuota. Se suma en el mismo pago y ya está contado en los totales de arriba. Es obligatorio para todos, también con licencia federativa.',
     noT: 'No incluye:', noB: 'avituallamientos (la prueba es en autosuficiencia), alojamiento ni seguro de cancelación.',
     payT: 'Paga como prefieras', payAlt: `${PAGOS} y Revolut Pay`, payB: `${PAGOS} y Revolut Pay, en la página segura de Stripe. Verás los que admita tu dispositivo y tu país.`,
-    rbT: 'El roadbook: los 227 km, kilómetro a kilómetro', rbAlt: 'Perfil de desnivel del recorrido, con los controles de Peñacerrada, Laguardia, Campezo y Agurain',
-    stats: [['+70', 'puntos de agua'], ['68', 'servicios y comercios'], ['117', 'giros localizados']],
+    rbT: 'El roadbook: los 227 km, kilómetro a kilómetro',
     rb: [['Fuentes', 'y distancia hasta la siguiente.'], ['Bares, tiendas, farmacias y alojamientos,', 'con horarios según tu hora de paso.'], ['Corte y bolsa de vida', 'en Cabredo.'], ['Asistencia:', 'los cuatro puntos habilitados, con horarios para quien te acompaña.']],
     rbNote: 'Las fuentes, los refugios y los giros están cartografiados, no comprobados sobre el terreno. Lleva siempre tu reserva de agua.', rbCta: 'Abrir el roadbook',
     prepT: 'Prepáralo antes de medianoche',
@@ -54,8 +53,7 @@ const R = {
     segT: (p) => `Istripu-asegurua aparte doa: ${p}`, segB: 'Ez dago kuotaren barruan. Ordainketa berean gehitzen da, eta goiko guztizkoetan sartuta dago jada. Derrigorrezkoa da guztientzat, baita federazio-lizentzia dutenentzat ere.',
     noT: 'Ez du barne hartzen:', noB: 'hornidura-posturik (proba autohornikuntzakoa da), ostaturik, ezta ezeztapen-asegururik ere.',
     payT: 'Ordaindu nahi duzun moduan', payAlt: `${PAGOS} eta Revolut Pay`, payB: `${PAGOS} eta Revolut Pay, Stripe-ren orri seguruan. Zure gailuak eta herrialdeak onartzen dituztenak ikusiko dituzu.`,
-    rbT: 'Roadbooka: 227 km-ak, kilometroz kilometro', rbAlt: 'Ibilbidearen desnibel-profila, Urizaharra, Biasteri, Kanpezu eta Agurain kontrol-guneekin',
-    stats: [['+70', 'ur-puntu'], ['68', 'zerbitzu eta denda'], ['117', 'bihurgune kokatuta']],
+    rbT: 'Roadbooka: 227 km-ak, kilometroz kilometro',
     rb: [['Iturriak', 'eta hurrengorainoko distantzia.'], ['Tabernak, dendak, farmaziak eta ostatuak,', 'zure igarotze-orduaren araberako ordutegiekin.'], ['Mozketa eta bizi-poltsa', 'Kabredon.'], ['Laguntza:', 'gaitutako lau puntuak, laguntzaileentzako ordutegiekin.']],
     rbNote: 'Iturriak, aterpeak eta bihurguneak kartografiatuta daude, ez lurrean bertan egiaztatuta. Eraman beti zure ur-erreserba. Roadbooka gaztelaniaz dago.', rbCta: 'Ireki roadbooka',
     prepT: 'Prestatu gauerdia baino lehen',
@@ -82,8 +80,7 @@ const R = {
     segT: (p) => `Accident insurance is separate: ${p}`, segB: 'It is not part of the entry fee. It is added to the same payment and already counted in the totals above. It is mandatory for everyone, even with a federation licence.',
     noT: 'Not included:', noB: 'aid stations (the race is self-supported), accommodation or cancellation insurance.',
     payT: 'Pay the way you prefer', payAlt: `${PAGOS} and Revolut Pay`, payB: `${PAGOS} and Revolut Pay, on Stripe’s secure page. You will see the ones your device and country support.`,
-    rbT: 'The roadbook: all 227 km, kilometre by kilometre', rbAlt: 'Elevation profile of the route, with the Peñacerrada, Laguardia, Campezo and Agurain checkpoints',
-    stats: [['70+', 'water points'], ['68', 'services and shops'], ['117', 'turns located']],
+    rbT: 'The roadbook: all 227 km, kilometre by kilometre',
     rb: [['Fountains', 'and the distance to the next one.'], ['Bars, shops, pharmacies and places to stay,', 'with opening hours for when you pass.'], ['Cut-off and drop bag', 'at Cabredo.'], ['Assistance:', 'the four authorised points, with a timetable for your crew.']],
     rbNote: 'Fountains, shelters and turns are mapped, not checked on the ground. Always carry your water reserve. The roadbook is in Spanish.', rbCta: 'Open the roadbook',
     prepT: 'Get this ready before midnight',
@@ -106,40 +103,38 @@ export function recordatorioEmail(lang, p, fees) {
   const url = SITE + t.pay; const rb = `${SITE}/roadbook/`; const home = SITE + (base.home || '/');
   const cal = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(t.calT)}&dates=20270101T230000Z/20270101T233000Z&details=${encodeURIComponent(`${url}\n${p.code}`)}`;
   const cards = [[t.solo, fees.solo, fees.gestSolo], [t.relay, fees.relay, fees.gestRelay]];
-  const a = (href, s) => `<a href="${esc(href)}" style="color:${C.granate}">${esc(s)}</a>`;
 
-  const row = (h, pad = '36px 32px 0') => `<tr><td class="px" style="padding:${pad}">${h}</td></tr>`;
-  const h2 = (s) => `<h2 style="margin:0;font:800 26px/1.15 ${DISPLAY};letter-spacing:-.5px;color:${C.ink}">${esc(s)}</h2>`;
-  const note = (s, pad = '12px 0 0') => `<div style="padding:${pad};font:400 14px/1.6 ${MONO};color:${C.ink2}">${s}</div>`;
-  const dot = `<span style="display:inline-block;vertical-align:middle;width:4px;height:4px;border-radius:2px;background:${C.granate};font-size:0;line-height:0">&nbsp;</span>`;
-  const list = (xs, extra = '') => `<table ${TBL} style="margin-top:12px">${xs.map(([b, s], i) => `<tr><td width="16" valign="top" style="padding:9px 0;border-top:1px solid ${C.line};font:400 15px/1.55 ${MONO}">${dot}</td><td valign="top" style="padding:9px 0;border-top:1px solid ${C.line};font:400 15px/1.55 ${MONO};color:${C.ink2}"><b style="color:${C.ink}">${esc(b)}</b> ${esc(s)}${i === xs.length - 1 ? extra : ''}</td></tr>`).join('')}</table>`;
-  const button = (href, s, main = true) => `<table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center" class="btnt"><tr><td align="center" bgcolor="${main ? C.btn : C.paper}" style="border-radius:999px"><a class="${main ? 'cta' : 'ct2'}" href="${esc(href)}" style="display:block;padding:19px 34px;border-radius:999px;border:1.5px solid ${main ? C.btn : C.ink};color:${C.on};font:700 15px/1.2 ${MONO};text-align:center;text-decoration:none">${esc(s)}</a></td></tr></table>`;
-  const card = ([name, cuota, gest], first) => `<td class="st" valign="top" width="50%" style="padding:0 ${first ? '8px 0 0' : '0 0 8px'}"><div style="padding:18px;background:${C.paper};border:1px solid ${C.line};border-radius:12px"><div style="font:700 14px/1.3 ${MONO};color:${C.ink2}">${esc(name)}</div><div style="padding:10px 0;font:800 36px/1 ${DISPLAY};letter-spacing:-1.5px;color:${C.ink};white-space:nowrap">${esc(eur(cuota + gest + fees.accidentes, L))}</div><table ${TBL}>${[[t.fee, cuota], [t.mgmt, gest], [t.seg, fees.accidentes]].map(([k, v]) => `<tr><td style="padding:3px 0;font:400 13px/1.5 ${MONO};color:${C.ink2}">${esc(k)}</td><td align="right" style="font:400 13px/1.5 ${MONO};color:${C.ink};white-space:nowrap">${esc(eur(v, L))}</td></tr>`).join('')}</table></div></td>`;
-  const stat = ([b, s], i) => `<td valign="top" width="33%" style="padding:14px 8px 14px ${i ? '12px' : '0'};${i ? `border-left:1px solid ${C.line}` : ''}"><div class="nu" style="font:800 30px/1 ${DISPLAY};letter-spacing:-1px;color:${C.ink}">${esc(b)}</div><div style="padding-top:6px;font:400 13px/1.4 ${MONO};color:${C.ink2}">${esc(s)}</div></td>`;
+  // Una sola familia, dos tamaños de texto, dos tonos y un único acento: el botón. Sin cajas, líneas ni negritas.
+  const F = "Inter,'Helvetica Neue',Helvetica,Arial,sans-serif";
+  const P = `font:400 15px/1.65 ${F};color:${C.ink2}`;
+  const ink = (x) => `<span style="color:${C.ink}">${esc(x)}</span>`;
+  const a = (href, x) => `<a href="${esc(href)}" style="color:${C.ink};text-decoration:underline;text-underline-offset:3px">${esc(x)}</a>`;
+  const row = (h, top = 52) => `<tr><td class="px" style="padding:${top}px 32px 0;${P}">${h}</td></tr>`;
+  const h2 = (x) => `<h2 style="margin:0 0 14px;font:400 20px/1.35 ${F};letter-spacing:-.2px;color:${C.ink}">${esc(x)}</h2>`;
+  const list = (xs, extra = '') => xs.map(([b, x], i) => `<div style="padding:0 0 9px">${ink(b)} ${esc(x)}${i === xs.length - 1 ? extra : ''}</div>`).join('');
+  const small = (x, top = 10) => `<div style="padding-top:${top}px;font:400 13px/1.6 ${F};color:${C.ink2}">${x}</div>`;
+  const price = ([name, cuota, gest], i) => `<tr><td valign="top" style="padding:${i ? 18 : 0}px 12px 0 0;${P}">${ink(name)}<div style="font:400 13px/1.6 ${F};color:${C.ink2}">${esc(`${t.fee} ${eur(cuota, L)} + ${t.mgmt.toLowerCase()} ${eur(gest, L)} + ${t.seg.toLowerCase()} ${eur(fees.accidentes, L)}`)}</div></td><td valign="top" align="right" style="padding:${i ? 18 : 0}px 0 0;font:400 20px/1.25 ${F};color:${C.ink};white-space:nowrap">${esc(eur(cuota + gest + fees.accidentes, L))}</td></tr>`;
 
   const html = `<!doctype html><html lang="${L}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark"><meta name="supported-color-schemes" content="dark"><meta name="x-apple-disable-message-reformatting"><title>${esc(t.subject)}</title>
-<style>:root{color-scheme:dark}@media (prefers-reduced-motion:no-preference){.cta{animation:larrePulse 2.4s ease-in-out infinite}@keyframes larrePulse{0%,100%{box-shadow:0 0 0 0 rgba(229,86,95,.55)}60%{box-shadow:0 0 0 14px rgba(229,86,95,0)}}}@media (max-width:520px){.px{padding-left:20px!important;padding-right:20px!important}.lead{font-size:31px!important}.code{font-size:22px!important;letter-spacing:1px!important}.nu{font-size:26px!important}.btnt{width:100%!important}.st{display:block!important;width:100%!important;padding:0 0 12px!important;box-sizing:border-box}}</style></head>
+<style>:root{color-scheme:dark}@media (max-width:520px){.px{padding-left:20px!important;padding-right:20px!important}}</style></head>
 <body style="margin:0;padding:0;background:${C.sand};-webkit-text-size-adjust:100%">
 <div style="display:none;max-height:0;overflow:hidden;opacity:0;color:${C.sand}">${esc(t.pre)}&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;</div>
-<table ${TBL} bgcolor="${C.sand}" style="background:${C.sand}"><tr><td align="center" style="padding:20px 8px">
-<table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px;background:${C.sand};border:1px solid ${C.line};border-radius:14px;overflow:hidden">
-<tr><td style="padding:0;line-height:0;font-size:0">${fullImg(asset(`recordatorio-${L}.gif`), t.heroAlt, 1200, 1040, url)}</td></tr>
-${row(`<h1 class="lead" style="margin:0 0 14px;font:800 36px/1.08 ${DISPLAY};letter-spacing:-1px;color:${C.ink}">${esc(t.lead)}</h1><p style="margin:0;font:400 16px/1.7 ${MONO};color:${C.ink2}">${esc(t.intro)}</p>`, '30px 32px 0')}
-${row(`<table ${TBL} style="background:${C.bib};border-radius:12px"><tr><td align="center" style="padding:24px 16px 20px"><div style="font:800 28px/1.2 ${DISPLAY};letter-spacing:-.5px;color:${C.bibInk}">${esc(t.day)}</div><div style="padding-top:6px;font:800 48px/1 ${DISPLAY};letter-spacing:-1.5px;color:${C.btn}">${esc(t.hour)}</div><div style="padding-top:10px;font:400 14px/1.6 ${MONO};color:${C.bibInk2}">${t.tz.map(esc).join('<br>')}</div></td></tr>
-<tr><td style="padding:0 14px 16px"><table ${TBL} style="border-top:1.5px dashed ${C.bibInk2}"><tr><td width="20" valign="bottom">${pin}</td><td align="center" style="padding:14px 6px 0"><div style="font:400 14px/1.4 ${MONO};color:${C.bibInk2}">${esc(t.codeLbl)}</div><div class="code" style="padding-top:6px;font:700 26px/1.1 ${MONO};letter-spacing:2px;color:${C.bibInk};white-space:nowrap">${esc(p.code)}</div></td><td width="20" align="right" valign="bottom">${pin}</td></tr></table></td></tr></table>`, '26px 32px 0')}
-${row(`${button(url, t.cta)}<div style="padding-top:14px;text-align:center;font:400 14px/1.5 ${MONO};color:${C.ink2}">${a(cal, t.cal)}${t.formNote ? `<br>${esc(t.formNote)}` : ''}</div>`, '26px 32px 0')}
+<table ${TBL} bgcolor="${C.sand}" style="background:${C.sand}"><tr><td align="center">
+<table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px;background:${C.sand}">
+<tr><td style="padding:0;line-height:0;font-size:0">${fullImg(asset(`recordatorio-min-${L}.gif`), t.heroAlt, 1200, 900, url)}</td></tr>
+${row(`<h1 style="margin:0 0 14px;font:400 28px/1.25 ${F};letter-spacing:-.5px;color:${C.ink}">${esc(t.lead)}</h1>${esc(t.intro)}`, 28)}
+${row(`${ink(`${t.day}, ${t.hour}`)}<br>${t.tz.map(esc).join('<br>')}<div style="padding-top:18px">${esc(t.codeLbl)}<br><span style="font:400 20px/1.5 ${F};letter-spacing:.5px;color:${C.ink};white-space:nowrap">${esc(p.code)}</span></div>`, 32)}
+${row(`<table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td bgcolor="${C.btn}" style="border-radius:999px"><a href="${esc(url)}" style="display:block;padding:14px 26px;border-radius:999px;font:400 15px/1.2 ${F};color:${C.on};text-decoration:none">${esc(t.cta)}</a></td></tr></table><div style="padding-top:16px">${a(cal, t.cal)}</div>${t.formNote ? small(esc(t.formNote)) : ''}`, 28)}
 ${row(h2(t.placesT(fees.plazas)) + list(t.places))}
-${row(`${h2(t.feesT)}<table ${TBL} style="margin-top:14px"><tr>${cards.map((c, i) => card(c, i === 0)).join('')}</tr></table>${note(esc(t.feesNote))}`)}
-${row(h2(t.incT) + list(t.inc))}
-${row(`<div style="padding:18px;border:1.5px solid ${C.granate};border-radius:12px;font:400 15px/1.65 ${MONO};color:${C.ink2}"><div style="padding-bottom:4px;font:800 19px/1.3 ${DISPLAY};color:${C.ink}">${esc(t.segT(eur(fees.accidentes, L)))}</div>${esc(t.segB)}</div>${note(`<b style="color:${C.ink}">${esc(t.noT)}</b> ${esc(t.noB)}`, '16px 0 0')}`, '20px 32px 0')}
-${row(`${h2(t.payT)}<div style="padding-top:16px"><img src="${esc(asset('pagos-mini.png'))}" width="303" alt="${esc(t.payAlt)}" style="display:block;width:100%;max-width:303px;height:auto;border:0;color:${C.ink};font:400 14px/1.5 ${MONO}"></div>${note(esc(t.payB))}`)}
-${row(`${h2(t.rbT)}<div style="padding-top:16px;line-height:0">${fullImg(asset('perfil.png'), t.rbAlt, 1200, 420, rb)}</div><table ${TBL} style="margin-top:8px"><tr>${t.stats.map(stat).join('')}</tr></table>${list(t.rb)}${note(esc(t.rbNote), '12px 0 20px')}${button(rb, t.rbCta, false)}`, '40px 32px 0')}
-${row(h2(t.prepT) + list(t.prep, ` ${a(SITE + t.rulesUrl, t.rules)}`), '40px 32px 0')}
-${row(`<div style="padding-bottom:22px;text-align:center;font:800 30px/1.15 ${DISPLAY};letter-spacing:-.8px;color:${C.ink}">${esc(t.claim)}</div>${button(url, t.cta)}`, '40px 32px 0')}
-${row(`<div style="font:400 14px/1.7 ${MONO};color:${C.ink2}">${esc(t.help)}<br><br>${esc(base.sign)}<br><b style="color:${C.ink}">${esc(base.team)}</b><br>${a(home, 'ultratraillarre.org')} · ${a('https://www.instagram.com/ultratraillarre/', 'Instagram')} · ${a(CANAL, t.canal)}</div>`, '36px 32px 32px')}
-</table>
-<table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px"><tr><td class="px" style="padding:16px 32px;font:400 12px/1.6 ${MONO};color:${C.ink2}">${esc(t.legal)} ${a(SITE + base.priv, `ultratraillarre.org${base.priv}`)}</td></tr></table>
-</td></tr></table></body></html>`;
+${row(`${h2(t.feesT)}<table ${TBL}>${cards.map(price).join('')}</table>${small(esc(t.feesNote), 16)}`)}
+${row(`${h2(t.incT)}${list(t.inc)}`)}
+${row(`${h2(t.segT(eur(fees.accidentes, L).replace(" ", "\u00a0")))}${esc(t.segB)}<div style="padding-top:14px">${ink(t.noT)} ${esc(t.noB)}</div>`)}
+${row(`${h2(t.payT)}<img src="${esc(asset('pagos-mini.png'))}" width="303" alt="${esc(t.payAlt)}" style="display:block;width:100%;max-width:303px;height:auto;border:0;color:${C.ink};font:400 14px/1.5 ${F}">${small(esc(t.payB), 14)}`)}
+${row(`${h2(t.rbT)}${list(t.rb)}${small(esc(t.rbNote), 4)}<div style="padding-top:14px">${a(rb, t.rbCta)}</div>`)}
+${row(h2(t.prepT) + list(t.prep, ` ${a(SITE + t.rulesUrl, t.rules)}`))}
+${row(`${ink(t.claim)}<div style="padding-top:22px">${esc(t.help)}</div><div style="padding-top:22px">${ink(base.team)}<br>${a(home, 'ultratraillarre.org')}<br>${a('https://www.instagram.com/ultratraillarre/', 'Instagram')}<br>${a(CANAL, t.canal)}</div>`)}
+<tr><td class="px" style="padding:44px 32px 48px;font:400 12px/1.6 ${F};color:${C.ink2}">${esc(t.legal)} ${a(SITE + base.priv, `ultratraillarre.org${base.priv}`)}</td></tr>
+</table></td></tr></table></body></html>`;
 
   const li = (xs) => xs.map(([b, s]) => `- ${b} ${s}`);
   const text = [
