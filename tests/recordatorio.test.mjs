@@ -15,7 +15,7 @@ const srv = http.createServer((req, res) => {
 });
 await new Promise((r) => srv.listen(0, r));
 const URL_OK = `http://127.0.0.1:${srv.address().port}/emails`;
-Object.assign(process.env, { RESEND_API_URL: URL_OK, RESEND_API_KEY: 're_test_key', LARRE_STORE: 'memory', MAIL_RETRY_MS: '1', INSCRIPCION_ABRE: '2027-01-02T00:00:00+01:00', DATOS_CLAVE: Buffer.alloc(32, 7).toString('base64'), STRIPE_SECRET_KEY: 'sk_live_simulada' });
+Object.assign(process.env, { RESEND_API_URL: URL_OK, RESEND_API_KEY: 're_test_key', LARRE_STORE: 'memory', MAIL_RETRY_MS: '1', INSCRIPCION_ABRE: '2027-01-02T00:00:00+01:00', RECORDATORIO_DESDE: '2026-12-30T19:00:00+01:00', DATOS_CLAVE: Buffer.alloc(32, 7).toString('base64'), STRIPE_SECRET_KEY: 'sk_live_simulada' });
 
 const { set, _vaciarMemoria } = await import('../netlify/functions/_lib/store.mjs');
 const { enviarRecordatorio } = await import('../netlify/functions/_lib/recordatorio.mjs');
@@ -39,7 +39,7 @@ test('autorizado: ni antes de la hora ni después de la apertura, ni con «no» 
   await seed(pre(1)); process.env.RECORDATORIO_CORREO = 'si';
   assert.equal((await enviarRecordatorio(HORA - 36e5)).estado, 'antes de la hora');
   assert.equal((await enviarRecordatorio(Date.parse('2027-01-02T00:00:00+01:00'))).estado, 'ya abierta');
-  process.env.RECORDATORIO_DESDE = 'mañana'; assert.equal((await enviarRecordatorio(HORA)).estado, 'antes de la hora'); delete process.env.RECORDATORIO_DESDE;
+  process.env.RECORDATORIO_DESDE = 'mañana'; assert.equal((await enviarRecordatorio(HORA)).estado, 'antes de la hora'); process.env.RECORDATORIO_DESDE = '2026-12-30T19:00:00+01:00';
   process.env.RECORDATORIO_CORREO = 'no'; assert.equal((await enviarRecordatorio(HORA)).estado, 'desactivado');
   assert.equal(calls.length, 0);
 });

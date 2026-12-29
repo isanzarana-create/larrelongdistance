@@ -15,7 +15,7 @@ import { recordatorioEmail } from './emails-recordatorio.mjs';
 const ENVIADOS = 'recordatorio-enviados';
 const MUESTRA_V = '3'; // subir para que la muestra vuelva a salir tras cambiar el correo
 const LOTE = 100; const POR_VUELTA = 300;
-export const DESDE = '2026-12-30T19:00:00+01:00';
+export const DESDE = '2026-12-29T11:00:00+01:00'; // Ignacio quiere enviarlo el mismo día 29: al autorizarlo sale en la siguiente vuelta
 
 const aviso = (subject, text) => sendMail({ to: cfg().notifyTo, subject, text, html: `<p>${text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/\n/g, '<br>')}</p>`, tags: [{ name: 'tipo', value: 'recordatorio-aviso' }] });
 
