@@ -145,6 +145,8 @@ if (sitemap) {
   const H = JSON.parse(await fs.readFile(path.join(path.dirname(fileURLToPath(import.meta.url)), 'data', 'hechos.json'), 'utf8'));
   const hm = (iso) => new Intl.DateTimeFormat('es-ES', { timeZone: 'Europe/Madrid', hour: 'numeric', minute: '2-digit', hour12: false }).format(new Date(iso)).replace(/^0(?=\d)/, '');
   const okTimes = new Set([hm(H.salidaInicio), hm(H.metaCierre), hm(H.corte.limite)]);
+  const openTime = hm(H.inscripcionPopupDesde).replace(/^24/, '0');
+  const openDate = /\b2 (de )?(enero|January)|urtarrilaren 2/i;
   const LIMIT = H.tiempoLimiteHoras;
   const raceDate = /\b(29|30) (de )?(octubre|October)|October (29|30)|\b1 (de )?noviembre|\b1 November|urriaren (29|30)|azaroaren 1|\b(viernes|sábado|lunes|Friday|Saturday|Monday|ostiral|larunbat|astelehen)/i;
   const limitWord = /l[ií]mite|limit|muga|m[aá]xim|gehieneko|tiempo|time|denbora/i;
@@ -158,6 +160,7 @@ if (sitemap) {
       if (raceDate.test(sent)) {
         for (const [, h, m] of sent.matchAll(/\b(\d{1,2}):(\d{2})\b/g)) {
           const t = `${+h}:${m}`;
+          if (t === openTime && openDate.test(sent)) continue; // hora de apertura de la inscripción, no de la carrera
           if (!okTimes.has(t)) fail(`${rel}: hora «${t}» junto a una fecha de la carrera no coincide con hechos.json (${[...okTimes].join(', ')}): «${sent.trim().slice(0, 120)}»`);
         }
       }

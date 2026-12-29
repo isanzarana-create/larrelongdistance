@@ -43,8 +43,10 @@ async function sendOnce({ to, subject, html, text, replyTo, tags, attachments })
       signal: AbortSignal.timeout(12000)
     });
     const body = await res.json().catch(() => ({}));
-    if (!res.ok) return { ok: false, status: res.status, error: body.message || body.name || 'error de Resend' };
-    return { ok: true, status: res.status, id: body.id };
+    // Consumo que informa Resend (el diario solo aparece en el plan gratuito)
+    const cuota = { dia: res.headers.get('x-resend-daily-quota'), mes: res.headers.get('x-resend-monthly-quota') };
+    if (!res.ok) return { ok: false, status: res.status, error: body.message || body.name || 'error de Resend', cuota };
+    return { ok: true, status: res.status, id: body.id, cuota };
   } catch (e) {
     return { ok: false, status: 0, error: String(e && e.message || e) };
   }
