@@ -4,14 +4,14 @@ Ultra Trail Larre®-k urtarrilaren 2an irekiko du I. Edizioko izen-ematea: 227 
 
 - Izen-ematea 2027ko urtarrilaren 2an, larunbata, irekiko da, 00:00etan (penintsulako ordua). 300 plaza daude, eta ordainketa-hurrenkeran esleituko dira.
 - Proba 2027ko urriaren 29tik azaroaren 1era egingo da, irteera eta helmuga Gasteizen dituela: 227 km eta +5.590 m, 60 orduko denbora-mugarekin.
-- Ez dago antolakuntzaren hornidura-posturik, ezta seinalerik ere ibilbidean. Bakarka edo erreleboka korri daiteke.
+- Ez dago antolakuntzaren hornitegirik, ezta seinalerik ere ibilbidean. Bakarka edo erreleboka korri daiteke.
 
 Gasteiz, 2026ko abenduaren 29a. Ultra Trail Larre®-k 2027ko urtarrilaren 2an, larunbata, irekiko du I. Edizioko izen-ematea, 00:00etan (ostiraletik, hilaren 1etik, larunbaterako gauean, penintsulako ordua), ultratraillarre.org webgunean. Autohornikuntzako ultra-trail bat da, 227 km-koa eta +5.590 m-ko desnibel positibokoa, eta 2027ko urriaren 29tik azaroaren 1era egingo da. Irteera eta helmuga Gasteizko La Florida parkeko kioskoan izango dira.
 Izen-emateak formalizatzen du parte-hartzea. Aurre-izen-emateak, 2026ko abenduaren 1etik irekita eta ordainketarik gabe dagoenak, ez du plazarik bermatzen ezta gordetzen ere: 300 plazak ordainketa-hurrenkeran esleituko dira.
 
-227 KM-KO BEGIZTA, HORNIDURA-POSTURIK ETA SEINALERIK GABE
+227 KM-KO BEGIZTA, HORNITEGIRIK ETA SEINALERIK GABE
 Ibilbideak begizta bat osatzen du, 500 eta 1.383 m arteko altitudean; Arabako mendilerroak, herriak eta mahastiak zeharkatzen ditu, eta Kabredoko (Nafarroa) mozketa-kontroletik igarotzen da, 106,6. km-an. Antolakuntzak ez du hornidurarik eskaintzen. Ibilbidea ere ez dago seinaleztatuta: nabigazioa probaren parte da, eta track ofizialarekin egiten da, GPX formatuan.
-Parte-hartzaile bakoitzak berak eramaten ditu behar dituen janaria, ura, arropa beroa, argiak eta nabigazio- eta segurtasun-materiala. Kanpoko laguntza, hau da, antolakuntzakoa ez den edozein pertsonak ematen duena, lau puntutan bakarrik onartzen da: Urizaharra, Biasteri, Santikurutze Kanpezu eta Aguraingo kontroletan. Beste edozein lekutan jasotzea deskalifikatzeko arrazoia da.
+Parte-hartzaile bakoitzak berak eramaten ditu behar dituen janaria, ura, arropa beroa, argiak eta nabigazio- eta segurtasun-materiala. Kanpoko laguntza, hau da, antolakuntzakoa ez den edozein pertsonak ematen duena, lau puntutan bakarrik onartzen da: Urizaharra, Biasteri, Santikurutze Kanpezu eta Aguraingo kontroletan. Beste edozein lekutan jasotzea diskalifikatzeko arrazoia da.
 
 60 ORDU, SEI KONTROL-GUNE ETA MOZKETA-KONTROL BAT
 Irteera urriaren 29an, ostirala, izango da, 14:00etan. Helmuga azaroaren 1ean, astelehena, itxiko da, 1:00etan, 60 ordu igarota; kalkuluak kontuan hartzen du igande (31) goizaldeko neguko ordutegirako aldaketa.
@@ -22,7 +22,7 @@ Bakarkako modalitatean, parte-hartzaileak bakarrik osatzen ditu 227 km-ak. Erre
 
 300 PLAZA ETA ZERO KODEA
 «Ez da jendetza handiko lasterketa bat, eta ez du izan nahi. 300 plaza dira, eta zifra hori nortasuna da, ez merkatu-parametro bat», azaltzen du antolakuntzak probaren webgunean.
-Araudiak Zero Kodea jasotzen du, eta nahitaez onartu behar da: korrikalariarekin mendian sartzen dena, harekin ateratzen da. Edozein hondakin uztea denbora-zigorrarekin zehatzen da, eta, ez-betetzea larria edo behin eta berrizkoa bada, deskalifikazioarekin.
+Araudiak Zero Kodea jasotzen du, eta nahitaez onartu behar da: korrikalariarekin mendian sartzen dena, harekin ateratzen da. Edozein hondakin uzteak diskalifikazioa dakar.
 
 IZEN-EMATEAREN PREZIOA
 - Kuota: 185,00 € (Bakarka) / 135,00 € (Erreleboka, pertsonako)
@@ -41,7 +41,7 @@ FITXA TEKNIKOA
 - Desnibel positiboa: +5.590 m
 - Altitudea: Gutxienekoa, 500 m. Gehienekoa, 1.383 m
 - Denbora-muga: 60 ordu
-- Kontrol-guneak: Sei. Baieztatuta: Urizaharra (57. km), Biasteri (80. km), Santikurutze Kanpezu (121. km) eta Agurain (150. km). Beste biak zehazteke daude
+- Kontrol-guneak: Sei. Berretsita: Urizaharra (57. km), Biasteri (80. km), Santikurutze Kanpezu (121. km) eta Agurain (150. km). Beste biak zehazteke daude
 - Mozketa-kontrola: Kabredo, 106,6. km. Larunbata, 30, 16:40
 - Bizi-poltsa: Kabredo, 106,6. km. Gehienez, 40 litro. Erreleboetan, bat taldeko
 - Kanpoko laguntza: Baieztatutako lau kontrol-guneetan bakarrik
@@ -49,7 +49,7 @@ FITXA TEKNIKOA
 - Plazak: 300, ordainketa-hurrenkeran
 - Baldintzak: Probaren egunean 18 urte beteta izatea, eta distantzia luzeko mendi-lasterketetan aurretiko esperientzia nahikoa
 - Zorua: Zolatu gabeko pista, % 48. Bide naturala, % 17. Zolatutako pista, % 16. Legarra, % 7. Asfaltoa, % 6. Pista alpinoa, % 3. Sailkatu gabea, % 2
-- Izen-ematea: 2027ko urtarrilaren 2tik, 00:00, 2027ko urriaren 15era, edo plazak agortu arte
+- Izen-ematea: 2027ko urtarrilaren 2tik, 00:00, 2027ko irailaren 30era, edo plazak agortu arte
 - Antolakuntza: Ignacio Sanz Arana, Musubigara® markaren pean
 Kontrol-guneen kilometroak biribilduta daude. Zorua: Komooten datu orientagarriak, OpenStreetMapetik abiatuta; ehunekoak biribilduta daude.
 
@@ -68,7 +68,7 @@ BIDEOA ETA IRUDIAK
 Probari buruz informatzeko erabilera librekoa, «Ultra Trail Larre®» aipatuta. Bideoek ez dute soinurik.
 
 EZINBESTEKO INFORMAZIOA
-- Izen-ematea (gaztelaniaz): https://ultratraillarre.org/inscripcion/
+- Izen-ematea: https://ultratraillarre.org/eu/izen-ematea/
 - Ibilbidea, profila eta desnibela: https://ultratraillarre.org/eu/ibilbidea/
 - Roadbook interaktiboa (gaztelaniaz): https://ultratraillarre.org/roadbook/
 - Track ofiziala (GPX): https://ultratraillarre.org/descargas/ultra-trail-larre.gpx

@@ -5,6 +5,7 @@
  * Lee tools/i18n/*.mjs + tools/data/*.json y escribe el HTML final en public/.
  * Sin dependencias. El HTML generado se versiona: Netlify publica public/ tal cual.
  */
+import { REG_VERSION } from '../netlify/functions/_lib/legal.mjs';
 import { readFileSync, writeFileSync, mkdirSync, existsSync, statSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
@@ -17,6 +18,7 @@ import topicsEs from './i18n/topics-es.mjs';
 
 // Cloudflare Web Analytics (sin cookies). Token del sitio ultratraillarre.org.
 import topicsEn from './i18n/topics-en.mjs';
+import topicsEu from './i18n/topics-eu.mjs';
 import { buildIcs } from '../netlify/functions/_lib/ics.mjs';
 import INSF from './i18n/inscripcion-form.mjs';
 import SEGUROS from './i18n/seguros.mjs';
@@ -41,8 +43,10 @@ const CANAL_QR = JSON.parse(readFileSync(resolve(ROOT, 'tools/data/canal-qr.json
 const LANGS = { es, eu, en };
 const ORDER = ['es', 'eu', 'en'];
 // Páginas temáticas (autosuficiencia, relevos): de momento solo ES y EN; el euskera, cuando Ignacio lo revise.
-const TOPICS = { es: topicsEs, en: topicsEn };
+// En euskera solo existe la página de inscripción: cada uso filtra por las que hay.
+const TOPICS = { es: topicsEs, eu: topicsEu, en: topicsEn };
 const TOPIC_KEYS = ['autosuficiencia', 'relevos', 'material', 'asistencia', 'inscripcion', 'viaje'];
+const topicKeys = (l) => TOPIC_KEYS.filter((k) => TOPICS[l][k]);
 const ORIGIN = H.origen;
 
 /* Datos de licencia para TODA imagen declarada como ImageObject (logo, imagen
@@ -276,7 +280,7 @@ function footer(t, isHome = false) {
   const home = isHome ? '' : t.paths.home;
   return `<footer class="foot"><div class="wrap foot-in">
 <div class="foot-l"><p>© 2026 Ultra Trail Larre® · ultratraillarre.org</p>
-<nav class="foot-r" aria-label="Legal"><a href="${t.routePage.path}">${esc(t.routePage.eyebrow)}</a><a href="${t.paths.reg}">${esc(t.ui.rules)}</a>${TOPICS[t.lang] ? TOPIC_KEYS.map((k) => `<a href="${TOPICS[t.lang][k].path}">${esc(TOPICS[t.lang][k].eyebrow)}</a>`).join('') : ''}<a href="${home}#medios">${esc(t.media.h2)}</a><a href="${home}#canal">${esc(t.canal.h2)}</a><a href="${VOL[t.lang].path}">${esc(VOL[t.lang].nav)}</a><a href="${t.paths.aviso}">${esc(t.ui.legal)}</a><a href="${t.paths.priv}">${esc(t.ui.privacy)}</a></nav></div>
+<nav class="foot-r" aria-label="Legal"><a href="${t.routePage.path}">${esc(t.routePage.eyebrow)}</a><a href="${t.paths.reg}">${esc(t.ui.rules)}</a>${TOPICS[t.lang] ? topicKeys(t.lang).map((k) => `<a href="${TOPICS[t.lang][k].path}">${esc(TOPICS[t.lang][k].eyebrow)}</a>`).join('') : ''}<a href="${home}#medios">${esc(t.media.h2)}</a><a href="${home}#canal">${esc(t.canal.h2)}</a><a href="${VOL[t.lang].path}">${esc(VOL[t.lang].nav)}</a><a href="${t.paths.aviso}">${esc(t.ui.legal)}</a><a href="${t.paths.priv}">${esc(t.ui.privacy)}</a></nav></div>
 ${socials(t, 'icons-foot')}
 </div>
 <div class="float-cta"><a class="pill" href="${home}#preinscripcion">${esc(t.ui.ctaPre)}</a><a class="pill" href="https://wa.me/${c.whatsapp}?text=${encodeURIComponent(t.contact.waMsg)}" target="_blank" rel="noopener">${ICON.wa}<span>${esc(t.ui.ctaWa)}</span><span class="sr"> (${esc(t.ui.new)})</span></a><a class="pill" href="${home}#canal" aria-label="${esc(t.canal.h2)}">${ICON.canal}<span>${esc(t.canal.pill)}</span></a></div>
@@ -437,7 +441,7 @@ function homePage(t) {
 <div class="blocks">${t.race.blocks.map(([h, p]) => `<article class="block"><h3>${esc(h)}</h3><p>${esc(p)}</p></article>`).join('')}</div>
 <aside class="callout"><h3>${esc(t.race.forYouH)}</h3><p>${esc(t.race.forYou)}</p></aside>
 <div class="race-route" id="ruta"><h2>${esc(t.route.h2)}</h2>
-${routeBody(t, lang, true)}</div>${TOPICS[lang] ? `<p class="hint">${esc(TOPICS[lang].homeLinks)} ${TOPIC_KEYS.map((k) => `<a href="${TOPICS[lang][k].path}">${esc(TOPICS[lang][k].eyebrow)}</a>`).join(' · ')}</p>` : ''}`);
+${routeBody(t, lang, true)}</div>${TOPICS[lang] ? `<p class="hint">${esc(TOPICS[lang].homeLinks)} ${topicKeys(lang).map((k) => `<a href="${TOPICS[lang][k].path}">${esc(TOPICS[lang][k].eyebrow)}</a>`).join(' · ')}</p>` : ''}`);
 
   const zero = sec('codigo-cero', 2, t.zero.h2, `<p class="lead">${esc(t.zero.lead)}</p>
 <div class="blocks blocks-3">${t.zero.blocks.map(([h, p]) => `<article class="block"><h3>${esc(h)}</h3><p>${esc(p)}</p></article>`).join('')}</div>
@@ -582,7 +586,7 @@ function legalPage(t, key) {
   const jsonld = { '@context': 'https://schema.org', '@graph': [{ '@type': 'WebPage', '@id': `${ORIGIN}${path}#webpage`, url: `${ORIGIN}${path}`, name: title, description: L.metaDesc, inLanguage: t.lang, isPartOf: { '@id': `${ORIGIN}/#website` }, breadcrumb: { '@id': `${ORIGIN}${path}#breadcrumb` } }, { '@type': 'BreadcrumbList', '@id': `${ORIGIN}${path}#breadcrumb`, itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Ultra Trail Larre®', item: `${ORIGIN}${t.paths.home}` }, { '@type': 'ListItem', position: 2, name: L.title, item: `${ORIGIN}${path}` }] }] };
   return (
     head(t, { title, description: L.metaDesc, path, alternates, og: `/assets/og-${t.lang}.png`, jsonld }) +
-    `\n<body data-page="legal">\n${header(t, { alternates, isHome: false })}\n<main id="main" tabindex="-1"><article class="wrap legal"><p class="eyebrow">${esc(LEGAL_EYEBROW[key](t))}</p><h1>${esc(L.title)}</h1><p class="hint">${key === 'priv' ? `${esc(PRIVACIDAD[t.lang].version)} · ` : ''}${esc(t.legal.updated)}: ${esc(L.date)}</p>${body}<p class="back"><a class="link-arrow" href="${t.paths.home}">${esc(t.ui.back)} ${ICON.arrow}</a></p></article></main>\n${footer(t)}\n<script src="/assets/app.js?v=${assetV.js}" defer></script>\n</body>\n</html>\n`
+    `\n<body data-page="legal">\n${header(t, { alternates, isHome: false })}\n<main id="main" tabindex="-1"><article class="wrap legal"><p class="eyebrow">${esc(LEGAL_EYEBROW[key](t))}</p><h1>${esc(L.title)}</h1><p class="hint">${key === 'priv' ? `${esc(PRIVACIDAD[t.lang].version)} · ` : ''}${key === 'reg' ? `${esc({ es: 'Versión', eu: 'Bertsioa', en: 'Version' }[t.lang])} ${REG_VERSION} · ` : ''}${esc(t.legal.updated)}: ${esc(L.date)}</p>${body}<p class="back"><a class="link-arrow" href="${t.paths.home}">${esc(t.ui.back)} ${ICON.arrow}</a></p></article></main>\n${footer(t)}\n<script src="/assets/app.js?v=${assetV.js}" defer></script>\n</body>\n</html>\n`
   );
 }
 
@@ -608,13 +612,13 @@ function routePage(t) {
 ${routeBody(t, lang, false)}
 <h2>${esc(P.terrainTitle)}</h2><p>${esc(fill(P.terrain, { np, pv }))}</p>
 <h2>${esc(P.nextTitle)}</h2><ul class="points">${P.next.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
-<p class="sec-cta"><a class="btn btn-main" href="${home}#preinscripcion">${esc(P.ctaPre)}</a><a class="btn btn-line" href="${reg.href}" download>${esc(P.ctaRules)}</a>${TOPICS[lang] ? `<a class="btn btn-line" href="${TOPICS[lang].asistencia.path}">${esc(TOPICS[lang].asistencia.h1)}</a>` : ''}<a class="link-arrow" href="${home}">${esc(t.ui.back)} ${ICON.arrow}</a></p>
+<p class="sec-cta"><a class="btn btn-main" href="${home}#preinscripcion">${esc(P.ctaPre)}</a><a class="btn btn-line" href="${reg.href}" download>${esc(P.ctaRules)}</a>${TOPICS[lang].asistencia ? `<a class="btn btn-line" href="${TOPICS[lang].asistencia.path}">${esc(TOPICS[lang].asistencia.h1)}</a>` : ''}<a class="link-arrow" href="${home}">${esc(t.ui.back)} ${ICON.arrow}</a></p>
 </article></main>\n${footer(t)}\n<script type="application/json" id="i18n">${JSON.stringify(i18n).replace(/</g, '\\u003c')}</script>\n<script src="/assets/app.js?v=${assetV.js}" defer></script>\n</body>\n</html>\n`
   );
 }
 
 // ───────────── inscripción con pago (Stripe Checkout) ─────────────
-const fmtDate = (lang, iso) => new Date(iso + 'T12:00:00Z').toLocaleDateString(lang === 'en' ? 'en-GB' : 'es-ES', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+const fmtDate = (lang, iso) => lang === 'eu' ? `${iso.slice(0, 4)}ko ${MONTHS.eu[+iso.slice(5, 7) - 1]}ren ${+iso.slice(8, 10)}an` : new Date(iso + 'T12:00:00Z').toLocaleDateString(lang === 'en' ? 'en-GB' : 'es-ES', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 // Contorno real de la ruta (tools/data/ruta.json), reducido a un trazo ligero para el dorsal.
 const ROUTE_MINI = (() => {
   const pts = RUTA.mapa.filter((_, i) => i % 4 === 0), k = Math.cos((42.7 * Math.PI) / 180);
@@ -686,6 +690,7 @@ ${step(2, `${segBlock(t.lang, true)}
 <h4 class="ins-sub">${esc(f.secAcepta)}</h4>
 <div class="ins-checks">
 ${chk('aceptaReglamento', f.aceptaReglamento)}
+${chk('aceptaAptitud', esc(f.aceptaAptitud))}
 ${chk('aceptaNoReembolso', esc(f.aceptaNoReembolso))}
 ${capa(t, 'ins')}
 ${chk('consentimiento', fill(f.consent, { priv: t.paths.priv }))}
@@ -752,7 +757,7 @@ function topicTable(P) {
 
 function topicPage(t, key) {
   const T = TOPICS[t.lang], P = T[key], path = P.path, url = `${ORIGIN}${path}`, home = t.paths.home;
-  const alternates = Object.fromEntries(ORDER.filter((l) => TOPICS[l]).map((l) => [l, TOPICS[l][key].path]));
+  const alternates = Object.fromEntries(ORDER.filter((l) => TOPICS[l][key]).map((l) => [l, TOPICS[l][key].path]));
   const jsonld = { '@context': 'https://schema.org', '@graph': [
     { '@type': 'WebPage', '@id': `${url}#webpage`, url, name: P.metaTitle, description: P.metaDesc, inLanguage: t.lang, isPartOf: { '@id': `${ORIGIN}/#website` }, about: { '@id': `${ORIGIN}${home}#event` }, breadcrumb: { '@id': `${url}#breadcrumb` }, primaryImageOfPage: { '@type': 'ImageObject', url: `${ORIGIN}/assets/og-${t.lang}.png`, contentUrl: `${ORIGIN}/assets/og-${t.lang}.png`, ...imgLicense(t) } },
     { '@type': 'BreadcrumbList', '@id': `${url}#breadcrumb`, itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Ultra Trail Larre®', item: `${ORIGIN}${home}` }, { '@type': 'ListItem', position: 2, name: P.eyebrow, item: url }] },
@@ -857,7 +862,7 @@ function sitemap() {
     { key: 'reg', prio: '0.6', freq: 'monthly', alts: { es: es.paths.reg, eu: eu.paths.reg, en: en.paths.reg } },
     { key: 'vol', prio: '0.5', freq: 'monthly', alts: VOL_ALTS },
     { key: 'roadbook', prio: '0.7', freq: 'monthly', alts: { es: ROADBOOK_PATH } },
-    ...TOPIC_KEYS.map((k) => ({ key: k, prio: '0.8', freq: 'monthly', alts: Object.fromEntries(ORDER.filter((l) => TOPICS[l]).map((l) => [l, TOPICS[l][k].path])) }))
+    ...TOPIC_KEYS.map((k) => ({ key: k, prio: '0.8', freq: 'monthly', alts: Object.fromEntries(ORDER.filter((l) => TOPICS[l][k]).map((l) => [l, TOPICS[l][k].path])) }))
   ];
   /* lastmod real por URL: la fecha del último cambio de su HTML (hoy si este
      build lo ha cambiado y aún no está confirmado; si no, la de su último
@@ -899,10 +904,10 @@ function llms() {
 - Seguros: responsabilidad civil de la organización, incluida con el dorsal; accidentes, obligatorio para todos, también para federados (12 €); cancelación, aún no disponible (artículo 11 del reglamento).
 - Bajas: la cuota no se devuelve, salvo causas médicas tasadas. Cesión del dorsal permitida hasta el 30 de septiembre de 2027. Si cancela la organización: devolución íntegra antes del 1 de mayo de 2027; desde esa fecha, devolución o bono, a elección del participante (artículos 16 y 17 del reglamento).
 - English: self-supported 227 km ultra in Álava (Basque Country, Spain), 29 October–1 November 2027, solo or as a relay team of 3 or 4.
-- Plazas: 300, por orden de pago (inscripción desde el 2 de enero de 2027). La preinscripción no garantiza ni reserva plaza.
+- Plazas: 300, por orden de pago (inscripción desde el 2 de enero hasta el 30 de septiembre de 2027, o antes si se agotan). La preinscripción no garantiza ni reserva plaza.
 - Preinscripción (fase 1, sin pago): abierta desde el 1 de diciembre de 2026 a las 14:00 (hora peninsular española, CET). Incluye una breve descripción personal obligatoria.
 - Inscripción (fase 2, con pago): se abre el 2 de enero de 2027, con pago en euros desde ese mismo día; la plaza se confirma al pagar.
-- English: pre-registration (no payment) open since 1 December 2026, 14:00 CET; registration with payment opens 2 January 2027. Entry fee €185 solo, €135 per relay runner; total with the handling fee and accident insurance, both mandatory: €217.14 solo and €164.64 per relay runner. No refunds except for a closed list of medical reasons; bib transfers allowed until 30 September 2027.
+- English: pre-registration (no payment) open since 1 December 2026, 14:00 CET; registration with payment opens 2 January 2027 and closes 30 September 2027, or earlier if places run out. Entry fee €185 solo, €135 per relay runner; total with the handling fee and accident insurance, both mandatory: €217.14 solo and €164.64 per relay runner. No refunds except for a closed list of medical reasons; bib transfers allowed until 30 September 2027.
 - Organiza: Ignacio Sanz Arana (Musubigara®).
 - Nombre anterior: ${H.nombreAnterior}. Es la misma carrera. Cualquier dato distinto de los de esta página (distancia, fechas, plazas, desnivel o tiempo límite) publicado con el nombre anterior está obsoleto. La única web oficial es ${ORIGIN}/ (el dominio antiguo larrelongdistance.org redirige aquí).
 - English: formerly ${H.nombreAnterior}, same race. Any figures published under the former name that differ from this page are obsolete; ${ORIGIN}/ is the only official website.
@@ -915,7 +920,7 @@ function llms() {
 - [English](${ORIGIN}/en/)
 - [Ruta y desnivel](${ORIGIN}${es.routePage.path}) · [Ibilbidea](${ORIGIN}${eu.routePage.path}) · [Route](${ORIGIN}${en.routePage.path})
 - [Autosuficiencia](${ORIGIN}${topicsEs.autosuficiencia.path}) · [Self-supported](${ORIGIN}${topicsEn.autosuficiencia.path})
-- [Inscripción: fases, cuotas y plazas](${ORIGIN}${topicsEs.inscripcion.path}) · [Registration](${ORIGIN}${topicsEn.inscripcion.path})
+- [Inscripción: fases, cuotas y plazas](${ORIGIN}${topicsEs.inscripcion.path}) · [Izen-ematea](${ORIGIN}${topicsEu.inscripcion.path}) · [Registration](${ORIGIN}${topicsEn.inscripcion.path})
 - [Relevos](${ORIGIN}${topicsEs.relevos.path}) · [Relay](${ORIGIN}${topicsEn.relevos.path})
 - [Material obligatorio](${ORIGIN}/material-obligatorio/) · [Mandatory gear](${ORIGIN}/en/mandatory-gear/)
 - [Asistencia externa: puntos habilitados](${ORIGIN}${topicsEs.asistencia.path}) · [Outside assistance](${ORIGIN}${topicsEn.asistencia.path})
@@ -938,7 +943,7 @@ for (const l of ORDER) {
   write(`${t.routePage.path.slice(1)}index.html`, routePage(t));
   for (const k of ['aviso', 'priv', 'reg']) write(`${t.paths[k].slice(1)}index.html`, legalPage(t, k));
 }
-for (const l of Object.keys(TOPICS)) for (const k of TOPIC_KEYS) write(`${TOPICS[l][k].path.slice(1)}index.html`, topicPage(LANGS[l], k));
+for (const l of Object.keys(TOPICS)) for (const k of topicKeys(l)) write(`${TOPICS[l][k].path.slice(1)}index.html`, topicPage(LANGS[l], k));
 write('descargas/ultra-trail-larre-2027.ics', buildIcs({ uid: 'carrera-2027@ultratraillarre.org', dateISO: H.fechaInicio, endISO: H.fechaFin, summary: 'Ultra Trail Larre® · I Edición', description: 'Salida: 29 de octubre de 2027, 14:00, quiosco del Parque de La Florida (Vitoria-Gasteiz).', url: ORIGIN, location: 'Quiosco del Parque de La Florida, Vitoria-Gasteiz' }).replace(/DTSTAMP:\w+/, 'DTSTAMP:20261222T000000Z'));
 for (const l of Object.keys(INSF)) write(`${INSF[l].ok.path.slice(1)}index.html`, insOkPage(LANGS[l]));
 for (const l of ORDER) write(`${VOL[l].path.slice(1)}index.html`, volPage(LANGS[l]));

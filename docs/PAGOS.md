@@ -28,7 +28,7 @@ El código no fija los métodos de pago, salvo dos que excluye: Klarna (decisió
 | `DATOS_CLAVE` | **obligatoria**: clave que cifra los datos de los corredores. Sin ella la inscripción no se abre. Ver «Seguridad de los datos» |
 | `INSCRIPCION_MAX_SIN_PAGAR` | opcional; plazas sin pagar a la vez por conexión. Por defecto `8` |
 | `INSCRIPCION_ABRE` | opcional; por defecto `2027-01-02T00:00:00+01:00` |
-| `INSCRIPCION_CIERRA` | opcional; por defecto `2027-10-15T23:59:59+02:00` |
+| `INSCRIPCION_CIERRA` | opcional; por defecto `2027-09-30T23:59:59+02:00` |
 | `INSCRIPCION_PLAZAS` | opcional; por defecto `300` (cuenta por corredor, también en relevos) |
 | `SHEETS_INSCRIPCIONES_URL` | **necesaria antes de abrir** (el aviso por correo ya no lleva documento, teléfonos, emergencia ni seguro); app web de Apps Script para una hoja «Inscripciones» (columnas en `_lib/sheets.mjs`, `INS_HEADERS`) |
 

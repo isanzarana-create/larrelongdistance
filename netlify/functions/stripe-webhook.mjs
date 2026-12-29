@@ -6,6 +6,7 @@ import { insCfg, stripe, occupancy, liberarHuecos, get, set, getStrict, setStric
 import { hayClave } from './_lib/cifrado.mjs';
 import { sendMail } from './_lib/mail.mjs';
 import { insRunnerEmail, insInternal } from './_lib/emails-inscripcion.mjs';
+import { reglamentoAdjunto } from './_lib/reglamento.mjs';
 import { appendInsRow, setInsEstado } from './_lib/sheets.mjs';
 import { merchCodeFor } from './_lib/merch.mjs';
 
@@ -94,6 +95,13 @@ async function confirm(session, s) {
   log(rec.ref, 'PAGADA', { metodo, plazas: paid, exceso: rec.exceso });
 }
 
+/** Correo de confirmación, con el calendario y el PDF de la versión del reglamento que aceptó. */
+async function correoCorredor(rec) {
+  const mail = insRunnerEmail(rec.lang, rec);
+  const pdf = await reglamentoAdjunto(rec.lang, rec.reglamento?.version);
+  return sendMail({ to: rec.email, ...mail, attachments: [...mail.attachments, ...pdf], tags: [{ name: 'tipo', value: 'inscripcion-corredor' }] });
+}
+
 /**
  * Correo al corredor, aviso a la organización y fila en la hoja. Lo pendiente queda anotado en la ficha ANTES de enviar:
  * si la función se corta o Resend falla, se responde error a Stripe, que reintenta durante días, y aquí se envía solo lo que falte.
@@ -103,7 +111,7 @@ async function notify(key, rec, paid) {
   const note = rec.exceso ? 'ATENCIÓN: esta inscripción se ha pagado cuando ya estaban cubiertas las plazas (pagos simultáneos). Decide si amplías cupo o devuelves el importe desde Stripe.' : '';
   const skip = { ok: true };
   const [toRunner, toOrg, sheet] = await Promise.all([
-    rec.correoPendiente ? sendMail({ to: rec.email, ...insRunnerEmail(rec.lang, rec), tags: [{ name: 'tipo', value: 'inscripcion-corredor' }] }) : skip,
+    rec.correoPendiente ? correoCorredor(rec) : skip,
     rec.avisoPendiente ? sendMail({ to: cfg().notifyTo, replyTo: rec.email, ...insInternal(rec, { paid: n, note }), tags: [{ name: 'tipo', value: 'inscripcion-aviso' }] }) : skip,
     rec.avisoPendiente ? appendInsRow(rec) : { skipped: true }
   ]);

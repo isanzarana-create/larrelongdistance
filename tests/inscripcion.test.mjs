@@ -40,7 +40,7 @@ const { set } = await import('../netlify/functions/_lib/store.mjs');
 let ip = 1;
 const limpiar = async (email) => { const { del, all } = await import('../netlify/functions/_lib/store.mjs'); const k = lib.keyOf(email); await del('inscripciones-prueba', k); for (const a of ['inscripciones-documento-prueba', 'inscripciones-sesion-prueba']) for (const x of await all(a)) if (x.value.key === k) await del(a, x.key); };
 const post = (data) => ins(new Request('http://x/api/inscripcion', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data) }), { ip: `10.1.0.${ip++}` });
-const base = (o = {}) => ({ idioma: 'es', t: 9000, modalidad: 'individual', equipo: '', codigo: '', nombre: 'Ane', apellidos: 'Etxeberria Ruiz', documento: '12345678Z', nacimiento: '1988-05-04', sexo: 'mujer', email: 'ane@example.com', telefono: '+34 600 000 000', pais: 'España', emergenciaNombre: 'Jon', emergenciaTelefono: '600111222', club: '', seguro: 'licencia', seguroEntidad: 'FVM', seguroNumero: 'A-123', observaciones: '', talla: 'M', corte: 'mujer', conocio: 'instagram', conocioDetalle: '', permisoImagen: 'si', aceptaReglamento: 'si', aceptaSeguro: 'si', aceptaNoReembolso: 'si', consentimiento: 'si', 'bot-field': '', ...o });
+const base = (o = {}) => ({ idioma: 'es', t: 9000, modalidad: 'individual', equipo: '', codigo: '', nombre: 'Ane', apellidos: 'Etxeberria Ruiz', documento: '12345678Z', nacimiento: '1988-05-04', sexo: 'mujer', email: 'ane@example.com', telefono: '+34 600 000 000', pais: 'España', emergenciaNombre: 'Jon', emergenciaTelefono: '600111222', club: '', seguro: 'licencia', seguroEntidad: 'FVM', seguroNumero: 'A-123', observaciones: '', talla: 'M', corte: 'mujer', conocio: 'instagram', conocioDetalle: '', permisoImagen: 'si', aceptaReglamento: 'si', aceptaAptitud: 'si', aceptaSeguro: 'si', aceptaNoReembolso: 'si', consentimiento: 'si', 'bot-field': '', ...o });
 const send = async (type, object, id = `evt_${Math.random().toString(36).slice(2)}`) => {
   const payload = JSON.stringify({ id, object: 'event', type, data: { object } });
   const header = real.webhooks.generateTestHeaderString({ payload, secret: 'whsec_prueba' });
@@ -76,6 +76,16 @@ test('crea la página de pago con métodos dinámicos, importe y caducidad', asy
   assert.equal(lib.ivaDesglose(18500).base, 15289); assert.equal(lib.ivaDesglose(18500).iva, 3211);
   assert.ok(a.expires_at - Date.now() / 1000 >= 30 * 60);
   assert.match(a.success_url, /\/inscripcion\/confirmacion\/\?session_id=\{CHECKOUT_SESSION_ID\}$/);
+});
+
+test('aptitud: sin la declaración no se inscribe; el cierre por defecto es el 30 de septiembre de 2027', async () => {
+  const { validateIns, insCfg } = await import('../netlify/functions/_lib/inscripcion.mjs');
+  const { readFileSync } = await import('node:fs');
+  assert.equal(validateIns(base({ aceptaAptitud: '' })).bad?.aceptaAptitud, 'consent');
+  const antes = process.env.INSCRIPCION_CIERRA; delete process.env.INSCRIPCION_CIERRA;
+  const cierre = insCfg().closes; if (antes !== undefined) process.env.INSCRIPCION_CIERRA = antes;
+  assert.equal(cierre, '2027-09-30T23:59:59+02:00');
+  assert.equal(JSON.parse(readFileSync('tools/data/hechos.json', 'utf8')).inscripcionCierra, cierre);
 });
 
 test('mismo correo con página abierta: reutiliza la sesión (no reserva otra plaza)', async () => {
@@ -114,6 +124,8 @@ test('webhook: pago completado → pagada, correos y código marcado; evento rep
   assert.ok(runner.text.includes('126,15 €') && runner.text.includes('26,49 €') && runner.text.includes('164,64 €'), 'IVA solo sobre cuota y gestión (152,64 €)');
   assert.ok(runner.html.includes('#A3202F') && runner.html.includes('M · mujer'), 'correo visual con la paleta de la web y la talla');
   assert.equal(runner.attachments[0].filename, 'ultra-trail-larre-2027.ics');
+  assert.equal(runner.attachments[1].filename, 'ultra-trail-larre-reglamento-v2.0-es.pdf', 'adjunta el reglamento aceptado');
+  assert.equal(Buffer.from(runner.attachments[1].content, 'base64').subarray(0, 5).toString(), '%PDF-');
   assert.ok(runner.html.includes('/correo/hero-es.gif') && runner.html.includes('/correo/stories-es.png') && runner.html.includes('/correo/perfil.png'), 'pieza visual: cabecera animada, perfil y stories');
   assert.match(runner.html, />00\d</, 'dorsal con el nº de inscripción en tres cifras'); assert.ok(runner.text.includes('de 3 plazas') || runner.text.includes('de 300 plazas'));
   assert.ok(Buffer.from(runner.attachments[0].content, 'base64').toString().includes('DTEND;VALUE=DATE:20271102'));
@@ -393,6 +405,18 @@ test('tras pagar o cancelar se vuelve a la misma web: la preview a la preview y 
       assert.equal(a.cancel_url, `${vuelve}/inscripcion/?pago=cancelado#inscribirse`);
     }
   } finally { delete process.env.URL; process.env.STRIPE_SECRET_KEY = 'sk_test_simulada'; process.env.INSCRIPCION_PLAZAS = '3'; }
+});
+
+test('euskera: formulario completo, mismas claves que el castellano y vuelta a su propia página', async () => {
+  const F = (await import('../tools/i18n/inscripcion-form.mjs')).default;
+  const { readFileSync, existsSync } = await import('node:fs');
+  const claves = (o, p = '') => (o && typeof o === 'object' ? Object.keys(o).flatMap((k) => claves(o[k], `${p}.${k}`)) : [p]);
+  assert.deepEqual(claves(F.eu), claves(F.es));
+  assert.ok(existsSync('public/eu/izen-ematea/berrespena/index.html'));
+  const campos = (f) => [...new Set(readFileSync(f, 'utf8').match(/ name="[^"]+"/g))].sort();
+  assert.deepEqual(campos('public/eu/izen-ematea/index.html'), campos('public/inscripcion/index.html'));
+  assert.match(readFileSync('public/eu/izen-ematea/index.html', 'utf8'), /name="idioma" value="eu"/);
+  assert.match(readFileSync('netlify/functions/inscripcion.mjs', 'utf8'), /eu: \{ form: '\/eu\/izen-ematea\/', ok: '\/eu\/izen-ematea\/berrespena\/' \}/);
 });
 
 test('inscripción: el teléfono es obligatorio', async () => {

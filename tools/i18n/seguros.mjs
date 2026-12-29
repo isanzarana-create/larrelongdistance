@@ -1,7 +1,7 @@
 // Bloque «Seguros»: tres piezas y, debajo, el texto explicativo en letra pequeña.
 // Se usa en el formulario (con la casilla obligatoria de accidentes) y en la página de inscripción (solo lectura).
 // La nota no baja de 12 px: la ley exige un mínimo de 2,5 mm en las condiciones de contratación con consumidores (art. 80.1.b TRLGDCU).
-// EU: primera pasada técnica de Claude, pendiente de revisión de Ignacio. Hoy no hay página de inscripción en euskera.
+// EU: primera pasada técnica de Claude, pendiente de revisión de Ignacio.
 export default {
   es: {
     rc: ['Responsabilidad civil', 'Incluida', 'con tu dorsal'], acc: ['Accidentes', '12 €', 'obligatorio'], can: ['Cancelación', 'No incluido', 'te informaremos'],
@@ -17,9 +17,9 @@ export default {
     rc: ['Erantzukizun zibila', 'Barne', 'zure dortsalarekin'], acc: ['Istripuak', '12 €', 'derrigorrezkoa'], can: ['Ezeztapena', 'Ez dago barne', 'jakinaraziko dizugu'],
     off: 'Markatu onartzeko', on: 'Onartuta',
     nota: [
-      ['EZ', 'Antolakuntzaren erantzukizuna estaltzen du, ez zuk beste pertsona batzuei eragindako kalteak. Ez duzu ezer egiaztatu behar.'],
+      ['Erantzukizun zibila', 'Antolakuntzaren erantzukizuna estaltzen du, ez zuk beste pertsona batzuei eragindako kalteak. Ez duzu ezer egiaztatu behar.'],
       ['Istripuak', 'Derrigorrezkoa, federazio-lizentzia edo beste aseguru bat izan arren: hori gabe ez da parte hartzen. Markatzean, haren barruan egotea onartzen duzu, 11. artikuluaren arabera. Probak irauten duen bitartean aplikatzen da. Zer estaltzen duen jakin nahi baduzu, antolakuntzak haren klausulen kopia bat helaraziko dizu: idatzi {mail} helbidera.'],
-      ['Ezeztapena', 'Izen-emateak ez du barne hartzen. Antolakuntzak ahalik eta lasterren eskainiko du, borondatezko gisa, eta posta bidez jakinaraziko die izena emandako guztiei (17.4 atala).']
+      ['Ezeztapena', 'Izen-emateak ez du barne hartzen. Antolakuntzak ahalik eta lasterren eskainiko du, borondatezko gisa, eta posta elektronikoz jakinaraziko die izena emandako guztiei (17.4 atala).']
     ],
     pie: 'Bitartekaria: Belsue Mediación de Seguros, S.L. (Zaragoza).', art: ['11. artikulua', '/eu/araudia/#art-11']
   },
