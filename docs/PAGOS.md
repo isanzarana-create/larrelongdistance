@@ -81,3 +81,9 @@ Las claves las pegas tú en Netlify. Nunca van en el repositorio ni en un chat.
 - Para detenerlo sin tocar código: `APERTURA_CORREO=no` en Netlify y volver a desplegar.
 - Solo corre en la web publicada: el PR tiene que estar fusionado y publicado antes del 1 de enero.
 - Hacen falta el plan Pro de Resend (el gratuito permite 100 correos al día) y la revisión del euskera.
+
+## Recordatorio a los preinscritos (30 dic 2026)
+- La función programada `recordatorio-inscripcion` corre cada 10 minutos del 29 al 31 de diciembre. Plantilla: `netlify/functions/_lib/emails-recordatorio.mjs`; cabecera: `python3 tools/make-mail-assets.py recordatorio`.
+- **Sin `RECORDATORIO_CORREO` en Netlify no se escribe a ningún corredor**: solo sale una muestra en los tres idiomas a `NOTIFY_TO`, una vez.
+- Para autorizar el envío (solo con el OK de Ignacio): `RECORDATORIO_CORREO=si` y volver a desplegar. Sale desde el 30 dic a las 19:00; otra hora, con `RECORDATORIO_DESDE` (fecha ISO con zona). Para detenerlo: `RECORDATORIO_CORREO=no` y volver a desplegar.
+- Una vez por persona (almacén `recordatorio-enviados`), en su idioma. Con Stripe en pruebas no sale y llega un aviso URGENTE.
