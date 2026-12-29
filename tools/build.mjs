@@ -5,6 +5,7 @@
  * Lee tools/i18n/*.mjs + tools/data/*.json y escribe el HTML final en public/.
  * Sin dependencias. El HTML generado se versiona: Netlify publica public/ tal cual.
  */
+import { REG_VERSION } from '../netlify/functions/_lib/legal.mjs';
 import { readFileSync, writeFileSync, mkdirSync, existsSync, statSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
@@ -582,7 +583,7 @@ function legalPage(t, key) {
   const jsonld = { '@context': 'https://schema.org', '@graph': [{ '@type': 'WebPage', '@id': `${ORIGIN}${path}#webpage`, url: `${ORIGIN}${path}`, name: title, description: L.metaDesc, inLanguage: t.lang, isPartOf: { '@id': `${ORIGIN}/#website` }, breadcrumb: { '@id': `${ORIGIN}${path}#breadcrumb` } }, { '@type': 'BreadcrumbList', '@id': `${ORIGIN}${path}#breadcrumb`, itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Ultra Trail Larre®', item: `${ORIGIN}${t.paths.home}` }, { '@type': 'ListItem', position: 2, name: L.title, item: `${ORIGIN}${path}` }] }] };
   return (
     head(t, { title, description: L.metaDesc, path, alternates, og: `/assets/og-${t.lang}.png`, jsonld }) +
-    `\n<body data-page="legal">\n${header(t, { alternates, isHome: false })}\n<main id="main" tabindex="-1"><article class="wrap legal"><p class="eyebrow">${esc(LEGAL_EYEBROW[key](t))}</p><h1>${esc(L.title)}</h1><p class="hint">${key === 'priv' ? `${esc(PRIVACIDAD[t.lang].version)} · ` : ''}${esc(t.legal.updated)}: ${esc(L.date)}</p>${body}<p class="back"><a class="link-arrow" href="${t.paths.home}">${esc(t.ui.back)} ${ICON.arrow}</a></p></article></main>\n${footer(t)}\n<script src="/assets/app.js?v=${assetV.js}" defer></script>\n</body>\n</html>\n`
+    `\n<body data-page="legal">\n${header(t, { alternates, isHome: false })}\n<main id="main" tabindex="-1"><article class="wrap legal"><p class="eyebrow">${esc(LEGAL_EYEBROW[key](t))}</p><h1>${esc(L.title)}</h1><p class="hint">${key === 'priv' ? `${esc(PRIVACIDAD[t.lang].version)} · ` : ''}${key === 'reg' ? `${esc({ es: 'Versión', eu: 'Bertsioa', en: 'Version' }[t.lang])} ${REG_VERSION} · ` : ''}${esc(t.legal.updated)}: ${esc(L.date)}</p>${body}<p class="back"><a class="link-arrow" href="${t.paths.home}">${esc(t.ui.back)} ${ICON.arrow}</a></p></article></main>\n${footer(t)}\n<script src="/assets/app.js?v=${assetV.js}" defer></script>\n</body>\n</html>\n`
   );
 }
 
@@ -686,6 +687,7 @@ ${step(2, `${segBlock(t.lang, true)}
 <h4 class="ins-sub">${esc(f.secAcepta)}</h4>
 <div class="ins-checks">
 ${chk('aceptaReglamento', f.aceptaReglamento)}
+${chk('aceptaAptitud', esc(f.aceptaAptitud))}
 ${chk('aceptaNoReembolso', esc(f.aceptaNoReembolso))}
 ${capa(t, 'ins')}
 ${chk('consentimiento', fill(f.consent, { priv: t.paths.priv }))}
@@ -899,10 +901,10 @@ function llms() {
 - Seguros: responsabilidad civil de la organización, incluida con el dorsal; accidentes, obligatorio para todos, también para federados (12 €); cancelación, aún no disponible (artículo 11 del reglamento).
 - Bajas: la cuota no se devuelve, salvo causas médicas tasadas. Cesión del dorsal permitida hasta el 30 de septiembre de 2027. Si cancela la organización: devolución íntegra antes del 1 de mayo de 2027; desde esa fecha, devolución o bono, a elección del participante (artículos 16 y 17 del reglamento).
 - English: self-supported 227 km ultra in Álava (Basque Country, Spain), 29 October–1 November 2027, solo or as a relay team of 3 or 4.
-- Plazas: 300, por orden de pago (inscripción desde el 2 de enero de 2027). La preinscripción no garantiza ni reserva plaza.
+- Plazas: 300, por orden de pago (inscripción desde el 2 de enero hasta el 30 de septiembre de 2027, o antes si se agotan). La preinscripción no garantiza ni reserva plaza.
 - Preinscripción (fase 1, sin pago): abierta desde el 1 de diciembre de 2026 a las 14:00 (hora peninsular española, CET). Incluye una breve descripción personal obligatoria.
 - Inscripción (fase 2, con pago): se abre el 2 de enero de 2027, con pago en euros desde ese mismo día; la plaza se confirma al pagar.
-- English: pre-registration (no payment) open since 1 December 2026, 14:00 CET; registration with payment opens 2 January 2027. Entry fee €185 solo, €135 per relay runner; total with the handling fee and accident insurance, both mandatory: €217.14 solo and €164.64 per relay runner. No refunds except for a closed list of medical reasons; bib transfers allowed until 30 September 2027.
+- English: pre-registration (no payment) open since 1 December 2026, 14:00 CET; registration with payment opens 2 January 2027 and closes 30 September 2027, or earlier if places run out. Entry fee €185 solo, €135 per relay runner; total with the handling fee and accident insurance, both mandatory: €217.14 solo and €164.64 per relay runner. No refunds except for a closed list of medical reasons; bib transfers allowed until 30 September 2027.
 - Organiza: Ignacio Sanz Arana (Musubigara®).
 - Nombre anterior: ${H.nombreAnterior}. Es la misma carrera. Cualquier dato distinto de los de esta página (distancia, fechas, plazas, desnivel o tiempo límite) publicado con el nombre anterior está obsoleto. La única web oficial es ${ORIGIN}/ (el dominio antiguo larrelongdistance.org redirige aquí).
 - English: formerly ${H.nombreAnterior}, same race. Any figures published under the former name that differ from this page are obsolete; ${ORIGIN}/ is the only official website.

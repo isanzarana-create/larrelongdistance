@@ -14,7 +14,7 @@ export default {
     priv: {
       title: 'Política de privacidad',
       metaDesc: 'Política de privacidad de Ultra Trail Larre®: qué datos tratamos, para qué, con qué base jurídica, quién los recibe y cuánto tiempo los guardamos.',
-      date: '28 de diciembre de 2026',
+      date: '29 de diciembre de 2026',
       sections: [
         ['1. Responsable del tratamiento', [
           `<strong>Responsable:</strong> Ignacio Martín Sanz Arana, organizador de Ultra Trail Larre® bajo la marca Musubigara® («la organización»).<br><strong>NIF:</strong> ${NIF}<br><strong>Domicilio:</strong> ${DOM}, Vitoria-Gasteiz (Álava), España.<br><strong>Correo electrónico:</strong> ${M}`,
@@ -27,7 +27,7 @@ export default {
         ['3. Qué datos tratamos, para qué y con qué base jurídica', [
           '<strong>3.1. Preinscripción</strong>',
           { h: ['Para qué', 'Datos', 'Base jurídica'], r: [
-            ['Gestionar tu solicitud, el orden de llegada y los avisos sobre tu plaza', 'Modalidad, equipo, nombre, apellidos, edad, sexo, correo, teléfono, si estás federado y en qué federación, código, idioma, fecha y hora', 'Medidas previas al contrato que tú solicitas (art. 6.1.b RGPD)'],
+            ['Gestionar tu solicitud, la fase de inscripción y los avisos sobre tu plaza', 'Modalidad, equipo, nombre, apellidos, edad, sexo, correo, teléfono, si estás federado y en qué federación, código, idioma, fecha y hora', 'Medidas previas al contrato que tú solicitas (art. 6.1.b RGPD)'],
             ['Conocerte mejor', 'Referencias, descripción personal y observaciones, si quieres darlas', 'Tu consentimiento (art. 6.1.a RGPD)'],
             ['Enviarte avisos por WhatsApp e invitarte a la comunidad', 'Nombre y teléfono', 'Tu consentimiento, con casilla propia (art. 6.1.a RGPD)'],
             ['Darte un código de descuento en merchandising', 'Correo, código y si se ha canjeado', 'Tu solicitud (art. 6.1.b RGPD)']] },
@@ -54,7 +54,7 @@ export default {
           '<strong>3.4. Fotografías y vídeos</strong>',
           { h: ['Para qué', 'Datos', 'Base jurídica'], r: [
             ['Informar de la prueba con planos generales en los que apareces de forma accesoria', 'Imagen', 'Interés legítimo (art. 6.1.f RGPD) y art. 8.2 de la Ley Orgánica 1/1982'],
-            ['Usar imágenes en las que eres protagonista o se te identifica, en la web, las redes y los materiales de Ultra Trail Larre®', 'Imagen y voz', 'Tu consentimiento, con casilla propia (art. 6.1.a RGPD)']] },
+            ['Usar imágenes en las que eres protagonista o se te identifica, en la web, las redes y los materiales de Ultra Trail Larre® y Musubigara®, en esta edición y en las siguientes', 'Imagen y voz', 'Tu consentimiento, con casilla propia (art. 6.1.a RGPD)']] },
           'No dar este permiso, o retirarlo, no afecta a tu inscripción. Si lo retiras, eliminaremos esas imágenes de nuestros canales y no las usaremos en publicaciones nuevas.',
           'Los medios de comunicación, el público y otros participantes que tomen imágenes por su cuenta responden de su propio uso. Si nos lo pides, trasladaremos tu solicitud a quienes hayan recibido las imágenes de nosotros, cuando sea posible.',
           '<strong>3.5. Datos de salud</strong>',
@@ -173,7 +173,7 @@ export default {
     priv: {
       title: 'Pribatutasun-politika',
       metaDesc: 'Ultra Trail Larre®-ren pribatutasun-politika: zer datu tratatzen ditugun, zertarako, nork jasotzen dituen eta zenbat denbora gordetzen ditugun.',
-      date: '2026ko abenduaren 28a',
+      date: '2026ko abenduaren 29a',
       sections: [
         ['1. Tratamenduaren arduraduna', [
           `<strong>Arduraduna:</strong> Ignacio Martín Sanz Arana, Ultra Trail Larre®-ren antolatzailea, Musubigara® markapean («antolakuntza»).<br><strong>IFZ:</strong> ${NIF}<br><strong>Helbidea:</strong> ${DOM}, Gasteiz (Araba), Espainia.<br><strong>Posta elektronikoa:</strong> ${M}`,
@@ -186,7 +186,7 @@ export default {
         ['3. Zer datu tratatzen ditugun, zertarako eta zein oinarri juridikorekin', [
           '<strong>3.1. Aurre-izen-ematea</strong>',
           { h: ['Zertarako', 'Datuak', 'Oinarri juridikoa'], r: [
-            ['Zure eskaera, iritsiera-hurrenkera eta zure plazari buruzko abisuak kudeatzeko', 'Modalitatea, taldea, izena, abizenak, adina, sexua, posta elektronikoa, telefonoa, federatuta zauden eta zein federaziotan, kodea, hizkuntza, data eta ordua', 'Zuk eskatutako kontratu aurreko neurriak (DBEO, 6.1.b art.)'],
+            ['Zure eskaera, izen-emate fasea eta zure plazari buruzko abisuak kudeatzeko', 'Modalitatea, taldea, izena, abizenak, adina, sexua, posta elektronikoa, telefonoa, federatuta zauden eta zein federaziotan, kodea, hizkuntza, data eta ordua', 'Zuk eskatutako kontratu aurreko neurriak (DBEO, 6.1.b art.)'],
             ['Zu hobeto ezagutzeko', 'Erreferentziak, azalpen pertsonala eta oharrak, eman nahi badituzu', 'Zure adostasuna (DBEO, 6.1.a art.)'],
             ['WhatsApp bidez abisuak bidaltzeko eta komunitatera gonbidatzeko', 'Izena eta telefonoa', 'Zure adostasuna, lauki propioarekin (DBEO, 6.1.a art.)'],
             ['Merchandisingerako deskontu-kode bat emateko', 'Posta elektronikoa, kodea eta trukatu den ala ez', 'Zure eskaera (DBEO, 6.1.b art.)']] },
@@ -213,7 +213,7 @@ export default {
           '<strong>3.4. Argazkiak eta bideoak</strong>',
           { h: ['Zertarako', 'Datuak', 'Oinarri juridikoa'], r: [
             ['Probaren berri emateko, modu osagarrian agertzen zaren plano orokorrekin', 'Irudia', 'Interes legitimoa (DBEO, 6.1.f art.) eta 1/1982 Lege Organikoaren 8.2 art.'],
-            ['Protagonista zaren edo identifikatzen zaituzten irudiak Ultra Trail Larre®-ren webgunean, sareetan eta materialetan erabiltzeko', 'Irudia eta ahotsa', 'Zure adostasuna, lauki propioarekin (DBEO, 6.1.a art.)']] },
+            ['Protagonista zaren edo identifikatzen zaituzten irudiak Ultra Trail Larre®-ren eta Musubigara®-ren webguneetan, sareetan eta materialetan erabiltzeko, edizio honetan eta hurrengoetan', 'Irudia eta ahotsa', 'Zure adostasuna, lauki propioarekin (DBEO, 6.1.a art.)']] },
           'Baimen hori ez emateak edo kentzeak ez dio zure izen-emateari eragiten. Kentzen baduzu, irudi horiek gure kanaletatik ezabatuko ditugu, eta ez ditugu argitalpen berrietan erabiliko.',
           'Beren kabuz irudiak hartzen dituzten komunikabideek, ikusleek eta beste parte-hartzaileek beren erabileraren erantzukizuna dute. Eskatzen badiguzu, zure eskaera helaraziko diegu irudiak gugandik jaso dituztenei, ahal denean.',
           '<strong>3.5. Osasun-datuak</strong>',
@@ -332,7 +332,7 @@ export default {
     priv: {
       title: 'Privacy policy',
       metaDesc: 'Ultra Trail Larre® privacy policy: what data we process, why, on what legal basis, who receives it and how long we keep it.',
-      date: '28 December 2026',
+      date: '29 December 2026',
       sections: [
         ['1. Data controller', [
           `<strong>Controller:</strong> Ignacio Martín Sanz Arana, organiser of Ultra Trail Larre® under the Musubigara® brand (“the organiser”).<br><strong>Tax ID (NIF):</strong> ${NIF}<br><strong>Address:</strong> ${DOM}, Vitoria-Gasteiz (Álava), Spain.<br><strong>Email:</strong> ${M}`,
@@ -345,7 +345,7 @@ export default {
         ['3. What data we process, why and on what legal basis', [
           '<strong>3.1. Pre-registration</strong>',
           { h: ['Purpose', 'Data', 'Legal basis'], r: [
-            ['Managing your request, the order of arrival and messages about your place', 'Category, team, first name, surname, age, sex, email, phone, whether you belong to a federation and which one, code, language, date and time', 'Steps before a contract, at your request (Art. 6.1.b GDPR)'],
+            ['Managing your request, the registration phase and messages about your place', 'Category, team, first name, surname, age, sex, email, phone, whether you belong to a federation and which one, code, language, date and time', 'Steps before a contract, at your request (Art. 6.1.b GDPR)'],
             ['Getting to know you better', 'Previous races, personal description and comments, if you wish to give them', 'Your consent (Art. 6.1.a GDPR)'],
             ['Sending you WhatsApp messages and inviting you to the community', 'Name and phone', 'Your consent, with its own box (Art. 6.1.a GDPR)'],
             ['Giving you a merchandising discount code', 'Email, code and whether it has been redeemed', 'Your request (Art. 6.1.b GDPR)']] },
@@ -372,7 +372,7 @@ export default {
           '<strong>3.4. Photographs and videos</strong>',
           { h: ['Purpose', 'Data', 'Legal basis'], r: [
             ['Reporting on the race with general shots in which you appear incidentally', 'Image', 'Legitimate interest (Art. 6.1.f GDPR) and Art. 8.2 of Spanish Organic Law 1/1982'],
-            ['Using images in which you are the main subject or are identified, on the website, social media and materials of Ultra Trail Larre®', 'Image and voice', 'Your consent, with its own box (Art. 6.1.a GDPR)']] },
+            ['Using images in which you are the main subject or are identified, on the websites, social media and materials of Ultra Trail Larre® and Musubigara®, for this edition and future ones', 'Image and voice', 'Your consent, with its own box (Art. 6.1.a GDPR)']] },
           'Not giving this permission, or withdrawing it, does not affect your registration. If you withdraw it, we will remove those images from our channels and will not use them in new posts.',
           'Media, spectators and other participants who take images on their own account are responsible for their own use. If you ask us, we will pass your request on to those who received the images from us, where possible.',
           '<strong>3.5. Health data</strong>',

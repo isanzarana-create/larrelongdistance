@@ -26,14 +26,14 @@ export default {
         '<strong>300 places</strong>. Entry: <strong>€185</strong> solo and <strong>€135</strong> per runner in relay teams; with the handling fee and accident insurance, both mandatory, <strong>€217.14</strong> and <strong>€164.64</strong>.'
       ]],
       ['Zero Waste Code', [
-        'What goes into the mountains with you comes out with you. When you are self-supported, that includes every wrapper: whoever carries their food carries their rubbish too. Leaving any waste on the course is penalised.'
+        'What goes into the mountains with you comes out with you. When you are self-supported, that includes every wrapper: whoever carries their food carries their rubbish too. Leaving any waste on the course means disqualification.'
       ]],
       ['Is it for you?', [
         'Ultra Trail Larre® is not a first ultra. You must be 18 or over, have previous long-distance mountain racing experience, keep a cool head at 4 a.m. and accept the Zero Waste Code. If you would rather share the distance, self-sufficiency works as a team too: see the <a href="/en/relay/">relay format</a>.'
       ]]
     ],
     faq: [
-      ['Are there aid stations at Ultra Trail Larre®?', 'No. It is a self-supported race: the organisation provides no aid stations along the course. Every runner carries what they need. The only help from the organiser is the drop bag at Cabredo (km 106.6), with your own gear: you hand it in at the start, up to 40 litres, and get it back at the finish.'],
+      ['Are there aid stations at Ultra Trail Larre®?', 'No. It is a self-supported race: the organisation provides no aid stations along the course. Every runner carries what they need. The organiser does transport the drop bag at Cabredo (km 106.6), with your own gear: you hand it in at the start, up to 40 litres, and get it back at the finish.'],
       ['What happens if I drop out?', 'The organiser only picks up runners who withdraw in a town or village on or near the course, never on the mountain. If you drop out, make your own way to the nearest village and let the organiser know. In case of injury or a risk to your safety, call 112 (SOS Deiak).'],
       ['Can anyone help me during the race?', 'Only at the <a href="/en/outside-assistance/">permitted points</a>: Peñacerrada, Laguardia, Santa Cruz de Campezo and Agurain. Taking outside help anywhere else means disqualification under the race rules.'],
       ['Is the course marked?', 'No. Navigation is part of the race: every runner finds their way with the official GPX track, which you can download from the route page.'],
@@ -61,7 +61,7 @@ export default {
       ['How a team registers', [
         'Each member pre-registers separately, choosing the relay option and the same team name. Each one must meet the entry requirements individually: 18 or over, with previous long-distance mountain racing experience.',
         'Entry is <strong>€135 per runner</strong> (€405 for a team of 3; €540 for a team of 4). With the handling fee and accident insurance, both mandatory, the total is <strong>€164.64 per runner</strong>: €493.92 for a team of 3 and €658.56 for a team of 4. Pre-registration (no payment) has been open since 1 December 2026 and does not guarantee a place; registration with payment opens on 2 January 2027, and your place is confirmed once you pay.',
-        'Whoever handles the team’s registration is the contact person with the organisation. Every member is individually bound by the rules, and a serious breach by one member can affect the whole team.'
+        'Whoever handles the team’s registration is the contact person with the organisation. Every member is individually bound by the rules, and sporting sanctions apply to the whole team.'
       ]]
     ],
     faq: [
@@ -86,7 +86,7 @@ export default {
         'You then receive a <strong>reference code</strong> by email. Keep it: you will need it for any query. Pre-registration does not guarantee a place and does not mean accepting the race rules.'
       ]],
       ['Step 2 · Paid registration (from 2 January 2027)', [
-        'Paid registration opens on <strong>2 January 2027</strong>. Your place is confirmed on payment, and by completing registration you expressly accept the <a href="/en/rules/">race rules</a> and the Zero Waste Code (article 7).',
+        'Paid registration opens on <strong>2 January 2027</strong>. Your place is confirmed on payment, and by completing registration you expressly accept the <a href="/en/rules/">race rules</a> and the Zero Waste Code (article 20).',
         'If you pre-registered, you pay by entering the <strong>reference code</strong> you received by email. If you did not, you can register and pay directly from 2 January, while places last. Pre-registered runners have no separate payment window: they pay like everyone else, until entries sell out.',
         'When you register we ask for your ID document and you tick the box for the <a href="#mandatory-insurance">accident insurance</a>, which is mandatory (article 11).'
       ]],
@@ -98,13 +98,13 @@ export default {
         'The race is <a href="/en/self-supported/">self-supported</a>: there are no aid stations, for solo runners or for teams.'
       ]],
       ['Places', [
-        'There are <strong>300 places</strong>, allocated in order of payment. No bib reservations and no motivation letter.'
+        'There are <strong>300 places</strong>, allocated in order of payment. Registration closes on <strong>30 September 2027</strong>, or earlier if places run out. No bib reservations and no motivation letter.'
       ]],
       ['Who can enter', [
         'You must be <strong>18 or over</strong> on race day, have previous long-distance mountain racing experience (this is not an entry-level race), accept the race rules and the Zero Waste Code, and accept the <a href="#mandatory-insurance">accident insurance</a>. In a relay team, each runner meets these requirements individually (articles 6 and 8 of the <a href="/en/rules/">race rules</a>).'
       ]],
       ['Withdrawals, cancellation and bib transfers', [
-        'Entry fees are not refundable, except for the medical reasons in the rules: 50% for injury, surgery, hospitalisation or serious illness, until 15 October 2027, and 100% for pregnancy, until the start. The handling fee is not refunded in these cases, and the accident insurance only if the insurer reimburses it. You can transfer your bib to another person until 30 September 2027, through the official procedure (article 17).',
+        'Entry fees are not refundable, except if the race is cancelled or substantially changed (article 16) or for the medical reasons in the rules: 50% for a fracture or tear, surgery, hospitalisation or serious illness, until 15 October 2027, and 100% for pregnancy, until the start. The handling fee is not refunded in these cases, and the accident insurance only if the insurer reimburses it. You can transfer your bib to another person until 30 September 2027, through the official procedure (article 17).',
         'Registration <strong>does not include cancellation insurance</strong>. The organiser will offer it as soon as possible, on an optional basis, and will email all registered runners (article 17.4).',
         'If the organiser cancels the race before 1 May 2027, you get a full refund. From that date, you choose between a full refund and a voucher of the same value for the next edition; if you do not reply within 30 days, you receive the voucher (article 16).'
       ]]
@@ -115,7 +115,7 @@ export default {
       ['Does pre-registration guarantee a place?', 'No. Your place is confirmed when you pay, from 2 January 2027. The 300 places are allocated in order of payment.'],
       ['Can I register without pre-registering?', 'Yes. From 2 January 2027 you can register and pay directly, while places last.'],
       ['I pre-registered: how do I pay?', 'From 2 January 2027, by entering the reference code you received by email when you pre-registered. There is no separate payment window for pre-registered runners: you pay like everyone else, until entries sell out.'],
-      ['Can I get a refund if I cannot run?', 'Only for the medical reasons in <a href="/en/rules/#art-17">article 17 of the rules</a>, with a certificate: 50% of the entry fee for a fracture or tear, surgery, hospitalisation or serious illness, until 15 October 2027, and 100% for pregnancy, until the start. The handling fee is not refunded. Otherwise, you can transfer your bib to another person until 30 September 2027. If the organiser cancels the race before 1 May 2027, you get a full refund; after that, you choose between a refund and a voucher for the next edition.'],
+      ['Can I get a refund if I cannot run?', 'If you withdraw, only for the medical reasons in <a href="/en/rules/#art-17">article 17 of the rules</a>, with a certificate: 50% of the entry fee for a fracture or tear, surgery, hospitalisation or serious illness, until 15 October 2027, and 100% for pregnancy, until the start. The handling fee is not refunded. Otherwise, you can transfer your bib to another person until 30 September 2027. If the organiser cancels the race, or changes it substantially and you decide to withdraw, before 1 May 2027 you get a full refund; after that, you choose between a refund and a voucher for the next edition.'],
       ['Do I need a federation licence?', 'No. And if you hold one, you still have to accept the race accident insurance: it is mandatory for everyone, with no exceptions.'],
       ['Do I need my own civil liability insurance?', 'It is not mandatory and you do not have to prove anything. The race insurance is included with your bib and covers the organiser’s liability, not damage you cause to other people.'],
       ['What happens if I do not tick the accident insurance box?', 'You cannot complete your registration or take part (article 11).'],
@@ -195,13 +195,13 @@ export default {
     h1: 'Outside assistance: permitted points',
     lead: 'Family and crew may only help a runner at Ultra Trail Larre® at four points: Peñacerrada, Laguardia, Santa Cruz de Campezo and Agurain. Outside them, no one may give or receive outside assistance.',
     media: { lang: 'en', label: 'Animated map of the points where outside assistance is allowed', alt: '227 km course starting and finishing in Vitoria-Gasteiz, with outside assistance allowed at Peñacerrada (km 57), Laguardia (km 80), Santa Cruz de Campezo (km 121) and Agurain (km 150). Two checkpoints still to be set.', pdf: 'Download PDF', png: 'Download image', gpx: 'GPX track' },
-    table: { title: 'The points, kilometre by kilometre', cols: ['Km', 'Point', 'Assistance'], rows: [['0', 'Vitoria-Gasteiz', 'Start and finish'], ['57', 'Peñacerrada', 'Allowed', 1], ['80', 'Laguardia', 'Allowed', 1], ['107', 'Cabredo · cut-off and drop bag', 'To be confirmed'], ['121', 'Santa Cruz de Campezo', 'Allowed', 1], ['150', 'Agurain', 'Allowed', 1], ['—', 'Two checkpoints to be set', 'To be confirmed']] },
+    table: { title: 'The points, kilometre by kilometre', cols: ['Km', 'Point', 'Assistance'], rows: [['0', 'Vitoria-Gasteiz', 'Start and finish'], ['57', 'Peñacerrada', 'Allowed', 1], ['80', 'Laguardia', 'Allowed', 1], ['107', 'Cabredo · cut-off and drop bag', 'Not allowed for now'], ['121', 'Santa Cruz de Campezo', 'Allowed', 1], ['150', 'Agurain', 'Allowed', 1], ['—', 'Two checkpoints to be set', 'Not allowed for now']] },
     sections: [
       ['Remember', [
-        '<strong>Only at these points.</strong> Outside them, no one may give or receive outside assistance. Doing so is grounds for disqualifying the runner.',
+        '<strong>Only at these points.</strong> Outside them, no one may give or receive outside assistance. Receiving it is grounds for disqualifying the runner.',
         '<strong>No aid stations.</strong> The organiser provides no food or drink along the course.',
         '<strong>Every checkpoint.</strong> You must go through all of them, in the order and direction of the course.',
-        '<strong>Zero Waste Code.</strong> Leave no waste behind.',
+        '<strong>Zero Waste Code.</strong> Leave no waste behind: it means disqualification.',
         '<strong>Dropping out? Get to a village and tell us.</strong> The organiser only picks up in towns and villages, never on the mountain. Emergencies: 112.'
       ], 'remember'],
       ['Subject to change', [

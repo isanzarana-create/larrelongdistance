@@ -29,7 +29,7 @@ const A = {
     ],
     after: 'En cuanto se complete el pago te llegará el correo de confirmación con tu número de inscripción.',
     facts: (n) => [['227 km', 'en autosuficiencia'], ['+5.590 m', 'de desnivel positivo'], [String(n), 'plazas en total']],
-    closes: (n) => `La inscripción está abierta hasta el 15 de octubre de 2027 o hasta cubrir las ${n} plazas. La preinscripción no reserva plaza: la confirma el pago.`,
+    closes: (n) => `La inscripción está abierta hasta el 30 de septiembre de 2027 o hasta cubrir las ${n} plazas. La preinscripción no reserva plaza: la confirma el pago.`,
     help: '¿Dudas o algún problema con el pago? Responde a este correo citando tu código.',
     legal: 'Recibes este correo porque te preinscribiste en Ultra Trail Larre® con esta dirección y te dijimos que te escribiríamos el día de la apertura. Tratamos tus datos según nuestra política de privacidad:',
     pay: '/inscripcion/'
@@ -53,7 +53,7 @@ const A = {
     ],
     after: 'Ordainketa amaitu bezain laster, berrespen-mezua jasoko duzu zure izen-emate zenbakiarekin.',
     facts: (n) => [['227 km', 'autonomian'], ['+5.590 m', 'desnibel positibo'], [String(n), 'plaza guztira']],
-    closes: (n) => `Izen-ematea 2027ko urriaren 15era arte dago zabalik, edo ${n} plazak bete arte. Aurre-izen-emateak ez du plazarik gordetzen: ordainketak berresten du.`,
+    closes: (n) => `Izen-ematea 2027ko irailaren 30era arte dago zabalik, edo ${n} plazak bete arte. Aurre-izen-emateak ez du plazarik gordetzen: ordainketak berresten du.`,
     help: 'Zalantzarik edo arazorik ordainketarekin? Erantzun mezu honi zure kodea aipatuz.',
     legal: 'Mezu hau jasotzen duzu helbide honekin Ultra Trail Larre®-n aurre-izena eman zenuelako eta irekiera-egunean idatziko genizula esan genizulako. Zure datuak gure pribatutasun-politikaren arabera tratatzen ditugu:',
     pay: '/inscripcion/'
@@ -77,7 +77,7 @@ const A = {
     ],
     after: 'As soon as the payment is complete you will receive the confirmation email with your registration number.',
     facts: (n) => [['227 km', 'self-supported'], ['+5,590 m', 'elevation gain'], [String(n), 'places in total']],
-    closes: (n) => `Registration is open until 15 October 2027 or until all ${n} places are taken. Pre-registration does not hold a place: payment confirms it.`,
+    closes: (n) => `Registration is open until 30 September 2027 or until all ${n} places are taken. Pre-registration does not hold a place: payment confirms it.`,
     help: 'Questions or a problem with the payment? Reply to this email quoting your code.',
     legal: 'You are receiving this email because you pre-registered for Ultra Trail Larre® with this address and we told you we would write on opening day. We process your data according to our privacy policy:',
     pay: '/en/registration/'

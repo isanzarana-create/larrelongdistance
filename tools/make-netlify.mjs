@@ -42,6 +42,10 @@ const toml = `# Generado por tools/make-netlify.mjs · no editar a mano (edita e
 [functions]
   node_bundler = "esbuild"
 
+# El correo de confirmación adjunta el PDF del reglamento aceptado (netlify/functions/_lib/reglamento.mjs).
+[functions."stripe-webhook"]
+  included_files = ["public/descargas/ultra-trail-larre-reglamento-v*.pdf"]
+
 [[headers]]
   for = "/*"
   [headers.values]

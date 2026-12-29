@@ -19,6 +19,7 @@ process.env.LARRE_STORE = 'memory';
 process.env.PREINSCRIPCION_ABRE = '2020-01-01T00:00:00+01:00';
 delete process.env.URL;
 
+const { PRIV_VERSION } = await import('../netlify/functions/_lib/legal.mjs');
 const pre = (await import('../netlify/functions/preinscripcion.mjs')).default;
 const col = (await import('../netlify/functions/colabora.mjs')).default;
 const post = (fn, data, ip = '10.0.0.1') => fn(new Request('http://x/api', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data) }), { ip });
@@ -255,7 +256,7 @@ test('voluntarios: el móvil queda cifrado; DNI, nacimiento, salud y emergencia 
   const a = abrir(raw, CAMPOS_VOLUNTARIO, `voluntarios/${key}`);
   assert.equal(a.telefono, '+34600111222');
   for (const k of ['dni', 'nacimiento', 'salud', 'saludConsent', 'emergNombre', 'emergTel']) assert.equal(a[k], undefined, k);
-  assert.equal(raw.privacidad.version, '2.2'); assert.equal(raw.privacidad.casillas.imagen, false);
+  assert.equal(raw.privacidad.version, PRIV_VERSION); assert.equal(raw.privacidad.casillas.imagen, false);
   assert.equal(abrir(raw, CAMPOS_VOLUNTARIO, 'voluntarios/otro').telefono, '');
   delete process.env.DATOS_CLAVE;
 });
@@ -305,7 +306,7 @@ test('preinscripción: la descripción es opcional y se guarda la prueba de lo a
   const r = await post(pre, base({ email: 'sindesc@example.com', descripcion: '' }), '10.0.0.90');
   assert.equal(r.status, 200);
   const raw = await get('preinscripciones', sha('sindesc@example.com'));
-  assert.equal(raw.privacidad.version, '2.2'); assert.equal(raw.privacidad.casillas.privacidad, true); assert.equal(raw.privacidad.casillas.whatsapp, false);
+  assert.equal(raw.privacidad.version, PRIV_VERSION); assert.equal(raw.privacidad.casillas.privacidad, true); assert.equal(raw.privacidad.casillas.whatsapp, false);
 });
 test('páginas: sin analítica de terceros, información básica en los cuatro formularios y casillas opcionales sin marcar', async () => {
   const { readFileSync } = await import('node:fs');

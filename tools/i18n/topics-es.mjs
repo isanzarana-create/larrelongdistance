@@ -26,14 +26,14 @@ export default {
         '<strong>300 plazas</strong>. Cuota: <strong>185 €</strong> individual y <strong>135 €</strong> por participante en relevos; con los gastos de gestión y el seguro de accidentes, obligatorios, <strong>217,14 €</strong> y <strong>164,64 €</strong>.'
       ]],
       ['Código Cero', [
-        'Lo que entra contigo en el monte, sale contigo del monte. En autosuficiencia, eso incluye cada envoltorio: quien carga con su comida, carga también con sus residuos. Abandonar cualquier residuo en el recorrido se sanciona.'
+        'Lo que entra contigo en el monte, sale contigo del monte. En autosuficiencia, eso incluye cada envoltorio: quien carga con su comida, carga también con sus residuos. Abandonar cualquier residuo en el recorrido supone la descalificación.'
       ]],
       ['¿Es para ti?', [
         'Ultra Trail Larre® no es una carrera de iniciación. Pide 18 años cumplidos, experiencia previa en carreras de montaña de larga distancia, cabeza fría de madrugada y aceptar el Código Cero. Si prefieres repartir la distancia, la autosuficiencia también se vive en equipo: mira la modalidad <a href="/relevos/">por relevos</a>.'
       ]]
     ],
     faq: [
-      ['¿Hay avituallamientos en Ultra Trail Larre®?', 'No. Es una prueba en autosuficiencia: la organización no presta avituallamiento durante el recorrido. Cada corredor lleva lo que necesita. La única ayuda de la organización es la bolsa de vida de Cabredo (km 106,6), con tu propio material: la entregas en la salida, con 40 litros como máximo, y la recuperas en meta.'],
+      ['¿Hay avituallamientos en Ultra Trail Larre®?', 'No. Es una prueba en autosuficiencia: la organización no presta avituallamiento durante el recorrido. Cada corredor lleva lo que necesita. La organización sí traslada la bolsa de vida de Cabredo (km 106,6), con tu propio material: la entregas en la salida, con 40 litros como máximo, y la recuperas en meta.'],
       ['¿Qué pasa si abandono?', 'La organización solo recoge a quien se retira en un núcleo de población del recorrido o cercano a él, nunca en el monte. Si abandonas, sigue por tus medios hasta la localidad más próxima y avisa a la organización. Ante una lesión o un riesgo para tu integridad, llama al 112 (SOS Deiak).'],
       ['¿Puede ayudarme alguien durante la carrera?', 'Solo en los <a href="/asistencia-externa/">puntos habilitados</a>: Peñacerrada, Laguardia, Santa Cruz de Campezo y Agurain. Recibir asistencia externa fuera de ellos es causa de descalificación, según el reglamento.'],
       ['¿Está señalizado el recorrido?', 'No. La navegación forma parte de la prueba: cada corredor se orienta con el track oficial (GPX), que puedes descargar desde la página de la ruta.'],
@@ -61,7 +61,7 @@ export default {
       ['Cómo se inscribe un equipo', [
         'Cada integrante se preinscribe por separado, indicando la modalidad «relevos» y el mismo nombre de equipo. Cada uno debe cumplir individualmente los requisitos de participación: 18 años cumplidos y experiencia previa en carreras de montaña de larga distancia.',
         'La cuota es de <strong>135 € por participante</strong> (405 € un equipo de 3; 540 € un equipo de 4). Con los gastos de gestión y el seguro de accidentes, obligatorios, el total es de <strong>164,64 € por participante</strong>: 493,92 € un equipo de 3 y 658,56 € un equipo de 4. La preinscripción, sin pago, está abierta desde el 1 de diciembre de 2026 y no garantiza plaza; la inscripción, con pago, se abre el 2 de enero de 2027 y la plaza se confirma al pagar.',
-        'La persona que gestione la inscripción del equipo actúa como interlocutora con la organización. Cada integrante responde individualmente del reglamento, y un incumplimiento grave puede afectar a todo el equipo.'
+        'La persona que gestione la inscripción del equipo actúa como interlocutora con la organización. Cada integrante responde individualmente del reglamento, y las sanciones deportivas se aplican a todo el equipo.'
       ]]
     ],
     faq: [
@@ -86,7 +86,7 @@ export default {
         'Al terminar recibes por correo un <strong>código de referencia</strong>. Guárdalo: lo necesitarás para cualquier consulta. La preinscripción no garantiza plaza y no supone aceptar el reglamento.'
       ]],
       ['Fase 2 · Inscripción con pago (desde el 2 de enero de 2027)', [
-        'La inscripción, con pago, se abre el <strong>2 de enero de 2027</strong>. La plaza se confirma al pagar, y al completar la inscripción aceptas expresamente el <a href="/reglamento/">reglamento</a> y el Código Cero (artículo 7).',
+        'La inscripción, con pago, se abre el <strong>2 de enero de 2027</strong>. La plaza se confirma al pagar, y al completar la inscripción aceptas expresamente el <a href="/reglamento/">reglamento</a> y el Código Cero (artículo 20).',
         'Si te preinscribiste, pagas introduciendo el <strong>código de referencia</strong> que recibiste por correo. Si no te preinscribiste, puedes inscribirte y pagar directamente desde el 2 de enero, mientras queden plazas. Los preinscritos no tienen un plazo de pago propio: pagan igual que el resto, hasta que se agoten las inscripciones.',
         'Al inscribirte se pide el DNI u otro documento identificativo y marcas la casilla del <a href="#seguro-obligatorio">seguro de accidentes</a>, obligatorio (artículo 11).'
       ]],
@@ -98,13 +98,13 @@ export default {
         'Es una prueba en <a href="/autosuficiencia/">autosuficiencia</a>: no hay avituallamientos de la organización, ni para corredores individuales ni para equipos.'
       ]],
       ['Plazas', [
-        'Hay <strong>300 plazas</strong>, que se adjudican por orden de pago. No hay reserva de dorsales ni carta de motivación.'
+        'Hay <strong>300 plazas</strong>, que se adjudican por orden de pago. La inscripción se cierra el <strong>30 de septiembre de 2027</strong>, o antes si se agotan. No hay reserva de dorsales ni carta de motivación.'
       ]],
       ['Requisitos para participar', [
         'Tener <strong>18 años cumplidos</strong> en la fecha de la prueba, experiencia previa en carreras de montaña de larga distancia (no es una prueba de iniciación), aceptar el reglamento y el Código Cero, y aceptar el <a href="#seguro-obligatorio">seguro de accidentes</a>. En relevos, cada integrante cumple los requisitos de forma individual (artículos 6 y 8 del <a href="/reglamento/">reglamento</a>).'
       ]],
       ['Bajas, cancelación y cesión del dorsal', [
-        'La cuota no se devuelve, salvo por las causas médicas del reglamento: el 50 % por lesión, operación, hospitalización o enfermedad grave, hasta el 15 de octubre de 2027, y el 100 % por embarazo, hasta la salida. Los gastos de gestión no se devuelven en estos casos, y el seguro de accidentes solo si la aseguradora lo reembolsa. Puedes ceder tu dorsal a otra persona hasta el 30 de septiembre de 2027, por el procedimiento oficial (artículo 17).',
+        'La cuota no se devuelve, salvo si la prueba se cancela o cambia de forma sustancial (artículo 16) o por las causas médicas del reglamento: el 50 % por fractura o rotura, operación, hospitalización o enfermedad grave, hasta el 15 de octubre de 2027, y el 100 % por embarazo, hasta la salida. Los gastos de gestión no se devuelven en estos casos, y el seguro de accidentes solo si la aseguradora lo reembolsa. Puedes ceder tu dorsal a otra persona hasta el 30 de septiembre de 2027, por el procedimiento oficial (artículo 17).',
         'La inscripción <strong>no incluye un seguro de cancelación</strong>. La organización lo ofrecerá a la mayor brevedad posible, con carácter voluntario, e informará por correo a todos los inscritos (artículo 17.4).',
         'Si la organización cancela la prueba antes del 1 de mayo de 2027, devuelve el importe íntegro. Desde esa fecha, eliges entre la devolución íntegra y un bono del mismo valor para la siguiente edición; si no contestas en 30 días, recibes el bono (artículo 16).'
       ]]
@@ -115,7 +115,7 @@ export default {
       ['¿La preinscripción garantiza plaza?', 'No. La preinscripción no garantiza plaza: la plaza se confirma al pagar la inscripción, que se abre el 2 de enero de 2027. Las 300 plazas se adjudican por orden de pago.'],
       ['¿Puedo inscribirme sin haberme preinscrito?', 'Sí. Desde el 2 de enero de 2027 puedes inscribirte y pagar directamente, mientras queden plazas.'],
       ['Me preinscribí: ¿cómo pago?', 'Desde el 2 de enero de 2027, introduciendo el código de referencia que recibiste por correo al preinscribirte. No hay un plazo de pago propio para preinscritos: pagas igual que el resto, hasta que se agoten las inscripciones.'],
-      ['¿Me devuelven la cuota si no puedo correr?', 'Solo por las causas médicas del <a href="/reglamento/#art-17">artículo 17 del reglamento</a>, con justificante: el 50 % de la cuota por fractura o rotura, operación, hospitalización o enfermedad grave, hasta el 15 de octubre de 2027, y el 100 % por embarazo, hasta la salida. Los gastos de gestión no se devuelven. En los demás casos puedes ceder tu dorsal a otra persona hasta el 30 de septiembre de 2027. Si la organización cancela la prueba antes del 1 de mayo de 2027, te devuelve el importe íntegro, con los gastos de gestión; después, eliges entre la devolución y un bono para la siguiente edición.'],
+      ['¿Me devuelven la cuota si no puedo correr?', 'Si la baja es tuya, solo por las causas médicas del <a href="/reglamento/#art-17">artículo 17 del reglamento</a>, con justificante: el 50 % de la cuota por fractura o rotura, operación, hospitalización o enfermedad grave, hasta el 15 de octubre de 2027, y el 100 % por embarazo, hasta la salida. Los gastos de gestión no se devuelven. En los demás casos puedes ceder tu dorsal a otra persona hasta el 30 de septiembre de 2027. Si la organización cancela la prueba, o la cambia de forma sustancial y decides darte de baja, antes del 1 de mayo de 2027 te devuelve el importe íntegro, con los gastos de gestión; después, eliges entre la devolución y un bono para la siguiente edición.'],
       ['¿Necesito estar federado/a?', 'No. Y si lo estás, tienes que aceptar igualmente el seguro de accidentes de la prueba: es obligatorio para todos, sin excepciones.'],
       ['¿Necesito mi propio seguro de responsabilidad civil?', 'No es obligatorio y no tienes que acreditar nada. El de la prueba va incluido con el dorsal y cubre la responsabilidad de la organización, no los daños que causes tú a otras personas.'],
       ['¿Qué pasa si no marco la casilla del seguro de accidentes?', 'No puedes completar la inscripción ni participar (artículo 11).'],
@@ -195,13 +195,13 @@ export default {
     h1: 'Asistencia externa: puntos habilitados',
     lead: 'Familiares y acompañantes solo pueden asistir a un corredor de Ultra Trail Larre® en cuatro puntos: Peñacerrada, Laguardia, Santa Cruz de Campezo y Agurain. Fuera de ellos no se puede prestar ni recibir asistencia externa.',
     media: { lang: 'es', label: 'Mapa animado de los puntos habilitados para asistencia externa', alt: 'Recorrido de 227 km con salida y meta en Vitoria-Gasteiz y asistencia externa permitida en Peñacerrada (km 57), Laguardia (km 80), Santa Cruz de Campezo (km 121) y Agurain (km 150). Dos controles por definir.', pdf: 'Descargar en PDF', png: 'Descargar imagen', gpx: 'Track GPX' },
-    table: { title: 'Los puntos, kilómetro a kilómetro', cols: ['Km', 'Punto', 'Asistencia'], rows: [['0', 'Vitoria-Gasteiz', 'Salida y meta'], ['57', 'Peñacerrada', 'Permitida', 1], ['80', 'Laguardia', 'Permitida', 1], ['107', 'Cabredo · corte y bolsa de vida', 'Por confirmar'], ['121', 'Santa Cruz de Campezo', 'Permitida', 1], ['150', 'Agurain', 'Permitida', 1], ['—', 'Dos controles por definir', 'Por confirmar']] },
+    table: { title: 'Los puntos, kilómetro a kilómetro', cols: ['Km', 'Punto', 'Asistencia'], rows: [['0', 'Vitoria-Gasteiz', 'Salida y meta'], ['57', 'Peñacerrada', 'Permitida', 1], ['80', 'Laguardia', 'Permitida', 1], ['107', 'Cabredo · corte y bolsa de vida', 'No permitida por ahora'], ['121', 'Santa Cruz de Campezo', 'Permitida', 1], ['150', 'Agurain', 'Permitida', 1], ['—', 'Dos controles por definir', 'No permitida por ahora']] },
     sections: [
       ['Recuerda', [
-        '<strong>Solo en estos puntos.</strong> Fuera de ellos no se puede prestar ni recibir asistencia externa. Hacerlo es causa de descalificación del corredor.',
+        '<strong>Solo en estos puntos.</strong> Fuera de ellos no se puede prestar ni recibir asistencia externa. Recibirla es causa de descalificación del corredor.',
         '<strong>Sin avituallamiento.</strong> La organización no ofrece comida ni bebida durante el recorrido.',
         '<strong>Todos los controles.</strong> Es obligatorio pasar por ellos en el orden y el sentido del recorrido.',
-        '<strong>Código Cero.</strong> No dejes ningún residuo.',
+        '<strong>Código Cero.</strong> No dejes ningún residuo: supone la descalificación.',
         '<strong>Si te retiras, ve a un pueblo y avisa.</strong> La organización solo recoge en núcleos de población, nunca en el monte. Emergencias: 112.'
       ], 'recuerda'],
       ['Información sujeta a cambios', [

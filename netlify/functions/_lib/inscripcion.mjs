@@ -54,7 +54,7 @@ export const insCfg = () => ({
   stripeKey: process.env.STRIPE_SECRET_KEY || '',
   webhookSecret: process.env.STRIPE_WEBHOOK_SECRET || '',
   opens: process.env.INSCRIPCION_ABRE || '2027-01-02T00:00:00+01:00',
-  closes: process.env.INSCRIPCION_CIERRA || '2027-10-15T23:59:59+02:00',
+  closes: process.env.INSCRIPCION_CIERRA || '2027-09-30T23:59:59+02:00',
   capacity: Number(process.env.INSCRIPCION_PLAZAS || 300),
   feeSolo: Number(process.env.CUOTA_INDIVIDUAL || CUOTA.individual),
   feeRelay: Number(process.env.CUOTA_RELEVOS || CUOTA.relevos),
@@ -158,6 +158,7 @@ export function validateIns(raw) {
   f.observaciones = clean(raw.observaciones, 1000);
   const yes = (v) => v === 'si' || v === true;
   if (!yes(raw.aceptaReglamento)) bad.aceptaReglamento = 'consent';
+  if (!yes(raw.aceptaAptitud)) bad.aceptaAptitud = 'consent';
   if (!yes(raw.aceptaSeguro)) bad.aceptaSeguro = 'consent';
   if (!yes(raw.aceptaNoReembolso)) bad.aceptaNoReembolso = 'consent';
   if (!yes(raw.consentimiento)) bad.consentimiento = 'consent';

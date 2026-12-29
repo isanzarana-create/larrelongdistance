@@ -8,7 +8,7 @@ import { randomUUID } from 'node:crypto';
 import { insCfg, stripe, isTestKey, validateIns, occupancy, holds, equipoId, reservarHuecos, liberarHuecos, keyOf, docKey, dataPrint, get, getStrict, setStrict, cents, gestionDe, ivaRateId } from './_lib/inscripcion.mjs';
 import { newCode } from './_lib/code.mjs';
 import { hayClave } from './_lib/cifrado.mjs';
-import { prueba } from './_lib/legal.mjs';
+import { prueba, REG_VERSION } from './_lib/legal.mjs';
 import { EXCLUIDOS } from './_lib/pagos.mjs';
 
 export const config = { path: '/api/inscripcion' };
@@ -162,7 +162,7 @@ export default async (req, ctx) => {
     return falla(502, 'server');
   }
 
-  const record = { ...f, ref, lang, huella, estado: 'pendiente', importe: amount, importeCuota: cuota, importeGestion: gestion, importeSeguro: seguro, costeSeguro: c.accidentes.coste, seguroPendiente: !seguro, importeCancelacion: cancelacion, costeCancelacion: cancelacion ? c.cancelacion.coste : 0, sesion: session.id, huecos, url: session.url, caduca: new Date(expires * 1000).toISOString(), privacidad: prueba(new Date(now).toISOString(), { reglamento: true, seguro: true, noReembolso: true, privacidad: true, permisoImagen: f.permisoImagen, nombreMapa: f.nombreMapa, novedades: f.novedades, merch: f.merch }), creada: prev?.creada || new Date(now).toISOString(), actualizada: new Date(now).toISOString() };
+  const record = { ...f, ref, lang, huella, estado: 'pendiente', importe: amount, importeCuota: cuota, importeGestion: gestion, importeSeguro: seguro, costeSeguro: c.accidentes.coste, seguroPendiente: !seguro, importeCancelacion: cancelacion, costeCancelacion: cancelacion ? c.cancelacion.coste : 0, sesion: session.id, huecos, url: session.url, caduca: new Date(expires * 1000).toISOString(), reglamento: { version: REG_VERSION, idioma: lang, fecha: new Date(now).toISOString() }, privacidad: prueba(new Date(now).toISOString(), { reglamento: true, aptitud: true, seguro: true, noReembolso: true, privacidad: true, permisoImagen: f.permisoImagen, nombreMapa: f.nombreMapa, novedades: f.novedades, merch: f.merch }), creada: prev?.creada || new Date(now).toISOString(), actualizada: new Date(now).toISOString() };
   try {
     await setStrict('inscripciones', key, record);
     await setStrict('inscripciones-documento', docKey(f.documento), { key });

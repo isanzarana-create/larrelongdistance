@@ -5,7 +5,8 @@
  * Uso: node tools/make-pdfs.mjs   (necesita Playwright con Chromium; en un
  * entorno sin Chromium descargable, exporta CHROME_PATH=/ruta/a/chrome)
  */
-import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, copyFileSync } from 'node:fs';
+import { REG_VERSION } from '../netlify/functions/_lib/legal.mjs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
@@ -47,7 +48,7 @@ function render(lang, L) {
   const linkMap = { priv: `${H.origen}${LANGS[lang].paths.priv}`, aviso: `${H.origen}${LANGS[lang].paths.aviso}` };
   const body = L.sections.map(([h, paras]) => `<h2>${esc(h)}</h2>${paras.map((p) => `<p>${fill(p, linkMap)}</p>`).join('')}`).join('');
   return `<!doctype html><html lang="${lang}"><meta charset="utf-8"><title>Ultra Trail Larre® · ${esc(L.title)}</title><style>${CSS}</style><body>
-<div class="cover"><div class="brand">Ultra Trail Larre®</div><h1>${esc(L.title)}</h1><div class="meta">${esc(l.ed)} · ${esc(LANGS[lang].legal.updated)}: ${esc(L.date)}</div></div>
+<div class="cover"><div class="brand">Ultra Trail Larre®</div><h1>${esc(L.title)}</h1><div class="meta">${esc(l.ed)} · ${{ es: 'Versión', eu: 'Bertsioa', en: 'Version' }[lang]} ${REG_VERSION} · ${esc(LANGS[lang].legal.updated)}: ${esc(L.date)}</div></div>
 ${body}
 <div class="foot">${H.origen.replace('https://', '')} · <a href="mailto:${H.email}">${H.email}</a> · Instagram @${H.instagram}</div></body></html>`;
 }
@@ -65,5 +66,7 @@ for (const lang of ['es', 'eu', 'en']) {
   const out = resolve(PUB, `descargas/ultra-trail-larre-reglamento-${lang}.pdf`);
   await p.pdf({ path: out, format: 'A4', printBackground: true, preferCSSPageSize: true });
   console.log(out.replace(ROOT + '/', ''));
+  // Copia fija de cada versión: es la que acepta cada corredor. Se rehace mientras la versión no se haya publicado; nunca se tocan las anteriores.
+  copyFileSync(out, resolve(PUB, `descargas/ultra-trail-larre-reglamento-v${REG_VERSION}-${lang}.pdf`));
 }
 await b.close();
