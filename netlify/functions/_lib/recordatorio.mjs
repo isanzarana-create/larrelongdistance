@@ -13,7 +13,7 @@ import { tarifas } from './apertura.mjs';
 import { recordatorioEmail } from './emails-recordatorio.mjs';
 
 const ENVIADOS = 'recordatorio-enviados';
-const MUESTRA_V = '2'; // subir para que la muestra vuelva a salir tras cambiar el correo
+const MUESTRA_V = '3'; // subir para que la muestra vuelva a salir tras cambiar el correo
 const LOTE = 100; const POR_VUELTA = 300;
 export const DESDE = '2026-12-30T19:00:00+01:00';
 

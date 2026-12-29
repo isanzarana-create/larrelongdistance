@@ -8,7 +8,7 @@ Genera en public/correo/ (se sirven desde https://ultratraillarre.org/correo/):
   perfil.png              perfil de desnivel con salida/meta y controles confirmados (sin texto traducible).
   stories-{es,eu,en}.png  imagen 1080x1920 para compartir en stories («Estoy dentro»).
   apertura-{es,eu,en}.gif cabecera animada del correo del 2 de enero a los preinscritos (misma animación, otro titular).
-  recordatorio-{es,eu,en}.gif cabecera animada del recordatorio previo a la apertura (fecha y hora como titular).
+  recordatorio-inter-{es,eu,en}.gif cabecera animada del recordatorio previo a la apertura (fecha y hora como titular).
   (pagos-mini.png, las siete formas de pago en un solo color, sale de simple-icons (CC0) y bizum.svg; no lo genera este script.)
 
 Datos: tools/data/ruta.json y tools/data/hechos.json (única fuente de cifras).
@@ -34,17 +34,17 @@ KM = H['km']; DPLUS = H['desnivelPositivo']
 def thousands(n, lang): return f'{n:,}'.replace(',', ',' if lang == 'en' else '.')
 
 # Titular y etiqueta de cada cabecera animada, según el correo.
-KINDS = {'dentro': ('hero', 'tag', 'hero'), 'apertura': ('heroAp', 'tagAp', 'apertura'), 'recordatorio': ('heroRe', 'tagRe', 'recordatorio')}
+KINDS = {'dentro': ('hero', 'tag', 'hero'), 'apertura': ('heroAp', 'tagAp', 'apertura'), 'recordatorio': ('heroRe', 'tagRe', 'recordatorio-inter')}
 TXT = {
     'es': {'hero': ['ESTÁS', 'DENTRO.'], 'tag': '[ PLAZA CONFIRMADA ]', 'ed': 'I EDICIÓN · 2027', 'date': '29 OCT—1 NOV 2027',
            'coord': '42.8439° N · 2.6766° O', 'gain': 'DESNIVEL', 'dist': 'DISTANCIA',
-           'heroAp': ['ES TU', 'MOMENTO.'], 'tagAp': '[ INSCRIPCIÓN ABIERTA ]', 'heroRe': ['2 ENERO', '00:00 H'], 'tagRe': '[ ABRE LA INSCRIPCIÓN ]', 'story': ['ESTOY', 'DENTRO.'], 'storySub': 'I Edición · 29 de octubre—1 de noviembre de 2027'},
+           'heroAp': ['ES TU', 'MOMENTO.'], 'tagAp': '[ INSCRIPCIÓN ABIERTA ]', 'heroRe': ['2 enero', '00:00 h'], 'tagRe': 'Abre la inscripción', 'story': ['ESTOY', 'DENTRO.'], 'storySub': 'I Edición · 29 de octubre—1 de noviembre de 2027'},
     'eu': {'hero': ['BARRUAN', 'ZAUDE.'], 'tag': '[ PLAZA BERRETSITA ]', 'ed': 'I. EDIZIOA · 2027', 'date': '2027 URR 29—AZA 1',
            'coord': '42.8439° N · 2.6766° M', 'gain': 'DESNIBELA', 'dist': 'DISTANTZIA',
-           'heroAp': ['IRITSI', 'DA.'], 'tagAp': '[ IZEN-EMATEA ZABALIK ]', 'heroRe': ['URT. 2', '00:00'], 'tagRe': '[ IZEN-EMATEA IREKIKO DA ]', 'story': ['BARRUAN', 'NAGO.'], 'storySub': 'I. Edizioa · 2027ko urriaren 29tik azaroaren 1era'},
+           'heroAp': ['IRITSI', 'DA.'], 'tagAp': '[ IZEN-EMATEA ZABALIK ]', 'heroRe': ['Urtarrilak 2', '00:00'], 'tagRe': 'Izen-ematea irekiko da', 'story': ['BARRUAN', 'NAGO.'], 'storySub': 'I. Edizioa · 2027ko urriaren 29tik azaroaren 1era'},
     'en': {'hero': ["YOU'RE", 'IN.'], 'tag': '[ PLACE CONFIRMED ]', 'ed': '1ST EDITION · 2027', 'date': '29 OCT—1 NOV 2027',
            'coord': '42.8439° N · 2.6766° W', 'gain': 'ELEVATION', 'dist': 'DISTANCE',
-           'heroAp': ["IT'S", 'TIME.'], 'tagAp': '[ REGISTRATION OPEN ]', 'heroRe': ['2 JAN', '00:00'], 'tagRe': '[ REGISTRATION OPENS ]', 'story': ["I'M", 'IN.'], 'storySub': '1st Edition · 29 October—1 November 2027'},
+           'heroAp': ["IT'S", 'TIME.'], 'tagAp': '[ REGISTRATION OPEN ]', 'heroRe': ['2 January', '00:00'], 'tagRe': 'Registration opens', 'story': ["I'M", 'IN.'], 'storySub': '1st Edition · 29 October—1 November 2027'},
 }
 CONTROLS = [('penacerrada', 'PEÑACERRADA'), ('laguardia', 'LAGUARDIA'), ('campezo', 'CAMPEZO'), ('agurain', 'AGURAIN')]
 
@@ -88,7 +88,9 @@ def path(ctx, P, f):
     ctx.line_to(*end)
     return end
 
+LIGERA = False  # recordatorio: todo en Inter y peso normal
 def font(ctx, fam, size, bold=False):
+    if LIGERA: fam, bold = SANS, False
     ctx.select_font_face(fam, cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_BOLD if bold else cairo.FONT_WEIGHT_NORMAL)
     ctx.set_font_size(size)
 
@@ -189,7 +191,7 @@ def hero_frame(lang, prog, title_t, base_layer=None, kind='dentro'):
     text(ctx, T['date'], 56, y0 + 240, MONO, 22, rgb(GRAN), True, track=.06)
     # titular gigante (sangra por la derecha, como la marquesina de la web)
     l1, l2 = T[KINDS[kind][0]]
-    size = 196
+    size = 196 if kind != 'recordatorio' else 168
     base_y = HH - 56
     if title_t <= 0:
         outline(ctx, l1, 44, base_y - size * .86, SANS, size, rgb(INK, .28), 2, -.035)
@@ -203,6 +205,8 @@ def hero_frame(lang, prog, title_t, base_layer=None, kind='dentro'):
     return surface_to_pil(sf)
 
 def make_hero(lang, kind='dentro'):
+    global LIGERA
+    LIGERA = kind == 'recordatorio'
     frames, durs = [], []
     frames.append(hero_frame(lang, 1.0, 1.0, kind=kind)); durs.append(3200)     # composición completa (Outlook)
     frames.append(hero_frame(lang, 0.0, 0.0, kind=kind)); durs.append(350)      # apagado
@@ -215,12 +219,15 @@ def make_hero(lang, kind='dentro'):
     # el último fotograma es idéntico al primero: el bucle no salta
     pal_src = frames[0].quantize(colors=96, method=Image.Quantize.MEDIANCUT)
     q = [f.quantize(palette=pal_src, dither=Image.Dither.NONE) for f in frames]
+    LIGERA = False
     out = os.path.join(OUT, f'{KINDS[kind][2]}-{lang}.gif')
     q[0].save(out, save_all=True, append_images=q[1:], duration=durs, loop=0, optimize=True, disposal=1)
     return out
 
 # ---------- perfil de desnivel ----------
-def make_profile():
+def make_profile(ligera=False):
+    global LIGERA
+    LIGERA = ligera
     W, Hh = 1200, 420
     sf = cairo.ImageSurface(cairo.FORMAT_ARGB32, W, Hh); ctx = cairo.Context(sf)
     ctx.set_source_rgba(*rgb(PAPER)); ctx.paint()
@@ -258,7 +265,8 @@ def make_profile():
         text(ctx, f'{kmv:.0f}', X(kk), Hh - B - 12, MONO, 15, rgb(INK2), align='c')
     for kk, lab in ((0, 'LA FLORIDA'), (n - 1, '')):
         ctx.rectangle(X(kk) - 7, Y(prof[int(kk)]) - 7, 14, 14); ctx.set_source_rgba(*rgb(INK)); ctx.fill()
-    out = os.path.join(OUT, 'perfil.png')
+    LIGERA = False
+    out = os.path.join(OUT, 'perfil-inter.png' if ligera else 'perfil.png')
     surface_to_pil(sf).quantize(colors=64, method=Image.Quantize.MEDIANCUT).save(out, optimize=False)
     return out
 
@@ -297,4 +305,5 @@ if __name__ == '__main__':
         if 'recordatorio' in only: print(make_hero(lang, 'recordatorio'))
         if 'stories' in only: print(make_story(lang))
     if 'perfil' in only: print(make_profile())
+    if 'recordatorio' in only: print(make_profile(True))
     for f in sorted(os.listdir(OUT)): print(f, os.path.getsize(os.path.join(OUT, f)) // 1024, 'KB')
