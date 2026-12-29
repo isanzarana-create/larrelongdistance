@@ -7,7 +7,7 @@
 4. Stripe avisa a `POST /api/stripe-webhook` (firmado). **Solo ahí** la inscripción pasa a «pagada», se envía el correo al corredor y el aviso a Ignacio, y se marca el código de preinscripción como usado.
 5. El corredor vuelve a `/inscripcion/confirmacion/`, que muestra el estado.
 
-El código no fija los métodos de pago, salvo dos que excluye: Klarna (decisión de Ignacio, 17 dic 2026) y, de momento, PayPal (28 dic 2026; ver más abajo). Los demás se activan y desactivan en el panel de Stripe, sin tocar la web.
+El código no fija los métodos de pago, salvo dos que excluye: Klarna (decisión de Ignacio, 17 dic 2026) y PayPal (descartado, 29 dic 2026). Los demás se activan y desactivan en el panel de Stripe, sin tocar la web.
 
 ## Pasos de Ignacio (en este orden)
 
@@ -17,7 +17,7 @@ El código no fija los métodos de pago, salvo dos que excluye: Klarna (decisió
    - URL: `https://ultratraillarre.org/api/stripe-webhook`. Para probar en una previsualización, usa la URL de la previsualización.
    - Eventos: `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `checkout.session.async_payment_failed`, `checkout.session.expired`, `charge.refunded`, `charge.dispute.created`.
    - Copia el **secreto de firma** `whsec_…`.
-3. **Configuración → Métodos de pago**. Activa Tarjetas, Apple Pay, Google Pay, Bizum (pide aprobación y tu DNI en Configuración → Impuestos), iDEAL | Wero y PayPal (conecta tu cuenta PayPal Business; ver más abajo).
+3. **Configuración → Métodos de pago**. Activa Tarjetas, Apple Pay, Google Pay, Bizum (pide aprobación y tu DNI en Configuración → Impuestos) e iDEAL | Wero. PayPal, no: está descartado.
 4. **Configuración → Empresa → Datos públicos**. Revisa el nombre que verá el corredor y el texto del extracto bancario, por ejemplo `ULTRA TRAIL LARRE`.
 
 ### B. Netlify → Site configuration → Environment variables
@@ -61,11 +61,7 @@ Las claves las pegas tú en Netlify. Nunca van en el repositorio ni en un chat.
 - **Borrar a un corredor que lo pida.** La clave de su ficha se calcula con `DATOS_CLAVE` puesta en el entorno: `node -e "import('./netlify/functions/_lib/inscripcion.mjs').then(m=>console.log(m.keyOf('correo@ejemplo.com')))"`.
 
 ## PayPal
-**Retirado de la inscripción desde el 28 dic 2026** (decisión de Ignacio): la cuenta está conectada en Stripe, pero PayPal aún revisa la solicitud. No la deshabilites en Stripe. Cuando el panel diga «Habilitado»:
-1. Pon `PAYPAL_ACTIVO = true` en `netlify/functions/_lib/pagos.mjs`.
-2. Ejecuta `node tools/build.mjs`, `npm test` y `node tools/check-seo.mjs --root public`, y publica.
-
-Tienes una cuenta PayPal Business aparte. Lo recomendado es **conectarla dentro de Stripe** (Configuración → Métodos de pago → PayPal). Así PayPal aparece en la misma página de pago y la web no necesita una segunda integración. Puedes elegir que el dinero se liquide en tu saldo de Stripe o en tu saldo de PayPal.
+**Descartado definitivamente** (decisión de Ignacio, 29 dic 2026). Está excluido en `netlify/functions/_lib/pagos.mjs`: no se ofrece aunque siga activo en el panel de Stripe. No volver a proponerlo.
 
 ## Devoluciones
 - Se hacen desde el panel de Stripe. El webhook cambia la columna «Estado» de la hoja: `anulada` si se devuelve todo, `pagada · devuelto X €` si es una parte.

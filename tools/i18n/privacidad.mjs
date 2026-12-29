@@ -2,8 +2,6 @@
 // Manda el castellano. EU: primera pasada técnica, pendiente de la revisión final de Ignacio.
 // Un párrafo puede ser texto, una tabla { h: [cabeceras], r: [[celdas]] } o una lista { l: [puntos] }.
 import { PRIV_VERSION } from '../../netlify/functions/_lib/legal.mjs';
-import { PAYPAL_ACTIVO } from '../../netlify/functions/_lib/pagos.mjs';
-const PP = (t) => (PAYPAL_ACTIVO ? t : ''); // PayPal solo se nombra mientras se ofrezca (ver _lib/pagos.mjs)
 
 const NIF = '72752567W';
 const DOM = 'Ricardo Sacristán 38, 01008';
@@ -101,7 +99,7 @@ export default {
             ['Proveedor del seguimiento GPS', 'Dispositivos, mapa y tiempos', 'Aún sin contratar. Lo identificaremos aquí antes de entregarle ningún dato']] },
           '<strong>6.2. Entidades que deciden por su cuenta sobre tus datos</strong>',
           { h: ['Destinatario', 'Motivo'], r: [
-            [`Stripe, para prevenir el fraude y cumplir sus obligaciones; tu banco, Bizum${PP(', PayPal')} u otro método que elijas`, 'Pago'],
+            [`Stripe, para prevenir el fraude y cumplir sus obligaciones; tu banco, Bizum u otro método que elijas`, 'Pago'],
             ['Belsue Mediación de Seguros, S.L. y la aseguradora que emita cada póliza, que te identificaremos antes de contratarla', 'Contratación y gestión de los seguros'],
             ['Servicios de emergencia, sanitarios y de rescate', 'Atención en caso de accidente'],
             ['Administración tributaria, autoridades que autorizan la prueba, juzgados y policía', 'Obligación legal'],
@@ -260,7 +258,7 @@ export default {
             ['GPS jarraipenaren hornitzailea', 'Gailuak, mapa eta denborak', 'Oraindik kontratatu gabe. Hemen identifikatuko dugu inolako daturik eman aurretik']] },
           '<strong>6.2. Zure datuei buruz beren kabuz erabakitzen duten erakundeak</strong>',
           { h: ['Hartzailea', 'Arrazoia'], r: [
-            [`Stripe, iruzurra prebenitzeko eta bere betebeharrak betetzeko; zure bankua, Bizum${PP(', PayPal')} edo aukeratzen duzun beste ordainbide bat`, 'Ordainketa'],
+            [`Stripe, iruzurra prebenitzeko eta bere betebeharrak betetzeko; zure bankua, Bizum edo aukeratzen duzun beste ordainbide bat`, 'Ordainketa'],
             ['Belsue Mediación de Seguros, S.L. eta poliza bakoitza egiten duen aseguru-etxea, kontratatu aurretik identifikatuko dizuguna', 'Aseguruak kontratatzea eta kudeatzea'],
             ['Larrialdi-, osasun- eta erreskate-zerbitzuak', 'Istripu baten kasuan laguntzea'],
             ['Zerga-administrazioa, proba baimentzen duten agintariak, epaitegiak eta polizia', 'Legezko betebeharra'],
@@ -419,7 +417,7 @@ export default {
             ['GPS tracking provider', 'Devices, map and times', 'Not yet contracted. We will identify it here before giving it any data']] },
           '<strong>6.2. Entities that decide on your data on their own account</strong>',
           { h: ['Recipient', 'Reason'], r: [
-            [`Stripe, to prevent fraud and meet its obligations; your bank, Bizum${PP(', PayPal')} or any other method you choose`, 'Payment'],
+            [`Stripe, to prevent fraud and meet its obligations; your bank, Bizum or any other method you choose`, 'Payment'],
             ['Belsue Mediación de Seguros, S.L. and the insurer issuing each policy, which we will identify to you before it is taken out', 'Taking out and managing insurance'],
             ['Emergency, health and rescue services', 'Assistance in the event of an accident'],
             ['Tax authorities, authorities that authorise the race, courts and police', 'Legal obligation'],
