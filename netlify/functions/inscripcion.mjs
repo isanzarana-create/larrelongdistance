@@ -15,7 +15,7 @@ export const config = { path: '/api/inscripcion' };
 const log = (...a) => console.log('[inscripcion]', ...a);
 const PAGES = {
   es: { form: '/inscripcion/', ok: '/inscripcion/confirmacion/' },
-  eu: { form: '/inscripcion/', ok: '/inscripcion/confirmacion/' },
+  eu: { form: '/eu/izen-ematea/', ok: '/eu/izen-ematea/berrespena/' },
   en: { form: '/en/registration/', ok: '/en/registration/confirmation/' }
 };
 const PRODUCT = {

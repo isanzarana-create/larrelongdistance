@@ -56,7 +56,7 @@ const A = {
     closes: (n) => `Izen-ematea 2027ko irailaren 30era arte dago zabalik, edo ${n} plazak bete arte. Aurre-izen-emateak ez du plazarik gordetzen: ordainketak berresten du.`,
     help: 'Zalantzarik edo arazorik ordainketarekin? Erantzun mezu honi zure kodea aipatuz.',
     legal: 'Mezu hau jasotzen duzu helbide honekin Ultra Trail Larre®-n aurre-izena eman zenuelako eta irekiera-egunean idatziko genizula esan genizulako. Zure datuak gure pribatutasun-politikaren arabera tratatzen ditugu:',
-    pay: '/inscripcion/'
+    pay: '/eu/izen-ematea/'
   },
   en: {
     subject: (c) => `Registration is open · ${c} · Ultra Trail Larre®`,

@@ -407,6 +407,18 @@ test('tras pagar o cancelar se vuelve a la misma web: la preview a la preview y 
   } finally { delete process.env.URL; process.env.STRIPE_SECRET_KEY = 'sk_test_simulada'; process.env.INSCRIPCION_PLAZAS = '3'; }
 });
 
+test('euskera: formulario completo, mismas claves que el castellano y vuelta a su propia página', async () => {
+  const F = (await import('../tools/i18n/inscripcion-form.mjs')).default;
+  const { readFileSync, existsSync } = await import('node:fs');
+  const claves = (o, p = '') => (o && typeof o === 'object' ? Object.keys(o).flatMap((k) => claves(o[k], `${p}.${k}`)) : [p]);
+  assert.deepEqual(claves(F.eu), claves(F.es));
+  assert.ok(existsSync('public/eu/izen-ematea/berrespena/index.html'));
+  const campos = (f) => [...new Set(readFileSync(f, 'utf8').match(/ name="[^"]+"/g))].sort();
+  assert.deepEqual(campos('public/eu/izen-ematea/index.html'), campos('public/inscripcion/index.html'));
+  assert.match(readFileSync('public/eu/izen-ematea/index.html', 'utf8'), /name="idioma" value="eu"/);
+  assert.match(readFileSync('netlify/functions/inscripcion.mjs', 'utf8'), /eu: \{ form: '\/eu\/izen-ematea\/', ok: '\/eu\/izen-ematea\/berrespena\/' \}/);
+});
+
 test('inscripción: el teléfono es obligatorio', async () => {
   const { validateIns } = await import('../netlify/functions/_lib/inscripcion.mjs');
   assert.equal(validateIns(base({ telefono: '' })).bad.telefono, 'phone');

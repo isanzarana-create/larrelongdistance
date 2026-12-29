@@ -33,7 +33,7 @@
 - [English](https://ultratraillarre.org/en/)
 - [Ruta y desnivel](https://ultratraillarre.org/ruta/) · [Ibilbidea](https://ultratraillarre.org/eu/ibilbidea/) · [Route](https://ultratraillarre.org/en/route/)
 - [Autosuficiencia](https://ultratraillarre.org/autosuficiencia/) · [Self-supported](https://ultratraillarre.org/en/self-supported/)
-- [Inscripción: fases, cuotas y plazas](https://ultratraillarre.org/inscripcion/) · [Registration](https://ultratraillarre.org/en/registration/)
+- [Inscripción: fases, cuotas y plazas](https://ultratraillarre.org/inscripcion/) · [Izen-ematea](https://ultratraillarre.org/eu/izen-ematea/) · [Registration](https://ultratraillarre.org/en/registration/)
 - [Relevos](https://ultratraillarre.org/relevos/) · [Relay](https://ultratraillarre.org/en/relay/)
 - [Material obligatorio](https://ultratraillarre.org/material-obligatorio/) · [Mandatory gear](https://ultratraillarre.org/en/mandatory-gear/)
 - [Asistencia externa: puntos habilitados](https://ultratraillarre.org/asistencia-externa/) · [Outside assistance](https://ultratraillarre.org/en/outside-assistance/)

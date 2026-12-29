@@ -313,7 +313,7 @@ test('páginas: sin analítica de terceros, información básica en los cuatro f
   const lee = (p) => readFileSync(new URL(`../public/${p}`, import.meta.url), 'utf8');
   for (const p of ['index.html', 'eu/index.html', 'en/index.html', 'inscripcion/index.html', 'en/registration/index.html', 'voluntarios/index.html', 'politica-privacidad/index.html']) assert.ok(!/cloudflareinsights/.test(lee(p)), p);
   assert.ok(!/cloudflare/i.test(readFileSync(new URL('../netlify.toml', import.meta.url), 'utf8')));
-  for (const [p, n] of [['index.html', 2], ['eu/index.html', 2], ['en/index.html', 2], ['inscripcion/index.html', 1], ['en/registration/index.html', 1], ['voluntarios/index.html', 1], ['eu/boluntarioak/index.html', 1], ['en/volunteers/index.html', 1]]) assert.equal((lee(p).match(/class="rgpd"/g) || []).length, n, p);
+  for (const [p, n] of [['index.html', 2], ['eu/index.html', 2], ['en/index.html', 2], ['inscripcion/index.html', 1], ['en/registration/index.html', 1], ['eu/izen-ematea/index.html', 1], ['voluntarios/index.html', 1], ['eu/boluntarioak/index.html', 1], ['en/volunteers/index.html', 1]]) assert.equal((lee(p).match(/class="rgpd"/g) || []).length, n, p);
   const ins = lee('inscripcion/index.html');
   for (const k of ['permisoImagen', 'nombreMapa', 'novedades']) assert.match(ins, new RegExp(`name="${k}" value="si"><span>`), k);
   for (const p of ['index.html', 'inscripcion/index.html', 'voluntarios/index.html', 'politica-privacidad/index.html', 'reglamento/index.html']) assert.ok(!/nunca (con fines )?comerciales/.test(lee(p)), p);

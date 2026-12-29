@@ -18,9 +18,9 @@ test('reglamento ES/EU/EN: desglose y total del artículo 7', () => {
   }
 });
 test('web: el total acompaña a la cuota y no quedan importes ni textos antiguos', () => {
-  for (const [f, fmt] of [['index.html', es], ['eu/index.html', es], ['en/index.html', en], ['inscripcion/index.html', es], ['en/registration/index.html', en], ['relevos/index.html', es], ['en/relay/index.html', en], ['llms.txt', es]]) {
+  for (const [f, fmt] of [['index.html', es], ['eu/index.html', es], ['en/index.html', en], ['inscripcion/index.html', es], ['eu/izen-ematea/index.html', es], ['en/registration/index.html', en], ['relevos/index.html', es], ['en/relay/index.html', en], ['llms.txt', es]]) {
     const t = txt(f); assert.ok(t.includes(fmt(totalDe('relevos'))), f);
   }
-  for (const f of ['reglamento/index.html', 'eu/araudia/index.html', 'en/rules/index.html', 'inscripcion/index.html', 'en/registration/index.html', 'relevos/index.html', 'autosuficiencia/index.html', 'index.html', 'llms.txt'])
+  for (const f of ['reglamento/index.html', 'eu/araudia/index.html', 'en/rules/index.html', 'inscripcion/index.html', 'eu/izen-ematea/index.html', 'en/registration/index.html', 'relevos/index.html', 'autosuficiencia/index.html', 'index.html', 'llms.txt'])
     assert.doesNotMatch(txt(f), /194[.,]25|141[.,]75|complementari|dos seguros obligatorios|two mandatory insurances|cotizaci|kotizazio|\bquote\b/i, f);
 });
