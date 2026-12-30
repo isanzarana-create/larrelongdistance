@@ -559,6 +559,8 @@ label.seg-acc .seg-s i{border-color:var(--granate);border-radius:9px;transition:
 .seg-nota{margin-top:.9rem;font:400 .75rem/1.5 var(--sans);color:var(--ink-2);max-width:46rem}
 .seg-nota p{margin:0 0 .35rem}
 .seg-nota b{font-weight:600;color:var(--ink)}
+.seg-pie{font-family:var(--mono);margin:1.4rem 0 0;padding:.8rem 0 0;border-top:1px solid var(--line);font-size:.625rem;line-height:1.5;opacity:.75;max-width:none}
+.seg-pie+.rgpd-pie{margin-top:.8rem;padding-top:0;border-top:0}
 @media (prefers-reduced-motion:no-preference){.seg-tick{transition:stroke-dashoffset .35s ease-out}}
 @container (min-width:560px){.seg-g{grid-template-columns:1fr 1.25fr 1fr}.seg .seg-i{align-content:start;padding:1.1rem}.seg-ok .seg-s,.seg-form .seg-acc .seg-s{align-self:start}.seg-ok .seg-s i{width:26px;height:26px}.seg-ok .seg-tick{width:15px;height:15px}}
 /* modalidad y talla: opciones grandes, fáciles de tocar */
