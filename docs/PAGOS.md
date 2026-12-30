@@ -41,7 +41,7 @@ El corredor ve el desglose en euros antes de pagar. Cambiar un precio exige un n
 Las claves las pegas tú en Netlify. Nunca van en el repositorio ni en un chat.
 
 ### C. Ensayo (previsto el 28 dic 2026)
-1. El PR 15 ya está fusionado (28 dic 2026) y su previsualización quedó anticuada. Desde el 30 dic 2026 el ensayo se hace en la previsualización de la rama `ensayo-pagos` (mismo código que la web). En el webhook de prueba de Stripe pon la dirección `/api/stripe-webhook` de esa previsualización. Pon `INSCRIPCION_ABRE` en una fecha pasada (solo en *Deploy Previews*).
+1. El PR 15 ya está fusionado (28 dic 2026) y su previsualización quedó anticuada. Desde el 30 dic 2026 el ensayo se hace en la previsualización de la rama `ensayo-pagos` (mismo código que la web). El 30 dic 2026 Ignacio creó en el entorno de prueba de Stripe el destino «Ensayo vista previa 22» (`https://deploy-preview-22--larrelongdistance.netlify.app/api/stripe-webhook`, los 6 eventos) y puso su secreto en `STRIPE_WEBHOOK_SECRET` solo para *Deploy Previews*. Antes no había destino de prueba: los ensayos anteriores no podían marcar el pago. Pon `INSCRIPCION_ABRE` en una fecha pasada (solo en *Deploy Previews*).
 2. Inscríbete con la tarjeta de prueba `4242 4242 4242 4242`, cualquier fecha futura y cualquier CVC. Prueba también Bizum en modo de prueba.
 3. Comprueba: el correo al corredor, el aviso a ignacio@musubigara.org, la página de confirmación y el pago en Stripe.
 4. Prueba también: cancelar en la página de Stripe, un DNI con la letra mal y un código de preinscripción inventado.
