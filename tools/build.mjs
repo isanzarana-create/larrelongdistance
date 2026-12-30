@@ -311,10 +311,10 @@ function gallery(t) {
 const hiddenFields = (formName, t) => `<input type="hidden" name="form-name" value="${formName}"><input type="hidden" name="idioma" value="${t.lang}"><input type="hidden" name="t" value=""><p class="hp" aria-hidden="true"><label>No rellenar<input type="text" name="bot-field" tabindex="-1" autocomplete="off"></label></p>`;
 
 // Información básica de protección de datos junto al botón de envío (art. 13 RGPD y art. 11 LOPDGDD).
-function capa(t, form) {
+function capa(t, form, pie = false) {
   const C = PRIVACIDAD[t.lang].capa, F = C[form];
   const fila = (k, html) => `<div><dt>${esc(C.k[k])}</dt><dd>${html}</dd></div>`;
-  return `<section class="rgpd" aria-label="${esc(C.h)}"><p class="rgpd-h">${esc(C.h)}</p><dl>${fila('resp', esc(C.resp))}${fila('fin', esc(F.fin))}${fila('base', esc(F.base))}${fila('dest', esc(F.dest))}${fila('der', esc(C.der))}${fila('mas', fill(C.mas, { priv: t.paths.priv }))}</dl></section>`;
+  return `<section class="rgpd${pie ? ' rgpd-pie' : ''}" aria-label="${esc(C.h)}"><p class="rgpd-h">${esc(C.h)}</p><dl>${fila('resp', esc(C.resp))}${fila('fin', esc(F.fin))}${fila('base', esc(F.base))}${fila('dest', esc(F.dest))}${fila('der', esc(C.der))}${fila('ley', esc(C.ley))}${fila('mas', fill(C.mas, { priv: t.paths.priv }))}</dl></section>`;
 }
 
 function preForm(t) {
@@ -691,8 +691,6 @@ ${step(2, `${segBlock(t.lang, true)}
 <div class="ins-checks">
 ${chk('aceptaReglamento', f.aceptaReglamento)}
 ${chk('aceptaAptitud', esc(f.aceptaAptitud))}
-${chk('aceptaNoReembolso', esc(f.aceptaNoReembolso))}
-${capa(t, 'ins')}
 ${chk('consentimiento', fill(f.consent, { priv: t.paths.priv }))}
 ${opt('permisoImagen', esc(f.permisoImagen))}
 ${opt('nombreMapa', esc(f.nombreMapa))}
@@ -707,6 +705,7 @@ ${bib(D, `<p class="bib-num" aria-hidden="true">000</p><p class="bib-name" id="b
 <div class="ins-end">
 <div class="f-err" id="insErr" role="alert" tabindex="-1" hidden></div>
 <div class="ins-act"><p class="ins-total" aria-live="polite"><span>${esc(f.total)}</span> <b id="insTotal">${esc(f.totalVacio)}</b></p><button class="btn btn-line" type="button" id="insPrev" hidden>${esc(f.prev)}</button><button class="btn btn-main" type="submit" data-sending="${esc(f.sending)}"><span class="lbl">${esc(f.next)}</span></button></div>
+${capa(t, 'ins', true)}
 </div>
 </form>
 <script type="application/json" id="insI18n">${JSON.stringify(i18n).replace(/</g, '\\u003c')}</script>

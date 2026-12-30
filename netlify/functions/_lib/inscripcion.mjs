@@ -160,7 +160,6 @@ export function validateIns(raw) {
   if (!yes(raw.aceptaReglamento)) bad.aceptaReglamento = 'consent';
   if (!yes(raw.aceptaAptitud)) bad.aceptaAptitud = 'consent';
   if (!yes(raw.aceptaSeguro)) bad.aceptaSeguro = 'consent';
-  if (!yes(raw.aceptaNoReembolso)) bad.aceptaNoReembolso = 'consent';
   if (!yes(raw.consentimiento)) bad.consentimiento = 'consent';
   // Seguro de cancelación, opcional. Si ya no hay precio, se avisa: nadie debe creer que lo ha contratado.
   f.seguroCancelacion = yes(raw.seguroCancelacion); if (f.seguroCancelacion && !insCfg().cancelacion.precio) bad.seguroCancelacion = 'unavailable';
