@@ -110,9 +110,13 @@ async function notify(key, rec, paid) {
   const n = paid ?? (await occupancy()).paid;
   const note = rec.exceso ? 'ATENCIÓN: esta inscripción se ha pagado cuando ya estaban cubiertas las plazas (pagos simultáneos). Decide si amplías cupo o devuelves el importe desde Stripe.' : '';
   const skip = { ok: true };
+  // Aviso a la organización por inscripción: apagado por decisión de Ignacio (30/12/2026). Con el plan gratuito de
+  // Resend (100 correos al día) el cupo queda para las confirmaciones; cada inscripción se ve en la hoja «Inscripciones».
+  // Sale siempre si la plaza supera el cupo (pagos simultáneos), o con INSCRIPCION_AVISO=si en Netlify.
+  const avisar = process.env.INSCRIPCION_AVISO === 'si' || rec.exceso;
   const [toRunner, toOrg, sheet] = await Promise.all([
     rec.correoPendiente ? correoCorredor(rec) : skip,
-    rec.avisoPendiente ? sendMail({ to: cfg().notifyTo, replyTo: rec.email, ...insInternal(rec, { paid: n, note }), tags: [{ name: 'tipo', value: 'inscripcion-aviso' }] }) : skip,
+    rec.avisoPendiente && avisar ? sendMail({ to: cfg().notifyTo, replyTo: rec.email, ...insInternal(rec, { paid: n, note }), tags: [{ name: 'tipo', value: 'inscripcion-aviso' }] }) : skip,
     rec.avisoPendiente ? appendInsRow(rec) : { skipped: true }
   ]);
   const out = { ...rec, correoPendiente: !toRunner.ok, avisoPendiente: !toOrg.ok };
