@@ -81,33 +81,7 @@ export default {
     h1: 'Ultra Trail Larre® 2027 registration: pre-registration, payment and places',
     lead: 'Getting a place at Ultra Trail Larre®, the self-supported 227 km ultra-trail with 5,590 m of climbing across the mountains of Álava (Basque Country, Spain), takes two steps: free pre-registration, open since 1 December 2026, and paid registration, which opens on 2 January 2027. Your place is confirmed when you pay. There are 300 places for the first edition, 29 October to 1 November 2027.',
     sections: [
-      ['Step 1 · Pre-registration, no payment (open since 1 December 2026)', [
-        'Pre-register through the <a href="/en/#preinscripcion">form on the home page</a>, solo or as a relay team. We ask for the category and, for relays, the team name; your name, age, sex, email, previous races, whether you hold a mountain federation licence and, if you wish, a short personal description, which does not affect your place.',
-        'You then receive a <strong>reference code</strong> by email. Keep it: you will need it for any query. Pre-registration does not guarantee a place and does not mean accepting the race rules.'
-      ]],
-      ['Step 2 · Paid registration (from 2 January 2027)', [
-        'Paid registration opens on <strong>2 January 2027</strong>. Your place is confirmed on payment, and by completing registration you expressly accept the <a href="/en/rules/">race rules</a> and the Zero Waste Code (article 20).',
-        'If you pre-registered, you pay by entering the <strong>reference code</strong> you received by email. If you did not, you can register and pay directly from 2 January, while places last. Pre-registered runners have no separate payment window: they pay like everyone else, until entries sell out.',
-        'When you register we ask for your ID document and you tick the box for the <a href="#mandatory-insurance">accident insurance</a>, which is mandatory (article 11).'
-      ]],
-      ['Insurance', [], 'mandatory-insurance', 'seguros'],
-      ['Entry fees and what they include', [
-        '<strong>Solo: €217.14 in total.</strong> Entry fee of €185, handling fee of €20.14 and accident insurance of €12.00.',
-        '<strong>Relay: €164.64 in total per runner.</strong> Entry fee of €135, handling fee of €17.64 and accident insurance of €12.00. That is €493.92 for a team of 3 and €658.56 for a team of 4.',
-        'The entry fee and handling fee include VAT. The organiser’s civil liability insurance is included with your bib.',
-        'The race is <a href="/en/self-supported/">self-supported</a>: there are no aid stations, for solo runners or for teams.'
-      ]],
-      ['Places', [
-        'There are <strong>300 places</strong>, allocated in order of payment. Registration closes on <strong>30 September 2027</strong>, or earlier if places run out. No bib reservations and no motivation letter.'
-      ]],
-      ['Who can enter', [
-        'You must be <strong>18 or over</strong> on race day, have previous long-distance mountain racing experience (this is not an entry-level race), accept the race rules and the Zero Waste Code, and accept the <a href="#mandatory-insurance">accident insurance</a>. In a relay team, each runner meets these requirements individually (articles 6 and 8 of the <a href="/en/rules/">race rules</a>).'
-      ]],
-      ['Withdrawals, cancellation and bib transfers', [
-        'Entry fees are not refundable, except if the race is cancelled or substantially changed (article 16) or for the medical reasons in the rules: 50% for a fracture or tear, surgery, hospitalisation or serious illness, until 15 October 2027, and 100% for pregnancy, until the start. The handling fee is not refunded in these cases, and the accident insurance only if the insurer reimburses it. You can transfer your bib to another person until 30 September 2027, through the official procedure (article 17).',
-        'Registration <strong>does not include cancellation insurance</strong>. The organiser will offer it as soon as possible, on an optional basis, and will email all registered runners (article 17.4).',
-        'If the organiser cancels the race before 1 May 2027, you get a full refund. From that date, you choose between a full refund and a voucher of the same value for the next edition; if you do not reply within 30 days, you receive the voucher (article 16).'
-      ]]
+      ['Insurance', [], 'mandatory-insurance', 'seguros']
     ],
     faq: [
       ['When does registration for Ultra Trail Larre® 2027 open?', 'Free pre-registration has been open since 1 December 2026. Paid registration opens on 2 January 2027, and your place is confirmed when you pay.'],
