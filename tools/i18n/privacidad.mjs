@@ -158,7 +158,8 @@ export default {
     },
     capa: {
       h: 'Información básica sobre protección de datos',
-      k: { resp: 'Responsable', fin: 'Finalidad', base: 'Base jurídica', dest: 'Destinatarios', der: 'Derechos', mas: 'Más información' },
+      k: { resp: 'Responsable', fin: 'Finalidad', base: 'Base jurídica', dest: 'Destinatarios', der: 'Derechos', ley: 'Normativa', mas: 'Más información' },
+      ley: 'Reglamento (UE) 2016/679, General de Protección de Datos (RGPD), y Ley Orgánica 3/2018, de Protección de Datos Personales y garantía de los derechos digitales (LOPDGDD).',
       resp: 'Ignacio Martín Sanz Arana (Ultra Trail Larre®).',
       der: 'Acceso, rectificación, supresión, oposición, limitación, portabilidad y retirada del consentimiento, en ignacio@musubigara.org.',
       mas: '<a href="{priv}">Política de privacidad</a> completa.',
@@ -317,7 +318,8 @@ export default {
     },
     capa: {
       h: 'Datuen babesari buruzko oinarrizko informazioa',
-      k: { resp: 'Arduraduna', fin: 'Helburua', base: 'Oinarri juridikoa', dest: 'Hartzaileak', der: 'Eskubideak', mas: 'Informazio gehiago' },
+      k: { resp: 'Arduraduna', fin: 'Helburua', base: 'Oinarri juridikoa', dest: 'Hartzaileak', der: 'Eskubideak', ley: 'Araudia', mas: 'Informazio gehiago' },
+      ley: '(EB) 2016/679 Erregelamendua, Datuak Babesteko Erregelamendu Orokorra (DBEO), eta 3/2018 Lege Organikoa, Datu Pertsonalak Babesteari eta Eskubide Digitalak Bermatzeari buruzkoa.',
       resp: 'Ignacio Martín Sanz Arana (Ultra Trail Larre®).',
       der: 'Sarbidea, zuzenketa, ezabatzea, aurkaratzea, mugatzea, eramangarritasuna eta adostasuna kentzea: ignacio@musubigara.org.',
       mas: '<a href="{priv}">Pribatutasun-politika</a> osoa.',
@@ -476,7 +478,8 @@ export default {
     },
     capa: {
       h: 'Basic information on data protection',
-      k: { resp: 'Controller', fin: 'Purpose', base: 'Legal basis', dest: 'Recipients', der: 'Rights', mas: 'More information' },
+      k: { resp: 'Controller', fin: 'Purpose', base: 'Legal basis', dest: 'Recipients', der: 'Rights', ley: 'Legislation', mas: 'More information' },
+      ley: 'Regulation (EU) 2016/679, General Data Protection Regulation (GDPR), and Spanish Organic Law 3/2018 on Personal Data Protection and Guarantee of Digital Rights (LOPDGDD).',
       resp: 'Ignacio Martín Sanz Arana (Ultra Trail Larre®).',
       der: 'Access, rectification, erasure, objection, restriction, portability and withdrawal of consent, at ignacio@musubigara.org.',
       mas: 'Full <a href="{priv}">privacy policy</a>.',

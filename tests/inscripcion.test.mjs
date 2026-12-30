@@ -40,7 +40,7 @@ const { set } = await import('../netlify/functions/_lib/store.mjs');
 let ip = 1;
 const limpiar = async (email) => { const { del, all } = await import('../netlify/functions/_lib/store.mjs'); const k = lib.keyOf(email); await del('inscripciones-prueba', k); for (const a of ['inscripciones-documento-prueba', 'inscripciones-sesion-prueba']) for (const x of await all(a)) if (x.value.key === k) await del(a, x.key); };
 const post = (data) => ins(new Request('http://x/api/inscripcion', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data) }), { ip: `10.1.0.${ip++}` });
-const base = (o = {}) => ({ idioma: 'es', t: 9000, modalidad: 'individual', equipo: '', codigo: '', nombre: 'Ane', apellidos: 'Etxeberria Ruiz', documento: '12345678Z', nacimiento: '1988-05-04', sexo: 'mujer', email: 'ane@example.com', telefono: '+34 600 000 000', pais: 'España', emergenciaNombre: 'Jon', emergenciaTelefono: '600111222', club: '', seguro: 'licencia', seguroEntidad: 'FVM', seguroNumero: 'A-123', observaciones: '', talla: 'M', corte: 'mujer', conocio: 'instagram', conocioDetalle: '', permisoImagen: 'si', aceptaReglamento: 'si', aceptaAptitud: 'si', aceptaSeguro: 'si', aceptaNoReembolso: 'si', consentimiento: 'si', 'bot-field': '', ...o });
+const base = (o = {}) => ({ idioma: 'es', t: 9000, modalidad: 'individual', equipo: '', codigo: '', nombre: 'Ane', apellidos: 'Etxeberria Ruiz', documento: '12345678Z', nacimiento: '1988-05-04', sexo: 'mujer', email: 'ane@example.com', telefono: '+34 600 000 000', pais: 'España', emergenciaNombre: 'Jon', emergenciaTelefono: '600111222', club: '', seguro: 'licencia', seguroEntidad: 'FVM', seguroNumero: 'A-123', observaciones: '', talla: 'M', corte: 'mujer', conocio: 'instagram', conocioDetalle: '', permisoImagen: 'si', aceptaReglamento: 'si', aceptaAptitud: 'si', aceptaSeguro: 'si', consentimiento: 'si', 'bot-field': '', ...o });
 const send = async (type, object, id = `evt_${Math.random().toString(36).slice(2)}`) => {
   const payload = JSON.stringify({ id, object: 'event', type, data: { object } });
   const header = real.webhooks.generateTestHeaderString({ payload, secret: 'whsec_prueba' });
@@ -48,10 +48,10 @@ const send = async (type, object, id = `evt_${Math.random().toString(36).slice(2
 };
 
 test('validación: DNI con letra incorrecta, menor de edad y aceptaciones', async () => {
-  const r = await post(base({ documento: '12345678A', nacimiento: '2012-01-01', aceptaNoReembolso: '', email: 'x@example.com' }));
+  const r = await post(base({ documento: '12345678A', nacimiento: '2012-01-01', aceptaAptitud: '', email: 'x@example.com' }));
   assert.equal(r.status, 422);
   const j = await r.json();
-  assert.equal(j.fields.documento, 'doc'); assert.equal(j.fields.nacimiento, 'age'); assert.equal(j.fields.aceptaNoReembolso, 'consent');
+  assert.equal(j.fields.documento, 'doc'); assert.equal(j.fields.nacimiento, 'age'); assert.equal(j.fields.aceptaAptitud, 'consent');
   const r3 = await post(base({ permisoImagen: '', email: 'z@example.com' }));
   assert.equal(r3.status, 200, 'sin permiso de imagen también hay inscripción');
   await limpiar('z@example.com');
