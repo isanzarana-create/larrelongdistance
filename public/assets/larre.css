@@ -525,8 +525,10 @@ html:not([data-theme=light]) .m-trail{stroke:var(--a7)}
 .ins-steps .done{border-color:var(--ink);color:var(--ink)}
 .ins-steps [aria-current=step]{border-color:var(--granate);color:var(--ink);font-weight:700}
 .ins-of{margin:.4rem 0 0;font-size:.8rem;color:var(--ink-2)}
-.ins-step .ins-h{margin:0 0 1.4rem;font:700 1.45rem/1.25 var(--mono);letter-spacing:-.01em;text-transform:none;outline:0}
-.ins-sub{margin:2.2rem 0 1rem;font:600 1rem/1.4 var(--mono)}
+.ins-step .ins-h{margin:0 0 1.2rem;font:700 1.2rem/1.25 var(--mono);letter-spacing:-.01em;text-transform:none;outline:0}
+.ins-sub{margin:2rem 0 .9rem;font:600 .875rem/1.4 var(--mono)}
+.ins .f>label,.ins .f>legend,.ins .f legend{font-size:.6875rem}
+.ins .hint{font-size:.6875rem;line-height:1.6}
 .ins-checks{display:grid;gap:.9rem}
 .f-list{gap:.7rem}
 /* seguros: tres piezas y nota en letra pequeña (28 dic 2026) */
@@ -774,7 +776,7 @@ html[data-theme=light] .topic-media video,html[data-theme=light] .topic-media im
 .rgpd dl div{display:grid;grid-template-columns:8.5rem 1fr;gap:.8em}
 .rgpd dt{font-weight:700}
 .rgpd dd{margin:0}
-.rgpd-pie{margin:1.4rem 0 0;padding:.8rem 0 0;border:0;border-top:1px solid var(--line);font-size:.6875rem;line-height:1.5;opacity:.75}
+.rgpd-pie{margin:1.4rem 0 0;padding:.8rem 0 0;border:0;border-top:1px solid var(--line);font-size:.625rem;line-height:1.5;opacity:.75}
 .rgpd-pie dl{gap:.3em}
 .rgpd-pie dl div{grid-template-columns:7rem 1fr;gap:.6em}
 @media (max-width:640px){.rgpd dl div{grid-template-columns:1fr;gap:0}}
