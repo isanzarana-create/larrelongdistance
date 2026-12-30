@@ -496,3 +496,32 @@ test('confirmación: antes de pagar no da datos; pagada, devuelve lo que muestra
   assert.equal(j.estado, 'pagada'); assert.equal(j.talla, 'M'); assert.ok(j.numero >= 1); assert.ok(j.importe > 0);
   assert.deepEqual(Object.keys(j).sort(), ['equipo', 'estado', 'importe', 'modalidad', 'nombre', 'numero', 'ok', 'ref', 'talla']);
 });
+
+// Al límite (petición de Ignacio, 30/12/2026): «todo debe ir perfecto el 2 de enero; ponlo al límite».
+test('al límite: se llenan todas las plazas a la vez (ES/EU/EN, individual y relevos), ningún número se pierde ni se repite y la siguiente no entra', async () => {
+  process.env.INSCRIPCION_PLAZAS = '300';
+  const L = 'TRWAGMYFPDXBNJZSQVHLCKE'; const doc = (i) => { const n = 40000000 + i; return String(n) + L[n % 23]; };
+  const { taken } = await lib.occupancy();
+  const libres = 300 - taken; assert.ok(libres > 100, `quedan ${libres} plazas para la prueba`);
+  const from = sessions.size;
+  const idiomas = ['es', 'eu', 'en'];
+  const rs = await Promise.all(Array.from({ length: libres }, (_, i) => post(base({
+    idioma: idiomas[i % 3], email: `limite${i}@example.com`, documento: doc(i),
+    ...(i % 4 === 0 ? { modalidad: 'relevos', equipo: `Equipo límite ${Math.floor(i / 16)}` } : {})
+  }))));
+  const malos = rs.filter((r) => r.status !== 200);
+  assert.equal(malos.length, 0, `fallaron ${malos.length}: ${malos.length && (await malos[0].text())}`);
+  const mine = [...sessions.values()].slice(from); assert.equal(mine.length, libres);
+  // Stripe avisa de todos los pagos a la vez, y además repite la mitad de los avisos (reintentos).
+  const ws = await Promise.all([...mine, ...mine.filter((_, i) => i % 2)].map((s) => send('checkout.session.completed', { ...s, status: 'complete', payment_status: 'paid' })));
+  assert.ok(ws.every((r) => r.status === 200));
+  const recs = await Promise.all(Array.from({ length: libres }, (_, i) => lib.get('inscripciones', lib.keyOf(`limite${i}@example.com`))));
+  assert.ok(recs.every((r) => r && r.estado === 'pagada'));
+  assert.equal(new Set(recs.map((r) => r.numero)).size, libres, 'cada inscrito tiene un número distinto');
+  assert.ok(recs.every((r, i) => r.lang === idiomas[i % 3]), 'cada uno conserva su idioma');
+  const occ = await lib.occupancy(); assert.equal(occ.taken, 300);
+  const st = await (await ins(new Request('http://x/api/inscripcion'), {})).json();
+  assert.equal(st.full, true); assert.equal(st.open, false); assert.equal(st.remaining, 0);
+  const extra = await post(base({ email: 'la301@example.com', documento: doc(9999) }));
+  assert.equal(extra.status, 409); assert.equal((await extra.json()).error, 'full');
+});
