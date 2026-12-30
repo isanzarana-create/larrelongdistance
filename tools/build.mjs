@@ -629,15 +629,20 @@ const ROUTE_MINI = (() => {
 })();
 const bib = (d, inner) => `<div class="bib"><p class="bib-band">${esc(d.banda)}</p>${ROUTE_MINI}${inner}<p class="bib-foot">${esc(d.salida)}</p></div>`;
 /* Seguros: tres piezas a la vista y la explicación debajo, en letra pequeña. Con form=true, la de accidentes es la casilla obligatoria. */
-function segBlock(lang, form = false) {
+function segBlock(lang, form = false, sinNota = false) {
   const S = SEGUROS[lang];
   const cara = ([n, v, d], estado) => `<span class="seg-n">${esc(n)}</span><span class="seg-v">${esc(v)}</span><span class="seg-d">${esc(d)}</span>${estado}`;
   const tick = '<svg class="seg-tick" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.6 4.6L19 7.5"/></svg>';
   const acc = form
     ? `<div class="f seg-f"><label class="seg-i seg-acc"><input type="checkbox" name="aceptaSeguro" value="si" required aria-describedby="seg-nota">${cara(S.acc, `<span class="seg-s"><i>${tick}</i><b class="off">${esc(S.off)}</b><b class="on">${esc(S.on)}</b></span>`)}</label></div>`
     : `<div class="seg-i seg-acc">${cara(S.acc, '')}</div>`;
+  // En el formulario la nota va al pie, en letra muy pequeña (petición de Ignacio, 30/12/2026): ver segNota().
   return `<div class="seg${form ? ' seg-form' : ''}"><div class="seg-g"><div class="seg-i seg-ok">${cara(S.rc, `<span class="seg-s"><i>${tick}</i></span>`)}</div>${acc}<div class="seg-i seg-no">${cara(S.can, '')}</div></div>
-<div class="seg-nota" id="seg-nota">${S.nota.map(([h, p]) => `<p><b>${esc(h)}.</b> ${esc(p).replace('{mail}', '<a href="mailto:ignacio@musubigara.org">ignacio@musubigara.org</a>')}</p>`).join('')}<p>${esc(S.pie)} <a href="${S.art[1]}"${form ? ' target="_blank" rel="noopener"' : ''}>${esc(S.art[0])}</a></p></div></div>`;
+${form || sinNota ? '' : segNota(lang)}</div>`; // sinNota: la página de inscripción ya la lleva al pie del formulario
+}
+function segNota(lang, pie = false) {
+  const S = SEGUROS[lang];
+  return `<div class="seg-nota${pie ? ' seg-pie' : ''}" id="seg-nota">${S.nota.map(([h, p]) => `<p><b>${esc(h)}.</b> ${esc(p).replace('{mail}', '<a href="mailto:ignacio@musubigara.org">ignacio@musubigara.org</a>')}</p>`).join('')}<p>${esc(S.pie)} <a href="${S.art[1]}"${pie ? ' target="_blank" rel="noopener"' : ''}>${esc(S.art[0])}</a></p></div>`;
 }
 function insSection(t) {
   const f = INSF[t.lang]; if (!f) return '';
@@ -705,6 +710,7 @@ ${bib(D, `<p class="bib-num" aria-hidden="true">000</p><p class="bib-name" id="b
 <div class="ins-end">
 <div class="f-err" id="insErr" role="alert" tabindex="-1" hidden></div>
 <div class="ins-act"><p class="ins-total" aria-live="polite"><span>${esc(f.total)}</span> <b id="insTotal">${esc(f.totalVacio)}</b></p><button class="btn btn-line" type="button" id="insPrev" hidden>${esc(f.prev)}</button><button class="btn btn-main" type="submit" data-sending="${esc(f.sending)}"><span class="lbl">${esc(f.next)}</span></button></div>
+${segNota(t.lang, true)}
 ${capa(t, 'ins', true)}
 </div>
 </form>
@@ -762,7 +768,7 @@ function topicPage(t, key) {
     { '@type': 'BreadcrumbList', '@id': `${url}#breadcrumb`, itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Ultra Trail Larre®', item: `${ORIGIN}${home}` }, { '@type': 'ListItem', position: 2, name: P.eyebrow, item: url }] },
     { '@type': 'FAQPage', '@id': `${url}#faq`, mainEntity: P.faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: strip(a) } })) }
   ] };
-  const body = P.sections.map(([h, ps, sid, tipo]) => `<h2${sid ? ` id="${sid}"` : ''}>${esc(h)}</h2>${tipo === 'seguros' ? segBlock(t.lang) : ps.length > 2 && /^<strong>/.test(ps[0]) ? `<ul class="points">${ps.map((x) => `<li>${x}</li>`).join('')}</ul>` : ps.map((x) => `<p>${x}</p>`).join('')}`).join('\n');
+  const body = P.sections.map(([h, ps, sid, tipo]) => `<h2${sid ? ` id="${sid}"` : ''}>${esc(h)}</h2>${tipo === 'seguros' ? segBlock(t.lang, false, key === 'inscripcion') : ps.length > 2 && /^<strong>/.test(ps[0]) ? `<ul class="points">${ps.map((x) => `<li>${x}</li>`).join('')}</ul>` : ps.map((x) => `<p>${x}</p>`).join('')}`).join('\n');
   const faq = `<h2>${esc(T.faqTitle)}</h2><div class="faq">${P.faq.map(([q, a]) => `<details><summary><span>${esc(q)}</span><i aria-hidden="true"></i></summary><div class="ans"><p>${a}</p></div></details>`).join('')}</div>`;
   const more = `<h2>${esc(T.moreTitle)}</h2><ul class="points">${P.links.map(([l, h]) => `<li><a href="${h}">${esc(l)}</a></li>`).join('')}</ul>`;
   return (
