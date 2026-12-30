@@ -78,7 +78,7 @@ Las claves las pegas tú en Netlify. Nunca van en el repositorio ni en un chat.
 - La función programada `apertura-inscripcion` corre cada 10 minutos del 1 al 3 de enero y no hace nada antes de `INSCRIPCION_ABRE`. A las 00:00 del 2 de enero escribe a cada preinscrito, en su idioma, con su enlace de pago y su código ya puesto (`/inscripcion/?codigo=…`). Plantilla: `netlify/functions/_lib/emails-apertura.mjs`; cabecera animada: `public/correo/apertura-{es,eu,en}.gif` (`python3 tools/make-mail-assets.py apertura`).
 - Cada preinscrito lo recibe una sola vez (almacén `apertura-enviados`). Quien ya usó su código no lo recibe. Tras cada vuelta con envíos te llega un resumen.
 - Si los pagos no están listos (sin clave real de Stripe o sin `DATOS_CLAVE`), no se envía nada y te llega un aviso URGENTE. En cuanto se arregle y se publique, sale en la siguiente vuelta.
-- Para detenerlo sin tocar código: `APERTURA_CORREO=no` en Netlify y volver a desplegar.
+- **Apagado desde el 30 dic 2026** (decisión de Ignacio: ya escribió él a los preinscritos el 29 de diciembre, y con el plan gratuito de Resend el cupo diario queda para las confirmaciones). Solo saldría con `APERTURA_CORREO=si` en Netlify y un nuevo despliegue.
 - Solo corre en la web publicada: el PR tiene que estar fusionado y publicado antes del 1 de enero.
 - Resend: Ignacio se queda con el plan gratuito (100 correos al día; decisión del 30/12/2026). La web cuenta los correos de cada día y, al llegar a 90 (`CORREO_AVISO_DIA`), le escribe un aviso URGENTE una sola vez para que pase a un plan de pago. Pasado el límite, los correos esperan: la apertura y el recordatorio se reintentan en la siguiente vuelta; la confirmación de inscripción queda marcada como pendiente.
 - Falta la revisión del euskera.

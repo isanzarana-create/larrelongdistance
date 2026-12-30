@@ -9,7 +9,8 @@
 //  · Resend saturado o caído: el lote se queda pendiente y sale en la siguiente vuelta, 10 minutos después.
 //  · Una dirección rechazada en un lote: ese lote se reparte en envíos sueltos para no bloquear a los demás.
 //  · Quien ya usó su código (ya inscrito) no recibe el correo.
-//  · Interruptor de emergencia: APERTURA_CORREO=no en Netlify detiene los envíos sin tocar código.
+//  · APAGADO por decisión de Ignacio (30/12/2026): ya escribió él a los preinscritos el 29/12 y el cupo de Resend
+//    (plan gratuito, 100 al día) queda para las confirmaciones. Solo sale con APERTURA_CORREO=si en Netlify.
 import { all, get, set, claim, sha } from './store.mjs';
 import { insCfg, stripe, isTestKey, cents, gestionDe, occupancy } from './inscripcion.mjs';
 import { hayClave } from './cifrado.mjs';
@@ -35,7 +36,7 @@ const avisoUnaVez = async (id, subject, text) => {
 /** Una vuelta de envío. Devuelve un resumen (también va al registro de la función). */
 export async function enviarApertura(now = Date.now()) {
   const c = insCfg();
-  if (process.env.APERTURA_CORREO === 'no') return { estado: 'desactivado' };
+  if (process.env.APERTURA_CORREO !== 'si') return { estado: 'desactivado' };
   if (now < Date.parse(c.opens)) return { estado: 'antes de la apertura' };
 
   if (!stripe() || !hayClave() || isTestKey()) {
