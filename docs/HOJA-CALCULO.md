@@ -22,3 +22,6 @@ Borrar solo la fila de la hoja no sirve: la sincronización diaria la vuelve a c
 5. **Correo**: borra en ignacio@musubigara.org el aviso de esa preinscripción (y vacíalo de la papelera).
 
 No lo hagas a medias ni cambies el orden. Antes de borrar, confirma que la petición llega desde el correo con el que se preinscribió.
+
+## Inscripciones pagadas (hoja aparte)
+Hoja «Inscripciones Ultra Trail Larre®» (pestaña «Inscripciones») en el Drive de **ignacio@musubigara.org**, creada por Ignacio el 30 dic 2026 con `docs/apps-script-inscripciones.gs`. Su propiedad `TOKEN` es la misma que la de preinscripciones (`SHEETS_WEBHOOK_TOKEN`) y su URL `/exec` está en Netlify como `SHEETS_INSCRIPCIONES_URL` (Production; en Deploy Previews solo para la prueba del 30 dic). Cada pago añade su fila al momento, y la purga diaria vuelve a mandar todas las pagadas: la hoja nunca pierde ni duplica un número de inscripción. Lleva DNI, nacimiento y contactos de emergencia: no se comparte por enlace.
