@@ -263,7 +263,7 @@ input:checked::before{transform:scale(1)}
 input[type=radio]:checked,input[type=checkbox]:checked{border-color:var(--granate)}
 input[type=radio]:focus-visible,input[type=checkbox]:focus-visible{outline:3px solid var(--granate);outline-offset:2px}
 .f-check>.check{font-weight:400}
-.f-check .check span{font-size:.8125rem;line-height:1.5}
+.f-check .check span{font-size:.75rem;line-height:1.5}
 .f-err{background:#FFF6F3;border:1px solid #E8B8AE;border-left:4px solid var(--err);border-radius:var(--r);padding:16px 20px}
 .f-err p{margin:0 0 .4em;font-weight:700;color:var(--err)}
 .f-err ul{margin:0;padding-left:1.2em}
@@ -622,6 +622,7 @@ label.seg-acc .seg-s i{border-color:var(--granate);border-radius:9px;transition:
 .ins-open .route-page>.eyebrow{display:none}
 .ins-open .ins>h2{font-size:clamp(1.7rem,4.4vw,2.8rem);letter-spacing:-.02em;margin:.5em 0 .4em}
 .ins-open .route-page>.lead{margin-top:5rem}
+.route-page:has(#inscribirse)>.lead{font-size:.6875rem;line-height:1.75;color:var(--ink-2)}
 @media (min-width:600px){.modes{grid-template-columns:1fr 1fr}.ins-act{grid-template-columns:1fr auto auto}.ins-act .btn-main{grid-column:auto;min-width:17rem}.ins-act .btn-line[hidden]+.btn-main{grid-column:2/-1}}
 @media (min-width:960px){
   .ins-form{grid-template-columns:minmax(0,1fr) 360px;column-gap:clamp(40px,6vw,88px);align-items:start}
