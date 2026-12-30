@@ -14,33 +14,7 @@ export default {
     h1: 'Ultra Trail Larre® 2027rako izen-ematea: aurre-izen-ematea, ordainketa eta plazak',
     lead: 'Ultra Trail Larre® 227 km eta +5.590 m-ko ultra-traila da, autohornikuntzan, Arabako mendilerroetan (Euskadi). Parte hartzeko bi urrats daude: aurre-izen-ematea, ordainketarik gabe, 2026ko abenduaren 1etik irekita dagoena, eta izen-ematea, ordainketarekin, 2027ko urtarrilaren 2an irekitzen dena. Plaza ordaintzean berresten da. 300 plaza daude I. Ediziorako, 2027ko urriaren 29tik azaroaren 1era.',
     sections: [
-      ['1. fasea · Aurre-izen-ematea, ordainketarik gabe (2026ko abenduaren 1etik irekita)', [
-        'Aurre-izena <a href="/eu/#preinscripcion">hasierako orriko formularioan</a> ematen duzu, bakarka edo erreleboka. Modalitatea eskatzen dizugu eta, erreleboetan, taldearen izena; izena, abizenak, adina, sexua, posta elektronikoa, beste proba batzuetako erreferentziak, mendi-federatua zaren eta, nahi baduzu, azalpen pertsonal labur bat, zure plazan eraginik ez duena.',
-        'Amaitzean, <strong>erreferentzia-kode</strong> bat jasotzen duzu posta elektronikoz. Gorde ezazu: edozein kontsultatarako beharko duzu. Aurre-izen-emateak ez du plazarik bermatzen, eta ez dakar araudia onartzea.'
-      ]],
-      ['2. fasea · Izen-ematea, ordainketarekin (2027ko urtarrilaren 2tik)', [
-        'Izen-ematea, ordainketarekin, <strong>2027ko urtarrilaren 2an</strong> irekitzen da. Plaza ordaintzean berresten da, eta izen-ematea osatzean berariaz onartzen dituzu <a href="/eu/araudia/">araudia</a> eta Zero Kodea (20. artikulua).',
-        'Aurre-izena eman bazenuen, posta elektronikoz jaso zenuen <strong>erreferentzia-kodea</strong> idatzita ordaintzen duzu. Eman ez bazenuen, urtarrilaren 2tik aurrera zuzenean eman dezakezu izena eta ordaindu, plazak dauden bitartean. Aurre-izena emandakoek ez dute ordaintzeko epe berezirik: gainerakoek bezala ordaintzen dute, plazak agortu arte.',
-        'Izena ematean NANa edo beste identifikazio-agiri bat eskatzen da, eta <a href="#seguro-obligatorio">istripu-aseguruaren</a> laukia markatzen duzu, derrigorrezkoa baita (11. artikulua).'
-      ]],
-      ['Aseguruak', [], 'seguro-obligatorio', 'seguros'],
-      ['Kuotak eta zer hartzen duten barne', [
-        '<strong>Bakarka: 217,14 € guztira.</strong> 185 €-ko kuota, 20,14 €-ko kudeaketa-gastuak eta 12,00 €-ko istripu-asegurua.',
-        '<strong>Erreleboka: 164,64 € guztira, parte-hartzaile bakoitzeko.</strong> 135 €-ko kuota, 17,64 €-ko kudeaketa-gastuak eta 12,00 €-ko istripu-asegurua. Hau da, 493,92 € 3 laguneko taldeak eta 658,56 € 4 lagunekoak.',
-        'Kuotak eta kudeaketa-gastuek BEZa barne dute. Antolakuntzaren erantzukizun zibileko asegurua dortsalarekin barne dago.',
-        'Autohornikuntzako proba da: antolakuntzak ez du hornitegirik jartzen, ez bakarkako korrikalarientzat ez taldeentzat.'
-      ]],
-      ['Plazak', [
-        '<strong>300 plaza</strong> daude, eta ordainketa-hurrenkeraren arabera esleitzen dira. Izen-ematea <strong>2027ko irailaren 30ean</strong> ixten da, edo lehenago, plazak agortzen badira. Ez dago dortsal-erreserbarik ez motibazio-gutunik.'
-      ]],
-      ['Parte hartzeko baldintzak', [
-        'Probaren egunean <strong>18 urte beteta</strong> izatea, mendi-lasterketa luzeetan aurretiko esperientzia izatea (ez da hastapenerako proba), araudia eta Zero Kodea onartzea, eta <a href="#seguro-obligatorio">istripu-asegurua</a> onartzea. Erreleboetan, kide bakoitzak bere aldetik betetzen ditu baldintzak (<a href="/eu/araudia/">araudiaren</a> 6. eta 8. artikuluak).'
-      ]],
-      ['Bajak, bertan behera uztea eta dortsalaren lagapena', [
-        'Kuota ez da itzultzen, proba bertan behera uzten edo funtsean aldatzen bada (16. artikulua) edo araudiko arrazoi medikoengatik izan ezik: % 50, hezur-haustura edo muskulu-, tendoi- edo lotailu-haustura, ebakuntza, ospitaleratze edo gaixotasun larriagatik, 2027ko urriaren 15era arte; eta % 100, haurdunaldiagatik, irteera arte. Kudeaketa-gastuak ez dira kasu horietan itzultzen, eta istripu-asegurua aseguru-etxeak itzultzen badu bakarrik. Dortsala beste pertsona bati laga diezaiokezu 2027ko irailaren 30era arte, prozedura ofizialaren bidez (17. artikulua).',
-        'Izen-emateak <strong>ez du ezeztapen-asegururik barne hartzen</strong>. Antolakuntzak ahalik eta lasterren eskainiko du, borondatezko gisa, eta posta elektronikoz jakinaraziko die izena emandako guztiei (17.4 atala).',
-        'Antolakuntzak proba 2027ko maiatzaren 1a baino lehen bertan behera uzten badu, zenbateko osoa itzultzen du. Egun horretatik aurrera, zuk aukeratzen duzu: itzulketa osoa edo balio bereko bono bat hurrengo ediziorako; 30 egunetan erantzuten ez baduzu, bonoa jasotzen duzu (16. artikulua).'
-      ]]
+      ['Aseguruak', [], 'seguro-obligatorio', 'seguros']
     ],
     faq: [
       ['Noiz irekitzen da Ultra Trail Larre® 2027ko izen-ematea?', 'Aurre-izen-ematea, ordainketarik gabe, 2026ko abenduaren 1etik dago irekita. Izen-ematea, ordainketarekin, 2027ko urtarrilaren 2an irekitzen da, eta plaza ordaintzean berresten da.'],

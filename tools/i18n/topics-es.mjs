@@ -81,33 +81,7 @@ export default {
     h1: 'Inscripción en Ultra Trail Larre® 2027: preinscripción, pago y plazas',
     lead: 'Para correr Ultra Trail Larre®, el ultra-trail en autosuficiencia de 227 km y +5.590 m por las sierras de Álava (Euskadi), hay dos pasos: la preinscripción, sin pago, abierta desde el 1 de diciembre de 2026, y la inscripción, con pago, que se abre el 2 de enero de 2027. La plaza se confirma al pagar. Hay 300 plazas para la I Edición, del 29 de octubre al 1 de noviembre de 2027.',
     sections: [
-      ['Fase 1 · Preinscripción, sin pago (abierta desde el 1 de diciembre de 2026)', [
-        'Te preinscribes desde el <a href="/#preinscripcion">formulario de la portada</a>, en la modalidad individual o por relevos. Pedimos modalidad y, en relevos, el nombre del equipo; nombre, apellidos, edad, sexo, correo, referencias en otras pruebas, si estás federado/a en montaña y, si quieres, una breve descripción personal, que no influye en tu plaza.',
-        'Al terminar recibes por correo un <strong>código de referencia</strong>. Guárdalo: lo necesitarás para cualquier consulta. La preinscripción no garantiza plaza y no supone aceptar el reglamento.'
-      ]],
-      ['Fase 2 · Inscripción con pago (desde el 2 de enero de 2027)', [
-        'La inscripción, con pago, se abre el <strong>2 de enero de 2027</strong>. La plaza se confirma al pagar, y al completar la inscripción aceptas expresamente el <a href="/reglamento/">reglamento</a> y el Código Cero (artículo 20).',
-        'Si te preinscribiste, pagas introduciendo el <strong>código de referencia</strong> que recibiste por correo. Si no te preinscribiste, puedes inscribirte y pagar directamente desde el 2 de enero, mientras queden plazas. Los preinscritos no tienen un plazo de pago propio: pagan igual que el resto, hasta que se agoten las inscripciones.',
-        'Al inscribirte se pide el DNI u otro documento identificativo y marcas la casilla del <a href="#seguro-obligatorio">seguro de accidentes</a>, obligatorio (artículo 11).'
-      ]],
-      ['Seguros', [], 'seguro-obligatorio', 'seguros'],
-      ['Cuotas y qué incluyen', [
-        '<strong>Individual: 217,14 € en total.</strong> Cuota de 185 €, gastos de gestión de 20,14 € y seguro de accidentes de 12,00 €.',
-        '<strong>Relevos: 164,64 € en total por participante.</strong> Cuota de 135 €, gastos de gestión de 17,64 € y seguro de accidentes de 12,00 €. Son 493,92 € un equipo de 3 y 658,56 € un equipo de 4.',
-        'La cuota y los gastos de gestión llevan el IVA incluido. El seguro de responsabilidad civil de la organización va incluido con el dorsal.',
-        'Es una prueba en <a href="/autosuficiencia/">autosuficiencia</a>: no hay avituallamientos de la organización, ni para corredores individuales ni para equipos.'
-      ]],
-      ['Plazas', [
-        'Hay <strong>300 plazas</strong>, que se adjudican por orden de pago. La inscripción se cierra el <strong>30 de septiembre de 2027</strong>, o antes si se agotan. No hay reserva de dorsales ni carta de motivación.'
-      ]],
-      ['Requisitos para participar', [
-        'Tener <strong>18 años cumplidos</strong> en la fecha de la prueba, experiencia previa en carreras de montaña de larga distancia (no es una prueba de iniciación), aceptar el reglamento y el Código Cero, y aceptar el <a href="#seguro-obligatorio">seguro de accidentes</a>. En relevos, cada integrante cumple los requisitos de forma individual (artículos 6 y 8 del <a href="/reglamento/">reglamento</a>).'
-      ]],
-      ['Bajas, cancelación y cesión del dorsal', [
-        'La cuota no se devuelve, salvo si la prueba se cancela o cambia de forma sustancial (artículo 16) o por las causas médicas del reglamento: el 50 % por fractura o rotura, operación, hospitalización o enfermedad grave, hasta el 15 de octubre de 2027, y el 100 % por embarazo, hasta la salida. Los gastos de gestión no se devuelven en estos casos, y el seguro de accidentes solo si la aseguradora lo reembolsa. Puedes ceder tu dorsal a otra persona hasta el 30 de septiembre de 2027, por el procedimiento oficial (artículo 17).',
-        'La inscripción <strong>no incluye un seguro de cancelación</strong>. La organización lo ofrecerá a la mayor brevedad posible, con carácter voluntario, e informará por correo a todos los inscritos (artículo 17.4).',
-        'Si la organización cancela la prueba antes del 1 de mayo de 2027, devuelve el importe íntegro. Desde esa fecha, eliges entre la devolución íntegra y un bono del mismo valor para la siguiente edición; si no contestas en 30 días, recibes el bono (artículo 16).'
-      ]]
+      ['Seguros', [], 'seguro-obligatorio', 'seguros']
     ],
     faq: [
       ['¿Cuándo se abre la inscripción de Ultra Trail Larre® 2027?', 'La preinscripción, sin pago, está abierta desde el 1 de diciembre de 2026. La inscripción, con pago, se abre el 2 de enero de 2027, y la plaza se confirma al pagar.'],
