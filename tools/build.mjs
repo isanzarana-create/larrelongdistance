@@ -85,7 +85,7 @@ const longDate = (iso, lang) => {
 };
 
 // Formas de pago del formulario: icono publicado por cada marca (public/assets/pagos/) y su nombre. El nombre es el texto accesible.
-const PAGOS = ['Visa', 'Mastercard', 'American Express', 'Apple Pay', 'Google Pay', 'Bizum', 'Revolut Pay'];
+const PAGOS = ['Visa', 'Mastercard', 'American Express', 'Apple Pay', 'Google Pay', 'Bizum', 'Revolut Pay', 'Amazon Pay', 'Link'];
 const PAY_LIST = `<ul class="ins-pay" aria-labelledby="insPay">${PAGOS.map((n) => `<li><img src="/assets/pagos/${n.toLowerCase().replace(/ /g, '-')}.svg" width="57" height="36" alt="" decoding="async">${n}</li>`).join('')}</ul>`;
 const assetV = { css: hash(resolve(PUB, 'assets/larre.css')), js: hash(resolve(PUB, 'assets/app.js')) };
 
