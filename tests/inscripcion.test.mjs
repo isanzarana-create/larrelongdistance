@@ -12,6 +12,7 @@ process.env.RESEND_API_KEY = 're_test_key';
 process.env.LARRE_STORE = 'memory';
 process.env.STRIPE_SECRET_KEY = 'sk_test_simulada';
 process.env.STRIPE_WEBHOOK_SECRET = 'whsec_prueba';
+process.env.INSCRIPCION_AVISO = 'si'; // el aviso por inscripción (apagado por defecto) se prueba encendido; su apagado, al final
 process.env.INSCRIPCION_ABRE = '2020-01-01T00:00:00+01:00';
 process.env.INSCRIPCION_CIERRA = '2999-01-01T00:00:00+01:00';
 process.env.INSCRIPCION_PLAZAS = '3';
@@ -524,4 +525,18 @@ test('al límite: se llenan todas las plazas a la vez (ES/EU/EN, individual y re
   assert.equal(st.full, true); assert.equal(st.open, false); assert.equal(st.remaining, 0);
   const extra = await post(base({ email: 'la301@example.com', documento: doc(9999) }));
   assert.equal(extra.status, 409); assert.equal((await extra.json()).error, 'full');
+});
+
+test('aviso a la organización apagado por defecto (decisión de Ignacio, 30/12/2026): solo la confirmación al corredor, y la fila va a la hoja', async () => {
+  process.env.INSCRIPCION_PLAZAS = '400'; delete process.env.INSCRIPCION_AVISO;
+  const before = sessions.size;
+  assert.equal((await post(base({ email: 'sinaviso@example.com', documento: '33333333P' }))).status, 200);
+  const s = [...sessions.values()][before];
+  sent.length = 0;
+  assert.equal((await send('checkout.session.completed', { ...s, status: 'complete', payment_status: 'paid' })).status, 200);
+  assert.ok(sent.some((m) => m.to[0] === 'sinaviso@example.com'), 'el corredor recibe su confirmación');
+  assert.ok(!sent.some((m) => m.to[0] === 'ignacio@musubigara.org'), 'sin aviso por inscripción');
+  const r = await lib.get('inscripciones', lib.keyOf('sinaviso@example.com'));
+  assert.equal(r.estado, 'pagada'); assert.equal(r.correoPendiente, false); assert.equal(r.avisoPendiente, false);
+  process.env.INSCRIPCION_AVISO = 'si'; process.env.INSCRIPCION_PLAZAS = '300';
 });

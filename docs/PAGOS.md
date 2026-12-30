@@ -4,7 +4,7 @@
 1. El corredor rellena el formulario de `/inscripcion/` (o `/en/registration/`).
 2. `POST /api/inscripcion` valida los datos, reserva la plaza 30 minutos y crea una página de pago de Stripe.
 3. El corredor paga en la página de Stripe. Ve los métodos activados en el panel que sirven para su país y su dispositivo: tarjeta, Apple Pay, Google Pay, Bizum, iDEAL | Wero…
-4. Stripe avisa a `POST /api/stripe-webhook` (firmado). **Solo ahí** la inscripción pasa a «pagada», se envía el correo al corredor y el aviso a Ignacio, y se marca el código de preinscripción como usado.
+4. Stripe avisa a `POST /api/stripe-webhook` (firmado). **Solo ahí** la inscripción pasa a «pagada», se envía el correo al corredor, se añade la fila a la hoja «Inscripciones» (el aviso por correo a Ignacio de cada inscripción está apagado desde el 30 dic 2026 para ahorrar cupo de Resend; sale solo si se supera el cupo de plazas o con `INSCRIPCION_AVISO=si`), y se marca el código de preinscripción como usado.
 5. El corredor vuelve a `/inscripcion/confirmacion/`, que muestra el estado.
 
 El código no fija los métodos de pago, salvo dos que excluye: Klarna (decisión de Ignacio, 17 dic 2026) y PayPal (descartado, 29 dic 2026). Los demás se activan y desactivan en el panel de Stripe, sin tocar la web.
