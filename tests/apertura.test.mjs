@@ -16,7 +16,7 @@ const srv = http.createServer((req, res) => {
   });
 });
 await new Promise((r) => srv.listen(0, r));
-Object.assign(process.env, {
+Object.assign(process.env, { APERTURA_CORREO: 'si',
   RESEND_API_URL: `http://127.0.0.1:${srv.address().port}/emails`, RESEND_API_KEY: 're_test_key', LARRE_STORE: 'memory', MAIL_RETRY_MS: '1',
   INSCRIPCION_ABRE: '2027-01-02T00:00:00+01:00', INSCRIPCION_PLAZAS: '300', DATOS_CLAVE: Buffer.alloc(32, 7).toString('base64')
 });
@@ -89,9 +89,9 @@ test('si Resend está caído, el lote queda pendiente para la siguiente vuelta',
   assert.equal(r2.enviados, 1);
 });
 
-test('APERTURA_CORREO=no lo detiene todo', async () => {
-  reset(); process.env.STRIPE_SECRET_KEY = 'sk_live_simulada'; await seed([pre(1)]); process.env.APERTURA_CORREO = 'no';
-  const r = await enviarApertura(OPEN); delete process.env.APERTURA_CORREO;
+test('apagado por defecto (decisión de Ignacio, 30/12/2026): sin APERTURA_CORREO=si no sale nada', async () => {
+  reset(); process.env.STRIPE_SECRET_KEY = 'sk_live_simulada'; await seed([pre(1)]); delete process.env.APERTURA_CORREO;
+  const r = await enviarApertura(OPEN); process.env.APERTURA_CORREO = 'si';
   assert.equal(r.estado, 'desactivado'); assert.equal(calls.length, 0);
 });
 
