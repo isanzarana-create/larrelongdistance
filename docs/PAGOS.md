@@ -7,7 +7,7 @@
 4. Stripe avisa a `POST /api/stripe-webhook` (firmado). **Solo ahí** la inscripción pasa a «pagada», se envía el correo al corredor y el aviso a Ignacio, y se marca el código de preinscripción como usado.
 5. El corredor vuelve a `/inscripcion/confirmacion/`, que muestra el estado.
 
-El código no fija los métodos de pago, salvo dos que excluye: Klarna (decisión de Ignacio, 17 dic 2026) y PayPal (descartado, 29 dic 2026). Los demás se activan y desactivan en el panel de Stripe, sin tocar la web.
+El código no fija los métodos de pago, salvo dos que excluye: Klarna (decisión de Ignacio, 17 dic 2026) y PayPal (descartado, 29 dic 2026). Los demás se activan y desactivan en el panel de Stripe, sin tocar la web. Amazon Pay y Link se ofrecen: decisión de Ignacio, 30 dic 2026.
 
 ## Pasos de Ignacio (en este orden)
 
@@ -41,7 +41,7 @@ El corredor ve el desglose en euros antes de pagar. Cambiar un precio exige un n
 Las claves las pegas tú en Netlify. Nunca van en el repositorio ni en un chat.
 
 ### C. Ensayo (previsto el 28 dic 2026)
-1. En la previsualización de la rama `pagos-inscripcion` (PR 15; desde el 23 dic 2026 une pagos, formulario en tres pasos y privacidad 2.0), pon `INSCRIPCION_ABRE` en una fecha pasada (solo en *Deploy Previews*).
+1. El PR 15 ya está fusionado (28 dic 2026) y su previsualización quedó anticuada. Desde el 30 dic 2026 el ensayo se hace en la previsualización de la rama `ensayo-pagos` (mismo código que la web). En el webhook de prueba de Stripe pon la dirección `/api/stripe-webhook` de esa previsualización. Pon `INSCRIPCION_ABRE` en una fecha pasada (solo en *Deploy Previews*).
 2. Inscríbete con la tarjeta de prueba `4242 4242 4242 4242`, cualquier fecha futura y cualquier CVC. Prueba también Bizum en modo de prueba.
 3. Comprueba: el correo al corredor, el aviso a ignacio@musubigara.org, la página de confirmación y el pago en Stripe.
 4. Prueba también: cancelar en la página de Stripe, un DNI con la letra mal y un código de preinscripción inventado.
@@ -80,7 +80,8 @@ Las claves las pegas tú en Netlify. Nunca van en el repositorio ni en un chat.
 - Si los pagos no están listos (sin clave real de Stripe o sin `DATOS_CLAVE`), no se envía nada y te llega un aviso URGENTE. En cuanto se arregle y se publique, sale en la siguiente vuelta.
 - Para detenerlo sin tocar código: `APERTURA_CORREO=no` en Netlify y volver a desplegar.
 - Solo corre en la web publicada: el PR tiene que estar fusionado y publicado antes del 1 de enero.
-- Hacen falta el plan Pro de Resend (el gratuito permite 100 correos al día) y la revisión del euskera.
+- Resend: Ignacio se queda con el plan gratuito (100 correos al día; decisión del 30/12/2026). La web cuenta los correos de cada día y, al llegar a 90 (`CORREO_AVISO_DIA`), le escribe un aviso URGENTE una sola vez para que pase a un plan de pago. Pasado el límite, los correos esperan: la apertura y el recordatorio se reintentan en la siguiente vuelta; la confirmación de inscripción queda marcada como pendiente.
+- Falta la revisión del euskera.
 
 ## Recordatorio a los preinscritos (29-31 dic 2026)
 - La función programada `recordatorio-inscripcion` corre cada 10 minutos del 29 al 31 de diciembre. Plantilla: `netlify/functions/_lib/emails-recordatorio.mjs`; cabecera: `python3 tools/make-mail-assets.py recordatorio`.
