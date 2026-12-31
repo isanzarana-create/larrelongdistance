@@ -48,13 +48,13 @@ const send = async (type, object, id = `evt_${Math.random().toString(36).slice(2
   return hook(new Request('http://x/api/stripe-webhook', { method: 'POST', headers: { 'stripe-signature': header }, body: payload }));
 };
 
-test('SEGURO_IVA=si: el seguro lleva el 21 % incluido, sin exención, y el correo lo suma a la base', async () => {
-  process.env.SEGURO_IVA = 'si';
+test('SEGURO_IVA=no: el seguro va exento en la factura (iva 0, causa E1) y fuera de la base', async () => {
+  process.env.SEGURO_IVA = 'no';
   try {
     const r = await post(base({ email: 'ivaseguro@example.com', documento: '00000014Z' }));
     assert.equal(r.status, 200);
     const l = createdArgs.at(-1).line_items[2];
-    assert.deepEqual(l.tax_rates, createdArgs.at(-1).line_items[0].tax_rates); assert.equal(l.price_data.product_data.metadata, undefined); assert.equal(l.price_data.unit_amount, 1200);
+    assert.equal(l.tax_rates, undefined); assert.deepEqual(l.price_data.product_data.metadata, { iva: '0', causa_exencion: 'E1' }); assert.equal(l.price_data.unit_amount, 1200);
     const { insRunnerEmail } = await import('../netlify/functions/_lib/emails-inscripcion.mjs');
     const f = { ref: 'UTL-AAAA-BBBB', nombre: 'Ane', apellidos: 'E', modalidad: 'individual', importe: 21714, importeCuota: 18500, importeGestion: 2014, importeSeguro: 1200, documento: '12345678Z', talla: 'M', corte: 'mujer' };
     assert.match(insRunnerEmail('es', { ...f, seguroConIva: true }).text, /179,45/); assert.match(insRunnerEmail('es', f).text, /169,54/);
@@ -144,10 +144,10 @@ test('webhook: pago completado → pagada, correos y código marcado; evento rep
   assert.equal(sent.length, 2);
   const runner = sent.find((m) => m.to[0] === 'pre@example.com');
   assert.match(runner.subject, /Estás dentro/); assert.ok(runner.text.includes(createdArgs.at(-1).client_reference_id)); assert.ok(runner.text.includes('135,00 €'));
-  assert.ok(runner.text.includes('126,15 €') && runner.text.includes('26,49 €') && runner.text.includes('164,64 €'), 'IVA solo sobre cuota y gestión (152,64 €)');
+  assert.ok(runner.text.includes('136,07 €') && runner.text.includes('28,57 €') && runner.text.includes('164,64 €'), 'IVA incluido en los tres conceptos (164,64 €)');
   assert.ok(runner.html.includes('#A3202F') && runner.html.includes('M · mujer'), 'correo visual con la paleta de la web y la talla');
   assert.equal(runner.attachments[0].filename, 'ultra-trail-larre-2027.ics');
-  assert.equal(runner.attachments[1].filename, 'ultra-trail-larre-reglamento-v2.3-es.pdf', 'adjunta el reglamento aceptado');
+  assert.equal(runner.attachments[1].filename, 'ultra-trail-larre-reglamento-v2.4-es.pdf', 'adjunta el reglamento aceptado');
   assert.equal(Buffer.from(runner.attachments[1].content, 'base64').subarray(0, 5).toString(), '%PDF-');
   assert.ok(runner.html.includes('/correo/hero-es.gif') && runner.html.includes('/correo/stories-es.png') && runner.html.includes('/correo/perfil.png'), 'pieza visual: cabecera animada, perfil y stories');
   assert.match(runner.html, />00\d</, 'dorsal con el nº de inscripción en tres cifras'); assert.ok(runner.text.includes('de 3 plazas') || runner.text.includes('de 300 plazas'));
@@ -198,7 +198,7 @@ test('precio: cuota, gestión y seguro de accidentes salen de precios.mjs y se c
     assert.equal((await post(base({ email: `precio${i}@example.com`, documento: ['61000002T', '61000003R'][i], modalidad, equipo: modalidad === 'relevos' ? 'Equipo precio' : '' }))).status, 200);
     const a = createdArgs.at(-1);
     assert.deepEqual(a.line_items.map((l) => l.price_data.unit_amount), [modalidad === 'relevos' ? 13500 : 18500, gestion, 1200]);
-    assert.deepEqual(a.line_items[1].tax_rates, a.line_items[0].tax_rates); assert.equal(a.line_items[2].tax_rates, undefined, 'el seguro va sin IVA'); assert.deepEqual(a.line_items[2].price_data.product_data.metadata, { iva: '0', causa_exencion: 'E1' }, 'la factura TicketBAI sale exenta en esa línea');
+    assert.deepEqual(a.line_items[1].tax_rates, a.line_items[0].tax_rates); assert.ok(a.line_items[0].tax_rates?.length); assert.deepEqual(a.line_items[2].tax_rates, a.line_items[0].tax_rates, 'el seguro lleva el 21 % incluido'); assert.equal(a.line_items[2].price_data.product_data.metadata, undefined, 'sin marca de exención');
     assert.equal(a.metadata.seguroAccidentes, 'cobrado');
   }
 });

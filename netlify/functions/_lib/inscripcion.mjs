@@ -78,8 +78,8 @@ export const insCfg = () => ({
   // Seguro de cancelación: hoy no se ofrece. Si llega, se pone aquí su precio y se añade la casilla al formulario.
   cancelacion: { coste: 0, precio: 0 },
   iva: 21, // las cuotas llevan el IVA incluido (decisión de Ignacio, 14 dic 2026)
-  // Seguro de accidentes: exento (art. 20 de la Ley del IVA) mientras el asesor no diga otra cosa. Con SEGURO_IVA=si en Netlify lleva el 21 % incluido.
-  seguroConIva: process.env.SEGURO_IVA === 'si',
+  // Seguro de accidentes: 21 % de IVA incluido, por prudencia (decisión de Ignacio, 31/12/2026). Si un asesor confirma la exención (art. 20 de la Ley del IVA): SEGURO_IVA=no en Netlify.
+  seguroConIva: process.env.SEGURO_IVA !== 'no',
   taxRateId: process.env.STRIPE_TAX_RATE_ID || '',
   facturas: process.env.STRIPE_FACTURAS === 'si',
   holdMinutes: 30, // vida de la página de pago de Stripe (mínimo que permite Stripe: 30 min)

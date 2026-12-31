@@ -4,7 +4,7 @@
 import { PRIV_VERSION } from '../../netlify/functions/_lib/legal.mjs';
 
 const NIF = '72752567W';
-const DOM = 'Ricardo Sacristán 38, 01008';
+const DOM = 'Bastida 17, 01015';
 const M = '<a href="mailto:ignacio@musubigara.org">ignacio@musubigara.org</a>';
 const AEPD = '<a href="https://www.aepd.es/">www.aepd.es</a>';
 

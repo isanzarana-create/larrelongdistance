@@ -134,7 +134,7 @@ export default async (req, ctx) => {
   const pages = PAGES[lang];
   const meta = { ref, key, modalidad: f.modalidad, equipo: f.equipo.slice(0, 80), codigo: f.codigo, lang, talla: `${f.talla} ${f.corte}`, seguroAccidentes: seguro ? 'cobrado' : 'pendiente de precio', seguroCancelacion: cancelacion ? 'cobrado' : 'no' };
   const iva = await ivaRateId(s);
-  // Seguro: exento por defecto (art. 20.Uno.16 LIVA), a confirmar con el asesor. SEGURO_IVA=si lo pasa al 21 % incluido.
+  // Seguro: 21 % incluido por defecto (decisión de Ignacio, 31/12/2026). Con SEGURO_IVA=no va exento (art. 20.Uno.16 LIVA).
   // Los metadatos iva y causa_exencion los lee TicketBAI WS para emitir la factura (docs/TICKETBAI.md). Sin ellos aplicaría su IVA por defecto.
   const exento = { metadata: { iva: '0', causa_exencion: 'E1' } };
   const segFiscal = c.seguroConIva && iva;

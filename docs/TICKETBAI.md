@@ -4,8 +4,8 @@ Programa propuesto: **TicketBAI WS** (Berein Internet, S.L., Vitoria-Gasteiz), i
 Guía del proveedor: https://ticketbaiws.eus/es/integracion-stripe/
 
 ## Qué hace la web
-- El seguro de accidentes lleva en Stripe los metadatos `iva=0` y `causa_exencion=E1`. La cuota y la gestión llevan el 21 % incluido.
-- `SEGURO_IVA=si` en Netlify pasa el seguro al 21 % incluido. El corredor paga lo mismo. Lo decide el asesor fiscal.
+- Cuota, gestión y seguro llevan el 21 % incluido. El del seguro es una decisión prudente de Ignacio (31/12/2026): el corredor paga lo mismo.
+- Si un asesor confirma que el seguro está exento, `SEGURO_IVA=no` en Netlify y nuevo despliegue: la línea vuelve a llevar `iva=0` y `causa_exencion=E1`.
 - La factura la emite y la envía TicketBAI WS. La web no guarda ninguna clave de ese servicio.
 - `STRIPE_FACTURAS` debe seguir apagado: si no, el corredor recibe dos documentos distintos.
 
@@ -19,8 +19,8 @@ Guía del proveedor: https://ticketbaiws.eus/es/integracion-stripe/
 7. Contratar el plan, repetir la clave en modo real y pasar a entorno Real antes del primer cobro.
 
 ## Ensayos obligatorios (modo de prueba)
-- [ ] Individual 217,14 €: base 169,54 € + IVA 35,60 € + 12,00 € exentos
-- [ ] Relevos 164,64 €: base 126,15 € + IVA 26,49 € + 12,00 € exentos
+- [ ] Individual 217,14 €: base 179,45 € + IVA 37,69 €
+- [ ] Relevos 164,64 €: base 136,07 € + IVA 28,57 €
 - [ ] Tarjeta o dirección extranjera: la factura debe llevar el IVA español del 21 %. La carrera se celebra en España
 - [ ] Bizum
 - [ ] Reembolso total: factura rectificativa
