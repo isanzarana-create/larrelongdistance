@@ -84,7 +84,7 @@ export default {
     nombreMapa: 'Nire izena nire dortsalaren ondoan agertzea nahi dut jarraipenaren mapa publikoan (aukerakoa).',
     emergenciaHint: 'Jakinarazi haren datuak ematen dizkiguzula, eta erakutsi gure pribatutasun-politika.', observacionesHint: 'Zalantzak edo iruzkinak. Ez idatzi osasun-daturik.',
     novedades: 'Hurrengo edizioetako berriak posta elektronikoz jaso nahi ditut (aukerakoa).',
-    merch: '% 10eko deskontua nahi dut merchandising ofizialean (aukerakoa). Kodea berrespen-mezuarekin jasoko duzu.',
+    merch: '% 10eko deskontua nahi dut merchandising ofizialean (aukerakoa). Kodea berrespen-mezuan jasoko duzu.',
     resumen: 'Zure izen-ematearen laburpena', resCuota: { individual: 'Izen-ematea bakarka', relevos: 'Izen-ematea erreleboka (parte-hartzaile 1)' }, resGestion: 'Kudeaketa-gastuak', resSeguro: 'Istripu-asegurua', resRc: 'Erantzukizun zibila', resRcV: 'Barne', resTotal: 'Ordaindu beharrekoa, guztira', resIva: 'BEZa barne', resElige: 'Aukeratu modalitate bat guztizkoa ikusteko.',
     metodos: 'Honela ordain dezakezu',
     draft: 'Idatzita zenuenaren zati bat berreskuratu dugu. Segurtasunagatik, idatzi berriro agiria, jaiotze-data, larrialdietarako kontaktua eta oharrak.',
