@@ -48,6 +48,19 @@ const send = async (type, object, id = `evt_${Math.random().toString(36).slice(2
   return hook(new Request('http://x/api/stripe-webhook', { method: 'POST', headers: { 'stripe-signature': header }, body: payload }));
 };
 
+test('SEGURO_IVA=si: el seguro lleva el 21 % incluido, sin exención, y el correo lo suma a la base', async () => {
+  process.env.SEGURO_IVA = 'si';
+  try {
+    const r = await post(base({ email: 'ivaseguro@example.com', documento: '00000014Z' }));
+    assert.equal(r.status, 200);
+    const l = createdArgs.at(-1).line_items[2];
+    assert.deepEqual(l.tax_rates, createdArgs.at(-1).line_items[0].tax_rates); assert.equal(l.price_data.product_data.metadata, undefined); assert.equal(l.price_data.unit_amount, 1200);
+    const { insRunnerEmail } = await import('../netlify/functions/_lib/emails-inscripcion.mjs');
+    const f = { ref: 'UTL-AAAA-BBBB', nombre: 'Ane', apellidos: 'E', modalidad: 'individual', importe: 21714, importeCuota: 18500, importeGestion: 2014, importeSeguro: 1200, documento: '12345678Z', talla: 'M', corte: 'mujer' };
+    assert.match(insRunnerEmail('es', { ...f, seguroConIva: true }).text, /179,45/); assert.match(insRunnerEmail('es', f).text, /169,54/);
+  } finally { delete process.env.SEGURO_IVA; await limpiar('ivaseguro@example.com'); }
+});
+
 test('edad: de 18 a 65 años el día de la salida (límite del seguro de accidentes)', async () => {
   const { validateIns } = await import('../netlify/functions/_lib/inscripcion.mjs');
   const mal = (n) => validateIns(base({ nacimiento: n })).bad.nacimiento;
@@ -185,7 +198,7 @@ test('precio: cuota, gestión y seguro de accidentes salen de precios.mjs y se c
     assert.equal((await post(base({ email: `precio${i}@example.com`, documento: ['61000002T', '61000003R'][i], modalidad, equipo: modalidad === 'relevos' ? 'Equipo precio' : '' }))).status, 200);
     const a = createdArgs.at(-1);
     assert.deepEqual(a.line_items.map((l) => l.price_data.unit_amount), [modalidad === 'relevos' ? 13500 : 18500, gestion, 1200]);
-    assert.deepEqual(a.line_items[1].tax_rates, a.line_items[0].tax_rates); assert.equal(a.line_items[2].tax_rates, undefined, 'el seguro va sin IVA');
+    assert.deepEqual(a.line_items[1].tax_rates, a.line_items[0].tax_rates); assert.equal(a.line_items[2].tax_rates, undefined, 'el seguro va sin IVA'); assert.deepEqual(a.line_items[2].price_data.product_data.metadata, { iva: '0', causa_exencion: 'E1' }, 'la factura TicketBAI sale exenta en esa línea');
     assert.equal(a.metadata.seguroAccidentes, 'cobrado');
   }
 });

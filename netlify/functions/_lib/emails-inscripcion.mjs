@@ -165,7 +165,7 @@ export function insRunnerEmail(lang, r, now = new Date()) {
   const regV = r.reglamento?.version || REG_VERSION; const regTxt = t.reg(regV, reglamentoUrl(L, regV));
   const gestion = r.importeGestion || 0;
   const cuota = r.importeCuota ?? (r.importe - gestion - (r.importeSeguro || 0) - (r.importeCancelacion || 0));
-  const { base: b, iva } = desglose(cuota + gestion);
+  const { base: b, iva } = desglose(cuota + gestion + (r.seguroConIva ? r.importeSeguro || 0 : 0));
   const pay = [[t.fee[r.modalidad] || t.fee.individual, fmtEur(cuota)], ...(gestion ? [[t.mgmt, fmtEur(gestion)]] : []), [`· ${t.base}`, fmtEur(b)], [`· ${t.vat}`, fmtEur(iva)]];
   if (r.importeSeguro) pay.push([t.ins, fmtEur(r.importeSeguro)]);
   if (r.importeCancelacion) pay.push([t.insCan, fmtEur(r.importeCancelacion)]);
@@ -256,7 +256,7 @@ export function insInternal(r, extra = {}) {
   const cobrado = (total, coste) => `${fmtEur(total)} · Belsue ${fmtEur(coste || 0)} + margen ${fmtEur(total - (coste || 0))}`;
   const gestion = r.importeGestion || 0;
   const cuota = r.importeCuota ?? ((r.importe || 0) - gestion - (r.importeSeguro || 0) - (r.importeCancelacion || 0));
-  const { base, iva } = desglose(cuota + gestion);
+  const { base, iva } = desglose(cuota + gestion + (r.seguroConIva ? r.importeSeguro || 0 : 0));
   const rows = [['Nº inscripción', r.ref], ['Estado', r.estado + (r.exceso ? ' · ⚠ SUPERA EL CUPO DE PLAZAS' : '')], ['Importe total', fmtEur(r.importe || 0)], ['Cuota (IVA incl.)', fmtEur(cuota)], ['Gastos de gestión (IVA incl.)', gestion ? fmtEur(gestion) : '—'], ['Base e IVA', `base ${fmtEur(base)} + IVA ${fmtEur(iva)}`], ['Seguro de accidentes', r.importeSeguro ? cobrado(r.importeSeguro, r.costeSeguro) : r.seguroPendiente ? '⚠ PENDIENTE DE COBRO (sin precio al inscribirse)' : '—'], ['Seguro de cancelación', r.importeCancelacion ? cobrado(r.importeCancelacion, r.costeCancelacion) : 'No contratado'], ['Método de pago', r.metodo || '—'], ['Pago Stripe', r.paymentIntent || '—'], ['Código preinscripción', r.codigo || '— (sin preinscripción)'], ['Idioma', (r.lang || 'es').toUpperCase()], ['Modalidad', r.modalidad === 'relevos' ? `Relevos · equipo «${r.equipo}»` : 'Individual'], ['Camiseta', r.talla ? `${r.talla} · ${r.corte}` : '—'], ['Nombre', r.nombre], ['Apellidos', r.apellidos], ['Correo', r.email], ['Código merchandising (10 %)', r.merchCodigo || '—'], ['Resto de datos', process.env.SHEETS_INSCRIPCIONES_URL ? 'Documento, nacimiento, teléfonos, emergencia, seguro y observaciones: solo en la hoja de inscripciones' : '⚠ La hoja de inscripciones no está configurada: documento, nacimiento, teléfonos, emergencia y seguro están solo en el almacén cifrado'], ['Plazas pagadas', String(extra.paid ?? '—')], ['Pagada', r.pagada || '—']];
   const title = extra.title || `Nueva inscripción pagada · ${r.ref}`;
   const html = shell('es', { title, pre: `${r.nombre} ${r.apellidos}`, body: `${extra.note ? `<p style="margin:0 0 10px"><strong>${esc(extra.note)}</strong></p>` : ''}<p style="margin:0 0 10px">Responde a este correo para escribir directamente a ${esc(r.nombre)}.</p>${rowsHtml(rows)}`, legal: 'Aviso interno de ultratraillarre.org.' });
