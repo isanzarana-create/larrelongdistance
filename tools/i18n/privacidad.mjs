@@ -14,7 +14,7 @@ export default {
     priv: {
       title: 'Política de privacidad',
       metaDesc: 'Política de privacidad de Ultra Trail Larre®: qué datos tratamos, para qué, con qué base jurídica, quién los recibe y cuánto tiempo los guardamos.',
-      date: '29 de diciembre de 2026',
+      date: '31 de diciembre de 2026',
       sections: [
         ['1. Responsable del tratamiento', [
           `<strong>Responsable:</strong> Ignacio Martín Sanz Arana, organizador de Ultra Trail Larre® bajo la marca Musubigara® («la organización»).<br><strong>NIF:</strong> ${NIF}<br><strong>Domicilio:</strong> ${DOM}, Vitoria-Gasteiz (Álava), España.<br><strong>Correo electrónico:</strong> ${M}`,
@@ -96,6 +96,7 @@ export default {
             ['Google Ireland Limited (Google Workspace)', 'Correo y hojas de cálculo', 'Unión Europea y Estados Unidos. Marco de Privacidad de Datos y cláusulas contractuales tipo'],
             ['Supabase Pte. Ltd.', 'Base de datos de gestión interna, donde se ven avisos y mensajes', 'Alojada en Fráncfort (Alemania). Posible acceso desde Singapur y Estados Unidos, con cláusulas contractuales tipo'],
             ['Stripe Payments Europe, Limited', 'Gestión de los pagos', 'Irlanda. Transferencias a Estados Unidos con Marco de Privacidad de Datos y cláusulas contractuales tipo'],
+            ['Berein Internet, S.L. (TicketBAI WS)', 'Emisión y envío de las facturas a la Hacienda Foral de Álava y al participante', 'Vitoria-Gasteiz (España)'],
             ['Proveedor del seguimiento GPS', 'Dispositivos, mapa y tiempos', 'Aún sin contratar. Lo identificaremos aquí antes de entregarle ningún dato']] },
           '<strong>6.2. Entidades que deciden por su cuenta sobre tus datos</strong>',
           { h: ['Destinatario', 'Motivo'], r: [
@@ -174,7 +175,7 @@ export default {
     priv: {
       title: 'Pribatutasun-politika',
       metaDesc: 'Ultra Trail Larre®-ren pribatutasun-politika: zer datu tratatzen ditugun, zertarako, nork jasotzen dituen eta zenbat denbora gordetzen ditugun.',
-      date: '2026ko abenduaren 29a',
+      date: '2026ko abenduaren 31',
       sections: [
         ['1. Tratamenduaren arduraduna', [
           `<strong>Arduraduna:</strong> Ignacio Martín Sanz Arana, Ultra Trail Larre®-ren antolatzailea, Musubigara® markapean («antolakuntza»).<br><strong>IFZ:</strong> ${NIF}<br><strong>Helbidea:</strong> ${DOM}, Gasteiz (Araba), Espainia.<br><strong>Posta elektronikoa:</strong> ${M}`,
@@ -256,6 +257,7 @@ export default {
             ['Google Ireland Limited (Google Workspace)', 'Posta elektronikoa eta kalkulu-orriak', 'Europar Batasuna eta Estatu Batuak. Datuen Pribatutasun Esparrua eta kontratu-klausula tipoak'],
             ['Supabase Pte. Ltd.', 'Barne-kudeaketarako datu-basea, abisuak eta mezuak ikusteko', 'Frankfurten (Alemania) ostatatua. Singapurretik eta Estatu Batuetatik sarbidea izan daiteke, kontratu-klausula tipoekin'],
             ['Stripe Payments Europe, Limited', 'Ordainketen kudeaketa', 'Irlanda. Estatu Batuetarako transferentziak, Datuen Pribatutasun Esparruarekin eta kontratu-klausula tipoekin'],
+            ['Berein Internet, S.L. (TicketBAI WS)', 'Fakturak egitea eta Arabako Foru Ogasunari eta parte-hartzaileari bidaltzea', 'Gasteiz (Espainia)'],
             ['GPS jarraipenaren hornitzailea', 'Gailuak, mapa eta denborak', 'Oraindik kontratatu gabe. Hemen identifikatuko dugu inolako daturik eman aurretik']] },
           '<strong>6.2. Zure datuei buruz beren kabuz erabakitzen duten erakundeak</strong>',
           { h: ['Hartzailea', 'Arrazoia'], r: [
@@ -334,7 +336,7 @@ export default {
     priv: {
       title: 'Privacy policy',
       metaDesc: 'Ultra Trail Larre® privacy policy: what data we process, why, on what legal basis, who receives it and how long we keep it.',
-      date: '29 December 2026',
+      date: '31 December 2026',
       sections: [
         ['1. Data controller', [
           `<strong>Controller:</strong> Ignacio Martín Sanz Arana, organiser of Ultra Trail Larre® under the Musubigara® brand (“the organiser”).<br><strong>Tax ID (NIF):</strong> ${NIF}<br><strong>Address:</strong> ${DOM}, Vitoria-Gasteiz (Álava), Spain.<br><strong>Email:</strong> ${M}`,
@@ -416,6 +418,7 @@ export default {
             ['Google Ireland Limited (Google Workspace)', 'Email and spreadsheets', 'European Union and United States. Data Privacy Framework and standard contractual clauses'],
             ['Supabase Pte. Ltd.', 'Internal management database, where notices and messages are viewed', 'Hosted in Frankfurt (Germany). Possible access from Singapore and the United States, with standard contractual clauses'],
             ['Stripe Payments Europe, Limited', 'Payment handling', 'Ireland. Transfers to the United States with the Data Privacy Framework and standard contractual clauses'],
+            ['Berein Internet, S.L. (TicketBAI WS)', 'Issuing invoices and sending them to the Álava tax authority and to the participant', 'Vitoria-Gasteiz (Spain)'],
             ['GPS tracking provider', 'Devices, map and times', 'Not yet contracted. We will identify it here before giving it any data']] },
           '<strong>6.2. Entities that decide on your data on their own account</strong>',
           { h: ['Recipient', 'Reason'], r: [

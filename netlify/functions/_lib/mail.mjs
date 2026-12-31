@@ -1,11 +1,35 @@
 import { cfg } from './config.mjs';
+import { get, set } from './store.mjs';
+
+/* Aviso de cuota (decisión de Ignacio, 30/12/2026: se queda con el plan gratuito de Resend, 100 correos al día).
+ * Cuenta los correos enviados cada día (UTC, como Resend) y, la primera vez que se llega a CORREO_AVISO_DIA
+ * (90 por defecto), escribe a Ignacio para que pase Resend a un plan de pago. Si Resend informa de su propio
+ * contador (cabecera x-resend-daily-quota), se usa el mayor de los dos. Nunca impide ni retrasa un envío. */
+const CUOTA = 'correo-cuota';
+const umbral = () => Number(process.env.CORREO_AVISO_DIA || 90);
+const hoy = () => new Date().toISOString().slice(0, 10);
+async function cuenta(n, dicho) {
+  if (!(n > 0)) return;
+  try {
+    const dia = hoy(); const prev = (await get(CUOTA, dia)) || { n: 0 };
+    const usado = Math.max(prev.n + n, Number(dicho) || 0);
+    const avisar = usado >= umbral() && !prev.avisado;
+    await set(CUOTA, dia, { n: usado, avisado: prev.avisado || avisar });
+    if (avisar) {
+      const c = cfg(); const texto = `Hoy (${dia}) se han enviado ya ${usado} correos desde la web. El plan gratuito de Resend permite 100 al día: a partir de ahí, los correos de confirmación de inscripción no salen hasta mañana. Pasa Resend a un plan de pago ahora en resend.com → Settings → Billing.`;
+      await sendOnce({ to: c.notifyTo, subject: `URGENTE · ${usado} correos hoy: pasa Resend a un plan de pago`, text: texto, html: `<p><strong>${texto}</strong></p>`, tags: [{ name: 'tipo', value: 'aviso-cuota' }] });
+    }
+  } catch { /* el contador nunca rompe un envío */ }
+}
+export const _cuotaDe = (dia = hoy()) => get(CUOTA, dia);
 // Envío con la API HTTP de Resend (sin dependencias). Devuelve {ok, id?, status, error?}.
 // Si Resend está saturado (429) o falla (5xx), reintenta dos veces con una espera corta y repartida.
 export async function sendMail(m) {
   let r;
   for (let i = 0; i < 3; i++) {
     r = await sendOnce(m);
-    if (r.ok || !(r.status === 429 || r.status >= 500)) return r;
+    if (r.ok) { await cuenta(1, r.cuota && r.cuota.dia); return r; }
+    if (!(r.status === 429 || r.status >= 500)) return r;
     if (i < 2) await new Promise((ok) => setTimeout(ok, Number(process.env.MAIL_RETRY_MS || 1000) * (i + 1) * (0.5 + Math.random())));
   }
   return r;
@@ -26,6 +50,7 @@ export async function sendBatch(list, key) {
       const res = await fetch(url, { method: 'POST', headers: { Authorization: `Bearer ${c.resendKey}`, 'Content-Type': 'application/json', ...(key ? { 'Idempotency-Key': key } : {}) }, body, signal: AbortSignal.timeout(20000) });
       const b = await res.json().catch(() => ({}));
       r = res.ok ? { ok: true, status: res.status, ids: (b.data || []).map((d) => d.id) } : { ok: false, status: res.status, error: b.message || b.name || 'error de Resend' };
+      if (r.ok) await cuenta(list.length, res.headers.get('x-resend-daily-quota'));
     } catch (e) { r = { ok: false, status: 0, error: String(e && e.message || e) }; }
     if (r.ok || !(r.status === 429 || r.status >= 500 || r.status === 0)) return r;
     if (i < 2) await new Promise((ok) => setTimeout(ok, Number(process.env.MAIL_RETRY_MS || 1000) * (i + 1) * (0.5 + Math.random())));
