@@ -15,7 +15,7 @@ const srv = http.createServer((q, r) => {
 });
 await new Promise((r) => srv.listen(0, r));
 const B = `http://127.0.0.1:${srv.address().port}`;
-Object.assign(process.env, { PRENSA_BASE: B, RESEND_API_URL: B + '/emails', RESEND_API_KEY: 're_t', LARRE_STORE: 'memory', MAIL_RETRY_MS: '1', INSCRIPCION_ABRE: '2027-01-02T00:00:00+01:00' });
+Object.assign(process.env, { PRENSA_BASE: B, RESEND_API_URL: B + '/emails', RESEND_API_KEY: 're_t', LARRE_STORE: 'memory', MAIL_RETRY_MS: '1', INSCRIPCION_ABRE: '2027-01-02T00:00:00+01:00', CORREO_AVISO_DIA: '100000' }); // el aviso de cuota se prueba en cuota.test.mjs
 const { _vaciarMemoria } = await import('../netlify/functions/_lib/store.mjs');
 const { enviarPrensa } = await import('../netlify/functions/_lib/prensa.mjs');
 const MEDIOS = Array.from({ length: 95 }, (_, i) => [`m${i}@example.com`, i % 9 ? 'es' : 'eu', i < 50 ? 1 : 2, `A la redacción de M${i}:`]);
