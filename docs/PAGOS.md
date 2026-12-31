@@ -69,6 +69,10 @@ Las claves las pegas tú en Netlify. Nunca van en el repositorio ni en un chat.
 - Quien se inscribe de nuevo tras una devolución recibe otro número y otra fila.
 - Hace falta la versión de `docs/apps-script-inscripciones.gs` con la acción `estado`. Tras pegarla: **Gestionar implementaciones → editar → Versión nueva**, para que la dirección `/exec` no cambie.
 
+## Comprobación automática de los cobros reales
+- `comprobacion-pagos`, cada 10 minutos el 31 de diciembre y el 1 y 2 de enero: abre una página de pago real igual que la del corredor, la cierra sin cobrar y espera el aviso firmado de Stripe. Prueba a la vez `STRIPE_SECRET_KEY` y `STRIPE_WEBHOOK_SECRET`.
+- Escribe a Ignacio la primera vez que va bien, si falla (uno cada 3 h) y al recuperarse. No ocupa plazas. En Stripe quedan páginas de pago caducadas con el metadato `comprobacion`.
+
 ## Alerta del plan de TicketBAI WS
 - Con cada pago y cada devolución, la web suma lo cobrado en el mes y lo compara con el plan. Al llegar al 50, 75, 90 y 100 % escribe a Ignacio, una vez por nivel y mes (petición suya, 31/12/2026).
 - `TBAI_PLAN` en Netlify: `basico` (por defecto; 30 facturas y 6.000 €), `profesional` (30.000 €) o `avanzado` (sin límite, sin avisos). **Al cambiar de plan, cambia la variable y vuelve a desplegar.**

@@ -44,7 +44,10 @@ export default async (req) => {
         break;
       case 'checkout.session.async_payment_succeeded': await confirm(o, s); break;
       case 'checkout.session.async_payment_failed': await mark(o, 'fallida', true); break;
-      case 'checkout.session.expired': await mark(o, 'caducada'); break;
+      case 'checkout.session.expired':
+        if (o.metadata && o.metadata.comprobacion) await set('config', 'comprobacion-aviso', { sesion: o.id, at: new Date().toISOString() }); // ver _lib/comprobacion.mjs
+        else await mark(o, 'caducada');
+        break;
       case 'charge.refunded': await chargeNotice(o, 'Pago devuelto (reembolso)', o.amount_refunded === o.amount ? 'anulada' : null, o.amount_refunded); break;
       case 'charge.dispute.created': await chargeNotice(o.charge ? { payment_intent: o.payment_intent, id: o.charge } : o, `Disputa abierta por el corredor (${o.reason || 'sin motivo'}) · plazo para responder en Stripe`, null); break;
       default: break;
