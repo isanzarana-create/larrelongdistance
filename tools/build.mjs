@@ -561,7 +561,7 @@ function homeJsonLd(t, path) {
         offers: [
           [t.lang === 'en' ? 'Individual' : t.lang === 'eu' ? 'Banakakoa' : 'Individual', H.cuotas.individual],
           [t.lang === 'en' ? 'Relay (per participant, teams of 3 or 4)' : t.lang === 'eu' ? 'Erreleboa (parte-hartzaile bakoitzeko, 3 edo 4 laguneko taldeak)' : 'Relevos (por participante, equipos de 3 o 4 personas)', H.cuotas.relevos]
-        ].map(([name, price]) => ({ '@type': 'Offer', name, url: `${ORIGIN}${t.paths.home}#preinscripcion`, availability: 'https://schema.org/PreOrder', validFrom: H.inscripcionAbre, price, priceCurrency: 'EUR' }))
+        ].map(([name, price]) => ({ '@type': 'Offer', name, url: `${ORIGIN}${t.popupInscripcion?.href || `${t.paths.home}#preinscripcion`}`, availability: Date.now() >= new Date(H.inscripcionPopupDesde).getTime() ? 'https://schema.org/InStock' : 'https://schema.org/PreOrder', validFrom: H.inscripcionPopupDesde, price, priceCurrency: 'EUR' }))
       },
       { '@type': 'FAQPage', '@id': `${url}#faq`, mainEntity: faq }
     ]
