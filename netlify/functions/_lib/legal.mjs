@@ -6,4 +6,4 @@ export const prueba = (when, casillas) => ({ version: PRIV_VERSION, fecha: when,
 
 // Versión del reglamento que acepta quien se inscribe. Se guarda en su ficha y se le envía el PDF de esa versión (arts. 98.7 TRLGDCU y 20.1 del reglamento).
 // Si cambia el reglamento (ES/EU/EN), sube la versión aquí y regenera los PDF (tools/make-pdfs.mjs). Los PDF de versiones anteriores NO se borran ni se sobrescriben.
-export const REG_VERSION = '2.1';
+export const REG_VERSION = '2.2';

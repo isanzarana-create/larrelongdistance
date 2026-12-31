@@ -125,7 +125,7 @@ test('webhook: pago completado → pagada, correos y código marcado; evento rep
   assert.ok(runner.text.includes('126,15 €') && runner.text.includes('26,49 €') && runner.text.includes('164,64 €'), 'IVA solo sobre cuota y gestión (152,64 €)');
   assert.ok(runner.html.includes('#A3202F') && runner.html.includes('M · mujer'), 'correo visual con la paleta de la web y la talla');
   assert.equal(runner.attachments[0].filename, 'ultra-trail-larre-2027.ics');
-  assert.equal(runner.attachments[1].filename, 'ultra-trail-larre-reglamento-v2.1-es.pdf', 'adjunta el reglamento aceptado');
+  assert.equal(runner.attachments[1].filename, 'ultra-trail-larre-reglamento-v2.2-es.pdf', 'adjunta el reglamento aceptado');
   assert.equal(Buffer.from(runner.attachments[1].content, 'base64').subarray(0, 5).toString(), '%PDF-');
   assert.ok(runner.html.includes('/correo/hero-es.gif') && runner.html.includes('/correo/stories-es.png') && runner.html.includes('/correo/perfil.png'), 'pieza visual: cabecera animada, perfil y stories');
   assert.match(runner.html, />00\d</, 'dorsal con el nº de inscripción en tres cifras'); assert.ok(runner.text.includes('de 3 plazas') || runner.text.includes('de 300 plazas'));

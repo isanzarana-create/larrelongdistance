@@ -11,6 +11,29 @@
   let I = {};
   try { I = JSON.parse(($('#i18n') || {}).textContent || '{}'); } catch (e) { I = {}; }
 
+  /* ── Regla de oro (Ignacio, 31/12/2026): al abrirse la inscripción con pago (2 ene 2027, 00:00)
+     se cierra la preinscripción. Desde esa hora, en todas las páginas, cada enlace a la preinscripción
+     lleva a la inscripción del idioma, aunque la página se generase antes. ── */
+  const PRE_END = Date.parse(($('meta[name="larre-pre-cierra"]') || {}).content || '');
+  const preEnded = () => Number.isFinite(PRE_END) && Date.now() >= PRE_END;
+  const INS = { es: ['/inscripcion/', 'Inscripción'], eu: ['/eu/izen-ematea/', 'Izen-ematea'], en: ['/en/registration/', 'Registration'] };
+  const PRE_TXT = ['Preinscripción', 'Ir a la preinscripción', 'Aurre-izen-ematea', 'Aurre-izena', 'Aurre-izena eman', 'Aurre-izen-ematera joan', 'Pre-registration', 'Go to pre-registration'];
+  const switchToIns = () => {
+    const [href, label] = INS[document.documentElement.lang] || INS.es;
+    $$('a[href$="#preinscripcion"]').forEach((a) => {
+      if (a.closest('#launchPopup')) return;
+      a.setAttribute('href', href);
+      const t = $('.t', a);
+      if (t) t.textContent = label; else if (PRE_TXT.includes(a.textContent.trim())) a.textContent = label;
+      if (a.hasAttribute('aria-label')) a.setAttribute('aria-label', label);
+    });
+    const form = $('#preForm'), ended = $('#preEnded');
+    if (ended) { ended.hidden = false; const pts = $('#preinscripcion .points'); if (pts) pts.hidden = true; ['#preForm', '#preClosed', '#preUnavailable'].forEach((s) => { const e = $(s); if (e) e.hidden = true; }); }
+    return form;
+  };
+  if (preEnded()) switchToIns();
+  else if (Number.isFinite(PRE_END) && PRE_END - Date.now() < 864e5) setTimeout(switchToIns, PRE_END - Date.now() + 500);
+
   /* ── modo claro u oscuro: oscuro por defecto; el botón de sol y luna lo cambia y se recuerda
      en localStorage («larre-tema»). El script del <head> ya lo aplicó antes de pintar. ?tema=claro|oscuro también vale. ── */
   const THEME_KEY = 'larre-tema';
@@ -312,8 +335,8 @@ ${I.canal ? `<div class="ok-canal"><p>${esc(I.canal.text)}</p><a class="btn btn-
     const to = setTimeout(() => ctl.abort(), 8000);
     fetch('/api/preinscripcion', { headers: { Accept: 'application/json' }, signal: ctl.signal })
       .then((r) => (r.ok ? r.json() : Promise.reject(new Error('status'))))
-      .then((s) => { if (s && s.open) preForm.hidden = false; else { closed.hidden = false; startCountdown((s && s.opens) || I.opens); } })
-      .catch(() => { unavailable.hidden = false; })
+      .then((s) => { if (preEnded() || (s && s.ended)) { switchToIns(); return; } if (s && s.open) preForm.hidden = false; else { closed.hidden = false; startCountdown((s && s.opens) || I.opens); } })
+      .catch(() => { if (preEnded()) switchToIns(); else unavailable.hidden = false; })
       .finally(() => clearTimeout(to));
   }
 

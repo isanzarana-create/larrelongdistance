@@ -11,8 +11,9 @@
  *   - tools/data/ruta.json                     datos para el mapa y el perfil
  *       (trazo simplificado, columnas de altitud por km, paso por localidades).
  *
- * Las cifras de la carrera (227 km, +5.590 m) son las MEDIDAS en el GPX oficial
- * (desnivel con histéresis de 3 m) y están fijadas en tools/data/hechos.json.
+ * Regla de oro (Ignacio, 31/12/2026): las cifras oficiales son las del GPX oficial, 227 km y +5.290 m
+ * (las que declara el propio track), fijadas en tools/data/hechos.json. La medición de este script
+ * (histéresis de 3 m) da 225,96 km y +5.177 m: es orientativa y no sustituye a la cifra oficial.
  * Si cambias el track, este script avisa de cualquier diferencia con hechos.json.
  */
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
@@ -150,7 +151,7 @@ const gpx = `<?xml version="1.0" encoding="UTF-8"?>
 <gpx version="1.1" creator="Ultra Trail Larre® · ultratraillarre.org" xmlns="http://www.topografix.com/GPX/1/1" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.topografix.com/GPX/1/1 http://www.topografix.com/GPX/1/1/gpx.xsd">
   <metadata>
     <name>Ultra Trail Larre® · I Edición</name>
-    <desc>Ruta en lazo de 227 km y +5.590 m con salida y meta en el quiosco del Parque de La Florida (Vitoria-Gasteiz). Ultra-trail en autosuficiencia por las sierras de Álava.</desc>
+    <desc>Ruta en lazo de 227 km y +5.290 m con salida y meta en el quiosco del Parque de La Florida (Vitoria-Gasteiz). Ultra-trail en autosuficiencia por las sierras de Álava.</desc>
     <author><name>Musubigara®</name><link href="https://ultratraillarre.org/"><text>Ultra Trail Larre®</text></link></author>
     <copyright author="Musubigara®"><year>2026</year></copyright>
     <link href="https://ultratraillarre.org/"><text>ultratraillarre.org</text></link>

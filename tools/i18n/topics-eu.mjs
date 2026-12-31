@@ -12,12 +12,12 @@ export default {
     metaDesc: 'Nola eman izena Ultra Trail Larre® 2027n, Euskadiko ultra trailean: aurre-izen-ematea, ordainketa urtarrilaren 2tik, guztira 217,14 € edo 164,64 €.',
     eyebrow: 'Izen-ematea',
     h1: 'Ultra Trail Larre® 2027rako izen-ematea: aurre-izen-ematea, ordainketa eta plazak',
-    lead: 'Ultra Trail Larre® 227 km eta +5.590 m-ko ultra-traila da, autohornikuntzan, Arabako mendilerroetan (Euskadi). Parte hartzeko bi urrats daude: aurre-izen-ematea, ordainketarik gabe, 2026ko abenduaren 1etik irekita dagoena, eta izen-ematea, ordainketarekin, 2027ko urtarrilaren 2an irekitzen dena. Plaza ordaintzean berresten da. 300 plaza daude I. Ediziorako, 2027ko urriaren 29tik azaroaren 1era.',
+    lead: 'Ultra Trail Larre® 227 km eta +5.290 m-ko ultra-traila da, autohornikuntzan, Arabako mendilerroetan (Euskadi). Parte hartzeko bi urrats daude: aurre-izen-ematea, ordainketarik gabe, 2027ko urtarrilaren 1ean, 23:59an, ixten dena, eta izen-ematea, ordainketarekin, 2027ko urtarrilaren 2an, 00:00etan, irekitzen dena. Plaza ordaintzean berresten da. 300 plaza daude I. Ediziorako, 2027ko urriaren 29tik azaroaren 1era.',
     sections: [
       ['Aseguruak', [], 'seguro-obligatorio', 'seguros']
     ],
     faq: [
-      ['Noiz irekitzen da Ultra Trail Larre® 2027ko izen-ematea?', 'Aurre-izen-ematea, ordainketarik gabe, 2026ko abenduaren 1etik dago irekita. Izen-ematea, ordainketarekin, 2027ko urtarrilaren 2an irekitzen da, eta plaza ordaintzean berresten da.'],
+      ['Noiz irekitzen da Ultra Trail Larre® 2027ko izen-ematea?', 'Izen-ematea, ordainketarekin, 2027ko urtarrilaren 2an, 00:00etan, irekitzen da, eta plaza ordaintzean berresten da. Aurre-izen-ematea, ordainketarik gabe, 2027ko urtarrilaren 1ean, 23:59an, ixten da: ordutik aurrera ez da aurre-izen-ematerik onartzen.'],
       ['Zenbat balio du izen-emateak?', '185 € bakarka eta 135 € parte-hartzaile bakoitzeko erreleboetan (3 edo 4 laguneko taldeak). Kudeaketa-gastuekin eta istripu-aseguruarekin, derrigorrezkoak, guztira 217,14 € da bakarka eta 164,64 € parte-hartzaile bakoitzeko erreleboetan. Formularioak xehetasuna erakusten du ordaindu aurretik.'],
       ['Aurre-izen-emateak plaza bermatzen du?', 'Ez. Aurre-izen-emateak ez du plazarik bermatzen: plaza izen-ematea ordaintzean berresten da, 2027ko urtarrilaren 2tik aurrera. 300 plazak ordainketa-hurrenkeraren arabera esleitzen dira.'],
       ['Eman dezaket izena aurre-izena eman gabe?', 'Bai. 2027ko urtarrilaren 2tik aurrera zuzenean eman dezakezu izena eta ordaindu, plazak dauden bitartean.'],

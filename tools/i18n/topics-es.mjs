@@ -4,10 +4,10 @@ export default {
   autosuficiencia: {
     path: '/autosuficiencia/',
     metaTitle: 'Ultra trail en autosuficiencia en Euskadi: 227 km | Larre®',
-    metaDesc: 'Qué significa correr un ultra trail en autosuficiencia: 227 km y +5.590 m por Álava (Euskadi) sin avituallamientos. Ultra Trail Larre®, octubre de 2027.',
+    metaDesc: 'Qué significa correr un ultra trail en autosuficiencia: 227 km y +5.290 m por Álava (Euskadi) sin avituallamientos. Ultra Trail Larre®, octubre de 2027.',
     eyebrow: 'Autosuficiencia',
     h1: 'Ultra trail en autosuficiencia: 227 km por Euskadi sin avituallamientos',
-    lead: 'Ultra Trail Larre® es un ultra-trail en autosuficiencia por las sierras de Álava, en Euskadi (País Vasco), España: 227 km y +5.590 m sin avituallamientos de la organización y con asistencia externa solo en los puntos habilitados. Solo tú, un tracker y tu brevet. La I Edición se corre del 29 de octubre al 1 de noviembre de 2027, en solitario o por relevos.',
+    lead: 'Ultra Trail Larre® es un ultra-trail en autosuficiencia por las sierras de Álava, en Euskadi (País Vasco), España: 227 km y +5.290 m sin avituallamientos de la organización y con asistencia externa solo en los puntos habilitados. Solo tú, un tracker y tu brevet. La I Edición se corre del 29 de octubre al 1 de noviembre de 2027, en solitario o por relevos.',
     sections: [
       ['Qué significa autosuficiencia en un ultra trail', [
         'En un ultra con avituallamientos, la organización te espera cada cierto número de kilómetros con agua, comida y abrigo. En autosuficiencia no: la organización no presta avituallamiento, y tus acompañantes solo pueden asistirte en los <a href="/asistencia-externa/">puntos habilitados</a> (artículo 5 del <a href="/reglamento/#art-5">reglamento</a>).',
@@ -19,7 +19,7 @@ export default {
         'Con el material resuelto, la mejor herramienta es el propio recorrido: el <a href="/ruta/">perfil, el mapa y el track GPX</a> te permiten planificar cada tramo entre controles.'
       ]],
       ['Las cifras', [
-        '<strong>227 km</strong> y <strong>+5.590 m</strong> de desnivel positivo, en lazo, con salida y meta en el quiosco del Parque de La Florida (Vitoria-Gasteiz).',
+        '<strong>227 km</strong> y <strong>+5.290 m</strong> de desnivel positivo, en lazo, con salida y meta en el quiosco del Parque de La Florida (Vitoria-Gasteiz).',
         '<strong>Seis controles</strong>: cuatro confirmados (Peñacerrada, Laguardia, Santa Cruz de Campezo y Agurain) y dos por definir.',
         '<strong>Tiempo límite de 60 horas</strong> desde la salida (viernes 29 de octubre, 14:00): la meta cierra el lunes 1 de noviembre a la 1:00 de la madrugada. El control de corte se calcula sobre una media de referencia de 4 km/h y el tiempo límite de 60 h deja margen sobre esa media (<a href="/reglamento/#art-9">artículo 9</a>).',
         '<strong>Control de corte en Cabredo</strong> (km 106,6): hay que pasar antes del sábado 30 a las 16:40. Allí está también la <strong>bolsa de vida</strong>, de 40 litros como máximo, que entregas en la salida y recuperas en meta.',
@@ -48,7 +48,7 @@ export default {
     metaDesc: 'Ultra trail por relevos en Euskadi: equipos de 3 o 4 se reparten 227 km en autosuficiencia por Álava con un único tracker. 164,64 € por persona, todo incluido.',
     eyebrow: 'Relevos',
     h1: 'Ultra trail por relevos: 227 km en equipos de 3 o 4 personas',
-    lead: 'Ultra Trail Larre® se puede correr en solitario o por relevos. En la modalidad por relevos, un equipo de 3 o 4 personas se reparte como quiera los 227 km y +5.590 m por las sierras de Álava, en Euskadi (País Vasco), España, con un único dorsal y un único tracker que pasa de un corredor al siguiente. Lo único obligatorio: pasar, en conjunto, por todos los controles.',
+    lead: 'Ultra Trail Larre® se puede correr en solitario o por relevos. En la modalidad por relevos, un equipo de 3 o 4 personas se reparte como quiera los 227 km y +5.290 m por las sierras de Álava, en Euskadi (País Vasco), España, con un único dorsal y un único tracker que pasa de un corredor al siguiente. Lo único obligatorio: pasar, en conjunto, por todos los controles.',
     sections: [
       ['Cómo funcionan los relevos', [
         'Cada equipo se organiza libremente el reparto del recorrido. Hay un único dorsal y un único tracker por equipo, que se entrega de un corredor al siguiente. Es obligatorio pasar por todos los controles, en el sentido y el orden del recorrido oficial (artículos 3 y 8 del <a href="/reglamento/">reglamento</a>).',
@@ -79,12 +79,12 @@ export default {
     metaDesc: 'Cómo inscribirse en Ultra Trail Larre® 2027, ultra trail en Euskadi: preinscripción sin pago, pago desde el 2 de enero, total de 217,14 € o 164,64 €.',
     eyebrow: 'Inscripción',
     h1: 'Inscripción en Ultra Trail Larre® 2027: preinscripción, pago y plazas',
-    lead: 'Para correr Ultra Trail Larre®, el ultra-trail en autosuficiencia de 227 km y +5.590 m por las sierras de Álava (Euskadi), hay dos pasos: la preinscripción, sin pago, abierta desde el 1 de diciembre de 2026, y la inscripción, con pago, que se abre el 2 de enero de 2027. La plaza se confirma al pagar. Hay 300 plazas para la I Edición, del 29 de octubre al 1 de noviembre de 2027.',
+    lead: 'Para correr Ultra Trail Larre®, el ultra-trail en autosuficiencia de 227 km y +5.290 m por las sierras de Álava (Euskadi), hay dos pasos: la preinscripción, sin pago, que cierra el 1 de enero de 2027 a las 23:59, y la inscripción, con pago, que se abre el 2 de enero de 2027 a las 00:00. La plaza se confirma al pagar. Hay 300 plazas para la I Edición, del 29 de octubre al 1 de noviembre de 2027.',
     sections: [
       ['Seguros', [], 'seguro-obligatorio', 'seguros']
     ],
     faq: [
-      ['¿Cuándo se abre la inscripción de Ultra Trail Larre® 2027?', 'La preinscripción, sin pago, está abierta desde el 1 de diciembre de 2026. La inscripción, con pago, se abre el 2 de enero de 2027, y la plaza se confirma al pagar.'],
+      ['¿Cuándo se abre la inscripción de Ultra Trail Larre® 2027?', 'La inscripción, con pago, se abre el 2 de enero de 2027 a las 00:00, y la plaza se confirma al pagar. La preinscripción, sin pago, cierra el 1 de enero de 2027 a las 23:59: desde ese momento ya no se admiten preinscripciones.'],
       ['¿Cuánto cuesta la inscripción?', '185 € en modalidad individual y 135 € por participante en relevos (equipos de 3 o 4 personas). Con los gastos de gestión y el seguro de accidentes, obligatorios, el total es de 217,14 € en individual y 164,64 € por participante en relevos. El formulario muestra el desglose antes de pagar.'],
       ['¿La preinscripción garantiza plaza?', 'No. La preinscripción no garantiza plaza: la plaza se confirma al pagar la inscripción, que se abre el 2 de enero de 2027. Las 300 plazas se adjudican por orden de pago.'],
       ['¿Puedo inscribirme sin haberme preinscrito?', 'Sí. Desde el 2 de enero de 2027 puedes inscribirte y pagar directamente, mientras queden plazas.'],

@@ -14,7 +14,7 @@ const R = {
   es: {
     subject: 'La inscripción abre el 2 de enero a las 00:00 · Ultra Trail Larre®',
     pre: 'Noche del viernes 1 al sábado 2. Precio final, formas de pago y roadbook, aquí.',
-    heroAlt: '2 de enero, 00:00 h. Se abre la inscripción de Ultra Trail Larre®: 227 km y +5.590 m, del 29 de octubre al 1 de noviembre de 2027.',
+    heroAlt: '2 de enero, 00:00 h. Se abre la inscripción de Ultra Trail Larre®: 227 km y +5.290 m, del 29 de octubre al 1 de noviembre de 2027.',
     lead: 'Tu plaza se decide a medianoche.',
     intro: 'Te preinscribiste en la I Edición de Ultra Trail Larre®. Ahora toca el paso que confirma tu plaza: la inscripción con pago.',
     day: 'Sábado 2 de enero de 2027', hour: '00:00 h', tz: ['Hora peninsular española.', 'Es la noche del viernes 1 al sábado 2.'],
@@ -41,7 +41,7 @@ const R = {
   eu: {
     subject: 'Izen-ematea urtarrilaren 2an irekiko da, 00:00etan · Ultra Trail Larre®',
     pre: 'Ostiraletik larunbaterako gauean, urtarrilaren 1etik 2ra. Azken prezioa, ordainbideak eta roadbooka, hemen.',
-    heroAlt: 'Urtarrilak 2, 00:00. Ultra Trail Larre®-ren izen-ematea irekiko da: 227 km eta +5.590 m, 2027ko urriaren 29tik azaroaren 1era.',
+    heroAlt: 'Urtarrilak 2, 00:00. Ultra Trail Larre®-ren izen-ematea irekiko da: 227 km eta +5.290 m, 2027ko urriaren 29tik azaroaren 1era.',
     lead: 'Zure plaza gauerdian erabakiko da.',
     intro: 'Ultra Trail Larre®-ren I. Edizioan aurre-izena eman zenuen. Orain, zure plaza berresten duen urratsa falta da: ordainketadun izen-ematea.',
     day: '2027ko urtarrilaren 2a, larunbata', hour: '00:00', tz: ['Espainiako penintsulako ordua.', 'Ostiraletik (1) larunbaterako (2) gaua da.'],
@@ -69,7 +69,7 @@ const R = {
   en: {
     subject: 'Registration opens on 2 January at 00:00 · Ultra Trail Larre®',
     pre: 'The night of Friday 1 to Saturday 2. Final price, ways to pay and the roadbook, inside.',
-    heroAlt: '2 January, 00:00. Registration opens for Ultra Trail Larre®: 227 km and +5,590 m, from 29 October to 1 November 2027.',
+    heroAlt: '2 January, 00:00. Registration opens for Ultra Trail Larre®: 227 km and +5,290 m, from 29 October to 1 November 2027.',
     lead: 'Your place is decided at midnight.',
     intro: 'You pre-registered for the 1st Edition of Ultra Trail Larre®. Now comes the step that confirms your place: registering and paying.',
     day: 'Saturday 2 January 2027', hour: '00:00', tz: ['Madrid time (CET, UTC+1).', 'That is midnight between Friday 1 and Saturday 2.'],

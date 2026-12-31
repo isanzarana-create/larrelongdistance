@@ -4,10 +4,10 @@ export default {
   autosuficiencia: {
     path: '/en/self-supported/',
     metaTitle: 'Self-supported ultra trail in the Basque Country | Larre®',
-    metaDesc: 'What a self-supported ultra trail really means: 227 km and 5,590 m across Álava, Basque Country, Spain, with no aid stations. Ultra Trail Larre®, Oct 2027.',
+    metaDesc: 'What a self-supported ultra trail really means: 227 km and 5,290 m across Álava, Basque Country, Spain, with no aid stations. Ultra Trail Larre®, Oct 2027.',
     eyebrow: 'Self-supported',
     h1: 'A self-supported ultra trail: 227 km across the Basque Country, no aid stations',
-    lead: 'Ultra Trail Larre® is a self-supported ultra-trail across the mountains of Álava, in the Basque Country (Euskadi), Spain: 227 km and 5,590 m of climbing with no aid stations, and outside assistance only at the permitted points. Just you, a tracker and your brevet. The first edition runs from 29 October to 1 November 2027, solo or as a relay team.',
+    lead: 'Ultra Trail Larre® is a self-supported ultra-trail across the mountains of Álava, in the Basque Country (Euskadi), Spain: 227 km and 5,290 m of climbing with no aid stations, and outside assistance only at the permitted points. Just you, a tracker and your brevet. The first edition runs from 29 October to 1 November 2027, solo or as a relay team.',
     sections: [
       ['What self-supported means', [
         'In a supported ultra, the organisers wait for you every so often with water, food and warm clothes. Here they don’t: the organisation provides no aid stations, and your crew may only help you at the <a href="/en/outside-assistance/">permitted points</a> (article 5 of the <a href="/en/rules/#art-5">race rules</a>).',
@@ -19,7 +19,7 @@ export default {
         'Once your gear is sorted, the course itself is your best tool: the <a href="/en/route/">profile, map and GPX track</a> let you plan every stretch between checkpoints.'
       ]],
       ['Key figures', [
-        '<strong>227 km</strong> and <strong>5,590 m</strong> of elevation gain on a loop that starts and finishes at the bandstand in La Florida Park, Vitoria-Gasteiz.',
+        '<strong>227 km</strong> and <strong>5,290 m</strong> of elevation gain on a loop that starts and finishes at the bandstand in La Florida Park, Vitoria-Gasteiz.',
         '<strong>Six checkpoints</strong>: four confirmed (Peñacerrada, Laguardia, Santa Cruz de Campezo and Agurain) and two still to be set.',
         '<strong>60-hour time limit</strong> from the start (Friday 29 October, 14:00): the finish closes on Monday 1 November at 1:00 a.m. The cut-off is based on a reference average of 4 km/h and the 60-hour limit leaves a margin over that average (<a href="/en/rules/#art-9">article 9</a>).',
         '<strong>Cut-off control at Cabredo</strong> (km 106.6): you must pass before 16:40 on Saturday 30. Your <strong>drop bag</strong> is there too: up to 40 litres, handed in at the start and returned at the finish.',
@@ -48,7 +48,7 @@ export default {
     metaDesc: 'A self-supported ultra trail relay in the Basque Country: teams of 3 or 4 share 227 km across Álava, Spain, with a single tracker. €164.64 each, all in.',
     eyebrow: 'Relay',
     h1: 'An ultra trail relay: 227 km for teams of 3 or 4',
-    lead: 'You can run Ultra Trail Larre® solo or as a relay. In the relay format, a team of 3 or 4 splits the 227 km and 5,590 m across the mountains of Álava, in the Basque Country (Euskadi), Spain, however it likes, with one bib and one tracker handed from runner to runner. The only rule: together, you must pass every checkpoint.',
+    lead: 'You can run Ultra Trail Larre® solo or as a relay. In the relay format, a team of 3 or 4 splits the 227 km and 5,290 m across the mountains of Álava, in the Basque Country (Euskadi), Spain, however it likes, with one bib and one tracker handed from runner to runner. The only rule: together, you must pass every checkpoint.',
     sections: [
       ['How the relay works', [
         'Each team decides freely how to split the course. There is one bib and one tracker per team, handed from one runner to the next. Every checkpoint must be passed, in the direction and order of the official course (articles 3 and 8 of the <a href="/en/rules/">race rules</a>).',
@@ -79,12 +79,12 @@ export default {
     metaDesc: 'How to enter Ultra Trail Larre® 2027, a self-supported ultra in the Basque Country: free pre-registration, paid entry from 2 January, €217.14 or €164.64 all in.',
     eyebrow: 'Registration',
     h1: 'Ultra Trail Larre® 2027 registration: pre-registration, payment and places',
-    lead: 'Getting a place at Ultra Trail Larre®, the self-supported 227 km ultra-trail with 5,590 m of climbing across the mountains of Álava (Basque Country, Spain), takes two steps: free pre-registration, open since 1 December 2026, and paid registration, which opens on 2 January 2027. Your place is confirmed when you pay. There are 300 places for the first edition, 29 October to 1 November 2027.',
+    lead: 'Getting a place at Ultra Trail Larre®, the self-supported 227 km ultra-trail with 5,290 m of climbing across the mountains of Álava (Basque Country, Spain), takes two steps: free pre-registration, which closes on 1 January 2027 at 23:59 (CET), and paid registration, which opens on 2 January 2027 at 00:00. Your place is confirmed when you pay. There are 300 places for the first edition, 29 October to 1 November 2027.',
     sections: [
       ['Insurance', [], 'mandatory-insurance', 'seguros']
     ],
     faq: [
-      ['When does registration for Ultra Trail Larre® 2027 open?', 'Free pre-registration has been open since 1 December 2026. Paid registration opens on 2 January 2027, and your place is confirmed when you pay.'],
+      ['When does registration for Ultra Trail Larre® 2027 open?', 'Paid registration opens on 2 January 2027 at 00:00 (CET), and your place is confirmed when you pay. Free pre-registration closes on 1 January 2027 at 23:59: no pre-registrations are accepted after that.'],
       ['How much is the entry fee?', '€185 solo and €135 per runner in a relay team of 3 or 4. With the handling fee and accident insurance, both mandatory, the total is €217.14 solo and €164.64 per relay runner. The form shows the breakdown before you pay.'],
       ['Does pre-registration guarantee a place?', 'No. Your place is confirmed when you pay, from 2 January 2027. The 300 places are allocated in order of payment.'],
       ['Can I register without pre-registering?', 'Yes. From 2 January 2027 you can register and pay directly, while places last.'],
