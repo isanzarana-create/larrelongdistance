@@ -11,13 +11,14 @@ import { hayClave } from './_lib/cifrado.mjs';
 import { prueba } from './_lib/legal.mjs';
 
 export const config = { path: '/api/preinscripcion' };
-const isOpen = () => Date.now() >= new Date(cfg().opens).getTime();
+const isEnded = () => Date.now() >= new Date(cfg().preCloses).getTime();
+const isOpen = () => Date.now() >= new Date(cfg().opens).getTime() && !isEnded();
 const log = (...a) => console.log('[preinscripcion]', ...a);
 
 export default async (req, ctx) => {
   const c = cfg();
   // «cifrado» solo dice si DATOS_CLAVE está bien puesta (sí/no); lo vigila la Action «Seguridad webs» de musubigara.
-  if (req.method === 'GET') return json(200, { open: isOpen(), opens: c.opens, cifrado: hayClave() });
+  if (req.method === 'GET') return json(200, { open: isOpen(), ended: isEnded(), opens: c.opens, closes: c.preCloses, cifrado: hayClave() });
   if (req.method !== 'POST') return json(405, { ok: false, error: 'server' }, { Allow: 'GET, POST' });
 
   let body;
@@ -28,7 +29,7 @@ export default async (req, ctx) => {
   if (body['bot-field']) { log('honeypot'); return json(200, { ok: true, code: newCode(), mailSent: true }); }
   const t = Number(body.t);
   if (!Number.isFinite(t) || t < 3000) { log('time-trap', body.t); return json(400, { ok: false, error: 'spam' }); }
-  if (!isOpen()) return json(403, { ok: false, error: 'closed' });
+  if (!isOpen()) return json(403, { ok: false, error: isEnded() ? 'ended' : 'closed' });
   if (await rateLimited('pre', clientIp(req, ctx))) return json(429, { ok: false, error: 'rate' });
 
   const { f, bad } = validatePre(body);

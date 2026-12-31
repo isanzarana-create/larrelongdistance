@@ -7,7 +7,7 @@
 import { shell, rowsHtml, esc, MAIL_T } from './emails.mjs';
 import { buildIcs, gcalUrl } from './ics.mjs';
 import { reglamentoUrl } from './reglamento.mjs';
-import { REG_VERSION } from './legal.mjs';
+import { REG_VERSION, NO_OFICIAL } from './legal.mjs';
 
 const fmtEur = (cents) => (cents / 100).toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
 const IVA = 21;
@@ -23,7 +23,7 @@ const SITE = 'https://ultratraillarre.org';
 const ASSETS = `${SITE}/correo`; const ASSETS_V = '3';
 // En el ensayo (claves de prueba) la dirección es otra: así Gmail no guarda en caché, con la dirección definitiva, una imagen anterior a la publicación.
 const asset = (f) => `${ASSETS}/${f}?v=${ASSETS_V}${/^[sr]k_test_/.test(process.env.STRIPE_SECRET_KEY || '') ? '-ensayo' : ''}`;
-const RACE = { start: '2027-10-29', end: '2027-11-01', km: 227, d: 5590, plazas: 300, place: 'Quiosco del Parque de La Florida, Vitoria-Gasteiz', mail: 'ignacio@musubigara.org', ig: 'https://www.instagram.com/ultratraillarre/' };
+const RACE = { start: '2027-10-29', end: '2027-11-01', km: 227, d: 5290, plazas: 300, place: 'Quiosco del Parque de La Florida, Vitoria-Gasteiz', mail: 'ignacio@musubigara.org', ig: 'https://www.instagram.com/ultratraillarre/' };
 
 const I = {
   es: {
@@ -32,7 +32,7 @@ const I = {
     intro: 'Hemos recibido tu pago y tu plaza en la I Edición de Ultra Trail Larre® está confirmada. 227 kilómetros en autosuficiencia por las sierras de Álava te esperan.',
     bib: 'Nº de inscripción', mode: 'Modalidad', solo: 'Individual', relay: 'Relevos', team: 'Equipo', shirt: 'Camiseta', fit: { hombre: 'hombre', mujer: 'mujer' }, start: 'Salida', startV: '29 OCT 2027',
     countdown: (n) => (n > 1 ? `Faltan ${n} días para la salida` : n === 1 ? 'Falta 1 día para la salida' : 'La salida es hoy'),
-    facts: [['227 km', 'en autosuficiencia'], ['+5.590 m', 'de desnivel positivo'], ['29 OCT–1 NOV', 'La Florida · Vitoria-Gasteiz']],
+    facts: [['227 km', 'en autosuficiencia'], ['+5.290 m', 'de desnivel positivo'], ['29 OCT–1 NOV', 'La Florida · Vitoria-Gasteiz']],
     nextTitle: 'Tus próximos pasos',
     next: [['Seguros en regla', 'Tu dorsal incluye el seguro de responsabilidad civil de la organización y quedas incluido en el de accidentes. No tienes que enviar nada. La cobertura se aplica durante la prueba; antes recibirás las condiciones y el protocolo en caso de accidente. La inscripción no incluye un seguro de cancelación: la organización lo ofrecerá a la mayor brevedad posible y te informará por correo (arts. 11 y 17.4).'], ['Lee el reglamento', 'Al inscribirte has aceptado el reglamento y el Código Cero. Repásalo con calma: la navegación forma parte de la prueba.'], ['Guarda la fecha', 'Del 29 de octubre al 1 de noviembre de 2027, salida y meta en el quiosco del Parque de La Florida (Vitoria-Gasteiz).'], ['Síguenos', 'Contamos todas las novedades de la carrera en Instagram, @ultratraillarre.']],
     btnCal: 'Añadir al calendario', btnRules: 'Leer el reglamento',
@@ -49,7 +49,7 @@ const I = {
     intro: 'Zure ordainketa jaso dugu eta Ultra Trail Larre®-ren I. Edizioko zure plaza berretsita dago. Arabako mendilerroetan zehar 227 kilometro autonomian zain dituzu.',
     bib: 'Izen-emate zenbakia', mode: 'Modalitatea', solo: 'Bakarka', relay: 'Erreleboka', team: 'Taldea', shirt: 'Kamiseta', fit: { hombre: 'gizonezkoa', mujer: 'emakumezkoa' }, start: 'Irteera', startV: '2027 URR 29',
     countdown: (n) => (n > 1 ? `${n} egun falta dira irteerarako` : n === 1 ? 'Egun 1 falta da irteerarako' : 'Gaur da irteera'),
-    facts: [['227 km', 'autonomian'], ['+5.590 m', 'desnibel positibo'], ['URR 29–AZA 1', 'La Florida · Vitoria-Gasteiz']],
+    facts: [['227 km', 'autonomian'], ['+5.290 m', 'desnibel positibo'], ['URR 29–AZA 1', 'La Florida · Vitoria-Gasteiz']],
     nextTitle: 'Zure hurrengo urratsak',
     next: [['Aseguruak araudiaren arabera', 'Zure dortsalak antolakuntzaren erantzukizun zibileko asegurua barne hartzen du, eta istripu-aseguruaren barruan zaude. Ez duzu ezer bidali behar. Estaldura probak irauten duen bitartean aplikatzen da; aurretik baldintzak eta istripu-kasurako protokoloa jasoko dituzu. Izen-emateak ez du ezeztapen-asegururik barne hartzen: antolakuntzak ahalik eta lasterren eskainiko du, eta posta elektronikoz jakinaraziko dizu (11. art. eta 17.4 atala).'], ['Irakurri araudia', 'Izena ematean araudia eta Zero Kodea onartu dituzu. Berrikusi lasai: nabigazioa probaren parte da.'], ['Gorde data', '2027ko urriaren 29tik azaroaren 1era; irteera eta helmuga La Florida parkeko kioskoan (Vitoria-Gasteiz).'], ['Jarraitu gaitzazu', 'Lasterketaren berri guztiak Instagramen ematen ditugu, @ultratraillarre.']],
     btnCal: 'Egutegira gehitu', btnRules: 'Araudia irakurri',
@@ -66,7 +66,7 @@ const I = {
     intro: 'We have received your payment and your place in the 1st Edition of Ultra Trail Larre® is confirmed. 227 self-supported kilometres across the mountains of Álava are waiting for you.',
     bib: 'Registration no.', mode: 'Category', solo: 'Solo', relay: 'Relay', team: 'Team', shirt: 'T-shirt', fit: { hombre: 'men', mujer: 'women' }, start: 'Start', startV: '29 OCT 2027',
     countdown: (n) => (n > 1 ? `${n} days to the start` : n === 1 ? '1 day to the start' : 'Race day is today'),
-    facts: [['227 km', 'self-supported'], ['+5,590 m', 'elevation gain'], ['29 OCT–1 NOV', 'La Florida · Vitoria-Gasteiz']],
+    facts: [['227 km', 'self-supported'], ['+5,290 m', 'elevation gain'], ['29 OCT–1 NOV', 'La Florida · Vitoria-Gasteiz']],
     nextTitle: 'Your next steps',
     next: [['Insurance sorted', 'Your bib includes the organiser’s civil liability insurance and you are included in the accident insurance. You do not have to send anything. Cover applies during the race; before it, you will receive the terms and the accident protocol. Registration does not include cancellation insurance: the organiser will offer it as soon as possible and will let you know by email (arts. 11 and 17.4).'], ['Read the rules', 'You accepted the rules and the Zero Waste Code when registering. Read them calmly: navigation is part of the race.'], ['Save the date', '29 October–1 November 2027, start and finish at the kiosk in La Florida Park (Vitoria-Gasteiz).'], ['Follow us', 'We share all race news on Instagram, @ultratraillarre.']],
     btnCal: 'Add to calendar', btnRules: 'Read the rules',
@@ -84,7 +84,7 @@ const I = {
 // Textos de la pieza visual (cabecera, dorsal, cuenta atrás, ruta, stories).
 const X = {
   es: {
-    heroAlt: 'Estás dentro. Ultra Trail Larre®, I Edición: 227 km y +5.590 m de desnivel, del 29 de octubre al 1 de noviembre de 2027.',
+    heroAlt: 'Estás dentro. Ultra Trail Larre®, I Edición: 227 km y +5.290 m de desnivel, del 29 de octubre al 1 de noviembre de 2027.',
     lead: (n) => `${n}, ya es oficial.`,
     intro: 'Hemos recibido tu pago y tu plaza en la I Edición de Ultra Trail Larre® está confirmada. Solo tú, un tracker y tu brevet: 227 kilómetros en autosuficiencia por las sierras de Álava.',
     bibBand: 'Ultra Trail Larre® · I Edición', bibNo: 'Inscripción nº', of: (n) => `de ${n} plazas`, ref: 'Referencia',
@@ -97,7 +97,7 @@ const X = {
     seeYou: 'Nos vemos en la salida.'
   },
   eu: {
-    heroAlt: 'Barruan zaude. Ultra Trail Larre®, I. Edizioa: 227 km eta +5.590 m desnibel, 2027ko urriaren 29tik azaroaren 1era.',
+    heroAlt: 'Barruan zaude. Ultra Trail Larre®, I. Edizioa: 227 km eta +5.290 m desnibel, 2027ko urriaren 29tik azaroaren 1era.',
     lead: (n) => `${n}, ofiziala da jada.`,
     intro: 'Zure ordainketa jaso dugu eta Ultra Trail Larre®-ren I. Edizioko zure plaza berretsita dago. Zu, tracker bat eta zure brevet-a besterik ez: 227 kilometro autonomian Arabako mendilerroetan zehar.',
     bibBand: 'Ultra Trail Larre® · I. Edizioa', bibNo: 'Izen-emate zk.', of: (n) => `${n} plazatik`, ref: 'Erreferentzia',
@@ -110,7 +110,7 @@ const X = {
     seeYou: 'Irteeran ikusiko dugu elkar.'
   },
   en: {
-    heroAlt: "You're in. Ultra Trail Larre®, 1st Edition: 227 km and +5,590 m of elevation gain, 29 October–1 November 2027.",
+    heroAlt: "You're in. Ultra Trail Larre®, 1st Edition: 227 km and +5,290 m of elevation gain, 29 October–1 November 2027.",
     lead: (n) => `${n}, it's official.`,
     intro: 'We have received your payment and your place in the 1st Edition of Ultra Trail Larre® is confirmed. Just you, a tracker and your brevet: 227 self-supported kilometres across the mountains of Álava.',
     bibBand: 'Ultra Trail Larre® · 1st Edition', bibNo: 'Registration no.', of: (n) => `of ${n} places`, ref: 'Reference',
@@ -165,7 +165,7 @@ export function insRunnerEmail(lang, r, now = new Date()) {
   const regV = r.reglamento?.version || REG_VERSION; const regTxt = t.reg(regV, reglamentoUrl(L, regV));
   const gestion = r.importeGestion || 0;
   const cuota = r.importeCuota ?? (r.importe - gestion - (r.importeSeguro || 0) - (r.importeCancelacion || 0));
-  const { base: b, iva } = desglose(cuota + gestion);
+  const { base: b, iva } = desglose(cuota + gestion + (r.seguroConIva ? r.importeSeguro || 0 : 0));
   const pay = [[t.fee[r.modalidad] || t.fee.individual, fmtEur(cuota)], ...(gestion ? [[t.mgmt, fmtEur(gestion)]] : []), [`· ${t.base}`, fmtEur(b)], [`· ${t.vat}`, fmtEur(iva)]];
   if (r.importeSeguro) pay.push([t.ins, fmtEur(r.importeSeguro)]);
   if (r.importeCancelacion) pay.push([t.insCan, fmtEur(r.importeCancelacion)]);
@@ -242,10 +242,10 @@ ${r.merchCodigo ? `<tr><td class="px" style="padding:24px 32px 4px"><div style="
 <div style="padding-top:12px;color:${C.ink}">${esc(base.sign)}<br><strong>Ultra Trail Larre®</strong></div>
 <div style="padding-top:4px"><a href="${home}" style="color:${C.granate}">ultratraillarre.org</a> · <a href="${RACE.ig}" style="color:${C.granate}">@ultratraillarre</a></div></td></tr>
 </table>
-<table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px"><tr><td class="px" style="padding:16px 32px;font:400 11px/1.6 ${MONO};color:${C.ink2}">${esc(t.legal)} <a href="${SITE}${base.priv}" style="color:${C.granate}">ultratraillarre.org${esc(base.priv)}</a></td></tr></table>
+<table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px"><tr><td class="px" style="padding:16px 32px;font:400 11px/1.6 ${MONO};color:${C.ink2}">${esc(NO_OFICIAL[L])} ${esc(t.legal)} <a href="${SITE}${base.priv}" style="color:${C.granate}">ultratraillarre.org${esc(base.priv)}</a></td></tr></table>
 </td></tr></table></body></html>`;
 
-  const text = [x.lead(r.nombre), '', x.intro, '', ...(num ? [`${x.bibNo} ${pad3(num)} (${x.of(RACE.plazas)})`] : []), `${t.bib}: ${r.ref}`, `${t.mode}: ${team}`, `${t.shirt}: ${shirt}`, x.bibNote, '', `${days} ${daysTxt} · ${x.when}`, '', `${x.routeTitle}: ${x.routeText} ${SITE}${x.routeUrl}`, '', t.nextTitle, ...t.next.slice(0, 3).map(([h, p], i) => `${i + 1}. ${h}: ${p}`), '', `${t.btnCal}: ${gcal}`, `${t.btnRules}: ${SITE}${t.rulesUrl}`, '', `${x.shareTitle} ${x.shareText}`, `${x.shareBtn}: ${stories}`, '', t.payTitle, ...pay.map(([k, v]) => `${k}: ${v}`), t.nonRefund, regTxt, '', ...(r.merchCodigo ? [M[L].title, M[L].intro, `    ${r.merchCodigo}`, M[L].rules, ''] : []), t.given, ...data.map(([k, v]) => `${k}: ${v}`), '', x.help(r.ref), '', x.seeYou, base.sign, 'Ultra Trail Larre®', home, '', `${t.legal} ${SITE}${base.priv}`].join('\n');
+  const text = [x.lead(r.nombre), '', x.intro, '', ...(num ? [`${x.bibNo} ${pad3(num)} (${x.of(RACE.plazas)})`] : []), `${t.bib}: ${r.ref}`, `${t.mode}: ${team}`, `${t.shirt}: ${shirt}`, x.bibNote, '', `${days} ${daysTxt} · ${x.when}`, '', `${x.routeTitle}: ${x.routeText} ${SITE}${x.routeUrl}`, '', t.nextTitle, ...t.next.slice(0, 3).map(([h, p], i) => `${i + 1}. ${h}: ${p}`), '', `${t.btnCal}: ${gcal}`, `${t.btnRules}: ${SITE}${t.rulesUrl}`, '', `${x.shareTitle} ${x.shareText}`, `${x.shareBtn}: ${stories}`, '', t.payTitle, ...pay.map(([k, v]) => `${k}: ${v}`), t.nonRefund, regTxt, '', ...(r.merchCodigo ? [M[L].title, M[L].intro, `    ${r.merchCodigo}`, M[L].rules, ''] : []), t.given, ...data.map(([k, v]) => `${k}: ${v}`), '', x.help(r.ref), '', x.seeYou, base.sign, 'Ultra Trail Larre®', home, '', NO_OFICIAL[L], `${t.legal} ${SITE}${base.priv}`].join('\n');
   const attachments = [{ filename: 'ultra-trail-larre-2027.ics', content: Buffer.from(ics, 'utf8').toString('base64') }];
   return { subject: t.subject(r.ref), html, text, attachments };
 }
@@ -256,7 +256,7 @@ export function insInternal(r, extra = {}) {
   const cobrado = (total, coste) => `${fmtEur(total)} · Belsue ${fmtEur(coste || 0)} + margen ${fmtEur(total - (coste || 0))}`;
   const gestion = r.importeGestion || 0;
   const cuota = r.importeCuota ?? ((r.importe || 0) - gestion - (r.importeSeguro || 0) - (r.importeCancelacion || 0));
-  const { base, iva } = desglose(cuota + gestion);
+  const { base, iva } = desglose(cuota + gestion + (r.seguroConIva ? r.importeSeguro || 0 : 0));
   const rows = [['Nº inscripción', r.ref], ['Estado', r.estado + (r.exceso ? ' · ⚠ SUPERA EL CUPO DE PLAZAS' : '')], ['Importe total', fmtEur(r.importe || 0)], ['Cuota (IVA incl.)', fmtEur(cuota)], ['Gastos de gestión (IVA incl.)', gestion ? fmtEur(gestion) : '—'], ['Base e IVA', `base ${fmtEur(base)} + IVA ${fmtEur(iva)}`], ['Seguro de accidentes', r.importeSeguro ? cobrado(r.importeSeguro, r.costeSeguro) : r.seguroPendiente ? '⚠ PENDIENTE DE COBRO (sin precio al inscribirse)' : '—'], ['Seguro de cancelación', r.importeCancelacion ? cobrado(r.importeCancelacion, r.costeCancelacion) : 'No contratado'], ['Método de pago', r.metodo || '—'], ['Pago Stripe', r.paymentIntent || '—'], ['Código preinscripción', r.codigo || '— (sin preinscripción)'], ['Idioma', (r.lang || 'es').toUpperCase()], ['Modalidad', r.modalidad === 'relevos' ? `Relevos · equipo «${r.equipo}»` : 'Individual'], ['Camiseta', r.talla ? `${r.talla} · ${r.corte}` : '—'], ['Nombre', r.nombre], ['Apellidos', r.apellidos], ['Correo', r.email], ['Código merchandising (10 %)', r.merchCodigo || '—'], ['Resto de datos', process.env.SHEETS_INSCRIPCIONES_URL ? 'Documento, nacimiento, teléfonos, emergencia, seguro y observaciones: solo en la hoja de inscripciones' : '⚠ La hoja de inscripciones no está configurada: documento, nacimiento, teléfonos, emergencia y seguro están solo en el almacén cifrado'], ['Plazas pagadas', String(extra.paid ?? '—')], ['Pagada', r.pagada || '—']];
   const title = extra.title || `Nueva inscripción pagada · ${r.ref}`;
   const html = shell('es', { title, pre: `${r.nombre} ${r.apellidos}`, body: `${extra.note ? `<p style="margin:0 0 10px"><strong>${esc(extra.note)}</strong></p>` : ''}<p style="margin:0 0 10px">Responde a este correo para escribir directamente a ${esc(r.nombre)}.</p>${rowsHtml(rows)}`, legal: 'Aviso interno de ultratraillarre.org.' });

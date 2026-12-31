@@ -134,11 +134,14 @@ export default async (req, ctx) => {
   const pages = PAGES[lang];
   const meta = { ref, key, modalidad: f.modalidad, equipo: f.equipo.slice(0, 80), codigo: f.codigo, lang, talla: `${f.talla} ${f.corte}`, seguroAccidentes: seguro ? 'cobrado' : 'pendiente de precio', seguroCancelacion: cancelacion ? 'cobrado' : 'no' };
   const iva = await ivaRateId(s);
-  // Los seguros son primas de seguro: van sin IVA (art. 20.Uno.16 LIVA); a confirmar con el asesor de Ignacio.
+  // Seguro: exento por defecto (art. 20.Uno.16 LIVA), a confirmar con el asesor. SEGURO_IVA=si lo pasa al 21 % incluido.
+  // Los metadatos iva y causa_exencion los lee TicketBAI WS para emitir la factura (docs/TICKETBAI.md). Sin ellos aplicaría su IVA por defecto.
+  const exento = { metadata: { iva: '0', causa_exencion: 'E1' } };
+  const segFiscal = c.seguroConIva && iva;
   const line_items = [{ quantity: 1, price_data: { currency: 'eur', unit_amount: cuota, product_data: { name: `Ultra Trail Larre® 2027 · ${P[f.modalidad]}`, description: P.desc } }, ...(iva ? { tax_rates: [iva] } : {}) }];
   if (gestion) line_items.push({ quantity: 1, price_data: { currency: 'eur', unit_amount: gestion, product_data: { name: P.gestion } }, ...(iva ? { tax_rates: [iva] } : {}) });
-  if (seguro) line_items.push({ quantity: 1, price_data: { currency: 'eur', unit_amount: seguro, product_data: { name: P.seguro, description: P.seguroDesc } } });
-  if (cancelacion) line_items.push({ quantity: 1, price_data: { currency: 'eur', unit_amount: cancelacion, product_data: { name: P.cancelacion, description: P.cancelacionDesc } } });
+  if (seguro) line_items.push({ quantity: 1, price_data: { currency: 'eur', unit_amount: seguro, product_data: { name: P.seguro, description: P.seguroDesc, ...(segFiscal ? {} : exento) } }, ...(segFiscal ? { tax_rates: [iva] } : {}) });
+  if (cancelacion) line_items.push({ quantity: 1, price_data: { currency: 'eur', unit_amount: cancelacion, product_data: { name: P.cancelacion, description: P.cancelacionDesc, ...exento } } });
 
   let session;
   try {
@@ -162,7 +165,7 @@ export default async (req, ctx) => {
     return falla(502, 'server');
   }
 
-  const record = { ...f, ref, lang, huella, estado: 'pendiente', importe: amount, importeCuota: cuota, importeGestion: gestion, importeSeguro: seguro, costeSeguro: c.accidentes.coste, seguroPendiente: !seguro, importeCancelacion: cancelacion, costeCancelacion: cancelacion ? c.cancelacion.coste : 0, sesion: session.id, huecos, url: session.url, caduca: new Date(expires * 1000).toISOString(), reglamento: { version: REG_VERSION, idioma: lang, fecha: new Date(now).toISOString() }, privacidad: prueba(new Date(now).toISOString(), { reglamento: true, aptitud: true, seguro: true, privacidad: true, permisoImagen: f.permisoImagen, nombreMapa: f.nombreMapa, novedades: f.novedades, merch: f.merch }), creada: prev?.creada || new Date(now).toISOString(), actualizada: new Date(now).toISOString() };
+  const record = { ...f, ref, lang, huella, estado: 'pendiente', importe: amount, importeCuota: cuota, importeGestion: gestion, importeSeguro: seguro, seguroConIva: Boolean(segFiscal), costeSeguro: c.accidentes.coste, seguroPendiente: !seguro, importeCancelacion: cancelacion, costeCancelacion: cancelacion ? c.cancelacion.coste : 0, sesion: session.id, huecos, url: session.url, caduca: new Date(expires * 1000).toISOString(), reglamento: { version: REG_VERSION, idioma: lang, fecha: new Date(now).toISOString() }, privacidad: prueba(new Date(now).toISOString(), { reglamento: true, aptitud: true, seguro: true, privacidad: true, permisoImagen: f.permisoImagen, nombreMapa: f.nombreMapa, novedades: f.novedades, merch: f.merch }), creada: prev?.creada || new Date(now).toISOString(), actualizada: new Date(now).toISOString() };
   try {
     await setStrict('inscripciones', key, record);
     await setStrict('inscripciones-documento', docKey(f.documento), { key });

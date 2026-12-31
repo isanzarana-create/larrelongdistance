@@ -5,7 +5,7 @@
  * Lee tools/i18n/*.mjs + tools/data/*.json y escribe el HTML final en public/.
  * Sin dependencias. El HTML generado se versiona: Netlify publica public/ tal cual.
  */
-import { REG_VERSION } from '../netlify/functions/_lib/legal.mjs';
+import { REG_VERSION, NO_OFICIAL } from '../netlify/functions/_lib/legal.mjs';
 import { readFileSync, writeFileSync, mkdirSync, existsSync, statSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
@@ -66,7 +66,21 @@ const strip = (html) => String(html).replace(/<[^>]+>/g, '').replace(/&amp;/g, '
 const fmt = (n, lang) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, lang === 'en' ? ',' : '.');
 const fill = (s, map) => String(s).replace(/\{(\w+)\}/g, (_, k) => (k in map ? map[k] : `{${k}}`));
 const hash = (file) => createHash('sha1').update(readFileSync(file)).digest('hex').slice(0, 8);
+/* Regla de oro (Ignacio, 31/12/2026): desde la apertura de la inscripción con pago no hay preinscripción.
+   Si se genera después de esa hora, todos los enlaces a la preinscripción llevan ya a la inscripción. */
+const PRE_ENDED = Date.now() >= Date.parse(H.preinscripcionCierra);
+const INS_LINK = { es: ['/inscripcion/', 'Inscripción'], eu: ['/eu/izen-ematea/', 'Izen-ematea'], en: ['/en/registration/', 'Registration'] };
+const PRE_LABELS = ['Preinscripción', 'Ir a la preinscripción', 'Aurre-izen-ematea', 'Aurre-izena', 'Aurre-izena eman', 'Aurre-izen-ematera joan', 'Pre-registration', 'Go to pre-registration'];
 const write = (rel, content) => {
+  if (PRE_ENDED && /\.html$/.test(rel)) {
+    const lang = (/<html lang="(\w+)"/.exec(content) || [])[1] || 'es';
+    const [href, label] = INS_LINK[lang] || INS_LINK.es;
+    content = content.replace(/<a([^>]*?) href="(?:\/eu\/|\/en\/|\/)?#preinscripcion"([^>]*)>([\s\S]*?)<\/a>/g, (m, a, b2, inner) => {
+      const txt = inner.replace(/(<span class="t">)[^<]*(<\/span>)/, `$1${label}$2`);
+      const out = PRE_LABELS.includes(txt.trim()) ? label : txt;
+      return `<a${a} href="${href}"${b2.replace(/aria-label="[^"]*"/, `aria-label="${label}"`)}>${out}</a>`;
+    });
+  }
   const p = resolve(PUB, rel);
   mkdirSync(dirname(p), { recursive: true });
   writeFileSync(p, content);
@@ -220,13 +234,15 @@ const sectionHtml = (id, n, h2, inner, cls = '', back = '') =>
 function head(t, o) {
   const alt = o.alternates;
   const links = ORDER.filter((l) => alt[l]).map((l) => `<link rel="alternate" hreflang="${l}" href="${ORIGIN}${alt[l]}">`).join('\n') + `\n<link rel="alternate" hreflang="x-default" href="${ORIGIN}${alt.en}">`;
-  const og = o.og ? `<meta property="og:image" content="${ORIGIN}${o.og}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="${esc(t.meta.ogAlt)}"><meta name="twitter:image" content="${ORIGIN}${o.og}"><meta name="twitter:image:alt" content="${esc(t.meta.ogAlt)}">` : '';
+  const ogV = o.og ? `?v=${hash(resolve(PUB, o.og.slice(1)))}` : '';
+  const og = o.og ? `<meta property="og:image" content="${ORIGIN}${o.og}${ogV}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="${esc(t.meta.ogAlt)}"><meta name="twitter:image" content="${ORIGIN}${o.og}${ogV}"><meta name="twitter:image:alt" content="${esc(t.meta.ogAlt)}">` : '';
   const others = ORDER.filter((l) => l !== t.lang).map((l) => `<meta property="og:locale:alternate" content="${LANGS[l].locale}">`).join('');
   return `<!doctype html>
 <html lang="${t.lang}" class="no-js">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="larre-pre-cierra" content="${H.preinscripcionCierra}">
 <title>${esc(o.title)}</title>
 <meta name="description" content="${esc(o.description)}">
 <meta name="robots" content="${o.noindex ? 'noindex, follow' : 'index, follow, max-image-preview:large, max-snippet:-1'}">
@@ -279,7 +295,7 @@ function footer(t, isHome = false) {
   const c = H;
   const home = isHome ? '' : t.paths.home;
   return `<footer class="foot"><div class="wrap foot-in">
-<div class="foot-l"><p>© 2026 Ultra Trail Larre® · ultratraillarre.org</p>
+<div class="foot-l"><p>© 2026 Ultra Trail Larre® · ultratraillarre.org</p><p>${esc(NO_OFICIAL[t.lang])}</p>
 <nav class="foot-r" aria-label="Legal"><a href="${t.routePage.path}">${esc(t.routePage.eyebrow)}</a><a href="${t.paths.reg}">${esc(t.ui.rules)}</a>${TOPICS[t.lang] ? topicKeys(t.lang).map((k) => `<a href="${TOPICS[t.lang][k].path}">${esc(TOPICS[t.lang][k].eyebrow)}</a>`).join('') : ''}<a href="${home}#medios">${esc(t.media.h2)}</a><a href="${home}#canal">${esc(t.canal.h2)}</a><a href="${VOL[t.lang].path}">${esc(VOL[t.lang].nav)}</a><a href="${t.paths.aviso}">${esc(t.ui.legal)}</a><a href="${t.paths.priv}">${esc(t.ui.privacy)}</a></nav></div>
 ${socials(t, 'icons-foot')}
 </div>
@@ -328,7 +344,7 @@ ${hiddenFields('larre-preinscripcion', t)}
 <div class="f f-wide" id="p-team-wrap" hidden><label for="p-team">${esc(f.equipo)} ${req}</label><input id="p-team" name="equipo" type="text" maxlength="80" aria-describedby="p-team-h"><p class="hint" id="p-team-h">${esc(f.equipoHint)}</p></div>
 <div class="f"><label for="p-nombre">${esc(f.nombre)} ${req}</label><input id="p-nombre" name="nombre" type="text" autocomplete="given-name" required maxlength="80"></div>
 <div class="f"><label for="p-apellidos">${esc(f.apellidos)} ${req}</label><input id="p-apellidos" name="apellidos" type="text" autocomplete="family-name" required maxlength="120"></div>
-<div class="f"><label for="p-edad">${esc(f.edad)} ${req}</label><input id="p-edad" name="edad" type="number" inputmode="numeric" min="18" max="99" required></div>
+<div class="f"><label for="p-edad">${esc(f.edad)} ${req}</label><input id="p-edad" name="edad" type="number" inputmode="numeric" min="18" max="65" required></div>
 <div class="f"><label for="p-sexo">${esc(f.sexo)} ${req}</label><select id="p-sexo" name="sexo" required><option value="">${esc(f.sexoPh)}</option>${sexo}</select></div>
 <div class="f f-wide"><label for="p-email">${esc(f.email)} ${req}</label><input id="p-email" name="email" type="email" autocomplete="email" required maxlength="160"></div>
 <div class="f f-wide"><label for="p-tel">${esc(f.telefono)} ${req}</label><input id="p-tel" name="telefono" type="tel" inputmode="tel" autocomplete="tel" required maxlength="30" aria-describedby="p-tel-h"><p class="hint" id="p-tel-h">${esc(f.telefonoHint)}</p></div>
@@ -437,6 +453,7 @@ function homePage(t) {
 <div class="hero-marquee"><div class="hero-marquee-track"><h1 id="h1" class="hero-giant"><span>${giantWord}</span></h1><span class="hero-giant" aria-hidden="true"><span>${giantWord}</span></span></div></div></section>`;
 
   const race = sec('la-carrera', 1, t.race.h2, `<p class="lead">${esc(t.race.lead)}</p>
+<p class="hint">${esc(NO_OFICIAL[lang])}</p>
 <p class="race-jump"><a class="link-arrow" href="#ruta">${esc(t.hero.cta2)} ${ICON.arrow}</a></p>
 <div class="blocks">${t.race.blocks.map(([h, p]) => `<article class="block"><h3>${esc(h)}</h3><p>${esc(p)}</p></article>`).join('')}</div>
 <aside class="callout"><h3>${esc(t.race.forYouH)}</h3><p>${esc(t.race.forYou)}</p></aside>
@@ -452,6 +469,7 @@ ${routeBody(t, lang, true)}</div>${TOPICS[lang] ? `<p class="hint">${esc(TOPICS[
   const pre = sec('preinscripcion', 0, t.pre.h2, `<p class="lead">${esc(t.pre.lead)}</p>
 <ul class="points">${t.pre.points.map((p) => `<li>${p}</li>`).join('')}</ul>
 <div class="pre-box" id="preBox">
+<div class="notice notice-ok" id="preEnded" role="status"${PRE_ENDED ? '' : ' hidden'}><h3>${esc(t.pre.endedTitle)}</h3><p>${esc(t.pre.endedText)}</p><p><a class="btn btn-main" href="${t.popupInscripcion.href}">${esc(t.pre.endedCta)}</a></p></div>
 <div class="notice" id="preClosed" role="status" hidden><h3>${esc(t.pre.closedTitle)}</h3><p>${esc(t.pre.closedText)}</p><p class="countdown" id="preCountdown" aria-live="polite" hidden><span class="countdown-label">${esc(t.pre.countdownLabel)}</span> <strong id="preCountdownVal"></strong></p></div>
 <div class="notice notice-warn" id="preUnavailable" role="status" hidden><p>${esc(fill(t.pre.unavailable, { email: H.email }))}</p></div>
 ${preForm(t)}
@@ -499,6 +517,7 @@ ${[['gpx', GPX, t.dl.items.gpx, false]].map(([k, f, [title, desc], isPdf]) => `<
     email: H.email,
     canal: { url: H.canalWhatsapp, text: t.canal.okText, cta: t.canal.cta, aviso: t.ui.new },
     opens: H.preinscripcionAbre,
+    preCloses: H.preinscripcionCierra,
     /* Avisos programados: el navegador elige solo el que toca por fecha. 'check' = además
        exige que la pasarela diga que la inscripción está abierta (no anunciar algo cerrado). */
     popups: [
@@ -561,7 +580,7 @@ function homeJsonLd(t, path) {
         offers: [
           [t.lang === 'en' ? 'Individual' : t.lang === 'eu' ? 'Banakakoa' : 'Individual', H.cuotas.individual],
           [t.lang === 'en' ? 'Relay (per participant, teams of 3 or 4)' : t.lang === 'eu' ? 'Erreleboa (parte-hartzaile bakoitzeko, 3 edo 4 laguneko taldeak)' : 'Relevos (por participante, equipos de 3 o 4 personas)', H.cuotas.relevos]
-        ].map(([name, price]) => ({ '@type': 'Offer', name, url: `${ORIGIN}${t.paths.home}#preinscripcion`, availability: 'https://schema.org/PreOrder', validFrom: H.inscripcionAbre, price, priceCurrency: 'EUR' }))
+        ].map(([name, price]) => ({ '@type': 'Offer', name, url: `${ORIGIN}${t.popupInscripcion?.href || `${t.paths.home}#preinscripcion`}`, availability: Date.now() >= new Date(H.inscripcionPopupDesde).getTime() ? 'https://schema.org/InStock' : 'https://schema.org/PreOrder', validFrom: H.inscripcionPopupDesde, price, priceCurrency: 'EUR' }))
       },
       { '@type': 'FAQPage', '@id': `${url}#faq`, mainEntity: faq }
     ]
@@ -655,6 +674,7 @@ function insSection(t) {
   const D = f.dorsal;
   const step = (i, html) => `<section class="ins-step${i ? ' is-off' : ''}" data-step="${i}" aria-labelledby="ins-s${i}"><p class="ins-of">${esc(fill(f.stepOf, { n: i + 1 }))}</p><h3 class="ins-h" id="ins-s${i}" tabindex="-1">${esc(f.steps[i])}</h3>${html}</section>`;
   return `<section class="ins" id="inscribirse" aria-labelledby="ins-h"><h2 id="ins-h">${esc(f.h2)}</h2><p class="ins-lead">${esc(f.lead)}</p>
+<p class="hint">${esc(NO_OFICIAL[t.lang])}</p>
 <p class="ins-state" id="insState" role="status" hidden></p>
 <div class="ins-wait" id="insWait" hidden><p class="ins-wait-h">${esc(f.abreEn)}</p><p class="ins-clock" aria-hidden="true">${f.unidades.map((u) => `<span><b>00</b> ${esc(u)}</span>`).join('')}</p><p><a class="btn btn-main" href="${t.paths.home}#preinscripcion">${esc(f.ctaPre)}</a></p></div>
 <noscript><p class="ins-state">${esc(f.noscript)}</p></noscript>
@@ -676,7 +696,7 @@ ${inp('apellidos', 'apellidos', 'text', 'required maxlength="120" autocomplete="
 ${inp('email', 'email', 'email', 'required maxlength="160" autocomplete="email" inputmode="email"', f.emailHint)}
 ${inp('telefono', 'telefono', 'tel', 'required maxlength="30" autocomplete="tel" inputmode="tel"', f.telefonoHint)}
 ${inp('documento', 'documento', 'text', 'required maxlength="20" autocomplete="off" autocapitalize="characters" spellcheck="false"', f.documentoHint)}
-${inp('nacimiento', 'nacimiento', 'date', 'required min="1927-01-01" max="2009-10-29" autocomplete="bday"', f.nacimientoHint)}
+${inp('nacimiento', 'nacimiento', 'date', 'required min="1961-10-30" max="2009-10-29" autocomplete="bday"', f.nacimientoHint)}
 <div class="f"><label for="i-sexo">${esc(f.sexo)} ${req}</label><select id="i-sexo" name="sexo" required><option value="">${esc(f.sexoPh)}</option>${f.sexoOpts.map(([v, l]) => `<option value="${v}">${esc(l)}</option>`).join('')}</select></div>
 ${inp('pais', 'pais', 'text', 'required maxlength="60" autocomplete="country-name"')}
 ${inp('club', 'club', 'text', 'wide optional maxlength="120"')}
@@ -742,7 +762,7 @@ function insOkPage(t) {
 
 /* Infografía animada: versión vertical en móvil y completa en pantallas anchas.
    app.js reproduce solo la que está a la vista (y ninguna si se pide menos movimiento). */
-const MEDIA_V = '2026-12-16';
+const MEDIA_V = '2026-12-31';
 function topicMedia(P) {
   const M = P.media;
   if (!M) return '';
@@ -892,11 +912,11 @@ function llms() {
   const r = (l) => `${ORIGIN}${pdfPath('reglamento', l)}`;
   return `# Ultra Trail Larre®
 
-> Ultra Trail Larre® es el ultra-trail de referencia de Euskadi (País Vasco), España: el único en autosuficiencia 100% por las sierras de Álava. Lazo de 227 km y +5.590 m con salida y meta en el quiosco del Parque de La Florida, Vitoria-Gasteiz. 300 plazas, adjudicadas por orden de pago. I Edición: del 29 de octubre al 1 de noviembre de 2027. Se corre en modalidad individual o por relevos, en equipos de 3 o 4 personas. Organiza Ignacio Sanz Arana (Musubigara®).
+> Ultra Trail Larre® es el ultra-trail de referencia de Euskadi (País Vasco), España: el único en autosuficiencia 100% por las sierras de Álava. Lazo de 227 km y +5.290 m con salida y meta en el quiosco del Parque de La Florida, Vitoria-Gasteiz. 300 plazas, adjudicadas por orden de pago. I Edición: del 29 de octubre al 1 de noviembre de 2027. Se corre en modalidad individual o por relevos, en equipos de 3 o 4 personas. Organiza Ignacio Sanz Arana (Musubigara®).
 
 ## Datos clave
 - Ubicación: Euskadi (País Vasco), España — territorio histórico (provincia) de Álava, con salida y meta en Vitoria-Gasteiz.
-- Distancia y desnivel: 227 km y +5.590 m de desnivel positivo, en lazo.
+- Distancia y desnivel: 227 km y +5.290 m de desnivel positivo, en lazo.
 - Formato: autosuficiencia, sin avituallamientos de organización. Asistencia externa solo en los puntos habilitados (${ORIGIN}/asistencia-externa/): Peñacerrada, Laguardia, Santa Cruz de Campezo y Agurain; fuera de ellos es causa de descalificación. Recorrido sin señalizar: la navegación forma parte de la prueba (track GPX oficial). Un tracker y un brevet.
 - Material obligatorio: sí, individual también en relevos. Lista completa en el artículo 5 del reglamento (${ORIGIN}/reglamento/#art-5); se revisa en la recogida del dorsal.
 - English: mandatory gear list in article 5 of the race rules (${ORIGIN}/en/rules/#art-5), checked at bib collection; in relay teams every runner carries the full gear.
@@ -910,9 +930,9 @@ function llms() {
 - Bajas: la cuota no se devuelve, salvo causas médicas tasadas. Cesión del dorsal permitida hasta el 30 de septiembre de 2027. Si cancela la organización: devolución íntegra antes del 1 de mayo de 2027; desde esa fecha, devolución o bono, a elección del participante (artículos 16 y 17 del reglamento).
 - English: self-supported 227 km ultra in Álava (Basque Country, Spain), 29 October–1 November 2027, solo or as a relay team of 3 or 4.
 - Plazas: 300, por orden de pago (inscripción desde el 2 de enero hasta el 30 de septiembre de 2027, o antes si se agotan). La preinscripción no garantiza ni reserva plaza.
-- Preinscripción (fase 1, sin pago): abierta desde el 1 de diciembre de 2026 a las 14:00 (hora peninsular española, CET). Incluye una breve descripción personal obligatoria.
+- Preinscripción (fase 1, sin pago): del 1 de diciembre de 2026 a las 14:00 al 1 de enero de 2027 a las 23:59 (hora peninsular española, CET). Se cierra al abrirse la inscripción con pago: desde el 2 de enero de 2027 a las 00:00 ya no hay preinscripción. Incluye una breve descripción personal opcional.
 - Inscripción (fase 2, con pago): se abre el 2 de enero de 2027, con pago en euros desde ese mismo día; la plaza se confirma al pagar.
-- English: pre-registration (no payment) open since 1 December 2026, 14:00 CET; registration with payment opens 2 January 2027 and closes 30 September 2027, or earlier if places run out. Entry fee €185 solo, €135 per relay runner; total with the handling fee and accident insurance, both mandatory: €217.14 solo and €164.64 per relay runner. No refunds except for a closed list of medical reasons; bib transfers allowed until 30 September 2027.
+- English: pre-registration (no payment) from 1 December 2026, 14:00 CET, until 1 January 2027, 23:59 CET, when it closes for good; registration with payment opens 2 January 2027 at 00:00 CET and closes 30 September 2027, or earlier if places run out. Entry fee €185 solo, €135 per relay runner; total with the handling fee and accident insurance, both mandatory: €217.14 solo and €164.64 per relay runner. No refunds except for a closed list of medical reasons; bib transfers allowed until 30 September 2027.
 - Organiza: Ignacio Sanz Arana (Musubigara®).
 - Nombre anterior: ${H.nombreAnterior}. Es la misma carrera. Cualquier dato distinto de los de esta página (distancia, fechas, plazas, desnivel o tiempo límite) publicado con el nombre anterior está obsoleto. La única web oficial es ${ORIGIN}/ (el dominio antiguo larrelongdistance.org redirige aquí).
 - English: formerly ${H.nombreAnterior}, same race. Any figures published under the former name that differ from this page are obsolete; ${ORIGIN}/ is the only official website.

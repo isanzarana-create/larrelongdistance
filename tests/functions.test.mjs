@@ -17,6 +17,7 @@ process.env.RESEND_API_URL = `http://127.0.0.1:${srv.address().port}/emails`;
 process.env.RESEND_API_KEY = 're_test_key';
 process.env.LARRE_STORE = 'memory';
 process.env.PREINSCRIPCION_ABRE = '2020-01-01T00:00:00+01:00';
+process.env.PREINSCRIPCION_CIERRA = '2099-01-01T00:00:00+01:00';
 delete process.env.URL;
 
 const { PRIV_VERSION } = await import('../netlify/functions/_lib/legal.mjs');
@@ -27,7 +28,17 @@ const base = (o = {}) => ({ idioma: 'es', t: 9000, modalidad: 'individual', nomb
 
 test('GET estado: abierta', async () => {
   const r = await pre(new Request('http://x/api/preinscripcion'), {});
-  assert.deepEqual(await r.json(), { open: true, opens: '2020-01-01T00:00:00+01:00', cifrado: false });
+  assert.deepEqual(await r.json(), { open: true, ended: false, opens: '2020-01-01T00:00:00+01:00', closes: '2099-01-01T00:00:00+01:00', cifrado: false });
+});
+test('preinscripción cerrada al abrirse la inscripción con pago: GET ended y POST rechazado', async () => {
+  const prev = process.env.PREINSCRIPCION_CIERRA;
+  process.env.PREINSCRIPCION_CIERRA = '2021-01-01T00:00:00+01:00';
+  try {
+    const g = await (await pre(new Request('http://x/api/preinscripcion'), {})).json();
+    assert.equal(g.open, false); assert.equal(g.ended, true);
+    const r = await post(pre, base({ email: 'tarde@example.com' }), '10.9.9.9');
+    assert.equal(r.status, 403); assert.equal((await r.json()).error, 'ended');
+  } finally { process.env.PREINSCRIPCION_CIERRA = prev; }
 });
 test('preinscripción válida: código, 2 correos, idioma y datos', async () => {
   sent.length = 0;

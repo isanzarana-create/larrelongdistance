@@ -3,10 +3,10 @@ PRENTSA-OHARRA · 2026ko abenduaren 29a
 Ultra Trail Larre®-k urtarrilaren 2an irekiko du I. Edizioko izen-ematea: 227 km autohornikuntzan, Arabako mendilerroetan
 
 - Izen-ematea 2027ko urtarrilaren 2an, larunbata, irekiko da, 00:00etan (penintsulako ordua). 300 plaza daude, eta ordainketa-hurrenkeran esleituko dira.
-- Proba 2027ko urriaren 29tik azaroaren 1era egingo da, irteera eta helmuga Gasteizen dituela: 227 km eta +5.590 m, 60 orduko denbora-mugarekin.
+- Proba 2027ko urriaren 29tik azaroaren 1era egingo da, irteera eta helmuga Gasteizen dituela: 227 km eta +5.290 m, 60 orduko denbora-mugarekin.
 - Ez dago antolakuntzaren hornitegirik, ezta seinalerik ere ibilbidean. Bakarka edo erreleboka korri daiteke.
 
-Gasteiz, 2026ko abenduaren 29a. Ultra Trail Larre®-k 2027ko urtarrilaren 2an, larunbata, irekiko du I. Edizioko izen-ematea, 00:00etan (ostiraletik, hilaren 1etik, larunbaterako gauean, penintsulako ordua), ultratraillarre.org webgunean. Autohornikuntzako ultra-trail bat da, 227 km-koa eta +5.590 m-ko desnibel positibokoa, eta 2027ko urriaren 29tik azaroaren 1era egingo da. Irteera eta helmuga Gasteizko La Florida parkeko kioskoan izango dira.
+Gasteiz, 2026ko abenduaren 29a. Ultra Trail Larre®-k 2027ko urtarrilaren 2an, larunbata, irekiko du I. Edizioko izen-ematea, 00:00etan (ostiraletik, hilaren 1etik, larunbaterako gauean, penintsulako ordua), ultratraillarre.org webgunean. Autohornikuntzako ultra-trail bat da, 227 km-koa eta +5.290 m-ko desnibel positibokoa, eta 2027ko urriaren 29tik azaroaren 1era egingo da. Irteera eta helmuga Gasteizko La Florida parkeko kioskoan izango dira.
 Izen-emateak formalizatzen du parte-hartzea. Aurre-izen-emateak, 2026ko abenduaren 1etik irekita eta ordainketarik gabe dagoenak, ez du plazarik bermatzen ezta gordetzen ere: 300 plazak ordainketa-hurrenkeran esleituko dira.
 
 227 KM-KO BEGIZTA, HORNITEGIRIK ETA SEINALERIK GABE
@@ -38,7 +38,7 @@ FITXA TEKNIKOA
 - Irteera: Ostirala, 29, 14:00. La Florida parkeko kioskoa, Gasteiz (42.843865, −2.676552)
 - Helmugaren itxiera: Astelehena, 1, 1:00, leku berean
 - Distantzia: 227 km, begiztan
-- Desnibel positiboa: +5.590 m
+- Desnibel positiboa: +5.290 m
 - Altitudea: Gutxienekoa, 500 m. Gehienekoa, 1.383 m
 - Denbora-muga: 60 ordu
 - Kontrol-guneak: Sei. Berretsita: Urizaharra (57. km), Biasteri (80. km), Santikurutze Kanpezu (121. km) eta Agurain (150. km). Beste biak zehazteke daude
@@ -47,7 +47,7 @@ FITXA TEKNIKOA
 - Kanpoko laguntza: Baieztatutako lau kontrol-guneetan bakarrik
 - Modalitateak: Bakarka eta 3 edo 4 laguneko erreleboak
 - Plazak: 300, ordainketa-hurrenkeran
-- Baldintzak: Probaren egunean 18 urte beteta izatea, eta distantzia luzeko mendi-lasterketetan aurretiko esperientzia nahikoa
+- Baldintzak: Probaren egunean 18 eta 65 urte artean izatea, eta distantzia luzeko mendi-lasterketetan aurretiko esperientzia nahikoa
 - Zorua: Zolatu gabeko pista, % 48. Bide naturala, % 17. Zolatutako pista, % 16. Legarra, % 7. Asfaltoa, % 6. Pista alpinoa, % 3. Sailkatu gabea, % 2
 - Izen-ematea: 2027ko urtarrilaren 2tik, 00:00, 2027ko irailaren 30era, edo plazak agortu arte
 - Antolakuntza: Ignacio Sanz Arana, Musubigara® markaren pean

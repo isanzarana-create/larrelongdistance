@@ -6,6 +6,7 @@
 // programas que admiten animación CSS y sin «reducir movimiento»; en el resto, botón fijo). Versión de texto plano.
 // Las cifras de las cuotas llegan calculadas desde la configuración de la inscripción: nunca se escriben aquí.
 // EU: primera pasada técnica, pendiente de revisión de Ignacio.
+import { NO_OFICIAL } from './legal.mjs';
 import { esc, MAIL_T } from './emails.mjs';
 import { C, MONO, DISPLAY, SITE, TBL, asset, btn, label, fullImg, pin, fmtEur } from './emails-inscripcion.mjs';
 
@@ -13,7 +14,7 @@ const A = {
   es: {
     subject: (c) => `Ya puedes inscribirte · ${c} · Ultra Trail Larre®`,
     pre: 'La inscripción de la I Edición está abierta. Tu código de preinscripción ya va en el enlace.',
-    title: 'Inscripción abierta', heroAlt: 'Es tu momento. La inscripción de Ultra Trail Larre®, I Edición, está abierta: 227 km y +5.590 m de desnivel, del 29 de octubre al 1 de noviembre de 2027.',
+    title: 'Inscripción abierta', heroAlt: 'Es tu momento. La inscripción de Ultra Trail Larre®, I Edición, está abierta: 227 km y +5.290 m de desnivel, del 29 de octubre al 1 de noviembre de 2027.',
     lead: (n) => `${n}, ha llegado el día.`,
     intro: 'Desde hoy, 2 de enero de 2027, está abierta la inscripción de la I Edición de Ultra Trail Larre®. Te preinscribiste y, como te prometimos, aquí tienes tu enlace. Tu plaza se confirma cuando completas el pago.',
     band: 'Preinscripción', codeLbl: 'Tu código', codeNote: 'Ya va puesto en el enlace. Si entras a la web por otro camino, escríbelo en el formulario.',
@@ -28,7 +29,7 @@ const A = {
       ['Paga', 'En la página segura de Stripe, con tarjeta, Apple Pay, Google Pay o Bizum, entre otros. Al pasar al pago, tu plaza queda reservada 30 minutos.']
     ],
     after: 'En cuanto se complete el pago te llegará el correo de confirmación con tu número de inscripción.',
-    facts: (n) => [['227 km', 'en autosuficiencia'], ['+5.590 m', 'de desnivel positivo'], [String(n), 'plazas en total']],
+    facts: (n) => [['227 km', 'en autosuficiencia'], ['+5.290 m', 'de desnivel positivo'], [String(n), 'plazas en total']],
     closes: (n) => `La inscripción está abierta hasta el 30 de septiembre de 2027 o hasta cubrir las ${n} plazas. La preinscripción no reserva plaza: la confirma el pago.`,
     help: '¿Dudas o algún problema con el pago? Responde a este correo citando tu código.',
     legal: 'Recibes este correo porque te preinscribiste en Ultra Trail Larre® con esta dirección y te dijimos que te escribiríamos el día de la apertura. Tratamos tus datos según nuestra política de privacidad:',
@@ -37,7 +38,7 @@ const A = {
   eu: {
     subject: (c) => `Orain eman dezakezu izena · ${c} · Ultra Trail Larre®`,
     pre: 'I. Edizioko izen-ematea zabalik dago. Zure aurre-izen-emateko kodea estekan doa jada.',
-    title: 'Izen-ematea zabalik', heroAlt: 'Iritsi da. Ultra Trail Larre®-ren I. Edizioko izen-ematea zabalik dago: 227 km eta +5.590 m desnibel, 2027ko urriaren 29tik azaroaren 1era.',
+    title: 'Izen-ematea zabalik', heroAlt: 'Iritsi da. Ultra Trail Larre®-ren I. Edizioko izen-ematea zabalik dago: 227 km eta +5.290 m desnibel, 2027ko urriaren 29tik azaroaren 1era.',
     lead: (n) => `${n}, iritsi da eguna.`,
     intro: 'Gaurtik, 2027ko urtarrilaren 2tik, zabalik dago Ultra Trail Larre®-ren I. Edizioko izen-ematea. Aurre-izena eman zenuen eta, agindu bezala, hemen duzu zure esteka. Zure plaza ordainketa amaitzean berresten da.',
     band: 'Aurre-izen-ematea', codeLbl: 'Zure kodea', codeNote: 'Estekan jarrita doa jada. Webgunera beste bide batetik sartzen bazara, idatzi inprimakian.',
@@ -52,7 +53,7 @@ const A = {
       ['Ordaindu', 'Stripe-ren orri seguruan, txartelarekin, Apple Payrekin, Google Payrekin edo Bizumekin, besteak beste. Ordainketara pasatzean, zure plaza 30 minutuz gordeta geratzen da.']
     ],
     after: 'Ordainketa amaitu bezain laster, berrespen-mezua jasoko duzu zure izen-emate zenbakiarekin.',
-    facts: (n) => [['227 km', 'autonomian'], ['+5.590 m', 'desnibel positibo'], [String(n), 'plaza guztira']],
+    facts: (n) => [['227 km', 'autonomian'], ['+5.290 m', 'desnibel positibo'], [String(n), 'plaza guztira']],
     closes: (n) => `Izen-ematea 2027ko irailaren 30era arte dago zabalik, edo ${n} plazak bete arte. Aurre-izen-emateak ez du plazarik gordetzen: ordainketak berresten du.`,
     help: 'Zalantzarik edo arazorik ordainketarekin? Erantzun mezu honi zure kodea aipatuz.',
     legal: 'Mezu hau jasotzen duzu helbide honekin Ultra Trail Larre®-n aurre-izena eman zenuelako eta irekiera-egunean idatziko genizula esan genizulako. Zure datuak gure pribatutasun-politikaren arabera tratatzen ditugu:',
@@ -61,7 +62,7 @@ const A = {
   en: {
     subject: (c) => `Registration is open · ${c} · Ultra Trail Larre®`,
     pre: 'Registration for the 1st Edition is open. Your pre-registration code is already in the link.',
-    title: 'Registration open', heroAlt: "It's time. Registration for Ultra Trail Larre®, 1st Edition, is open: 227 km and +5,590 m of elevation gain, from 29 October to 1 November 2027.",
+    title: 'Registration open', heroAlt: "It's time. Registration for Ultra Trail Larre®, 1st Edition, is open: 227 km and +5,290 m of elevation gain, from 29 October to 1 November 2027.",
     lead: (n) => `${n}, the day has come.`,
     intro: 'As of today, 2 January 2027, registration for the 1st Edition of Ultra Trail Larre® is open. You pre-registered and, as promised, here is your link. Your place is confirmed once you complete the payment.',
     band: 'Pre-registration', codeLbl: 'Your code', codeNote: 'It is already in the link. If you reach the website another way, type it into the form.',
@@ -76,7 +77,7 @@ const A = {
       ['Pay', 'On the secure Stripe page, by card, Apple Pay, Google Pay or Bizum, among others. When you go to payment, your place is held for 30 minutes.']
     ],
     after: 'As soon as the payment is complete you will receive the confirmation email with your registration number.',
-    facts: (n) => [['227 km', 'self-supported'], ['+5,590 m', 'elevation gain'], [String(n), 'places in total']],
+    facts: (n) => [['227 km', 'self-supported'], ['+5,290 m', 'elevation gain'], [String(n), 'places in total']],
     closes: (n) => `Registration is open until 30 September 2027 or until all ${n} places are taken. Pre-registration does not hold a place: payment confirms it.`,
     help: 'Questions or a problem with the payment? Reply to this email quoting your code.',
     legal: 'You are receiving this email because you pre-registered for Ultra Trail Larre® with this address and we told you we would write on opening day. We process your data according to our privacy policy:',
@@ -157,7 +158,7 @@ ${relay ? `<tr><td class="px" style="padding:18px 32px 0"><div style="padding:14
 <tr><td class="px" style="padding:20px 32px 4px;font:400 13px/1.65 ${MONO};color:${C.ink2}">${esc(t.closes(fees.plazas))}</td></tr>
 <tr><td class="px" style="padding:16px 32px 32px;font:400 14px/1.7 ${MONO};color:${C.ink2}">${esc(t.help)}<br><br>${esc(base.sign)}<br><span style="color:${C.ink}">${esc(base.team)}</span><br><a href="${esc(home)}" style="color:${C.granate}">ultratraillarre.org</a></td></tr>
 </table>
-<table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px"><tr><td class="px" style="padding:16px 32px;font:400 11px/1.6 ${MONO};color:${C.ink2}">${esc(t.legal)} <a href="${SITE}${base.priv}" style="color:${C.granate}">ultratraillarre.org${esc(base.priv)}</a></td></tr></table>
+<table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px"><tr><td class="px" style="padding:16px 32px;font:400 11px/1.6 ${MONO};color:${C.ink2}">${esc(NO_OFICIAL[L])} ${esc(t.legal)} <a href="${SITE}${base.priv}" style="color:${C.granate}">ultratraillarre.org${esc(base.priv)}</a></td></tr></table>
 </td></tr></table></body></html>`;
 
   const text = [
@@ -167,7 +168,7 @@ ${relay ? `<tr><td class="px" style="padding:18px 32px 0"><div style="padding:14
     ...(relay ? [relay, ''] : []),
     t.feesTitle + ':', ...cards.map(([n, cu, g]) => `  ${n}: ${eur(cu + g + fees.accidentes, L)} (${desglose(cu, g)})`), insNote, '',
     t.stepsTitle + ':', ...t.steps.map(([h, s], i) => `${i + 1}. ${h}. ${s}`), t.after, '',
-    t.closes(fees.plazas), '', t.help, '', base.sign, base.team, home, '', `${t.legal} ${SITE}${base.priv}`
+    t.closes(fees.plazas), '', t.help, '', base.sign, base.team, home, '', NO_OFICIAL[L], `${t.legal} ${SITE}${base.priv}`
   ].join('\n');
 
   return { subject: t.subject(p.code), html, text };

@@ -1,5 +1,6 @@
 // Inscripción con pago: validación, reglas de plazas y acceso a Stripe.
 // Todo lo secreto viene de variables de entorno de Netlify (nunca del repo).
+import { EDAD_MAX } from './legal.mjs';
 import Stripe from 'stripe';
 import { get as rawGet, set as rawSet, getStrict as rawGetStrict, setStrict as rawSetStrict, claim as rawClaim, all as rawAll, sha } from './store.mjs';
 import { cifrar, descifrar, huellaSecreta } from './cifrado.mjs';
@@ -63,6 +64,8 @@ export const insCfg = () => ({
   // Seguro de cancelación: hoy no se ofrece. Si llega, se pone aquí su precio y se añade la casilla al formulario.
   cancelacion: { coste: 0, precio: 0 },
   iva: 21, // las cuotas llevan el IVA incluido (decisión de Ignacio, 14 dic 2026)
+  // Seguro de accidentes: exento (art. 20 de la Ley del IVA) mientras el asesor no diga otra cosa. Con SEGURO_IVA=si en Netlify lleva el 21 % incluido.
+  seguroConIva: process.env.SEGURO_IVA === 'si',
   taxRateId: process.env.STRIPE_TAX_RATE_ID || '',
   facturas: process.env.STRIPE_FACTURAS === 'si',
   holdMinutes: 30, // vida de la página de pago de Stripe (mínimo que permite Stripe: 30 min)
@@ -143,7 +146,7 @@ export function validateIns(raw) {
   else if (!DOC.test(f.documento) || validDniNie(f.documento) === false) bad.documento = 'doc';
   f.nacimiento = String(raw.nacimiento || '');
   if (!/^\d{4}-\d{2}-\d{2}$/.test(f.nacimiento) || Number.isNaN(Date.parse(f.nacimiento))) bad.nacimiento = 'required';
-  else { const a = ageOn(f.nacimiento, insCfg().raceDate); if (a < 18 || a > 99) bad.nacimiento = 'age'; else f.edad = a; }
+  else { const a = ageOn(f.nacimiento, insCfg().raceDate); if (a < 18 || a > EDAD_MAX) bad.nacimiento = 'age'; else f.edad = a; }
   f.sexo = String(raw.sexo || ''); if (!['mujer', 'hombre', 'otro'].includes(f.sexo)) bad.sexo = 'required';
   f.email = oneLine(raw.email, 160).toLowerCase(); if (!f.email) bad.email = 'required'; else if (!EMAIL.test(f.email)) bad.email = 'email';
   f.telefono = oneLine(raw.telefono, 30).replace(/[^\d+ ]/g, ''); if (f.telefono.replace(/\D/g, '').length < 9) bad.telefono = 'phone';

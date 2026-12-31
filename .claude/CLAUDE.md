@@ -62,4 +62,6 @@ Lee esto ANTES de tocar cualquier fichero. Estas reglas existen porque ya hubo f
 - La organiza Ignacio Sanz Arana. Nada de Beinke ni de Mugarri como organizador.
 - `netlify.toml` lo genera `tools/make-netlify.mjs`: no lo edites a mano.
 - No inventes fechas, recorrido, material ni precios que Ignacio no haya confirmado.
+- **Regla de oro (Ignacio, 31/12/2026): las cifras de distancia y desnivel son las del GPX oficial: 227 km y +5.290 m.** Da igual lo publicado antes (+5.590 m es un dato viejo y erróneo). No se vuelve a preguntar.
+- **Regla de oro (Ignacio, 31/12/2026): la preinscripción se cierra cuando se abre la inscripción con pago, el 2 de enero de 2027 a las 00:00** (`preinscripcionCierra` en `hechos.json`), y se anuncia en todas partes.
 

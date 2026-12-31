@@ -2,6 +2,7 @@
 // y qué trae el roadbook. Misma estética que emails-apertura.mjs. Los importes llegan calculados: nunca se escriben aquí.
 // Decisión de Ignacio (29 dic 2026): no se menciona la camiseta ni se saluda por el nombre. El roadbook está cartografiado, no comprobado sobre el
 // terreno, y el correo lo dice. EU: primera pasada técnica, pendiente de revisión de Ignacio.
+import { NO_OFICIAL } from './legal.mjs';
 import { esc, MAIL_T } from './emails.mjs';
 import { C, SITE, TBL, asset, fullImg, pin, fmtEur } from './emails-inscripcion.mjs';
 
@@ -14,7 +15,7 @@ const R = {
   es: {
     subject: 'La inscripción abre el 2 de enero a las 00:00 · Ultra Trail Larre®',
     pre: 'Noche del viernes 1 al sábado 2. Precio final, formas de pago y roadbook, aquí.',
-    heroAlt: '2 de enero, 00:00 h. Se abre la inscripción de Ultra Trail Larre®: 227 km y +5.590 m, del 29 de octubre al 1 de noviembre de 2027.',
+    heroAlt: '2 de enero, 00:00 h. Se abre la inscripción de Ultra Trail Larre®: 227 km y +5.290 m, del 29 de octubre al 1 de noviembre de 2027.',
     lead: 'Tu plaza se decide a medianoche.',
     intro: 'Te preinscribiste en la I Edición de Ultra Trail Larre®. Ahora toca el paso que confirma tu plaza: la inscripción con pago.',
     day: 'Sábado 2 de enero de 2027', hour: '00:00 h', tz: ['Hora peninsular española.', 'Es la noche del viernes 1 al sábado 2.'],
@@ -41,7 +42,7 @@ const R = {
   eu: {
     subject: 'Izen-ematea urtarrilaren 2an irekiko da, 00:00etan · Ultra Trail Larre®',
     pre: 'Ostiraletik larunbaterako gauean, urtarrilaren 1etik 2ra. Azken prezioa, ordainbideak eta roadbooka, hemen.',
-    heroAlt: 'Urtarrilak 2, 00:00. Ultra Trail Larre®-ren izen-ematea irekiko da: 227 km eta +5.590 m, 2027ko urriaren 29tik azaroaren 1era.',
+    heroAlt: 'Urtarrilak 2, 00:00. Ultra Trail Larre®-ren izen-ematea irekiko da: 227 km eta +5.290 m, 2027ko urriaren 29tik azaroaren 1era.',
     lead: 'Zure plaza gauerdian erabakiko da.',
     intro: 'Ultra Trail Larre®-ren I. Edizioan aurre-izena eman zenuen. Orain, zure plaza berresten duen urratsa falta da: ordainketadun izen-ematea.',
     day: '2027ko urtarrilaren 2a, larunbata', hour: '00:00', tz: ['Espainiako penintsulako ordua.', 'Ostiraletik (1) larunbaterako (2) gaua da.'],
@@ -69,7 +70,7 @@ const R = {
   en: {
     subject: 'Registration opens on 2 January at 00:00 · Ultra Trail Larre®',
     pre: 'The night of Friday 1 to Saturday 2. Final price, ways to pay and the roadbook, inside.',
-    heroAlt: '2 January, 00:00. Registration opens for Ultra Trail Larre®: 227 km and +5,590 m, from 29 October to 1 November 2027.',
+    heroAlt: '2 January, 00:00. Registration opens for Ultra Trail Larre®: 227 km and +5,290 m, from 29 October to 1 November 2027.',
     lead: 'Your place is decided at midnight.',
     intro: 'You pre-registered for the 1st Edition of Ultra Trail Larre®. Now comes the step that confirms your place: registering and paying.',
     day: 'Saturday 2 January 2027', hour: '00:00', tz: ['Madrid time (CET, UTC+1).', 'That is midnight between Friday 1 and Saturday 2.'],
@@ -140,7 +141,7 @@ ${row(h2(t.prepT) + list(t.prep, ` ${a(SITE + t.rulesUrl, t.rules)}`), '40px 32p
 ${row(`<div style="padding-bottom:22px;text-align:center;font:400 30px/1.15 ${F};letter-spacing:-.8px;color:${C.ink}">${esc(t.claim)}</div>${button(url, t.cta)}`, '40px 32px 0')}
 ${row(`<div style="font:400 14px/1.7 ${F};color:${C.ink2}">${esc(t.help)}<br><br>${esc(base.sign)}<br><span style="color:${C.ink}">${esc(base.team)}</span><br>${a(home, 'ultratraillarre.org')} · ${a('https://www.instagram.com/ultratraillarre/', 'Instagram')} · ${a(CANAL, t.canal)}</div>`, '36px 32px 32px')}
 </table>
-<table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px"><tr><td class="px" style="padding:16px 32px;font:400 12px/1.6 ${F};color:${C.ink2}">${esc(t.legal)} ${a(SITE + base.priv, `ultratraillarre.org${base.priv}`)}</td></tr></table>
+<table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px"><tr><td class="px" style="padding:16px 32px;font:400 12px/1.6 ${F};color:${C.ink2}">${esc(NO_OFICIAL[L])} ${esc(t.legal)} ${a(SITE + base.priv, `ultratraillarre.org${base.priv}`)}</td></tr></table>
 </td></tr></table></body></html>`;
 
   const li = (xs) => xs.map(([b, s]) => `- ${b} ${s}`);
@@ -150,7 +151,7 @@ ${row(`<div style="font:400 14px/1.7 ${F};color:${C.ink2}">${esc(t.help)}<br><br
     t.feesT, ...cards.map(([n, c, g]) => `- ${n}: ${eur(c + g + fees.accidentes, L)} (${t.fee} ${eur(c, L)} + ${t.mgmt} ${eur(g, L)} + ${t.seg} ${eur(fees.accidentes, L)})`), t.feesNote, '',
     t.incT, ...li(t.inc), '', t.segT(eur(fees.accidentes, L)), t.segB, '', `${t.noT} ${t.noB}`, '',
     t.payT, t.payB, '', t.rbT, ...li(t.rb), t.rbNote, `${t.rbCta}: ${rb}`, '',
-    t.prepT, ...li(t.prep), `${t.rules}: ${SITE}${t.rulesUrl}`, '', t.help, '', base.sign, base.team, home, '', `${t.legal} ${SITE}${base.priv}`
+    t.prepT, ...li(t.prep), `${t.rules}: ${SITE}${t.rulesUrl}`, '', t.help, '', base.sign, base.team, home, '', NO_OFICIAL[L], `${t.legal} ${SITE}${base.priv}`
   ].join('\n');
 
   return { subject: t.subject, html, text };

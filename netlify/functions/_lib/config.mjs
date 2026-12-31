@@ -5,6 +5,8 @@ export const cfg = () => ({
   replyTo: process.env.MAIL_REPLY_TO || 'ignacio@musubigara.org',
   notifyTo: process.env.NOTIFY_TO || 'ignacio@musubigara.org',
   opens: process.env.PREINSCRIPCION_ABRE || '2026-12-01T14:00:00+01:00',
+  /* Regla de oro (Ignacio, 31/12/2026): la preinscripción se cierra cuando se abre la inscripción con pago. */
+  preCloses: process.env.PREINSCRIPCION_CIERRA || '2027-01-02T00:00:00+01:00',
   origin: process.env.SITE_ORIGIN || 'https://ultratraillarre.org',
   siteUrl: process.env.URL || '',
   sheetsUrl: process.env.SHEETS_WEBHOOK_URL || '',
