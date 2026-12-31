@@ -93,3 +93,6 @@ Las claves las pegas tú en Netlify. Nunca van en el repositorio ni en un chat.
 - **Sin `RECORDATORIO_CORREO` en Netlify no se escribe a ningún corredor**: solo sale una muestra en los tres idiomas a `NOTIFY_TO`, una vez.
 - Para autorizar el envío (solo con el OK de Ignacio): `RECORDATORIO_CORREO=si` y volver a desplegar. Sale en la siguiente vuelta (cada 10 minutos); para una hora concreta, con `RECORDATORIO_DESDE` (fecha ISO con zona). Para detenerlo: `RECORDATORIO_CORREO=no` y volver a desplegar.
 - Una vez por persona (almacén `recordatorio-enviados`), en su idioma. Con Stripe en pruebas no sale y llega un aviso URGENTE.
+
+## Comprobación del 31 dic 2026
+- Ignacio volvió a pegar en Netlify (*Production*) el secreto de firma del destino real `https://ultratraillarre.org/api/stripe-webhook` (cuenta real, sin botón de eventos de prueba). Nuevo despliegue para que la web lo use. La firma se comprueba de verdad con el primer pago real.
