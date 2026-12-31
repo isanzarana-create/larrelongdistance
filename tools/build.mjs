@@ -5,7 +5,7 @@
  * Lee tools/i18n/*.mjs + tools/data/*.json y escribe el HTML final en public/.
  * Sin dependencias. El HTML generado se versiona: Netlify publica public/ tal cual.
  */
-import { REG_VERSION } from '../netlify/functions/_lib/legal.mjs';
+import { REG_VERSION, NO_OFICIAL } from '../netlify/functions/_lib/legal.mjs';
 import { readFileSync, writeFileSync, mkdirSync, existsSync, statSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
@@ -295,7 +295,7 @@ function footer(t, isHome = false) {
   const c = H;
   const home = isHome ? '' : t.paths.home;
   return `<footer class="foot"><div class="wrap foot-in">
-<div class="foot-l"><p>© 2026 Ultra Trail Larre® · ultratraillarre.org</p>
+<div class="foot-l"><p>© 2026 Ultra Trail Larre® · ultratraillarre.org</p><p>${esc(NO_OFICIAL[t.lang])}</p>
 <nav class="foot-r" aria-label="Legal"><a href="${t.routePage.path}">${esc(t.routePage.eyebrow)}</a><a href="${t.paths.reg}">${esc(t.ui.rules)}</a>${TOPICS[t.lang] ? topicKeys(t.lang).map((k) => `<a href="${TOPICS[t.lang][k].path}">${esc(TOPICS[t.lang][k].eyebrow)}</a>`).join('') : ''}<a href="${home}#medios">${esc(t.media.h2)}</a><a href="${home}#canal">${esc(t.canal.h2)}</a><a href="${VOL[t.lang].path}">${esc(VOL[t.lang].nav)}</a><a href="${t.paths.aviso}">${esc(t.ui.legal)}</a><a href="${t.paths.priv}">${esc(t.ui.privacy)}</a></nav></div>
 ${socials(t, 'icons-foot')}
 </div>
@@ -344,7 +344,7 @@ ${hiddenFields('larre-preinscripcion', t)}
 <div class="f f-wide" id="p-team-wrap" hidden><label for="p-team">${esc(f.equipo)} ${req}</label><input id="p-team" name="equipo" type="text" maxlength="80" aria-describedby="p-team-h"><p class="hint" id="p-team-h">${esc(f.equipoHint)}</p></div>
 <div class="f"><label for="p-nombre">${esc(f.nombre)} ${req}</label><input id="p-nombre" name="nombre" type="text" autocomplete="given-name" required maxlength="80"></div>
 <div class="f"><label for="p-apellidos">${esc(f.apellidos)} ${req}</label><input id="p-apellidos" name="apellidos" type="text" autocomplete="family-name" required maxlength="120"></div>
-<div class="f"><label for="p-edad">${esc(f.edad)} ${req}</label><input id="p-edad" name="edad" type="number" inputmode="numeric" min="18" max="99" required></div>
+<div class="f"><label for="p-edad">${esc(f.edad)} ${req}</label><input id="p-edad" name="edad" type="number" inputmode="numeric" min="18" max="65" required></div>
 <div class="f"><label for="p-sexo">${esc(f.sexo)} ${req}</label><select id="p-sexo" name="sexo" required><option value="">${esc(f.sexoPh)}</option>${sexo}</select></div>
 <div class="f f-wide"><label for="p-email">${esc(f.email)} ${req}</label><input id="p-email" name="email" type="email" autocomplete="email" required maxlength="160"></div>
 <div class="f f-wide"><label for="p-tel">${esc(f.telefono)} ${req}</label><input id="p-tel" name="telefono" type="tel" inputmode="tel" autocomplete="tel" required maxlength="30" aria-describedby="p-tel-h"><p class="hint" id="p-tel-h">${esc(f.telefonoHint)}</p></div>
@@ -453,6 +453,7 @@ function homePage(t) {
 <div class="hero-marquee"><div class="hero-marquee-track"><h1 id="h1" class="hero-giant"><span>${giantWord}</span></h1><span class="hero-giant" aria-hidden="true"><span>${giantWord}</span></span></div></div></section>`;
 
   const race = sec('la-carrera', 1, t.race.h2, `<p class="lead">${esc(t.race.lead)}</p>
+<p class="hint">${esc(NO_OFICIAL[lang])}</p>
 <p class="race-jump"><a class="link-arrow" href="#ruta">${esc(t.hero.cta2)} ${ICON.arrow}</a></p>
 <div class="blocks">${t.race.blocks.map(([h, p]) => `<article class="block"><h3>${esc(h)}</h3><p>${esc(p)}</p></article>`).join('')}</div>
 <aside class="callout"><h3>${esc(t.race.forYouH)}</h3><p>${esc(t.race.forYou)}</p></aside>
@@ -673,6 +674,7 @@ function insSection(t) {
   const D = f.dorsal;
   const step = (i, html) => `<section class="ins-step${i ? ' is-off' : ''}" data-step="${i}" aria-labelledby="ins-s${i}"><p class="ins-of">${esc(fill(f.stepOf, { n: i + 1 }))}</p><h3 class="ins-h" id="ins-s${i}" tabindex="-1">${esc(f.steps[i])}</h3>${html}</section>`;
   return `<section class="ins" id="inscribirse" aria-labelledby="ins-h"><h2 id="ins-h">${esc(f.h2)}</h2><p class="ins-lead">${esc(f.lead)}</p>
+<p class="hint">${esc(NO_OFICIAL[t.lang])}</p>
 <p class="ins-state" id="insState" role="status" hidden></p>
 <div class="ins-wait" id="insWait" hidden><p class="ins-wait-h">${esc(f.abreEn)}</p><p class="ins-clock" aria-hidden="true">${f.unidades.map((u) => `<span><b>00</b> ${esc(u)}</span>`).join('')}</p><p><a class="btn btn-main" href="${t.paths.home}#preinscripcion">${esc(f.ctaPre)}</a></p></div>
 <noscript><p class="ins-state">${esc(f.noscript)}</p></noscript>
@@ -694,7 +696,7 @@ ${inp('apellidos', 'apellidos', 'text', 'required maxlength="120" autocomplete="
 ${inp('email', 'email', 'email', 'required maxlength="160" autocomplete="email" inputmode="email"', f.emailHint)}
 ${inp('telefono', 'telefono', 'tel', 'required maxlength="30" autocomplete="tel" inputmode="tel"', f.telefonoHint)}
 ${inp('documento', 'documento', 'text', 'required maxlength="20" autocomplete="off" autocapitalize="characters" spellcheck="false"', f.documentoHint)}
-${inp('nacimiento', 'nacimiento', 'date', 'required min="1927-01-01" max="2009-10-29" autocomplete="bday"', f.nacimientoHint)}
+${inp('nacimiento', 'nacimiento', 'date', 'required min="1961-10-30" max="2009-10-29" autocomplete="bday"', f.nacimientoHint)}
 <div class="f"><label for="i-sexo">${esc(f.sexo)} ${req}</label><select id="i-sexo" name="sexo" required><option value="">${esc(f.sexoPh)}</option>${f.sexoOpts.map(([v, l]) => `<option value="${v}">${esc(l)}</option>`).join('')}</select></div>
 ${inp('pais', 'pais', 'text', 'required maxlength="60" autocomplete="country-name"')}
 ${inp('club', 'club', 'text', 'wide optional maxlength="120"')}

@@ -1,5 +1,6 @@
 // Plantillas de correo (HTML con tablas e estilos en línea para Gmail/Outlook/móvil + texto plano).
 // EU: primera pasada técnica, pendiente de revisión.
+import { NO_OFICIAL } from './legal.mjs';
 import { buildIcs, gcalUrl } from './ics.mjs';
 export const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const SAND = '#000000', PAPER = '#000000', INK = '#FFFFFF', INK2 = '#BDBDBD', LINE = '#4A4A4A', GRANATE = '#FFFFFF'; // blanco y negro, como la web
@@ -65,7 +66,7 @@ export function shell(lang, o) {
 <tr><td style="padding:18px 32px 0;font:400 14px/1.7 ${SANS};color:${INK}">${o.body}</td></tr>
 <tr><td style="padding:26px 32px 30px;font:400 14px/1.7 ${SANS};color:${INK}">${esc(t.sign)}<br>${esc(t.team)}<br><a href="https://ultratraillarre.org${t.home}" style="color:${GRANATE}">ultratraillarre.org</a></td></tr>
 </table>
-<table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px"><tr><td style="padding:16px 32px;font:400 12px/1.5 ${SANS};color:${INK2}">${esc(o.legal)} <a href="https://ultratraillarre.org${t.priv}" style="color:${GRANATE}">ultratraillarre.org${esc(t.priv)}</a></td></tr></table>
+<table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px"><tr><td style="padding:16px 32px;font:400 12px/1.5 ${SANS};color:${INK2}">${esc(NO_OFICIAL[lang])} ${esc(o.legal)} <a href="https://ultratraillarre.org${t.priv}" style="color:${GRANATE}">ultratraillarre.org${esc(t.priv)}</a></td></tr></table>
 </td></tr></table></body></html>`;
 }
 export const rowsHtml = (rows) => `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:6px 0 0">${rows.map(([k, v]) => `<tr><td valign="top" style="padding:8px 12px 8px 0;border-top:1px solid ${LINE};width:34%;font:400 12px/1.5 ${SANS};letter-spacing:1px;text-transform:uppercase;color:${INK2}">${esc(k)}</td><td valign="top" style="padding:8px 0;border-top:1px solid ${LINE};font:400 14px/1.6 ${SANS};color:${INK}">${esc(v).replace(/\n/g, '<br>')}</td></tr>`).join('')}</table>`;
@@ -91,7 +92,7 @@ export function runnerEmail(lang, f, code) {
 <p style="margin:0 0 8px;font:700 14px ${SERIF};text-transform:uppercase;letter-spacing:1px">${esc(t.nextTitle)}</p><ol style="margin:0 0 22px;padding-left:20px">${t.next.map((x) => `<li style="margin:0 0 8px">${esc(x)}</li>`).join('')}</ol>
 <p style="margin:0 0 22px"><a href="${esc(gcal)}" style="color:${GRANATE}">${esc(t.calBtn)}</a></p>
 ${merchHtml(t, f)}<p style="margin:0 0 8px;font:700 14px ${SERIF};text-transform:uppercase;letter-spacing:1px">${esc(D.given)}</p>${rowsHtml(given)}`;
-  const text = [t.hello(f.nombre), '', t.preIntro, '', `    ${code}`, '', t.nextTitle, ...t.next.map((x, i) => `${i + 1}. ${x}`), '', `${t.calBtn} ${gcal}`, '', ...merchText(t, f), D.given + ':', ...given.map(([k, v]) => `${k}: ${v}`), '', t.sign, t.team, 'https://ultratraillarre.org' + t.home, '', `${t.legal} https://ultratraillarre.org${t.priv}`].join('\n');
+  const text = [t.hello(f.nombre), '', t.preIntro, '', `    ${code}`, '', t.nextTitle, ...t.next.map((x, i) => `${i + 1}. ${x}`), '', `${t.calBtn} ${gcal}`, '', ...merchText(t, f), D.given + ':', ...given.map(([k, v]) => `${k}: ${v}`), '', t.sign, t.team, 'https://ultratraillarre.org' + t.home, '', NO_OFICIAL[lang], `${t.legal} https://ultratraillarre.org${t.priv}`].join('\n');
   const attachments = [{ filename: 'inscripcion-ultra-trail-larre.ics', content: Buffer.from(ics, 'utf8').toString('base64') }];
   return { subject: t.preSubject(code), html: shell(lang, { title: t.preTitle, pre: t.preheader, body, legal: t.legal }), text, attachments };
 }
@@ -101,7 +102,7 @@ export function partnerEmail(lang, f) {
   const D = DATA[lang];
   const rows = [[D.name, f.persona], [D.msg, f.mensaje]];
   const body = `<p style="margin:0 0 14px">${esc(t.hello(f.persona))}</p><p style="margin:0 0 14px">${esc(t.colIntro)}</p>${rowsHtml(rows)}`;
-  const text = [t.hello(f.persona), '', t.colIntro, '', ...rows.map(([k, v]) => `${k}: ${v}`), '', t.sign, t.team, 'https://ultratraillarre.org' + t.home, '', `${t.colLegal} https://ultratraillarre.org${t.priv}`].join('\n');
+  const text = [t.hello(f.persona), '', t.colIntro, '', ...rows.map(([k, v]) => `${k}: ${v}`), '', t.sign, t.team, 'https://ultratraillarre.org' + t.home, '', NO_OFICIAL[lang], `${t.colLegal} https://ultratraillarre.org${t.priv}`].join('\n');
   return { subject: t.colSubject, html: shell(lang, { title: t.colTitle, pre: t.colPre, body, legal: t.colLegal }), text };
 }
 
@@ -136,7 +137,7 @@ export function volunteerEmail(lang, f) {
   const V = VT[lang]; const t = T[lang];
   const rows = volSummary(lang, f);
   const body = `<p style="margin:0 0 14px">${esc(t.hello(f.nombre))}</p><p style="margin:0 0 14px">${esc(V.intro)}</p>${rowsHtml(rows)}<p style="margin:18px 0 0">${esc(V.change)}</p>`;
-  const text = [t.hello(f.nombre), '', V.intro, '', ...rows.map(([k, v]) => `${k}: ${v}`), '', V.change, '', t.sign, t.team, 'https://ultratraillarre.org' + t.home, '', `${V.legal} https://ultratraillarre.org${t.priv}`].join('\n');
+  const text = [t.hello(f.nombre), '', V.intro, '', ...rows.map(([k, v]) => `${k}: ${v}`), '', V.change, '', t.sign, t.team, 'https://ultratraillarre.org' + t.home, '', NO_OFICIAL[lang], `${V.legal} https://ultratraillarre.org${t.priv}`].join('\n');
   return { subject: V.subject, html: shell(lang, { title: V.title, pre: V.pre, body, legal: V.legal }), text };
 }
 export function internalVol(f, id, lang, meta) {

@@ -563,7 +563,7 @@ ${I.canal ? `<div class="ok-canal"><p>${esc(I.canal.text)}</p><a class="btn btn-
       const extra = (n, msg) => { const el = insForm.elements[n]; if (el && el.nodeType && steps[i].contains(el) && !el.closest('[hidden]') && !errs.some((x) => x.el === el)) { el.setAttribute('aria-invalid', 'true'); errs.push({ el, msg }); } };
       const doc = val('documento').toUpperCase().replace(/[\s.]/g, ''), nie = doc.match(/^([XYZ]?)(\d{7,8})([A-Z])$/);
       if (doc && (!/^[A-Z0-9][A-Z0-9-]{4,19}$/.test(doc) || (nie && (nie[1] ? 7 : 8) === nie[2].length && 'TRWAGMYFPDXBNJZSQVHLCKE'[Number(`${nie[1] ? 'XYZ'.indexOf(nie[1]) : ''}${nie[2]}`) % 23] !== nie[3]))) extra('documento', E.doc);
-      const born = val('nacimiento'); if (born && (born > '2009-10-29' || born <= '1927-10-29')) extra('nacimiento', E.age);
+      const born = val('nacimiento'); if (born && (born > '2009-10-29' || born <= '1961-10-29')) extra('nacimiento', E.age);
       ['telefono', 'emergenciaTelefono'].forEach((n) => { if (val(n) && val(n).replace(/\D/g, '').length < 9) extra(n, E.phone); });
       if (val('codigo') && !/^LARRE-[0-9A-HJKMNP-TV-Z]{4}-[0-9A-HJKMNP-TV-Z]{4}$/.test(val('codigo').toUpperCase().replace(/\s+/g, ''))) extra('codigo', E.code);
       errs.sort((x, y) => (x.el.compareDocumentPosition(y.el) & 4 ? -1 : 1));

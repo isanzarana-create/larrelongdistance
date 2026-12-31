@@ -6,6 +6,7 @@
 // programas que admiten animación CSS y sin «reducir movimiento»; en el resto, botón fijo). Versión de texto plano.
 // Las cifras de las cuotas llegan calculadas desde la configuración de la inscripción: nunca se escriben aquí.
 // EU: primera pasada técnica, pendiente de revisión de Ignacio.
+import { NO_OFICIAL } from './legal.mjs';
 import { esc, MAIL_T } from './emails.mjs';
 import { C, MONO, DISPLAY, SITE, TBL, asset, btn, label, fullImg, pin, fmtEur } from './emails-inscripcion.mjs';
 
@@ -157,7 +158,7 @@ ${relay ? `<tr><td class="px" style="padding:18px 32px 0"><div style="padding:14
 <tr><td class="px" style="padding:20px 32px 4px;font:400 13px/1.65 ${MONO};color:${C.ink2}">${esc(t.closes(fees.plazas))}</td></tr>
 <tr><td class="px" style="padding:16px 32px 32px;font:400 14px/1.7 ${MONO};color:${C.ink2}">${esc(t.help)}<br><br>${esc(base.sign)}<br><span style="color:${C.ink}">${esc(base.team)}</span><br><a href="${esc(home)}" style="color:${C.granate}">ultratraillarre.org</a></td></tr>
 </table>
-<table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px"><tr><td class="px" style="padding:16px 32px;font:400 11px/1.6 ${MONO};color:${C.ink2}">${esc(t.legal)} <a href="${SITE}${base.priv}" style="color:${C.granate}">ultratraillarre.org${esc(base.priv)}</a></td></tr></table>
+<table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px"><tr><td class="px" style="padding:16px 32px;font:400 11px/1.6 ${MONO};color:${C.ink2}">${esc(NO_OFICIAL[L])} ${esc(t.legal)} <a href="${SITE}${base.priv}" style="color:${C.granate}">ultratraillarre.org${esc(base.priv)}</a></td></tr></table>
 </td></tr></table></body></html>`;
 
   const text = [
@@ -167,7 +168,7 @@ ${relay ? `<tr><td class="px" style="padding:18px 32px 0"><div style="padding:14
     ...(relay ? [relay, ''] : []),
     t.feesTitle + ':', ...cards.map(([n, cu, g]) => `  ${n}: ${eur(cu + g + fees.accidentes, L)} (${desglose(cu, g)})`), insNote, '',
     t.stepsTitle + ':', ...t.steps.map(([h, s], i) => `${i + 1}. ${h}. ${s}`), t.after, '',
-    t.closes(fees.plazas), '', t.help, '', base.sign, base.team, home, '', `${t.legal} ${SITE}${base.priv}`
+    t.closes(fees.plazas), '', t.help, '', base.sign, base.team, home, '', NO_OFICIAL[L], `${t.legal} ${SITE}${base.priv}`
   ].join('\n');
 
   return { subject: t.subject(p.code), html, text };

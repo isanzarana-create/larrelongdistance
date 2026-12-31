@@ -1,5 +1,6 @@
 // Inscripción con pago: validación, reglas de plazas y acceso a Stripe.
 // Todo lo secreto viene de variables de entorno de Netlify (nunca del repo).
+import { EDAD_MAX } from './legal.mjs';
 import Stripe from 'stripe';
 import { get as rawGet, set as rawSet, getStrict as rawGetStrict, setStrict as rawSetStrict, claim as rawClaim, all as rawAll, sha } from './store.mjs';
 import { cifrar, descifrar, huellaSecreta } from './cifrado.mjs';
@@ -143,7 +144,7 @@ export function validateIns(raw) {
   else if (!DOC.test(f.documento) || validDniNie(f.documento) === false) bad.documento = 'doc';
   f.nacimiento = String(raw.nacimiento || '');
   if (!/^\d{4}-\d{2}-\d{2}$/.test(f.nacimiento) || Number.isNaN(Date.parse(f.nacimiento))) bad.nacimiento = 'required';
-  else { const a = ageOn(f.nacimiento, insCfg().raceDate); if (a < 18 || a > 99) bad.nacimiento = 'age'; else f.edad = a; }
+  else { const a = ageOn(f.nacimiento, insCfg().raceDate); if (a < 18 || a > EDAD_MAX) bad.nacimiento = 'age'; else f.edad = a; }
   f.sexo = String(raw.sexo || ''); if (!['mujer', 'hombre', 'otro'].includes(f.sexo)) bad.sexo = 'required';
   f.email = oneLine(raw.email, 160).toLowerCase(); if (!f.email) bad.email = 'required'; else if (!EMAIL.test(f.email)) bad.email = 'email';
   f.telefono = oneLine(raw.telefono, 30).replace(/[^\d+ ]/g, ''); if (f.telefono.replace(/\D/g, '').length < 9) bad.telefono = 'phone';

@@ -2,6 +2,7 @@
 // y qué trae el roadbook. Misma estética que emails-apertura.mjs. Los importes llegan calculados: nunca se escriben aquí.
 // Decisión de Ignacio (29 dic 2026): no se menciona la camiseta ni se saluda por el nombre. El roadbook está cartografiado, no comprobado sobre el
 // terreno, y el correo lo dice. EU: primera pasada técnica, pendiente de revisión de Ignacio.
+import { NO_OFICIAL } from './legal.mjs';
 import { esc, MAIL_T } from './emails.mjs';
 import { C, SITE, TBL, asset, fullImg, pin, fmtEur } from './emails-inscripcion.mjs';
 
@@ -140,7 +141,7 @@ ${row(h2(t.prepT) + list(t.prep, ` ${a(SITE + t.rulesUrl, t.rules)}`), '40px 32p
 ${row(`<div style="padding-bottom:22px;text-align:center;font:400 30px/1.15 ${F};letter-spacing:-.8px;color:${C.ink}">${esc(t.claim)}</div>${button(url, t.cta)}`, '40px 32px 0')}
 ${row(`<div style="font:400 14px/1.7 ${F};color:${C.ink2}">${esc(t.help)}<br><br>${esc(base.sign)}<br><span style="color:${C.ink}">${esc(base.team)}</span><br>${a(home, 'ultratraillarre.org')} · ${a('https://www.instagram.com/ultratraillarre/', 'Instagram')} · ${a(CANAL, t.canal)}</div>`, '36px 32px 32px')}
 </table>
-<table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px"><tr><td class="px" style="padding:16px 32px;font:400 12px/1.6 ${F};color:${C.ink2}">${esc(t.legal)} ${a(SITE + base.priv, `ultratraillarre.org${base.priv}`)}</td></tr></table>
+<table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px"><tr><td class="px" style="padding:16px 32px;font:400 12px/1.6 ${F};color:${C.ink2}">${esc(NO_OFICIAL[L])} ${esc(t.legal)} ${a(SITE + base.priv, `ultratraillarre.org${base.priv}`)}</td></tr></table>
 </td></tr></table></body></html>`;
 
   const li = (xs) => xs.map(([b, s]) => `- ${b} ${s}`);
@@ -150,7 +151,7 @@ ${row(`<div style="font:400 14px/1.7 ${F};color:${C.ink2}">${esc(t.help)}<br><br
     t.feesT, ...cards.map(([n, c, g]) => `- ${n}: ${eur(c + g + fees.accidentes, L)} (${t.fee} ${eur(c, L)} + ${t.mgmt} ${eur(g, L)} + ${t.seg} ${eur(fees.accidentes, L)})`), t.feesNote, '',
     t.incT, ...li(t.inc), '', t.segT(eur(fees.accidentes, L)), t.segB, '', `${t.noT} ${t.noB}`, '',
     t.payT, t.payB, '', t.rbT, ...li(t.rb), t.rbNote, `${t.rbCta}: ${rb}`, '',
-    t.prepT, ...li(t.prep), `${t.rules}: ${SITE}${t.rulesUrl}`, '', t.help, '', base.sign, base.team, home, '', `${t.legal} ${SITE}${base.priv}`
+    t.prepT, ...li(t.prep), `${t.rules}: ${SITE}${t.rulesUrl}`, '', t.help, '', base.sign, base.team, home, '', NO_OFICIAL[L], `${t.legal} ${SITE}${base.priv}`
   ].join('\n');
 
   return { subject: t.subject, html, text };

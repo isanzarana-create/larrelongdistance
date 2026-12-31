@@ -48,6 +48,15 @@ const send = async (type, object, id = `evt_${Math.random().toString(36).slice(2
   return hook(new Request('http://x/api/stripe-webhook', { method: 'POST', headers: { 'stripe-signature': header }, body: payload }));
 };
 
+test('edad: de 18 a 65 años el día de la salida (límite del seguro de accidentes)', async () => {
+  const { validateIns } = await import('../netlify/functions/_lib/inscripcion.mjs');
+  const mal = (n) => validateIns(base({ nacimiento: n })).bad.nacimiento;
+  assert.equal(mal('1961-10-29'), 'age', 'cumple 66 el día de la salida');
+  assert.equal(mal('1961-10-30'), undefined, 'tiene 65');
+  assert.equal(mal('2009-10-29'), undefined, 'cumple 18 el día de la salida');
+  assert.equal(mal('2009-10-30'), 'age', 'tiene 17');
+});
+
 test('validación: DNI con letra incorrecta, menor de edad y aceptaciones', async () => {
   const r = await post(base({ documento: '12345678A', nacimiento: '2012-01-01', aceptaAptitud: '', email: 'x@example.com' }));
   assert.equal(r.status, 422);
@@ -125,7 +134,7 @@ test('webhook: pago completado → pagada, correos y código marcado; evento rep
   assert.ok(runner.text.includes('126,15 €') && runner.text.includes('26,49 €') && runner.text.includes('164,64 €'), 'IVA solo sobre cuota y gestión (152,64 €)');
   assert.ok(runner.html.includes('#A3202F') && runner.html.includes('M · mujer'), 'correo visual con la paleta de la web y la talla');
   assert.equal(runner.attachments[0].filename, 'ultra-trail-larre-2027.ics');
-  assert.equal(runner.attachments[1].filename, 'ultra-trail-larre-reglamento-v2.2-es.pdf', 'adjunta el reglamento aceptado');
+  assert.equal(runner.attachments[1].filename, 'ultra-trail-larre-reglamento-v2.3-es.pdf', 'adjunta el reglamento aceptado');
   assert.equal(Buffer.from(runner.attachments[1].content, 'base64').subarray(0, 5).toString(), '%PDF-');
   assert.ok(runner.html.includes('/correo/hero-es.gif') && runner.html.includes('/correo/stories-es.png') && runner.html.includes('/correo/perfil.png'), 'pieza visual: cabecera animada, perfil y stories');
   assert.match(runner.html, />00\d</, 'dorsal con el nº de inscripción en tres cifras'); assert.ok(runner.text.includes('de 3 plazas') || runner.text.includes('de 300 plazas'));

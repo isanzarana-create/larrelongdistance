@@ -29,7 +29,7 @@ export default {
         'Lo que entra contigo en el monte, sale contigo del monte. En autosuficiencia, eso incluye cada envoltorio: quien carga con su comida, carga también con sus residuos. Abandonar cualquier residuo en el recorrido supone la descalificación.'
       ]],
       ['¿Es para ti?', [
-        'Ultra Trail Larre® no es una carrera de iniciación. Pide 18 años cumplidos, experiencia previa en carreras de montaña de larga distancia, cabeza fría de madrugada y aceptar el Código Cero. Si prefieres repartir la distancia, la autosuficiencia también se vive en equipo: mira la modalidad <a href="/relevos/">por relevos</a>.'
+        'Ultra Trail Larre® no es una carrera de iniciación. Pide tener entre 18 y 65 años, experiencia previa en carreras de montaña de larga distancia, cabeza fría de madrugada y aceptar el Código Cero. Si prefieres repartir la distancia, la autosuficiencia también se vive en equipo: mira la modalidad <a href="/relevos/">por relevos</a>.'
       ]]
     ],
     faq: [
@@ -59,8 +59,8 @@ export default {
         'Cuatro controles están confirmados —Peñacerrada, Laguardia, Santa Cruz de Campezo y Agurain— y los otros dos están por definir. Con el <a href="/ruta/">perfil y el track GPX</a> podéis decidir desde ya cómo os repartís el recorrido.'
       ]],
       ['Cómo se inscribe un equipo', [
-        'Cada integrante se preinscribe por separado, indicando la modalidad «relevos» y el mismo nombre de equipo. Cada uno debe cumplir individualmente los requisitos de participación: 18 años cumplidos y experiencia previa en carreras de montaña de larga distancia.',
-        'La cuota es de <strong>135 € por participante</strong> (405 € un equipo de 3; 540 € un equipo de 4). Con los gastos de gestión y el seguro de accidentes, obligatorios, el total es de <strong>164,64 € por participante</strong>: 493,92 € un equipo de 3 y 658,56 € un equipo de 4. La preinscripción, sin pago, está abierta desde el 1 de diciembre de 2026 y no garantiza plaza; la inscripción, con pago, se abre el 2 de enero de 2027 y la plaza se confirma al pagar.',
+        'Cada integrante se inscribe por separado, indicando la modalidad «relevos» y el mismo nombre de equipo. Cada uno debe cumplir individualmente los requisitos de participación: tener entre 18 y 65 años y experiencia previa en carreras de montaña de larga distancia.',
+        'La cuota es de <strong>135 € por participante</strong> (405 € un equipo de 3; 540 € un equipo de 4). Con los gastos de gestión y el seguro de accidentes, obligatorios, el total es de <strong>164,64 € por participante</strong>: 493,92 € un equipo de 3 y 658,56 € un equipo de 4. La inscripción es con pago desde el 2 de enero de 2027 a las 00:00, y la plaza se confirma al pagar.',
         'La persona que gestione la inscripción del equipo actúa como interlocutora con la organización. Cada integrante responde individualmente del reglamento, y las sanciones deportivas se aplican a todo el equipo.'
       ]]
     ],

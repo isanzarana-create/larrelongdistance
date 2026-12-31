@@ -29,7 +29,7 @@ export default {
         'What goes into the mountains with you comes out with you. When you are self-supported, that includes every wrapper: whoever carries their food carries their rubbish too. Leaving any waste on the course means disqualification.'
       ]],
       ['Is it for you?', [
-        'Ultra Trail Larre® is not a first ultra. You must be 18 or over, have previous long-distance mountain racing experience, keep a cool head at 4 a.m. and accept the Zero Waste Code. If you would rather share the distance, self-sufficiency works as a team too: see the <a href="/en/relay/">relay format</a>.'
+        'Ultra Trail Larre® is not a first ultra. You must be aged 18 to 65, have previous long-distance mountain racing experience, keep a cool head at 4 a.m. and accept the Zero Waste Code. If you would rather share the distance, self-sufficiency works as a team too: see the <a href="/en/relay/">relay format</a>.'
       ]]
     ],
     faq: [
@@ -59,8 +59,8 @@ export default {
         'Four checkpoints are confirmed — Peñacerrada, Laguardia, Santa Cruz de Campezo and Agurain — and two are still to be set. With the <a href="/en/route/">profile and GPX track</a> you can start planning how to share the course now.'
       ]],
       ['How a team registers', [
-        'Each member pre-registers separately, choosing the relay option and the same team name. Each one must meet the entry requirements individually: 18 or over, with previous long-distance mountain racing experience.',
-        'Entry is <strong>€135 per runner</strong> (€405 for a team of 3; €540 for a team of 4). With the handling fee and accident insurance, both mandatory, the total is <strong>€164.64 per runner</strong>: €493.92 for a team of 3 and €658.56 for a team of 4. Pre-registration (no payment) has been open since 1 December 2026 and does not guarantee a place; registration with payment opens on 2 January 2027, and your place is confirmed once you pay.',
+        'Each member registers separately, choosing the relay option and the same team name. Each one must meet the entry requirements individually: aged 18 to 65, with previous long-distance mountain racing experience.',
+        'Entry is <strong>€135 per runner</strong> (€405 for a team of 3; €540 for a team of 4). With the handling fee and accident insurance, both mandatory, the total is <strong>€164.64 per runner</strong>: €493.92 for a team of 3 and €658.56 for a team of 4. Registration is with payment from 2 January 2027 at 00:00 (CET), and your place is confirmed once you pay.',
         'Whoever handles the team’s registration is the contact person with the organisation. Every member is individually bound by the rules, and sporting sanctions apply to the whole team.'
       ]]
     ],

@@ -1,4 +1,5 @@
 // Validación en servidor (la del navegador es solo comodidad).
+import { EDAD_MAX } from './legal.mjs';
 const EMAIL = /^[^\s@<>()"',;:]+@[^\s@<>()"',;:]+\.[^\s@<>()"',;:]{2,}$/;
 const clean = (v, max) => String(v ?? '').replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '').replace(/[\r\n]+/g, (m) => (m.length > 2 ? '\n\n' : m)).trim().slice(0, max);
 const oneLine = (v, max) => clean(v, max).replace(/\s*\n\s*/g, ' ');
@@ -10,7 +11,7 @@ export function validatePre(raw) {
   f.nombre = oneLine(raw.nombre, 80); if (!f.nombre) bad.nombre = 'required';
   f.apellidos = oneLine(raw.apellidos, 120); if (!f.apellidos) bad.apellidos = 'required';
   const edad = Number(raw.edad); f.edad = edad;
-  if (raw.edad === '' || raw.edad == null) bad.edad = 'required'; else if (!Number.isInteger(edad) || edad < 18 || edad > 99) bad.edad = 'age';
+  if (raw.edad === '' || raw.edad == null) bad.edad = 'required'; else if (!Number.isInteger(edad) || edad < 18 || edad > EDAD_MAX) bad.edad = 'age';
   f.sexo = String(raw.sexo || ''); if (!['mujer', 'hombre', 'otro'].includes(f.sexo)) bad.sexo = 'required';
   f.email = oneLine(raw.email, 160).toLowerCase(); if (!f.email) bad.email = 'required'; else if (!EMAIL.test(f.email)) bad.email = 'email';
   f.referencias = clean(raw.referencias, 1200);
