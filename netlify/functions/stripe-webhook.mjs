@@ -9,6 +9,7 @@ import { insRunnerEmail, insInternal } from './_lib/emails-inscripcion.mjs';
 import { reglamentoAdjunto } from './_lib/reglamento.mjs';
 import { appendInsRow, setInsEstado } from './_lib/sheets.mjs';
 import { merchCodeFor } from './_lib/merch.mjs';
+import { avisoPlan } from './_lib/plan-tbai.mjs';
 
 export const config = { path: '/api/stripe-webhook' };
 const log = (...a) => console.log('[stripe-webhook]', ...a);
@@ -51,6 +52,9 @@ export default async (req) => {
   } catch (e) {
     log('error procesando', event.type, e && e.stack || e);
     return json(500, { ok: false }); // Stripe reintentará
+  } finally {
+    // Alerta del plan de TicketBAI WS: después de la confirmación al corredor y también si esa falló. Nunca lanza.
+    if (/^(checkout\.session\.(completed|async_payment_succeeded)|charge\.refunded)$/.test(event.type)) await avisoPlan();
   }
   await set('stripe-eventos', event.id, { type: event.type, at: new Date().toISOString() });
   return json(200, { received: true });

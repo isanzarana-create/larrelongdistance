@@ -69,6 +69,11 @@ Las claves las pegas tú en Netlify. Nunca van en el repositorio ni en un chat.
 - Quien se inscribe de nuevo tras una devolución recibe otro número y otra fila.
 - Hace falta la versión de `docs/apps-script-inscripciones.gs` con la acción `estado`. Tras pegarla: **Gestionar implementaciones → editar → Versión nueva**, para que la dirección `/exec` no cambie.
 
+## Alerta del plan de TicketBAI WS
+- Con cada pago y cada devolución, la web suma lo cobrado en el mes y lo compara con el plan. Al llegar al 50, 75, 90 y 100 % escribe a Ignacio, una vez por nivel y mes (petición suya, 31/12/2026).
+- `TBAI_PLAN` en Netlify: `basico` (por defecto; 30 facturas y 6.000 €), `profesional` (30.000 €) o `avanzado` (sin límite, sin avisos). **Al cambiar de plan, cambia la variable y vuelve a desplegar.**
+- Peor caso: importes con IVA; cada devolución cuenta como otra factura. No ve las facturas hechas a mano en TicketBAI WS.
+
 ## Riesgos conocidos (peor caso)
 - **Bizum** exige aprobación, DNI y el NIF visible en la web (ya está en el aviso legal). No admite pagos de más de 5.000 €.
 - **Pagos simultáneos con la última plaza:** si dos personas pagan a la vez la plaza 300, la segunda queda «pagada» con el aviso «SUPERA EL CUPO». Tú decides si amplías el cupo o devuelves el importe. Nada se devuelve automáticamente.

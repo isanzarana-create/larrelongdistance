@@ -26,6 +26,20 @@ export const getStrict = async (name, key) => abrir(name, key, await rawGetStric
 export const setStrict = async (name, key, value) => rawSetStrict(sname(name), key, guardar(name, key, value));
 const all = (name) => rawAll(sname(name));
 
+const fechaMadrid = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Madrid' }); // una sola vez: crearlo es caro
+const mesMadrid = (d) => fechaMadrid.format(new Date(d)).slice(0, 7);
+/** Inscripciones cobradas en el mes natural (hora de Madrid): pagos, devoluciones totales e importe en céntimos. */
+export async function cobrosDelMes(now = Date.now()) {
+  const mes = mesMadrid(now); const out = { mes, pagos: 0, devoluciones: 0, importe: 0 };
+  for (const { key, value } of await all('inscripciones')) {
+    if (!['pagada', 'anulada'].includes(value.estado)) continue;
+    let r; try { r = abrir('inscripciones', key, value); } catch { continue; }
+    if (!r.pagada || mesMadrid(r.pagada) !== mes) continue;
+    out.pagos++; out.importe += r.importe || 0; if (r.estado === 'anulada') out.devoluciones++;
+  }
+  return out;
+}
+
 /** Número de inscripción único, aunque dos pagos se confirmen en el mismo instante. */
 export async function nextNumber(from, key) {
   for (let n = Math.max(1, from); n < 5000; n++) {
