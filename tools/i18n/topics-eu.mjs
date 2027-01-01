@@ -9,7 +9,7 @@ export default {
   inscripcion: {
     path: '/eu/izen-ematea/',
     metaTitle: 'Ultra Trail Larre® 2027 izen-ematea: faseak, kuotak, plazak',
-    metaDesc: 'Nola eman izena Ultra Trail Larre® 2027n, Euskadiko ultra trailean: aurre-izen-ematea, ordainketa urtarrilaren 2tik, guztira 217,14 € edo 164,64 €.',
+    metaDesc: 'Izena eman Ultra Trail Larre® 2027n, Euskadiko ultra trailean: ordainketarekin, urtarrilaren 2ko 00:00etatik, aurre-izen-ematea ixten denean. 300 plaza.',
     eyebrow: 'Izen-ematea',
     h1: 'Ultra Trail Larre® 2027rako izen-ematea: aurre-izen-ematea, ordainketa eta plazak',
     lead: 'Ultra Trail Larre® 227 km eta +5.290 m-ko ultra-traila da, autohornikuntzan, Arabako mendilerroetan (Euskadi). Parte hartzeko bi urrats daude: aurre-izen-ematea, ordainketarik gabe, 2027ko urtarrilaren 1ean, 23:59an, ixten dena, eta izen-ematea, ordainketarekin, 2027ko urtarrilaren 2an, 00:00etan, irekitzen dena. Plaza ordaintzean berresten da. 300 plaza daude I. Ediziorako, 2027ko urriaren 29tik azaroaren 1era.',
