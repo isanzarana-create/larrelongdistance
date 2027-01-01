@@ -406,9 +406,9 @@ test('correo de confirmación: idiomas, nº de dorsal y caso fuera de cupo', asy
     assert.ok(!/[{}]\$|undefined|NaN/.test(m.html + m.text), `${lang}: sin huecos`);
     assert.ok(m.html.includes('alt="') && !m.html.includes('alt=""'), `${lang}: textos alternativos`);
   }
-  const fuera = insRunnerEmail('es', { ...r, numero: 301, exceso: true });
+  const fuera = insRunnerEmail('es', { ...r, numero: 301, exceso: true }, new Date('2027-01-02T10:00:00+01:00')); // fecha fija: el 1 ene la cuenta atrás marca 301 días
   assert.ok(!fuera.html.includes('>301<') && fuera.html.includes('UTL-AAAA-BBBB'), 'fuera de cupo: sin número, con referencia');
-  const sinNum = insRunnerEmail('en', { ...r, numero: undefined });
+  const sinNum = insRunnerEmail('en', { ...r, numero: undefined }, new Date('2027-01-02T10:00:00+01:00'));
   assert.ok(sinNum.html.includes('UTL-AAAA-BBBB') && !sinNum.html.includes('of 300 places'));
 });
 
