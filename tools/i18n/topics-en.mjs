@@ -76,7 +76,7 @@ export default {
   inscripcion: {
     path: '/en/registration/',
     metaTitle: 'Ultra Trail Larre® 2027 registration: dates, fees, places',
-    metaDesc: 'How to enter Ultra Trail Larre® 2027, a self-supported ultra in the Basque Country: free pre-registration, paid entry from 2 January, €217.14 or €164.64 all in.',
+    metaDesc: 'How to enter Ultra Trail Larre® 2027, a self-supported ultra in the Basque Country: paid entry from 2 January at 00:00 CET, when pre-registration closes.',
     eyebrow: 'Registration',
     h1: 'Ultra Trail Larre® 2027 registration: pre-registration, payment and places',
     lead: 'Getting a place at Ultra Trail Larre®, the self-supported 227 km ultra-trail with 5,290 m of climbing across the mountains of Álava (Basque Country, Spain), takes two steps: free pre-registration, which closes on 1 January 2027 at 23:59 (CET), and paid registration, which opens on 2 January 2027 at 00:00. Your place is confirmed when you pay. There are 300 places for the first edition, 29 October to 1 November 2027.',

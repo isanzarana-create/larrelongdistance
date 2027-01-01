@@ -45,7 +45,7 @@ export default {
   relevos: {
     path: '/relevos/',
     metaTitle: 'Ultra trail por relevos en Euskadi | Ultra Trail Larre®',
-    metaDesc: 'Ultra trail por relevos en Euskadi: equipos de 3 o 4 se reparten 227 km en autosuficiencia por Álava con un único tracker. 164,64 € por persona, todo incluido.',
+    metaDesc: 'Ultra trail por relevos en Euskadi: equipos de 3 o 4 se reparten 227 km en autosuficiencia por Álava con un tracker. 164,64 € por persona, todo incluido.',
     eyebrow: 'Relevos',
     h1: 'Ultra trail por relevos: 227 km en equipos de 3 o 4 personas',
     lead: 'Ultra Trail Larre® se puede correr en solitario o por relevos. En la modalidad por relevos, un equipo de 3 o 4 personas se reparte como quiera los 227 km y +5.290 m por las sierras de Álava, en Euskadi (País Vasco), España, con un único dorsal y un único tracker que pasa de un corredor al siguiente. Lo único obligatorio: pasar, en conjunto, por todos los controles.',
@@ -76,7 +76,7 @@ export default {
   inscripcion: {
     path: '/inscripcion/',
     metaTitle: 'Inscripción Ultra Trail Larre® 2027: fases, cuotas y plazas',
-    metaDesc: 'Cómo inscribirse en Ultra Trail Larre® 2027, ultra trail en Euskadi: preinscripción sin pago, pago desde el 2 de enero, total de 217,14 € o 164,64 €.',
+    metaDesc: 'Inscripción en Ultra Trail Larre® 2027, ultra trail en Euskadi: con pago desde el 2 de enero a las 00:00, cuando se cierra la preinscripción. 300 plazas.',
     eyebrow: 'Inscripción',
     h1: 'Inscripción en Ultra Trail Larre® 2027: preinscripción, pago y plazas',
     lead: 'Para correr Ultra Trail Larre®, el ultra-trail en autosuficiencia de 227 km y +5.290 m por las sierras de Álava (Euskadi), hay dos pasos: la preinscripción, sin pago, que cierra el 1 de enero de 2027 a las 23:59, y la inscripción, con pago, que se abre el 2 de enero de 2027 a las 00:00. La plaza se confirma al pagar. Hay 300 plazas para la I Edición, del 29 de octubre al 1 de noviembre de 2027.',
